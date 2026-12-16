@@ -10,6 +10,17 @@ export type ComposerMenuAction = Omit<ComposerCommandAction, "id"> & {
   id: ComposerMenuActionId;
 };
 
+export const composerActionGroup: Record<ComposerMenuActionId, string> = {
+  progress: "跟进进度",
+  "open-checklist": "跟进进度",
+  attachment: "发送与交办",
+  handoff: "发送与交办",
+  checklist: "跟进进度",
+  search: "查找聊天",
+  invite: "管理房间",
+  lock: "管理房间",
+};
+
 const PROGRESS_PROMPT = "@全体 请用两句话报进度：做完了什么、卡在哪里、下一步是什么。";
 
 const quickActions: readonly ComposerMenuAction[] = [
@@ -56,9 +67,11 @@ function handoffAction(intent: ComposerIntent): ComposerMenuAction {
 
 export function composerMenuActions(intent: ComposerIntent): ComposerMenuAction[] {
   return [
-    ...quickActions,
+    ...quickActions.slice(0, 2),
+    ...COMPOSER_COMMAND_ACTIONS.filter((action) => action.id === "checklist"),
+    quickActions[2],
     handoffAction(intent),
-    ...COMPOSER_COMMAND_ACTIONS.filter((action) => action.id !== "handoff"),
+    ...COMPOSER_COMMAND_ACTIONS.filter((action) => action.id !== "handoff" && action.id !== "checklist"),
   ];
 }
 

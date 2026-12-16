@@ -190,38 +190,6 @@
   background: var(--jade);
 }
 
-.ui-toast.ui-toast {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  min-height: 44px;
-  padding: var(--s-2) var(--s-3);
-  border-radius: 12px;
-  color: var(--lg-foreground);
-}
-
-.ui-toast__glass {
-  position: absolute;
-  inset: 0;
-  border-radius: 12px;
-  pointer-events: none;
-}
-
-.ui-toast > :not(.ui-toast__glass) {
-  position: relative;
-  z-index: 1;
-}
-
-.ui-toast--danger {
-  border: 1px solid var(--danger-border);
-}
-
-.ui-toast--ok {
-  border: 1px solid var(--ok-border);
-}
-
 @media (max-width: 1023px) {
   .ui-glisse-button.ui-button,
   .ui-glisse-button.ui-button--sm,

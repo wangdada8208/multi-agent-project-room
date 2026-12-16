@@ -16,6 +16,7 @@ function CloseIcon() {
 function ToastBody({ item, onDismiss }: { item: ToastMessage; onDismiss: (id: number) => void }) {
   return (
     <div className={`ui-toast ui-toast--${item.tone}`}>
+      <span className="ui-toast__mark" aria-hidden="true" />
       <span className="ui-toast__message" role={item.tone === "danger" ? "alert" : "status"}>{item.message}</span>
       <button type="button" className="ui-toast__close" aria-label="关闭通知" onClick={() => onDismiss(item.id)}>
         <CloseIcon />
@@ -45,5 +46,5 @@ export default function SonnerToaster({ items, onDismiss }: SonnerToasterProps) 
     known.current = current;
   }, [items, onDismiss]);
 
-  return <Toaster className="ui-toast-list" position="bottom-center" expand={false} gap={8} offset={16} />;
+  return <Toaster className="ui-toast-list" position="top-center" expand={false} gap={8} offset={{ top: 72 }} mobileOffset={{ top: 64 }} />;
 }

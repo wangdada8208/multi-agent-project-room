@@ -29,7 +29,7 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
       trigger?.click();
     });
     expect(input.value).toBe("@");
-    expect([...host.querySelectorAll('.wb-mentions [role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "人类"]);
+    expect([...host.querySelectorAll('.wb-mentions [role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "成员"]);
     expect(host.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
     expect(host.querySelector(".wb-mentions-shell .lg-drawn")).toBeNull();
     expect(host.querySelector(".wb-mentions-shell footer")?.textContent).toBe("↑↓ 选择 · Enter 确认 · Esc 关闭");
@@ -95,8 +95,8 @@ it("suggests an idle substitute only when the highlighted assistant is busy or b
       host.querySelector<HTMLButtonElement>('button[aria-label="提及成员"]')?.click();
     });
     expect(host.textContent).toContain("正在干活，可能会回复慢一点");
-    expect([...host.querySelectorAll('[role="option"] small')].map((status) => status.textContent))
-      .toEqual(["正在干活", "在线", "等你拍板", "等你验收"]);
+    expect([...host.querySelectorAll('[role="option"] .wb-mentions__status')].map((status) => status.textContent))
+      .toEqual(["正在干活", "空闲", "等你拍板", "等你验收"]);
     const switchButton = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("改找 Codex"));
     expect(switchButton).toBeDefined();
     act(() => { switchButton?.click(); });

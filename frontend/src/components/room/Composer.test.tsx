@@ -720,7 +720,7 @@ describe("Composer 2.0 pills intents and actions", () => {
     window.addEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocus);
     try {
       typeText(input, "/清单");
-      const openChecklist = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu > button")]
+      const openChecklist = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu [role=option]")]
         .find((button) => button.textContent?.includes("打开核对清单"));
       await act(async () => openChecklist?.click());
       expect(input.value).toBe("");
@@ -731,7 +731,7 @@ describe("Composer 2.0 pills intents and actions", () => {
       const triggerClicks = vi.fn();
       trigger?.addEventListener("click", triggerClicks);
       typeText(input, "/文件");
-      const attachment = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu > button")]
+      const attachment = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu [role=option]")]
         .find((button) => button.textContent?.includes("传加密文件"));
       await act(async () => attachment?.click());
       expect(input.value).toBe("");
