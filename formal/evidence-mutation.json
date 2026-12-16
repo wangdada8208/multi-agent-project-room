@@ -242266,7 +242266,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f1a0d774750>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f1a0d774750>, 1, None, 'Codex')",
+      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f20da634750>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f20da634750>, 1, None, 'Codex')",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -298380,7 +298380,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'AKIA1234567890ABCDEF'\nviolation-state: 'AKIA1234567890ABCDEF'",
+      "shortest_counterexample": "1. evaluate  →  'ASIA1234567890ABCDEF'\nviolation-state: 'ASIA1234567890ABCDEF'",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -298432,7 +298432,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  '-----BEGIN PRIVATE KEY-----abc-----END PRIVATE KEY-----'\nviolation-state: '-----BEGIN PRIVATE KEY-----abc-----END PRIVATE KEY-----'",
+      "shortest_counterexample": "1. evaluate  →  '-----BEGIN PGP PRIVATE KEY-----abc-----END PGP PRIVATE KEY-----'\nviolation-state: '-----BEGIN PGP PRIVATE KEY-----abc-----END PGP PRIVATE KEY-----'",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -298445,7 +298445,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  '-----BEGIN RSA PRIVATE KEY-----unterminated'\nviolation-state: '-----BEGIN RSA PRIVATE KEY-----unterminated'",
+      "shortest_counterexample": "1. evaluate  →  '-----BEGIN PGP PRIVATE KEY-----unterminated'\nviolation-state: '-----BEGIN PGP PRIVATE KEY-----unterminated'",
       "counterexample_actions": [
         "evaluate"
       ],
