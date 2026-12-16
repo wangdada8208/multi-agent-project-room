@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import and_, case, or_, select, text, update
+from sqlalchemy import and_, case, delete, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -580,14 +580,12 @@ async def revoke_share_token(
     from app.models.room_share import RoomShareToken
 
     await _require_role_for_update(db, room_id, current_user, min_role="owner")
-    stmt = select(RoomShareToken).where(
+    stmt = delete(RoomShareToken).where(
         RoomShareToken.room_id == room_id,
         RoomShareToken.token == token,
-    )
-    share = (await db.execute(stmt)).scalar_one_or_none()
-    if share is None:
+    ).returning(RoomShareToken.id)
+    if (await db.execute(stmt)).scalar_one_or_none() is None:
         raise HTTPException(status_code=404, detail="分享链接不存在")
-    await db.delete(share)
     await db.commit()
     return {"revoked": True, "token": token}
 
