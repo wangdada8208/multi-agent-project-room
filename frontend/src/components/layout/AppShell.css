@@ -38,6 +38,9 @@
 @media (max-width: 1023px) {
   .pd-kbd-hint__close { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 }
+@media (max-width: 767px) {
+  .pd-kbd-hint { display: none; }
+}
 :is(.app-shell, .pd-shell-drawer) :focus-visible:not(.lg-input input):not(.lg-button):not(.lg-tab):not(.lg-switch):not(.wb-composer__input):not(.input):not(.approval-item):not(.wb-room-card-shell--keyboard-active .wb-room-card__row) { outline: none; box-shadow: var(--focus-ring); }
 .app-shell__main {
   position: relative;
@@ -146,7 +149,7 @@
 }
 .app-rail__avatar--h0 { background: var(--attn-bg); color: var(--attn); }
 .app-rail__avatar--h1 { background: var(--jade-bg); color: var(--jade); }
-.app-rail__avatar--h2 { background: var(--danger-bg); color: var(--danger); }
+.app-rail__avatar--h2 { background: var(--danger-bg); color: var(--text-1); }
 .app-rail__avatar--h3 { background: var(--avatar-bg); }
 .app-rail__avatar--h4 { background: var(--bg-muted); }
 .app-rail__avatar--h5 { background: var(--bg-surface); box-shadow: inset 0 0 0 1px var(--border-2); }
