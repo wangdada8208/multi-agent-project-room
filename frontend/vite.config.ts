@@ -94,7 +94,6 @@ export default defineConfig(({ command }) => ({
           const has = (sub: string) => id.indexOf(sub) !== -1;
           if (has("\u0000vite/preload-helper.js")) return "vite-runtime";
           if (
-            has("/components/ui/GlassCard.tsx") ||
             has("/components/ui/StatusDot.tsx") ||
             has("/components/ui/EmptyState.tsx") ||
             has("/components/ui/DockCard.tsx") ||

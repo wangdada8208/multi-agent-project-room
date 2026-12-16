@@ -656,12 +656,6 @@
   pointer-events: none;
 }
 
-.wb-inspector-status-pill__glass {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r-full);
-  pointer-events: none;
-}
 
 .wb-inspector-status-pill {
   position: relative;
@@ -672,9 +666,9 @@
   max-width: inherit;
   margin: 0;
   padding: 0 13px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid var(--border-2);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-1);
   transform: none;
   pointer-events: auto;
 }

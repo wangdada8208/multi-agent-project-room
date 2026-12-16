@@ -14,12 +14,6 @@
     pointer-events: none;
   }
 
-  .wb-mobile-command-deck__glass {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--r-xl);
-    pointer-events: none;
-  }
 
   .wb-mobile-command-deck__content {
     position: relative;
@@ -27,6 +21,10 @@
     display: grid;
     gap: 8px;
     padding: 8px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-xl);
+    background: var(--bg-surface);
+    box-shadow: var(--sh-pop);
     animation: wb-mobile-command-deck-enter var(--dur-3) var(--ease-sheet) both;
     pointer-events: auto;
   }

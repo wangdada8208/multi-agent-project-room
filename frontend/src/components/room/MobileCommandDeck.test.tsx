@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import fc from "fast-check";
 import { completeMobileCommandDeckAction, MobileCommandDeck, type MobileCommandDeckAction } from "./MobileCommandDeck";
 
 let host: HTMLDivElement;
@@ -53,6 +54,7 @@ describe("MobileCommandDeck", () => {
     expect(host.textContent).toContain("还有 1 件");
     expect(host.textContent).toContain("成员页");
     expect(host.textContent).toContain("下一条");
+    expect(host.textContent).not.toMatch(/XMTP|SHA256|blob|AES|payload|stack|http/iu);
     expect(primary()?.getAttribute("aria-label")).toBe("拍板审批，拍板审批 的说明，还有 1 件待处理");
     expect(host.querySelector(".wb-mobile-command-deck__count")?.className).toContain("wb-mobile-command-deck__count");
 
@@ -135,6 +137,32 @@ describe("MobileCommandDeck", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("keeps one plain-language active action across the fixed-seed queue regression", () => {
+    fc.assert(fc.property(
+      fc.array(fc.constantFrom("验收成果", "查看卡住助手", "解锁房间", "回复消息"), { minLength: 1, maxLength: 4 }),
+      (labels) => {
+        render(labels.map((label, index) => action(`fixed-${index}`, label)));
+        expect(host.querySelectorAll(".wb-mobile-command-deck__button")).toHaveLength(1);
+        expect(host.textContent).not.toMatch(/XMTP|SHA256|blob|AES|payload|stack|http/iu);
+      },
+    ), { seed: 175_301, numRuns: 12 });
+  });
+
+  it("keeps the paper deck shell and mobile touch floors in the fixed regression contract", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const source = fs.readFileSync(`${processLike.cwd()}/src/components/room/MobileCommandDeck.tsx`, "utf8");
+    const css = fs.readFileSync(`${processLike.cwd()}/src/components/room/MobileCommandDeck.css`, "utf8");
+    expect(source).not.toContain("<Glass");
+    expect(css).not.toContain("wb-mobile-command-deck__glass");
+    expect(css).toContain("background: var(--bg-surface)");
+    expect(css).toContain("border: 1px solid var(--border-2)");
+    expect(css).toMatch(/\.wb-mobile-command-deck__button\s*\{[^}]*min-height:\s*56px/u);
+    expect(css).toMatch(/\.wb-mobile-command-deck__secondary,[\s\S]*?min-height:\s*44px/u);
   });
 
   it("renders nothing when the queue is empty", () => {
