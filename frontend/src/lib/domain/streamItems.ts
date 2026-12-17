@@ -4,7 +4,6 @@ import type { PendingRequest } from "./pendingRequests";
 import type { RoomChecklistItem } from "./roomChecklist";
 
 export type InspectorLevel = "status" | "peek" | "focus";
-export type InspectorFocusTab = "members" | "invite" | "rules" | "activity";
 
 export type ActiveSeatWorkState = Exclude<SeatWorkState, "idle">;
 

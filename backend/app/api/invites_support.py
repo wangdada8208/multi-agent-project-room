@@ -62,6 +62,18 @@ def _scopes_within(approved: List[str], proposed: List[str]) -> None:
             status_code=422, detail="approved_scopes must be a subset of proposed_scopes"
         )
 
+def _join_active_room_writer(stmt, permission, *, lock: bool):
+    if lock:
+        active_user = (
+            select(User.id)
+            .where(User.id == permission.user_id, User.is_active.is_(True))
+            .with_for_update()
+            .lateral("active_user_write_lock")
+        )
+        return stmt.join(active_user, true())
+    return stmt.join(User, User.id == permission.user_id).where(User.is_active.is_(True))
+
+
 async def _optional_human_user(
     credentials: HTTPAuthorizationCredentials | None,
     db: AsyncSession,
@@ -213,9 +225,12 @@ async def _require_role_for_update(
     room_id: str,
     user: User,
     min_role: str = "viewer",
+    *,
+    active_user: bool = False,
 ) -> tuple[Room, RoomPermission]:
     """Authorize a room write after locking room and role rows in lifecycle order."""
-    if db.get_bind().dialect.name == "postgresql":
+    postgresql = db.get_bind().dialect.name == "postgresql"
+    if postgresql:
         room_side, room, permission_side, permission = _locked_room_permission_source(room_id, user)
         stmt = select(room, permission).select_from(room_side).join(permission_side, true())
     else:
@@ -231,11 +246,14 @@ async def _require_role_for_update(
             )
             .where(Room.id == room_id)
         )
+        permission = RoomPermission
+    if active_user:
+        stmt = _join_active_room_writer(stmt, permission, lock=postgresql)
     row = (await db.execute(stmt.execution_options(populate_existing=True))).first()
     if row is None:
         raise PermissionDenied("No access to this room")
     room, permission = row
-    if db.get_bind().dialect.name == "postgresql":
+    if postgresql:
         locked_rooms = db.info.setdefault("mapr_room_write_locks", {})
         locked_rooms[room_id] = (room, db.sync_session.get_transaction())
     return room, ensure_room_role(room, permission, min_role)
