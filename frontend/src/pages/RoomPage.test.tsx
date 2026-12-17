@@ -106,6 +106,7 @@ beforeEach(() => {
       case "/api/v1/rooms/room/invites": return Response.json({ invites: [] });
       case "/api/v1/rooms/room/redemptions": return Response.json({ redemptions: redemptionRows });
       case "/api/v1/rooms/room/seat-work-states": return Response.json(workStateRows);
+      case "/api/v1/rooms/room/docs": return Response.json({ docs: [], has_more: false });
       case "/api/v1/rooms/room/tasks": return Response.json({ tasks: [] });
       case "/api/v1/rooms/room/messages":
         if (messageStatusCode !== 200) return Response.json({}, { status: messageStatusCode });
