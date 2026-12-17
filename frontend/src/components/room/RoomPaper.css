@@ -277,6 +277,7 @@
 .wb-paper-room .wb-composer__bar .wb-mention-trigger { border-radius: var(--r-full); }
 
 @media (max-width: 767px) {
+  .wb-paper-room .wb-inspector-status-pill-wrap { display: none; }
   /* 单层 44px 手机顶栏：左侧导航按钮叠在同一条栏里，不再另起一行。 */
   .wb-room.wb-paper-room .wb-room-head-wrap .wb-room-head { min-height: var(--mobile-bar-h); height: var(--mobile-bar-h); border-bottom: 1px solid var(--border-1); }
   .wb-room.wb-paper-room .wb-room-head__content { min-height: var(--mobile-bar-h); height: var(--mobile-bar-h); padding: 0 2px 0 48px; gap: 0; }
