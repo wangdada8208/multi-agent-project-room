@@ -14,7 +14,7 @@ import { appendJsonLineBounded } from "./boundedJsonl.ts";
 import { startCloudSeatPolling, type CloudSeatPoller } from "./helper/cloudSeat.ts";
 import { cleanDisplayName } from "./helper/displayName.ts";
 import { SEAT_ID_RE, xmtpDbDirectory } from "./helper/seats.ts";
-import { joinHubCall, parseInviteInput, signedProof } from "./inviteRegistration.ts";
+import { joinHubCall, matchInviteRoomPath, parseInviteInput, signedProof, validInviteRoomId } from "./inviteRegistration.ts";
 import { isXmtpGroupId } from "./groupPlan.ts";
 import { HIDDEN_IDENTIFIER_RE, isPrintableAsciiText, stripUnicodeControlText } from "./textBoundary.ts";
 import { assertNoSymlinkedPathComponents, errnoCode, writeJsonSecure, writeTextSecureExclusive } from "./secureFile.ts";
@@ -169,8 +169,11 @@ export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process
           args.invite = parsed.token;
           if (parsed.origin) {
             hub = parsed.origin;
-            const match = new URL(input.trim()).pathname.match(/^\/rooms\/([^/]+)\/?$/);
-            if (match?.[1]) args.inviteRoom = decodeURIComponent(match[1]);
+            const match = matchInviteRoomPath(input);
+            if (match?.[1]) {
+              args.inviteRoom = decodeURIComponent(match[1]);
+              if (!validInviteRoomId(args.inviteRoom)) throw new Error("invalid_invite_url");
+            }
           }
         } catch {
           throw new BridgeUsageError("无效的邀请链接或令牌");
@@ -472,6 +475,9 @@ async function registerInvite(
   if (body.status !== "consumed" && body.status !== "approved") throw new BridgeError("Hub 未完成席位注册");
   const seat = parseSeat(body, args.hub, address);
   if (!seat) throw new BridgeError("Hub 返回的席位凭证不完整");
+  if (args.inviteRoom !== undefined && seat.room_id !== args.inviteRoom) {
+    throw new BridgeError("Hub 返回的房间与邀请链接不匹配");
+  }
   const rawGroupId = body.xmtp_group_id;
   if (rawGroupId !== undefined && rawGroupId !== null && typeof rawGroupId !== "string") {
     throw new BridgeError("Hub 返回的加密群 ID 无效");
@@ -567,6 +573,8 @@ const BRIDGE_EXEC_ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
 const MAX_BRIDGE_EXEC_PASSTHROUGH = 32;
 
 function bridgeExecKeyDenied(name: string, wakeKeyEnv?: string): boolean {
+  name = name.toUpperCase();
+  wakeKeyEnv = wakeKeyEnv?.toUpperCase();
   return name === wakeKeyEnv || BRIDGE_EXEC_DENIED_RE.test(name);
 }
 
@@ -584,6 +592,7 @@ export function bridgeExecEnv(parent: NodeJS.ProcessEnv, wakeKeyEnv?: string, ex
     const value = parent[key];
     if (!bridgeExecKeyDenied(key, wakeKeyEnv) && typeof value === "string" && value) out[key] = value;
   }
+  if (wakeKeyEnv) delete out[wakeKeyEnv.toUpperCase()];
   return { ...out, ...extra };
 }
 

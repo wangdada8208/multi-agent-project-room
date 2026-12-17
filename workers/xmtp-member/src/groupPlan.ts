@@ -10,6 +10,7 @@ export type GroupPlan =
 const XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
 
 export function isXmtpGroupId(value: string): boolean {
+  if (typeof value !== "string") return false;
   return XMTP_GROUP_ID_RE.test(value);
 }
 

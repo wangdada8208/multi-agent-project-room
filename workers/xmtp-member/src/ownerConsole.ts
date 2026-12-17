@@ -71,6 +71,10 @@ export interface OwnerConsoleDeps {
   sendTask?: (body: any) => Promise<{ ok: boolean; reason?: string; request_id?: string }>;
 }
 
+function cleanConnectScope(scope: string): string {
+  return hasUnicodeControlText(scope) ? "" : normalizeScope(scope);
+}
+
 const MAX_BODY = 16 * 1024;
 const MAX_CONNECTIONS = 64;
 const HEADERS_TIMEOUT_MS = 2_000;
@@ -82,7 +86,7 @@ function plainRecord(value: unknown): value is Record<string, unknown> {
 
 function connectRequestIdentity(body: unknown): { appId: string; scope: string } | null {
   if (!plainRecord(body) || !isValidGrantAudience(body.app_id) || typeof body.scope !== "string") return null;
-  const scope = normalizeScope(body.scope);
+  const scope = cleanConnectScope(body.scope);
   if (scope.length === 0 || scope.length > 64 || hasUnicodeControlText(scope)) return null;
   return { appId: body.app_id.toLowerCase(), scope };
 }

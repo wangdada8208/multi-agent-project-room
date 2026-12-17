@@ -78,6 +78,29 @@ export function parseInviteInput(raw: string): { token: string; origin: string |
   return { token: validInviteToken(s), origin: null };
 }
 
+/** Read the room hint after parseInviteInput has accepted a full invitation URL. */
+export function inviteRoomId(inviteUrl: string): string | undefined {
+  const segment = matchInviteRoomPath(inviteUrl)?.[1];
+  if (segment === undefined) return undefined;
+  try {
+    const id = decodeURIComponent(segment);
+    if (validInviteRoomId(id)) return id;
+  } catch {
+    // A malformed percent escape is an invalid room hint.
+  }
+  throw new Error("invalid_invite_url");
+}
+
+export function matchInviteRoomPath(inviteUrl: string): RegExpMatchArray | null {
+  // URL.pathname removes dot segments before callers can validate the hint.
+  return inviteUrl.trim().match(/^[^:]+:\/\/[^/?#]+\/rooms\/([^/?#]+)\/?(?:[?#]|$)/);
+}
+
+export function validInviteRoomId(id: string): boolean {
+  return id.length > 0 && id.length <= 128 && id !== "." && id !== ".." &&
+    !/[\s/\\]/u.test(id) && !HIDDEN_IDENTIFIER_RE.test(id);
+}
+
 /** 客户端只签后端 canonical 的 MAPR-XP1 邀请注册挑战，拒绝替任意文本签名。 */
 export function isValidAgentRegisterChallengeMessage(
   message: string,
