@@ -47,6 +47,11 @@ async def _reject_encrypted_room(db: AsyncSession, room_id: str) -> None:
         raise HTTPException(status_code=409, detail="body_not_on_hub")
 
 
+def _reject_duplicate_doc_query(request: Request) -> None:
+    if len(request.query_params.getlist("q")) != 1:
+        raise HTTPException(status_code=422, detail="Invalid search query")
+
+
 def _reject_unclean_doc_search_query(q: str) -> None:
     if not q.strip() or not metadata_text_is_clean(q):
         raise HTTPException(status_code=422, detail="Invalid search query")
@@ -102,10 +107,12 @@ async def list_docs(
 @router.get("/search")
 async def search_docs(
     room_id: str,
+    request: Request,
     q: str = Query(min_length=1, max_length=256),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    _reject_duplicate_doc_query(request)
     _perm = await require_role(room_id, current_user, db)
     await _reject_encrypted_room(db, room_id)
     _reject_unclean_doc_search_query(q)

@@ -153,7 +153,7 @@ async def _recheck_upload_membership(
 ) -> None:
     try:
         room, _permission = await _require_role_for_update(
-            db, room_id, current_user, min_role="member"
+            db, room_id, current_user, min_role="member", active_user=True
         )
         if room.transport == "xmtp":
             raise HTTPException(status_code=409, detail="body_not_on_hub")
