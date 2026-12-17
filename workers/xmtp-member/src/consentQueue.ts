@@ -132,8 +132,7 @@ function copy(item: PendingConsent): PendingConsent {
 }
 
 function normalizeStatus(raw: any, kind: ConsentKind): ConsentStatus {
-  if (typeof raw !== "string") return "pending";
-  if ((STATUSES as string[]).includes(raw)) return raw as ConsentStatus;
+  if (typeof raw === "string" && (STATUSES as readonly string[]).includes(raw)) return raw as ConsentStatus;
   // 状态字段损坏：action 绝不悄悄回到可重放轨道；data 无外部副作用可安全回到待批。
   return kind === "action" ? "uncertain" : "pending";
 }

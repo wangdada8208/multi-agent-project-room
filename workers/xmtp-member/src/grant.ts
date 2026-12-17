@@ -21,8 +21,12 @@ function grantExpiry(now: Date): string {
   if (!Number.isFinite(expiry) || expiry > MAX_DATE_UNIX_MS || expiry < -MAX_DATE_UNIX_MS) {
     throw new Error("grant_expiry_overflow");
   }
+  if (expiry > MAX_GRANT_TIMESTAMP_MS || expiry < MIN_GRANT_TIMESTAMP_MS) throw new Error("grant_expiry_overflow");
   return new Date(expiry).toISOString();
 }
+
+const MIN_GRANT_TIMESTAMP_MS = Date.parse("0000-01-01T00:00:00.000Z");
+const MAX_GRANT_TIMESTAMP_MS = Date.parse("9999-12-31T23:59:59.999Z");
 
 export function buildGrant(input: {
   owner: string;
@@ -179,6 +183,7 @@ function isGrantTimestamp(value: unknown): value is string {
   if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) return false;
   const date = new Date(Date.UTC(year, month - 1, day, hour, minute, second, millisecond));
   date.setUTCFullYear(year);
+  date.setUTCMonth(month - 1, day);
   return (
     date.getUTCFullYear() === year &&
     date.getUTCMonth() === month - 1 &&
