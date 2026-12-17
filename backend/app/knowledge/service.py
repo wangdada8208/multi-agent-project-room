@@ -102,6 +102,7 @@ async def search_docs(db: AsyncSession, room_id: str, query: str) -> list[dict]:
             ),
         )
         .order_by(KnowledgeDoc.updated_at.desc())
+        .order_by(KnowledgeDoc.id)
         .limit(20)
     )
     return [

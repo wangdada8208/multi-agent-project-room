@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a import task_manager as tm
-from app.permissions.service import PermissionDenied, require_role
+from app.permissions.service import PermissionDenied, ensure_room_role, get_room_access, require_role
 from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.pagination import MAX_PAGE_AT_LIMIT_200
@@ -59,11 +59,15 @@ async def list_room_tasks(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    room = await chat_service.resolve_room(db, room_id)
-    if room is None:
-        await require_role(room_id, current_user, db, min_role="viewer")
-        raise HTTPException(status_code=404, detail="Room not found")
-    await require_role(room.id, current_user, db, min_role="viewer")
+    room, permission = await get_room_access(room_id, current_user, db)
+    if room is not None:
+        ensure_room_role(room, permission, min_role="viewer")
+    else:
+        room = await chat_service.resolve_room(db, room_id)
+        if room is None:
+            await require_role(room_id, current_user, db, min_role="viewer")
+            raise HTTPException(status_code=404, detail="Room not found")
+        await require_role(room.id, current_user, db, min_role="viewer")
 
     await tm.expire_stale_tasks(room_id=room.id)
     tasks = await tm.list_room_tasks(room_id=room.id, status=status, page=page, limit=limit, expire=False)
