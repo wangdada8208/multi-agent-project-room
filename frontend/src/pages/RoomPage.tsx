@@ -29,6 +29,8 @@ import { RoomSearch } from "../components/room/RoomSearch";
 import { SeatGuardNotice } from "../components/room/SeatGuardNotice";
 import { RoomShell } from "../components/room/RoomShell";
 import { RoomQuickstart, RoomStatusCard } from "../components/room/RoomStatusCard";
+import { KnowledgePanel, useRoomKnowledge } from "../components/panels/KnowledgePanel";
+import { TasksPanel } from "../components/panels/TasksPanel";
 import { ActivityTab } from "../components/room/tabs/ActivityTab";
 import { InviteTab } from "../components/room/tabs/InviteTab";
 import { MembersTab } from "../components/room/tabs/MembersTab";
@@ -291,7 +293,10 @@ function RoomPageContent() {
   useDocumentTitle(workspace.room?.name ? `${workspace.room.name} · Parlor` : "房间 · Parlor");
   const { room, user, isEncrypted, myXmtpAddress, seats, pending, requests, search, statusView } = workspace;
   const isOwner = workspace.myRoomRole === "owner";
-  const [prefill, setPrefill] = useState<{ text: string }>();
+  const [scopedPrefill, setScopedPrefill] = useState<{ roomId: string; text: string }>();
+  const prefill = scopedPrefill?.roomId === roomId ? scopedPrefill : undefined;
+  const setPrefill = (value: { text: string }) => setScopedPrefill({ roomId, text: value.text });
+  useEffect(() => setScopedPrefill(undefined), [roomId]);
   const composerSlot = useRef<HTMLDivElement>(null);
   const composerShortcuts = useRef<ComposerShortcuts>(null);
   const ownedDomCallbacks = useOwnedDomCallbacks();
@@ -300,7 +305,7 @@ function RoomPageContent() {
   useEffect(() => {
     if (!visibleSearch) setSearchHighlight(null);
   }, [visibleSearch]);
-  useEffect(() => subscribeSessionInvalidation(() => setPrefill(undefined)), []);
+  useEffect(() => subscribeSessionInvalidation(() => setScopedPrefill(undefined)), []);
   const lockRoom = workspace.lock;
   const focusComposer = useCallback(() => {
     composerSlot.current?.querySelector<HTMLTextAreaElement>(".wb-composer__input")?.focus();
@@ -314,7 +319,7 @@ function RoomPageContent() {
   }, [search.closeSearch, ownedDomCallbacks]);
 
   const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
-  const [peekOpen, setPeekOpen] = useState(false);
+  const [peekRoomId, setPeekRoomId] = useState<string | null>(null);
   const [checklistChoice, setChecklistChoice] = useState<{ roomId: string; open: boolean }>();
   const checklistId = useId();
   const checklistDrawer = width < 1100;
@@ -332,12 +337,24 @@ function RoomPageContent() {
   const tabParam = params.get("panel");
   const panel = inspectorTab(tabParam);
   const tab = panel ?? "members";
+  const peekOpen = peekRoomId === roomId;
   const inspectorLevel: InspectorLevel = panel ? "focus" : peekOpen ? "peek" : "status";
+  useEffect(() => {
+    if (peekRoomId && (panel || peekRoomId !== roomId)) setPeekRoomId(null);
+  }, [panel, peekRoomId, roomId]);
   const showInspector = inspectorLevel !== "status";
   const checklistOpen = checklistRequested && !showInspector;
+  const focusComposerAfterClose = useRef(false);
+  useEffect(() => {
+    if (showInspector || !focusComposerAfterClose.current) return;
+    focusComposerAfterClose.current = false;
+    ownedDomCallbacks.frame(focusComposer);
+  }, [showInspector, ownedDomCallbacks, focusComposer]);
+  const knowledge = useRoomKnowledge(roomId, user?.id, Boolean(showInspector && workspace.roomLoaded && !isEncrypted));
+  const knowledgeCount = knowledge.data
+    ? new Set(knowledge.data.pages.flatMap((page) => page.docs.map((doc) => doc.id))).size : undefined;
 
   function openFocus(next: InspectorTab) {
-    setPeekOpen(false);
     setParams((previous) => {
       const url = new URLSearchParams(previous);
       url.set("panel", next);
@@ -346,7 +363,7 @@ function RoomPageContent() {
   }
 
   function openPeek() {
-    setPeekOpen(true);
+    setPeekRoomId(roomId);
     setParams((previous) => {
       const url = new URLSearchParams(previous);
       url.delete("panel");
@@ -355,7 +372,7 @@ function RoomPageContent() {
   }
 
   function closeInspector(restoreFocus = true) {
-    setPeekOpen(false);
+    setPeekRoomId(null);
     setParams((previous) => {
       const url = new URLSearchParams(previous);
       url.set("panel", "closed");
@@ -503,6 +520,12 @@ function RoomPageContent() {
   </div>;
 
   const members = workspace.permissionsQuery.data?.members ?? [];
+  const tasks = workspace.tasks.filter((task) => task.room_id === roomId);
+  const roomNames = new Map(members.map((member) => [member.user_id, member.display_name || member.username]));
+  for (const seat of seats) {
+    roomNames.set(seat.seat_id, seat.agent_display_name);
+    if (seat.agent_user_id) roomNames.set(seat.agent_user_id, seat.agent_display_name);
+  }
   const humans = members.filter((member) => member.user_type !== "agent");
   const hasOtherMembers = humans.some((member) => member.user_id !== user?.id);
   const agents = seats.filter((seat) => seat.group_status !== "removed");
@@ -535,6 +558,16 @@ function RoomPageContent() {
   const onPrefill = workspace.canSendNow ? (text: string) => {
     setPrefill({ text });
     focusComposer();
+  } : undefined;
+  const canWriteRoom = workspace.myRoomRole === "owner" || workspace.myRoomRole === "member";
+  const returnToComposer = workspace.canSendNow ? (text?: string) => {
+    if (text) setPrefill({ text });
+    if (width < 1024) {
+      focusComposerAfterClose.current = true;
+      closeInspector(false);
+    } else {
+      ownedDomCallbacks.frame(focusComposer);
+    }
   } : undefined;
   const onAddToChecklist = (message: DisplayMessage) => {
     const added = checklist.addItem(checklistDraftFromMessage(message));
@@ -793,6 +826,8 @@ function RoomPageContent() {
           </div>}
         </div>}
       inspector={<RoomInspector level={inspectorLevel} tab={tab} pending={pending.length} peek={peekModel} encryption={encryption} reassurance={reassurance}
+        counts={{ tasks: tasks.length, members: humans.length + agents.length,
+          knowledge: knowledgeCount === undefined ? undefined : knowledge.hasNextPage ? `${knowledgeCount}+` : knowledgeCount }}
         onTab={openFocus} onClose={closeInspector} onChecklist={focusChecklist} onUnlock={focusUnlock}>
         {tab === "members" && <MembersTab requests={isOwner ? pending : []} requestActions={requestActions}
           seats={seats} localSeats={workspace.localSeats} seatActions={workspace.seatActions} permissions={permissions} currentUserId={user?.id}
@@ -803,8 +838,13 @@ function RoomPageContent() {
         {tab === "invite" && <InviteTab permissions={permissions} />}
         {tab === "rules" && <RulesTab permissions={permissions} encryption={encryption} seats={seats} onLeave={() => navigate("/home")}
           onDelete={() => deleteRoom.mutate()} deleting={deleteRoom.isPending} error={deleteRoom.error?.message ?? ""} />}
+        {tab === "tasks" && <TasksPanel key={roomId} roomId={roomId} userId={user?.id}
+          tasks={isEncrypted ? tasks.map((task) => ({ ...task, query: "" })) : tasks}
+          names={roomNames} canApprove={!isEncrypted && canWriteRoom && user?.user_type === "human"} onFollow={returnToComposer} onStart={returnToComposer} />}
+        {tab === "knowledge" && <KnowledgePanel key={`${roomId}:${user?.id}`} roomId={roomId} userId={user?.id} knowledge={knowledge}
+          encrypted={isEncrypted} canCreate={!isEncrypted && canWriteRoom} names={roomNames} onQuote={returnToComposer} />}
         {tab === "activity" && room && <ActivityTab roomId={roomId} encrypted={isEncrypted}
-          tasks={workspace.tasks.filter((task) => !task.room_id || task.room_id === roomId)} agents={workspace.onlineAgentNames}
+          agents={workspace.onlineAgentNames}
           attachmentMessages={workspace.xmtpPlaintextVisible ? workspace.displayMessages : undefined} />}
       </RoomInspector>}
     />

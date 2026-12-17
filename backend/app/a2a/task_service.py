@@ -214,6 +214,8 @@ async def _append_event(
     event_type: str,
     payload: Optional[dict] = None,
     explicit_seq: Optional[int] = None,
+    *,
+    room_id: str | None = None,
 ) -> TaskEvent:
     """Append an immutable audit event for a task with strictly monotonic event_seq.
 
@@ -254,7 +256,10 @@ async def _append_event(
     )
     session.add(event)
     await session.flush()
-    await notify_task(session, task_id)
+    if room_id is None:
+        await notify_task(session, task_id)
+    else:
+        await notify_task(session, task_id, room_id=room_id)
     return event
 
 
@@ -264,13 +269,18 @@ class TaskService:
     @staticmethod
     async def pause_task(session: AsyncSession, task_id: str, reason: str) -> None:
         """Interrupt active work for owner review without claiming an execution outcome."""
-        changed = await session.execute(update(A2ATask).where(
-            A2ATask.id == task_id,
-            A2ATask.status.in_(("submitted", "queued", "working")),
-        ).values(status="input_required"))
-        if changed.rowcount == 1:
+        paused = (await session.execute(
+            update(A2ATask)
+            .where(
+                A2ATask.id == task_id,
+                A2ATask.status.in_(("submitted", "queued", "working")),
+            )
+            .values(status="input_required")
+            .returning(A2ATask.room_id)
+        )).one_or_none()
+        if paused is not None:
             await _append_event(session, task_id, "status_changed", {
-                "to_status": "input_required", "reason": reason})
+                "to_status": "input_required", "reason": reason}, room_id=paused.room_id)
 
     @staticmethod
     async def create_task(

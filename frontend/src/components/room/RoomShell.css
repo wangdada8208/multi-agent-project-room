@@ -130,18 +130,11 @@
 .wb-search .search-bar select { width: auto; max-width: 112px; }
 .wb-search .search-results { background: var(--bg-canvas); }
 .wb-inspector { flex: none; border-left: 1px solid var(--border-1); background: var(--bg-canvas); display: flex; flex-direction: column; }
-.wb-inspector__tabs { display: flex; flex: none; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg-muted); margin: 12px 12px 0; }
-.wb-inspector__tabs button { flex: 1; height: 30px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard); }
-.wb-inspector__tabs button:hover { color: var(--text-1); }
-.wb-inspector__tabs button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.wb-inspector__tabs button[aria-selected="true"] { background: var(--bg-surface); color: var(--text-1); box-shadow: var(--sh-1); }
-.wb-inspector__tabs .workbench-count { min-width: 16px; height: 16px; font-size: 10.5px; }
 .wb-inspector__body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 12px 24px; }
-.ui-drawer.wb-inspector-dialog { background: var(--bg-canvas); color: var(--text-1); }
+.ui-drawer.wb-inspector-dialog { background: transparent; color: var(--text-1); }
 .wb-inspector-dialog .ui-drawer__body { display: flex; flex-direction: column; height: 100%; padding: 0; }
 .wb-inspector-dialog .ui-drawer__header { margin: 4px 12px 0; }
 .wb-inspector-dialog .ui-drawer__header h2 { font-size: 15px; }
-.wb-inspector-dialog.ui-drawer--bottom { height: 78%; animation: wb-sheet var(--dur-2) var(--ease-sheet); }
 .wb-inspector-dialog.ui-drawer--right { height: 100dvh; }
 .ui-drawer__grab { width: 40px; height: 20px; margin: 0 auto; display: grid; place-items: center; flex: none; touch-action: none; cursor: grab; }
 .ui-drawer__grab::before { content: ""; width: 36px; height: 5px; background: var(--border-3); border-radius: var(--r-full); }
@@ -202,11 +195,9 @@
   .wb-composer__bar { padding: 4px; }
   .wb-composer__bar > span { display: none; }
   .wb-send, .wb-mention-trigger { width: 44px; height: 44px; border-radius: 50%; }
-  .wb-inspector__tabs button { height: 36px; }
   .wb-inspector__body { padding: 14px 14px calc(16px + var(--safe-bottom)); }
   .wb-seat__actions .ui-icon-button { width: 40px; min-height: 40px; }
 }
-.wb-inspector__tabs button { font-weight: 500; }
 .wb-seat { min-height: 64px; gap: 10px; padding: 9px 10px; flex-wrap: nowrap; }
 .wb-seat--pending, .wb-seat:has(> .ui-confirm) { flex-wrap: wrap; }
 .wb-seat--pending { row-gap: 12px; }
@@ -273,8 +264,6 @@
 .wb-code{background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px}
 .wb-composer__bar svg{color:var(--text-3)}.wb-composer__bar .wb-send svg{color:var(--accent-fg)}
 .wb-inspector{width:280px;background:var(--bg-canvas);border-left-color:var(--border-1)}
-.wb-inspector__tabs{background:transparent;padding:0;margin:0;border-bottom:1px solid var(--border-1);border-radius:0}
-.wb-inspector__tabs button{border-radius:0;height:38px}.wb-inspector__tabs button[aria-selected=true]{background:transparent;box-shadow:none;border-bottom:1px solid var(--text-1)}
 .wb-seat{background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--border-1);padding:10px 4px}
 .wb-seat+.wb-seat{margin-top:0}.wb-seat--pending{background:transparent;border-bottom-color:var(--border-1)}
 .wb-presence,.workbench-count{background:transparent!important;color:var(--text-2)!important;width:auto!important;height:auto!important;min-width:auto!important;padding:0!important;font-weight:500!important}
@@ -332,7 +321,6 @@
   .wb-seat__actions .ui-icon-button { width: 44px; min-height: 44px; }
   .wb-seat-mode button { min-height: 44px; }
   .wb-add { min-height: 44px; }
-  .wb-inspector__tabs button { height: 44px; }
 }
 
 /* Wave 32A inline decisions, assistant status, and tiered inspector */
@@ -673,7 +661,6 @@
   background: var(--bg-canvas);
 }
 
-.wb-inspector__tabs button,
 .wb-peek-card > button,
 .wb-peek-manage button,
 .wb-peek-assistant,
@@ -708,7 +695,6 @@
 }
 
 @media (max-width: 1023px) {
-  .wb-inspector__tabs button,
   .wb-peek-card > button,
   .wb-peek-manage button,
   .wb-peek-assistant,
@@ -1588,14 +1574,6 @@
   box-shadow: inset 0.5px 0 var(--border-2);
 }
 
-.wb-inspector__tabs { box-shadow: inset 0 -0.5px var(--border-2); border: 0; }
-.wb-inspector__tabs button { min-height: 40px; color: var(--text-3); }
-.wb-inspector__tabs button[aria-selected="true"] {
-  color: var(--text-1);
-  border: 0;
-  box-shadow: inset 0 -1.5px var(--text-1);
-}
-
 .wb-paper-room .wb-panel-card,
 .wb-paper-room .wb-peek-card,
 .wb-inspector-dialog :is(.wb-panel-card, .wb-peek-card) {
@@ -1618,7 +1596,7 @@
 .wb-room-later-due > button { min-height: 40px; }
 
 @media (max-width: 1023px) {
-  .wb-inspector__tabs button, .wb-room-later-due > button { min-height: 44px; }
+  .wb-room-later-due > button { min-height: 44px; }
 }
 
 /* Wave140C 收尾：列表行与浮层去实灰边，统一发丝环 */

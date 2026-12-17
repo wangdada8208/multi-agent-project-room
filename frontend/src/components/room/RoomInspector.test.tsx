@@ -104,7 +104,7 @@ it("hides the files filter and clears a prior file selection when the room is en
   const root = createRoot(host);
   const render = (encrypted: boolean) => act(() => root.render(
     <RoomInspector level="focus" tab="activity" pending={0} peek={emptyPeek} onTab={() => {}} onClose={() => {}}>
-      <ActivityTab roomId="room" encrypted={encrypted} tasks={[]} agents={[]} />
+      <ActivityTab roomId="room" encrypted={encrypted} agents={[]} />
     </RoomInspector>,
   ));
   const files = () => [...host.querySelectorAll("button")].find((button) => button.textContent === "文件");
@@ -564,7 +564,7 @@ it("uses local attachments in a ready encrypted room and takes the panel down wh
   const host = document.createElement("div");
   const root = createRoot(host);
   const render = (ready: boolean) => act(() => root.render(
-    <ActivityTab roomId="room" encrypted tasks={[]} agents={[]} attachmentMessages={ready ? [] : undefined} />,
+    <ActivityTab roomId="room" encrypted agents={[]} attachmentMessages={ready ? [] : undefined} />,
   ));
   const files = () => [...host.querySelectorAll("button")].find((button) => button.textContent === "文件");
 

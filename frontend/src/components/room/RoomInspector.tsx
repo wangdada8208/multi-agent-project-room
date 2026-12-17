@@ -1,5 +1,5 @@
 import { StatusDot } from "../ui/StatusDot";
-import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { LockKeyhole, LockKeyholeOpen, X } from "lucide-react";
 import { useViewportWidth } from "../../hooks/useViewportWidth";
 import { useRestoreFocus } from "../ui/useRestoreFocus";
@@ -11,7 +11,6 @@ import {
   checklistSummaryText,
   type AssistantStatusRow,
   type ChecklistSummary,
-  type InspectorFocusTab,
   type InspectorLevel,
 } from "../../lib/domain/streamItems";
 import { useTactileLock, type EncryptionDetailsProps } from "./E2eeBadge";
@@ -26,8 +25,11 @@ import "./RoomInspector.css";
 const tabs = [
   { id: "members", label: "成员" }, { id: "invite", label: "邀请" },
   { id: "rules", label: "规则" }, { id: "activity", label: "动态" },
+  { id: "tasks", label: "任务" }, { id: "knowledge", label: "资料" },
 ] as const;
 export type InspectorTab = (typeof tabs)[number]["id"];
+
+type TabCounts = Readonly<Partial<Record<InspectorTab, number | string>>>;
 
 export function inspectorTab(value: string | null): InspectorTab | undefined {
   return tabs.find(({ id }) => id === value)?.id;
@@ -210,7 +212,18 @@ function InspectorEncryptionCard({ encryption, onUnlock, onShowDetails }: {
   </section>;
 }
 
-function PeekContent({ model, security, onTab, onChecklist, reassurance }: {
+const workTabs = tabs.filter(({ id }) => id === "tasks" || id === "knowledge" || id === "activity");
+
+function InspectorShortcuts({ counts, onTab }: { counts: TabCounts; onTab: (tab: InspectorTab) => void }) {
+  return <nav className="wb-inspector__shortcuts" aria-label="房间工作">
+      {workTabs.map(({ id, label }) => <button key={id} type="button" onClick={() => onTab(id)}>
+        {label}{counts[id] !== undefined && <span className="wb-inspector__count">{counts[id]}</span>}
+      </button>)}
+    </nav>;
+}
+
+function PeekContent({ model, security, onTab, onChecklist, reassurance, counts }: {
+  counts: TabCounts;
   model: InspectorPeekModel;
   security?: ReactNode;
   onTab: (tab: InspectorTab) => void;
@@ -224,6 +237,7 @@ function PeekContent({ model, security, onTab, onChecklist, reassurance }: {
   const empty = model.pendingCount === 0 && model.assistantRows.length === 0 && (!model.checklist || model.checklist.total === 0);
 
   return <div className="wb-inspector-peek">
+    <InspectorShortcuts counts={counts} onTab={onTab} />
     {security}
     {reassurance ? <ReassuranceCard ready={reassurance.ready} members={reassurance.members} checkedAtLabel={reassurance.checkedAtLabel} /> : null}
     {empty && <section className="wb-peek-card wb-peek-card--empty">
@@ -267,15 +281,56 @@ function PeekContent({ model, security, onTab, onChecklist, reassurance }: {
     <nav className="wb-peek-manage" aria-label="完整管理">
       <span>完整管理</span>
       <div>
-        {tabs.map(({ id, label }) => <button key={id} type="button" onClick={() => onTab(id)}>{label}</button>)}
+        {tabs.slice(0, 3).map(({ id, label }) => <button key={id} type="button" onClick={() => onTab(id)}>{label}</button>)}
       </div>
     </nav>
   </div>;
 }
 
-export function RoomInspector({ level, tab, pending, peek, encryption, children, onTab, onClose, onChecklist, onUnlock, reassurance }: {
+function InspectorSections({ tab, pending, counts, onTab, onSelect, security, children }: {
+  tab: InspectorTab;
+  pending: number;
+  counts: TabCounts;
+  onTab: (tab: InspectorTab) => void;
+  onSelect: (tab: InspectorTab) => void;
+  security: ReactNode;
+  children: ReactNode;
+}) {
+  function onTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
+    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!delta && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    if (event.key === "Home" || event.key === "End") {
+      onSelect(tabs[event.key === "Home" ? 0 : tabs.length - 1].id);
+      return;
+    }
+    const next = tabs[(index + delta + tabs.length) % tabs.length].id;
+    onTab(next);
+    window.requestAnimationFrame(() => document.getElementById(`wb-inspector-tab-${next}`)?.focus({ preventScroll: true }));
+  }
+
+  return <>
+    <nav className="wb-inspector__tabs" aria-label="房间信息" role="tablist">
+      {tabs.map(({ id, label }, index) => (
+        <button key={id} type="button" role="tab" id={`wb-inspector-tab-${id}`}
+          aria-selected={tab === id} aria-controls="wb-inspector-panel" tabIndex={tab === id ? 0 : -1}
+          onKeyDown={(event) => onTabKeyDown(event, index)} onClick={() => onTab(id)}>
+          {label}
+          {counts[id] !== undefined && <span className="wb-inspector__count">{counts[id]}</span>}
+          {id === "members" && pending > 0 && <span className="sr-only">，{pending} 个加入申请</span>}
+        </button>
+      ))}
+    </nav>
+    <div key={tab} className="wb-inspector__body" role="tabpanel" tabIndex={0} id="wb-inspector-panel" aria-labelledby={`wb-inspector-tab-${tab}`}>
+      {security}{children}
+    </div>
+  </>;
+}
+
+export function RoomInspector({ level, tab, pending, peek, encryption, children, onTab, onClose, onChecklist, onUnlock, reassurance, counts = {} }: {
+  counts?: TabCounts;
   level: InspectorLevel;
-  tab: InspectorFocusTab;
+  tab: InspectorTab;
   pending: number;
   peek: InspectorPeekModel;
   encryption?: EncryptionDetailsProps;
@@ -289,20 +344,32 @@ export function RoomInspector({ level, tab, pending, peek, encryption, children,
   const width = useViewportWidth();
   const desktop = width >= 1024;
   const rootRef = useRef<HTMLElement | null>(null);
-  useRestoreFocus(desktop && level !== "status");
+  const moveFocusToTab = useRef(false);
+  useLayoutEffect(() => {
+    if (level === "status") moveFocusToTab.current = false;
+    if (level !== "focus" || !moveFocusToTab.current) return;
+    moveFocusToTab.current = false;
+    document.getElementById(`wb-inspector-tab-${tab}`)?.focus({ preventScroll: true });
+  }, [level, tab]);
+  const open = level !== "status";
+  useRestoreFocus(desktop && open);
 
   useEffect(() => {
-    if (!desktop || level === "status") return;
+    if (!desktop || !open) return;
     const frame = window.requestAnimationFrame(() => {
-      rootRef.current?.querySelector<HTMLButtonElement>(".wb-inspector__close")?.focus({ preventScroll: true });
+      const inspector = rootRef.current;
+      if (!inspector?.contains(document.activeElement)) {
+        inspector?.querySelector<HTMLButtonElement>(".wb-inspector__close")?.focus({ preventScroll: true });
+      }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [desktop, level]);
+  }, [desktop, open]);
 
   useEffect(() => {
-    if (level === "status") return;
+    if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented) return;
       const active = document.activeElement;
       if (!(active instanceof HTMLElement) || !active.closest(".wb-inspector, .wb-inspector-dialog")) return;
       event.preventDefault();
@@ -310,36 +377,21 @@ export function RoomInspector({ level, tab, pending, peek, encryption, children,
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [level, onClose]);
+  }, [open, onClose]);
 
   if (level === "status") return null;
 
-  function onTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, index: number) {
-    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    const next = tabs[(index + delta + tabs.length) % tabs.length].id;
-    onTab(next);
-    window.requestAnimationFrame(() => document.getElementById(`wb-inspector-tab-${next}`)?.focus({ preventScroll: true }));
-  }
-
-  const security = encryption && (level === "peek" || tab !== "rules")
+  const security = encryption && (level === "peek" || tab === "members" || tab === "invite" || tab === "activity")
     ? <InspectorEncryptionCard encryption={encryption} onUnlock={onUnlock} onShowDetails={() => onTab("rules")} />
     : null;
-  const focusContent = <>
-    {security}
-    <nav className="wb-inspector__tabs" aria-label="房间信息" role="tablist">
-      {tabs.map(({ id, label }, index) => (
-        <button key={id} type="button" role="tab" id={`wb-inspector-tab-${id}`}
-          aria-selected={tab === id} aria-controls="wb-inspector-panel" tabIndex={tab === id ? 0 : -1}
-          onKeyDown={(event) => onTabKeyDown(event, index)} onClick={() => onTab(id)}>
-          {label}{id === "members" && pending > 0 && <span className="workbench-count">{pending}</span>}
-        </button>
-      ))}
-    </nav>
-    <div className="wb-inspector__body" role="tabpanel" id="wb-inspector-panel" aria-labelledby={`wb-inspector-tab-${tab}`}>{children}</div>
-  </>;
-  const content = level === "peek" ? <PeekContent model={peek} security={security} onTab={onTab} onChecklist={onChecklist} reassurance={reassurance} /> : focusContent;
+  const content = level === "peek" ? <PeekContent model={peek} security={security} onTab={selectTab} onChecklist={onChecklist} reassurance={reassurance} counts={counts} /> : <InspectorSections tab={tab} pending={pending} counts={counts} onTab={onTab} onSelect={selectTab} security={security}>
+    {children}
+  </InspectorSections>;
+  function selectTab(next: InspectorTab) {
+    if (level === "peek") moveFocusToTab.current = true;
+    else document.getElementById(`wb-inspector-tab-${next}`)?.focus({ preventScroll: true });
+    onTab(next);
+  }
   const title = level === "peek" ? "现在" : "房间信息";
 
   if (desktop) {

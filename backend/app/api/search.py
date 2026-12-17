@@ -6,13 +6,15 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import ensure_room_role, get_room_access, require_role
+from app.permissions.service import ensure_room_role, get_room_access, require_role, roles_at_least
 from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
 from app.core.text import has_visible_text, has_visually_blank_chars
 from app.chat.models import Message
+from app.models.room import Room
+from app.models.room_permission import RoomPermission
 from app.models.user import User
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["search"])
@@ -76,6 +78,20 @@ async def search_messages(
     if not _search_query_is_clean(q):
         raise HTTPException(status_code=422, detail="Invalid search query")
 
+    has_hub_access = (
+        select(Room.id)
+        .join(RoomPermission, RoomPermission.room_id == Room.id)
+        .join(User, User.id == RoomPermission.user_id)
+        .where(
+            Room.id == room.id,
+            Room.is_active.is_(True),
+            Room.transport != "xmtp",
+            User.id == current_user.id,
+            User.is_active.is_(True),
+            RoomPermission.role.in_(roles_at_least("viewer")),
+        )
+        .exists()
+    )
     # Single-capture: capture the retention cutoff once so the window-count
     # total and the fallback COUNT below share one instant; rows crossing
     # the boundary between reads cannot make total disagree with the page.
@@ -85,6 +101,7 @@ async def search_messages(
     escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     pattern = f"%{escaped}%"
     filters = [
+        has_hub_access,
         Message.room_id == room.id,
         or_(
             Message.content.ilike(pattern, escape="\\"),
