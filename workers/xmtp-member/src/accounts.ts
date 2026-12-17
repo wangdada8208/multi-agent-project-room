@@ -1,5 +1,5 @@
 import { constants } from "node:fs";
-import { open, realpath, unlink, type FileHandle } from "node:fs/promises";
+import { lstat, open, realpath, unlink, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 import { assertNoSymlinkedPathComponents, errnoCode, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
 
@@ -83,6 +83,15 @@ export function resolveCredentialPath(credDir: string, credPath: string): string
  * 后续读取固定在同一 inode 上，消除 stat→read 的替换竞态。
  */
 async function openCredentialFileNoFollow(file: string): Promise<FileHandle> {
+  let precheck;
+  try {
+    precheck = await lstat(file);
+  } catch (error) {
+    if (errnoCode(error) === "ENOENT") throw new Error("cred_not_file");
+    throw error;
+  }
+  if (precheck.isSymbolicLink()) throw new Error("cred_symlink");
+  if (!precheck.isFile()) throw new Error("cred_not_file");
   let handle: FileHandle;
   try {
     handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);

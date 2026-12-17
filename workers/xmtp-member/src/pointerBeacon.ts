@@ -58,6 +58,7 @@ export function buildPointerBeacon(
   addr: { requestId: string; to: string },
 ): PointerBeaconEnvelope {
   if (!isPointerBeaconKind(input.kind)) throw new Error("pointer_beacon_bad_kind");
+  if (typeof input.messageId !== "string") throw new Error("pointer_beacon_bad_message_id");
   if (!MESSAGE_ID_RE.test(input.messageId)) throw new Error("pointer_beacon_bad_message_id");
   if (!Number.isInteger(input.convSeq) || input.convSeq < 1 || input.convSeq > MAX_CONV_SEQ) {
     throw new Error("pointer_beacon_bad_conv_seq");
@@ -168,6 +169,7 @@ export class PointerBeaconReducer {
     if (!isPointerBeaconKind(beacon.kind)) return "invalid";
     if (beacon.kind !== "reaction" && beacon.glyph !== undefined) return "invalid";
     if (!/^0x[0-9a-f]{40}$/.test(sender)) return "invalid";
+    if (typeof beacon.message_id !== "string") return "invalid";
     if (!MESSAGE_ID_RE.test(beacon.message_id)) return "invalid";
     if (!Number.isInteger(beacon.conv_seq) || beacon.conv_seq < 1 || beacon.conv_seq > MAX_CONV_SEQ) return "invalid";
     if (beacon.kind === "reaction" && !isPointerGlyph(beacon.glyph)) return "invalid";
