@@ -340,6 +340,8 @@ import model124_backend176b_frontend179c_a2a_files_settings_routines_bounds as m
 import model124_member178d_accounts_consent_jsonl_grant_beacon_bounds as m124_member  # noqa: E402
 import model125_backend177b_a2a_task_ws_routine_bounds as m125_backend  # noqa: E402
 import model125_frontend180c_approvals_triage_agents_roster_bounds as m125_frontend  # noqa: E402
+import model126_backend178b_delivery_routine_share_bounds as m126_backend  # noqa: E402
+import model126_frontend181c_182c_member179d_180d_bounds as m126_surface  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -685,6 +687,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m124_member.run_checks(mutate=mutate))
     checks.extend(m125_backend.run_checks(mutate=mutate))
     checks.extend(m125_frontend.run_checks(mutate=mutate))
+    checks.extend(m126_backend.run_checks(mutate=mutate))
+    checks.extend(m126_surface.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
