@@ -344,6 +344,8 @@ import model126_backend178b_delivery_routine_share_bounds as m126_backend  # noq
 import model126_frontend181c_182c_member179d_180d_bounds as m126_surface  # noqa: E402
 import model127_member181d_cli_join_bridge_bounds as m127_member  # noqa: E402
 import model127_backend179b_frontend183c_bounds as m127_stable  # noqa: E402
+import model128_backend179b_frontend183c_bounds as m128_stable  # noqa: E402
+import model128_member182d_accounts_consent_secure_bounds as m128_member  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -693,6 +695,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m126_surface.run_checks(mutate=mutate))
     checks.extend(m127_member.run_checks(mutate=mutate))
     checks.extend(m127_stable.run_checks(mutate=mutate))
+    checks.extend(m128_stable.run_checks(mutate=mutate))
+    checks.extend(m128_member.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
