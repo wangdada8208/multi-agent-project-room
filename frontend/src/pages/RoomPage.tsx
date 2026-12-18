@@ -21,6 +21,7 @@ import { PinnedBar } from "../components/room/PinnedBar";
 import "../components/room/PinnedBar.css";
 import { MobileCommandDeck, type MobileCommandDeckAction } from "../components/room/MobileCommandDeck";
 import { RoomHeader } from "../components/room/RoomHeader";
+import { RoomMembersDrawer, type RoomDrawerAssistant, type RoomDrawerHuman } from "../components/room/RoomMembersDrawer";
 import { inspectorTab, InspectorStatusPill, RoomInspector, type InspectorTab } from "../components/room/RoomInspector";
 import { openRoomChecklist } from "../components/room/roomChecklistFocus";
 import { RoomChecklistCard, useRoomChecklistEditorState } from "../components/room/RoomChecklistCard";
@@ -48,6 +49,7 @@ import type { PendingRequest } from "../lib/domain/pendingRequests";
 import { checklistDraftFromMessage } from "../lib/domain/roomChecklist";
 import {
   activeAssistantStatusRows,
+  assistantActivityForSeat,
   assistantRowsWithActivity,
   checklistSummaryFrom,
   inspectorStatusText,
@@ -320,6 +322,8 @@ function RoomPageContent() {
 
   const workStates = useSeatWorkStates(roomId, workspace.roomLoaded);
   const [peekRoomId, setPeekRoomId] = useState<string | null>(null);
+  const [membersDrawerOpen, setMembersDrawerOpen] = useState(false);
+  useEffect(() => { setMembersDrawerOpen(false); }, [roomId]);
   const [checklistChoice, setChecklistChoice] = useState<{ roomId: string; open: boolean }>();
   const checklistId = useId();
   const checklistDrawer = width < 1100;
@@ -559,6 +563,7 @@ function RoomPageContent() {
     setPrefill({ text });
     focusComposer();
   } : undefined;
+  const onStalledAction = (lane: { seatName: string }, action: "continue" | "retry" | "switch" | "answer" | "later") => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(`@${lane.seatName} 继续刚才那一步。`); else if (action === "retry") onPrefill?.(`@${lane.seatName} 重试这一步，刚才停在哪就从哪继续。`); else if (action === "answer") onPrefill?.(`@${lane.seatName} `); };
   const canWriteRoom = workspace.myRoomRole === "owner" || workspace.myRoomRole === "member";
   const returnToComposer = workspace.canSendNow ? (text?: string) => {
     if (text) setPrefill({ text });
@@ -614,6 +619,35 @@ function RoomPageContent() {
   const reassurance = reassuranceMembers.length > 0
     ? { ready: !workspace.isEncrypted || workspace.session.kind === "ready", members: reassuranceMembers }
     : null;
+
+  // Wave 184C 成员抽屉数据：与 MembersTab 同源（权限成员 + 座位 + 工作状态），只做白话投影。
+  const drawerOnline = new Set(workspace.participants.map((participant) => participant.sender_id));
+  const drawerHumans: RoomDrawerHuman[] = humans.map((member) => ({
+    id: member.user_id,
+    name: member.display_name || member.username || member.user_id,
+    roleLabel: member.role === "owner" ? undefined : member.role === "viewer" ? "观察者" : "协作者",
+    isOwner: member.role === "owner",
+    isMe: member.user_id === user?.id,
+    online: drawerOnline.has(member.user_id),
+  }));
+  const drawerAssistants: RoomDrawerAssistant[] = agents.map((seat) => {
+    const localSeat = workspace.localSeats.find((local) => local.seatId === seat.seat_id);
+    const activity = assistantActivityForSeat(seat, assistantActivities);
+    return {
+      id: seat.seat_id,
+      name: seat.agent_display_name,
+      origin: seat.source === "invite" || seat.kind === "cloud-agent" ? "cloud" : "local",
+      originLabel: seat.source === "invite" || seat.kind === "cloud-agent" ? "云端助手" : "电脑端助手",
+      workState: workStates.bySeatId.get(seat.seat_id)?.workState ?? "idle",
+      paused: Boolean(seat.paused_at || localSeat?.pausedAt),
+      pending: seat.group_status === "pending",
+      activitySummary: activity?.summary,
+      activityLocked: assistantActivityLocked,
+      loopGuardPaused: Boolean(localSeat?.loopGuardPaused),
+      editable: Boolean(isOwner || seat.owner_user_id === user?.id),
+    };
+  });
+  const drawerSeatById = new Map(agents.map((seat) => [seat.seat_id, seat]));
 
   function handleAssistantStatusSelect(row: (typeof assistantRows)[number]) {
     if (row.workState === "needs_review") focusChecklist();
@@ -722,10 +756,17 @@ function RoomPageContent() {
           searchEnabled={!isEncrypted || workspace.xmtpPlaintextVisible}
           onSearch={() => search.showSearch ? closeRoomSearch() : search.setShowSearch(true)}
           onNotify={() => void workspace.toggleNotifications().catch(() => toast("无法更新通知设置。", "danger"))}
-          onInvite={() => openFocus("invite")} onMembers={() => openFocus("members")}
+          onInvite={() => openFocus("invite")} onMembers={() => setMembersDrawerOpen(true)} membersOpen={membersDrawerOpen}
           quietUntil={roomPrefs.quietUntil} onQuietUntilChange={roomPrefs.locked ? undefined : handleQuietUntilChange}
           onInspector={() => showInspector ? closeInspector() : openPeek()} />
         <InspectorStatusPill text={statusView || quietActive ? null : statusText} onOpen={openPeek} />
+        <RoomMembersDrawer open={membersDrawerOpen} humans={drawerHumans} assistants={drawerAssistants}
+          busyAssistantId={workspace.seatActions.removingId || workspace.seatActions.pausingId}
+          error={workspace.seatActions.removeError || workspace.seatActions.pauseError}
+          onClose={() => setMembersDrawerOpen(false)}
+          onMention={onPrefill ? (text) => { setMembersDrawerOpen(false); onPrefill(text); } : undefined}
+          onTogglePause={(assistant) => { const seat = drawerSeatById.get(assistant.id); if (seat) void workspace.seatActions.handleSetPaused(seat, !assistant.paused); }}
+          onRemove={(assistant) => { const seat = drawerSeatById.get(assistant.id); if (seat) void workspace.seatActions.handleRemoveSeat(seat); }} />
       </div>}
       checklist={checklistVisible ? {
         id: checklistId, open: checklistOpen, drawer: checklistDrawer, close: closeChecklist,
@@ -805,7 +846,7 @@ function RoomPageContent() {
                 : <p className="wb-status wb-welcome__plain">对话已就绪</p>
             )}
         </>} />}
-      status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} onStalledAction={(lane, action) => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(`@${lane.seatName} 继续刚才那一步。`); else if (action === "retry") onPrefill?.(`@${lane.seatName} 重试这一步，刚才停在哪就从哪继续。`); else if (action === "answer") onPrefill?.(`@${lane.seatName} `); }} />}
+      status={<AssistantStatusStrip rows={assistantRows} onSelect={handleAssistantStatusSelect} onStalledAction={onStalledAction} />}
       composer={workspace.isObserver ? <div className="wb-composer-notice">当前为只读观察者模式，仅可旁听工作过程。</div>
         : <div className="wb-composer-slot">
           {!workspace.canSendNow && <div className="wb-composer-notice">

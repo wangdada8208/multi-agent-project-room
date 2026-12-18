@@ -5,6 +5,7 @@ import {
   ROOM_QUIET_UNTIL_OPEN_SENTINEL,
   roomQuietModeLabel,
 } from "../../lib/domain/roomQuiet";
+import { Users } from "lucide-react";
 import { PaperIcon } from "../ui/PaperIcon";
 import { Link } from "react-router-dom";
 import "../ui/glisseCompat";
@@ -13,7 +14,7 @@ import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { E2eeBadge } from "./E2eeBadge";
 
-export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, searchEnabled = true, quietUntil = null, onQuietUntilChange, onSearch, onNotify, onInvite, onMembers, onInspector }: {
+export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, searchEnabled = true, quietUntil = null, membersOpen, onQuietUntilChange, onSearch, onNotify, onInvite, onMembers, onInspector }: {
   name: string;
   checklist?: { open: boolean; id: string; done?: number; total?: number; onToggle: () => void };
   encryption?: ComponentProps<typeof E2eeBadge>;
@@ -25,6 +26,8 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
   searchEnabled?: boolean;
   /** 加密本地偏好里的安静到期时间；哨兵值表示「安静到我打开它」。 */
   quietUntil?: number | null;
+  /** 成员与助手抽屉是否开着；传了才渲染 aria-expanded。 */
+  membersOpen?: boolean;
   onQuietUntilChange?: (until: number | null) => void;
   onSearch: () => void;
   onNotify: () => void;
@@ -68,8 +71,9 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
           {encryption && <E2eeBadge {...encryption} roomHeader />}
         </div>
         <div className="wb-room-head__actions">
-          <button type="button" className="wb-head-members wb-desktop" aria-label="打开成员" onClick={onMembers}>
-            {avatars.length ? <AvatarStack avatars={avatars} max={3} /> : <PaperIcon name="invite" />}
+          <button type="button" className="wb-head-members" aria-label="打开成员"
+            aria-haspopup="dialog" aria-expanded={membersOpen} onClick={onMembers}>
+            {avatars.length ? <AvatarStack avatars={avatars} max={3} /> : <Users size={17} aria-hidden="true" />}
           </button>
           <IconButton label={encryption ? "本机搜索加密消息" : "搜索消息"} pressed={searchOpen} disabled={!searchEnabled}
             data-room-search-trigger={searchEnabled ? "" : undefined} onClick={onSearch}><PaperIcon name="search" /></IconButton>
