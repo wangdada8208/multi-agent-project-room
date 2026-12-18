@@ -18,16 +18,26 @@ const LOCK_EXIT_MS = 170;
 const LOCKING_CLASS = "parlor-room-locking";
 const DRAFT_KEY_PREFIX = "mapr-draft-v1:";
 
-function encryptionStatusLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+export function encryptionStatusLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
   if (ready) return "已端到端加密";
   if (connecting) return "正在连接加密…";
   return "加密未解锁";
 }
 
-function encryptionShortLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+export function encryptionShortLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
   if (ready) return "已加密";
   if (connecting) return "连接中";
   return "未解锁";
+}
+
+/**
+ * Signal 式受众说明（Wave 184C）：只讲谁能看到，不出现协议名与地址。
+ * 连接中/未解锁时如实带上时态，避免把未就绪说成已加密。
+ */
+export function encryptionAudienceLine({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+  if (ready) return "端到端加密：只有当前房间成员和已批准的助手能看到消息，中转通道看不到明文。";
+  if (connecting) return "正在连接加密；连好后，只有当前房间成员和已批准的助手能看到消息，中转通道看不到明文。";
+  return "解锁后，只有当前房间成员和已批准的助手能看到消息，中转通道看不到明文。";
 }
 
 function prefersReducedMotion(): boolean {
@@ -109,7 +119,8 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
   const [technicalOpen, setTechnicalOpen] = useState(false);
   const state = { ready, connecting } as Pick<EncryptionDetailsProps, "ready" | "connecting">;
   return <div className="wb-privacy">
-    <h4><ShieldCheck size={17} />{encryptionTrustTitle(state)}</h4>
+    <h4><span className="wb-privacy__lockmark" aria-hidden="true"><ShieldCheck size={16} /></span>{encryptionTrustTitle(state)}</h4>
+    <p className="wb-privacy__audience">{encryptionAudienceLine(state)}</p>
     <ul>
       <li><Check size={14} />只有房间里的人能解开，平台看不到聊天内容。</li>
       <li><Check size={14} />图片和文件也会先在这台设备上加锁，再发给房间里的人。</li>
