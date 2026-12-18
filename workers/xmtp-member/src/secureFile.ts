@@ -214,6 +214,22 @@ function decodeStateFileUtf8(bytes: Buffer, label: string, recoverPartialLine: b
   }
 }
 
+/**
+ * Reject a symlink or non-regular final component before the no-follow open so a
+ * FIFO cannot block it. A missing file stays on the caller's original path below.
+ */
+async function precheckStateFile(file: string, label: string): Promise<void> {
+  let st;
+  try {
+    st = await lstat(file);
+  } catch (error) {
+    if (errnoCode(error) === "ENOENT") return;
+    throw error;
+  }
+  if (st.isSymbolicLink()) throw new Error(`${label} is a symlink; refusing to load`);
+  if (!st.isFile()) throw new Error(`${label} is not a regular file; refusing to load`);
+}
+
 /** Read a local state file and validate the opened inode before reading its contents. */
 export async function readStateFileNoFollow(
   file: string,
@@ -225,6 +241,7 @@ export async function readStateFileNoFollow(
     path.dirname(file),
     () => new Error(`${label} path contains a symlink; refusing to load`),
   );
+  await precheckStateFile(file, label);
   if (maxBytes !== undefined && (!Number.isInteger(maxBytes) || maxBytes < 1)) throw new Error("invalid_state_file_max_bytes");
   if (options.requirePrivate && maxBytes === undefined) throw new Error("invalid_state_file_max_bytes");
   let handle;

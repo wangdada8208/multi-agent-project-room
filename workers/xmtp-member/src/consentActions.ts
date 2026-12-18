@@ -439,6 +439,7 @@ async function resendReceiptOnce(requestId: string, deps: ConsentActionDeps): Pr
     return { ok: true };
   }
   const outbox = await refreshOutboxGrant(item, deps);
+  if (deps.isRequesterRevoked?.(item.requester, item.conversation_id)) return { ok: false, reason: "requester_revoked" };
   try {
     await deps.send(item.conversation_id, outbox);
   } catch {
