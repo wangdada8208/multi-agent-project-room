@@ -1142,7 +1142,7 @@ function HomePageContent() {
               : roomsLoading ? "正在查看房间动态…" : "目前没有等你处理的事。"}
             </p>
           </div>
-          {!showFirstTimeOnboarding && <button type="button" className="wb-home-ask" onClick={openCreateRoom}>
+          {!showFirstTimeOnboarding && <button type="button" className="wb-home-ask" onClick={() => openCreateRoom()}>
             <PaperIcon name="plus" size={16} />新建房间
           </button>}
         </header>

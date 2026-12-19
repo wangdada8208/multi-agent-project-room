@@ -139,7 +139,7 @@ async function syncRoomSettings(rootDir: string, store: SeatStore, rooms: Heartb
   if (rooms.length === 0) return;
   const seats = await store.list();
   for (const room of rooms) {
-    if (!room || typeof room.id !== "string" || !Number.isInteger(room.settings_version)) continue;
+    if (!room || typeof room.id !== "string" || !Number.isInteger(room.settings_version) || room.settings_version < 0 || room.settings_version > 2147483647) continue;
     for (const seat of seats) {
       if (seat.roomId !== room.id || !SEAT_ID_RE.test(seat.seatId)) continue;
       const file = path.join(rootDir, "seats", seat.seatId, "state", ROOM_SETTINGS_FILENAME);
@@ -173,6 +173,7 @@ export async function readRoomSettingsVersion(file: string): Promise<number> {
 function normalizeHubOrigin(raw: string, reason = "invalid_hub_origin"): string {
   const trimmed = raw.trim();
   if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error(reason);
+  if (trimmed.includes("\\")) throw new Error(reason);
   let url: URL;
   try {
     url = new URL(trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed);
@@ -968,7 +969,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       if (hub !== client || lifetime.signal.aborted || unpairing) return;
       deviceLease.verify(verifiedAt);
       // WP9：房间安全元数据随心跳下发；settings_version 前进才重写，写进席位 state 目录。
-      await syncRoomSettings(rootDir, store, res.rooms ?? []);
+      await syncRoomSettings(rootDir, store, Array.isArray(res.rooms) ? res.rooms : []);
       // WP4：增量上报各席位的安全元数据活动事件与签名检查点（不带正文，失败不影响心跳）。
       await syncSeatActivityToHub(rootDir, store, client, activityProgress);
       // 补上晚绑定的群号和即将过期的凭据，成员重启也要能再次通过验权。
@@ -986,7 +987,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
             groupId = st.xmtp_group_id;
           }
           const nextToken = renew ? (await client.refreshAgentToken(rec.seatId)).agent_token : rec.agentToken;
-          if (hub !== client || lifetime.signal.aborted || typeof nextToken !== "string" || !nextToken) continue;
+          if (hub !== client || lifetime.signal.aborted || unpairing || typeof nextToken !== "string" || !nextToken) continue;
           if (groupId === rec.xmtpGroupId && nextToken === rec.agentToken) continue;
           await serializedSeatLifecycle(async () => {
             const current = await store.get(rec.seatId);
@@ -998,7 +999,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
             const view = (await supervisor.views()).find((v) => v.seatId === rec.seatId);
             if (!current.pausedAt && view && view.status !== "stopped") {
               await supervisor.stop(rec.seatId);
-              if (hub === client && !lifetime.signal.aborted) await supervisor.start(rec.seatId);
+              if (hub === client && !lifetime.signal.aborted && !unpairing) await supervisor.start(rec.seatId);
             }
           });
         } catch {

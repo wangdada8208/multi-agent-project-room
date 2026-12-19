@@ -28,6 +28,8 @@ export interface CreateRoomDrawerProps {
   open: boolean;
   onClose: () => void;
   onCreated?: (room: Room) => void;
+  /** 命令面板空状态带入的搜索词，直接作为房间名预填。 */
+  initialRoomName?: string | null;
 }
 
 function roomNamePlaceholder(template: RoomTemplateInfo | null): string {
@@ -73,7 +75,7 @@ export function buildTemplateOverrides(draft: TemplateOverrideDraft) {
   };
 }
 
-export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerProps) {
+export function CreateRoomDrawer({ open, onClose, onCreated, initialRoomName }: CreateRoomDrawerProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { track } = useAnalytics();
@@ -109,10 +111,11 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
       const first = templates[0];
       setSelectedTplKey(first.key);
       setOverrideDraft(draftFromTemplate(first));
-      setRoomName(defaultRoomName(first.name));
+      const presetName = initialRoomName?.trim() ?? "";
+      if (presetName) { setRoomName(presetName); setNameEdited(true); } else { setRoomName(defaultRoomName(first.name)); }
       setInitialized(true);
     }
-  }, [open, initialized, templates]);
+  }, [open, initialized, templates, initialRoomName]);
 
   function handleSelectTemplate(tpl: RoomTemplateInfo | null) {
     setError("");
