@@ -1,6 +1,7 @@
 import { Bookmark, Check, CheckCircle2, ClipboardCheck, ClipboardPlus, Copy, Info, MoreHorizontal, Pin, Reply, UserMinus, UserPlus, WifiOff, XCircle } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
+import { classifySystemDecisionReceipt } from "../../lib/domain/decisionStream";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { PendingRequest } from "../../lib/domain/pendingRequests";
 import type { AssistantStatusRow, StreamItem } from "../../lib/domain/streamItems";
@@ -10,6 +11,7 @@ import { detectConflicts } from "../ChatMessage";
 import { Avatar } from "../ui/Avatar";
 import { IconButton } from "../ui/IconButton";
 import { Tag } from "../ui/Tag";
+import { AssistantMessageBody } from "./AssistantActionCard";
 import { AssistantStatusStrip } from "./AssistantStatusStrip";
 import { ConclusionCard } from "./ConclusionCard";
 import { InlineDecisionCard } from "./InlineDecisionCard";
@@ -93,9 +95,11 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   if (message.msg_type === "system") {
     const text = localizeSystemMessageText(message.content);
     const SystemIcon = systemMessageIcon(text);
+    const receipt = classifySystemDecisionReceipt(text);
     return (
-      <div className="wb-system" data-message-id={message.id}>
+      <div className={receipt ? `wb-system wb-system--receipt wb-system--receipt-${receipt.kind}` : "wb-system"} data-message-id={message.id} data-receipt-kind={receipt?.kind}>
         <SystemIcon size={13} strokeWidth={1.9} aria-hidden />
+        {receipt && <span className={`wb-system__badge wb-system__badge--${receipt.kind}`}>{receipt.label}</span>}
         <span className="wb-system__text">{text}</span>
         <time dateTime={message.created_at} title={fullTime}>{time}</time>
       </div>
@@ -140,7 +144,9 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
         {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyExcerpt}` : "一条消息"}</div>}
         {conclusion
           ? <ConclusionCard content={body.text} author={name} candidates={candidates} onPrefill={onPrefill} />
-          : (!body.isAttachment || body.text.trim()) && <StreamMarkdown text={body.text} candidates={candidates} highlightQuery={searchHighlightQuery} />}
+          : (!body.isAttachment || body.text.trim()) && (message.actor === "cloud" || message.actor === "local"
+            ? <AssistantMessageBody text={body.text} renderMarkdown={(md) => <StreamMarkdown text={md} candidates={candidates} highlightQuery={searchHighlightQuery} />} />
+            : <StreamMarkdown text={body.text} candidates={candidates} highlightQuery={searchHighlightQuery} />)}
         <EncryptedAttachmentMessage message={message} senderLabel={name} />
         {conflicts.length > 0 && <Tag tone="warn">显式分歧标记</Tag>}
       </div>

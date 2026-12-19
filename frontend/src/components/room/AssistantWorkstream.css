@@ -1,12 +1,13 @@
 .wb-assistant-workstream {
   box-sizing: border-box;
-  width: min(calc(100% - 32px), var(--lane-w, 760px));
+  width: min(calc(100% - 32px), var(--lane-w, 740px));
   margin: 0 auto var(--s-2);
   border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
   overflow: hidden;
   background: var(--bg-surface);
   color: var(--text-1);
+  box-shadow: var(--sh-card);
 }
 
 .wb-assistant-workstream__head {
