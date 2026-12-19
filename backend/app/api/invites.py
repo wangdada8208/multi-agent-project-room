@@ -430,6 +430,10 @@ async def deny_redemption(
     redemption, invite, now, _human_grantee = await _load_pending_redemption_for_decision(
         db, room_id, redemption_id, current_user
     )
+    if _pending_redemption_is_due(redemption, now):
+        await _expire_pending_redemption(db, redemption_id, now)
+        await db.commit()
+        raise HTTPException(status_code=410, detail="加入申请已过期")
     await _deny_pending_redemption(
         db, redemption_id, payload.reason or "denied", current_user.id, now
     )
@@ -438,7 +442,11 @@ async def deny_redemption(
 
 from app.api.invites_agent import agent_register, agent_register_status
 from app.api.invites_basic import create_room_invite, get_invite_info, issue_signature_nonce, list_room_invites
-from app.api.invites_redeem import accept_room_invite as _accept_room_invite_impl, redeem_room_invite
+from app.api.invites_redeem import (
+    accept_room_invite as _accept_room_invite_impl,
+    accept_room_invite_with_invite,
+    redeem_room_invite,
+)
 
 
 async def accept_room_invite_exact_expiry_guard(
@@ -450,7 +458,9 @@ async def accept_room_invite_exact_expiry_guard(
     invite = await _get_invite_or_404(db, token)
     if as_utc(invite.expires_at) <= datetime.now(timezone.utc):
         raise HTTPException(status_code=410, detail="邀请链接已过期")
-    return await _accept_room_invite_impl(token, db=db, current_user=current_user)
+    return await accept_room_invite_with_invite(
+        token, invite, db=db, current_user=current_user
+    )
 
 
 router.post("/api/v1/rooms/{room_id}/invites")(create_room_invite)
