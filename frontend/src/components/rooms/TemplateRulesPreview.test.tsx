@@ -80,4 +80,90 @@ describe("TemplateRulesPreview human summary", () => {
     expect(rule?.querySelector(".wb-preview-rule__label")?.textContent).toBe("查看日程空闲");
     expect(rule?.querySelector("code")).toBeNull();
   });
+
+  it("renders scannable plain-language rule chips for archetype, rounds, ask, and cannot counts", () => {
+    const chips = [...host.querySelectorAll(".wb-preview-chip")].map((el) => el.textContent);
+    expect(chips).toContain("代码把关");
+    expect(chips).toContain("最多 2 轮");
+    expect(chips).toContain("3 项需先问你");
+    expect(chips).toContain("1 项禁止自动执行");
+  });
+
+  it("renders a calm blank-room preview when no template is selected", () => {
+    act(() => {
+      root.render(
+        <TemplateRulesPreview
+          template={null}
+          draft={null}
+          customizing={false}
+          onToggleCustomizing={() => {}}
+          onChangeDraft={() => {}}
+        />,
+      );
+    });
+    expect(host.textContent).toContain("空白房间");
+    expect(host.textContent).toContain("不预置分工和规则");
+    expect(host.querySelector(".wb-preview-chips")).toBeNull();
+  });
+
+  it("allows adding and removing a custom rule suggestion when customizing is open", () => {
+    const onChangeDraft = vi.fn();
+    act(() => {
+      root.render(
+        <TemplateRulesPreview
+          template={template}
+          draft={null}
+          customizing
+          onToggleCustomizing={() => {}}
+          onChangeDraft={onChangeDraft}
+        />,
+      );
+    });
+    const addBtn = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("添加权限建议"))!;
+    act(() => addBtn.click());
+    expect(onChangeDraft).toHaveBeenCalledTimes(1);
+    const updater = onChangeDraft.mock.calls[0][0];
+    const next = updater({
+      house_rules: { scopes: { "calendar.free_busy": "ask" }, notes: [] },
+      team_config_markdown: "",
+      default_max_rounds: 2,
+    });
+    expect(next.house_rules.scopes["custom.rule_1"]).toBe("ask");
+
+    const delBtn = host.querySelector<HTMLButtonElement>('button[aria-label="删除规则 gmail.send"]')!;
+    act(() => delBtn.click());
+    const delUpdater = onChangeDraft.mock.calls[1][0];
+    const afterDel = delUpdater({
+      house_rules: { scopes: { "gmail.send": "cannot", "task.run": "ask" }, notes: [] },
+      team_config_markdown: "",
+    });
+    expect(afterDel.house_rules.scopes["gmail.send"]).toBeUndefined();
+    expect(afterDel.house_rules.scopes["task.run"]).toBe("ask");
+  });
+
+  it("clamps edited max rounds through the shared domain helper", () => {
+    const onChangeDraft = vi.fn();
+    act(() => {
+      root.render(
+        <TemplateRulesPreview
+          template={template}
+          draft={null}
+          customizing
+          onToggleCustomizing={() => {}}
+          onChangeDraft={onChangeDraft}
+        />,
+      );
+    });
+    const roundsInput = host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      setter?.call(roundsInput, "99");
+      roundsInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const updater = onChangeDraft.mock.calls[0]?.[0];
+    expect(typeof updater).toBe("function");
+    expect(
+      updater({ house_rules: { scopes: {}, notes: [] }, team_config_markdown: "", default_max_rounds: 2 }).default_max_rounds,
+    ).toBe(64);
+  });
 });

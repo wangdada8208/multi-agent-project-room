@@ -44,6 +44,12 @@ def json_text_has_forbidden_escape(source: str | bytes | bytearray) -> bool:
     # Raw NUL also blocks UTF-16/32 from bypassing the byte-oriented checks.
     if b"\x00" in data:
         return True
+    # Reject raw unpaired UTF-16 surrogate code points (str or CESU-8 bytes).
+    if isinstance(source, str) and any(0xD800 <= ord(ch) <= 0xDFFF for ch in source):
+        return True
+    for i in range(len(data) - 2):
+        if data[i] == 0xED and 0xA0 <= data[i + 1] <= 0xBF and 0x80 <= data[i + 2] <= 0xBF:
+            return True
     escapes = []
     pos = 0
     while pos + 6 <= len(lowered):
