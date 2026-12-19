@@ -6,7 +6,6 @@ import { ConfigWriteError } from "./types.ts";
 
 export const MAX_CONFIG_BYTES = 1024 * 1024;
 const writeChains = new Map<string, Promise<void>>();
-const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 async function validateRegular(file: string): Promise<import("node:fs").Stats | null> {
   let st;
@@ -45,18 +44,34 @@ async function readConfigBytesIfSafe(file: string): Promise<Buffer> {
     if (!opened.isFile()) throw new ConfigWriteError("config_not_regular_file");
     if (opened.nlink !== 1) throw new ConfigWriteError("config_hardlink_rejected");
     if (opened.size > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
-    try { return await handle.readFile(); } catch { throw new ConfigWriteError("config_stat_failed"); }
+    try { return await readConfigHandleBounded(handle, MAX_CONFIG_BYTES); } catch (err) { if (err instanceof ConfigWriteError) throw err; throw new ConfigWriteError("config_stat_failed"); }
   } finally {
     await handle.close().catch(() => {});
   }
 }
 
 const readFile = readConfigBytesIfSafe;
+const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 export async function readConfigTextIfSafe(file: string): Promise<string | null> {
   const st = await validateRegular(file);
   if (!st) return null;
   try { return utf8.decode(await readFile(file)); } catch (err) { if (err instanceof ConfigWriteError) throw err; throw new ConfigWriteError("config_invalid_utf8"); }
+}
+
+export async function readConfigHandleBounded(handle: FileHandle, maxBytes = MAX_CONFIG_BYTES): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  const chunk = Buffer.allocUnsafe(Math.min(64 * 1024, maxBytes + 1));
+  for (;;) {
+    const remaining = maxBytes + 1 - total;
+    const { bytesRead } = await handle.read(chunk, 0, Math.min(chunk.length, remaining), null);
+    if (bytesRead === 0) break;
+    total += bytesRead;
+    if (total > maxBytes) throw new ConfigWriteError("config_too_large");
+    chunks.push(Buffer.from(chunk.subarray(0, bytesRead)));
+  }
+  return Buffer.concat(chunks, total);
 }
 
 async function fsyncDir(dir: string): Promise<void> {
@@ -188,6 +203,7 @@ async function atomicEditUnlocked(
   const st = await validateRegular(file);
   const current = st ? await readConfigTextIfSafe(file) : null;
   const decision = await editor(current);
+  if (st && !(await validateParentDirectory(dir))) throw new ConfigWriteError("config_parent_invalid");
   if (!sameFileVersion(st, await validateRegular(file))) throw new ConfigWriteError("config_changed");
   if (decision.action === "noop") {
     if (options.purgeBackupsAfterSuccess) await purgeConfigBackups(file);

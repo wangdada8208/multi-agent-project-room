@@ -53,14 +53,24 @@ function encodeBodyBase64(body: string): string {
   return lines.join("\r\n");
 }
 
+function assertSafeHeaderAddress(address: string): string {
+  if (/[\x00-\x1f\x7f,]/.test(address) || address.length === 0) {
+    throw new Error("unsafe_email_header");
+  }
+  return address;
+}
+
 export function buildRawMessage(
   params: { to: string[]; cc?: string[]; bcc?: string[]; subject: string; body: string },
   requestId?: string
 ): string {
+  const safeTo = params.to.map(assertSafeHeaderAddress);
+  const safeCc = params.cc?.map(assertSafeHeaderAddress);
+  const safeBcc = params.bcc?.map(assertSafeHeaderAddress);
   const headerLines = [
-    `To: ${params.to.join(", ")}`,
-    ...(params.cc && params.cc.length > 0 ? [`Cc: ${params.cc.join(", ")}`] : []),
-    ...(params.bcc && params.bcc.length > 0 ? [`Bcc: ${params.bcc.join(", ")}`] : []),
+    `To: ${safeTo.join(", ")}`,
+    ...(safeCc && safeCc.length > 0 ? [`Cc: ${safeCc.join(", ")}`] : []),
+    ...(safeBcc && safeBcc.length > 0 ? [`Bcc: ${safeBcc.join(", ")}`] : []),
     `Subject: ${encodeSubject(params.subject)}`,
     "MIME-Version: 1.0",
     ...(requestId && headerSafe(requestId) ? [`X-MAPR-Request-Id: ${headerSafe(requestId)}`] : []),
@@ -85,6 +95,9 @@ export class GmailSendConnector implements Connector {
   private readonly timeoutMs: number;
 
   constructor(options: GmailSendConnectorOptions) {
+    if (options.accountId !== undefined && options.accountId.trim().length === 0) {
+      throw new Error("invalid_account_id");
+    }
     this.id = options.accountId ? `gmail-send:${options.accountId}` : "gmail-send";
     this.credentialPath = options.credentialPath;
     this.fetchImpl = options.fetchImpl ?? fetch;
@@ -151,15 +164,15 @@ export class GmailSendConnector implements Connector {
   }
 
   /** 取可用 token：过期先刷新；返回 null = 需要主人重新授权。 */
-  private async accessToken(creds: GmailCredentials): Promise<string | null> {
+  private async accessToken(creds: GmailCredentials): Promise<{ token: string; refreshed: boolean } | null> {
     const directToken = usableToken(creds.access_token) ? creds.access_token : null;
     if (directToken && !this.tokenExpired(creds, Date.now())) {
-      return directToken;
+      return { token: directToken, refreshed: false };
     }
     const refreshed = await this.refreshAccessToken(creds);
-    if (refreshed) return refreshed;
+    if (refreshed) return { token: refreshed, refreshed: true };
     return directToken && !this.canRefresh(creds)
-      ? directToken // 无刷新条件时拿现有 token 试一次——可能服务端仍有效
+      ? { token: directToken, refreshed: false } // 无刷新条件时拿现有 token 试一次——可能服务端仍有效
       : null;
   }
 
@@ -189,8 +202,10 @@ export class GmailSendConnector implements Connector {
 
     const creds = await this.loadCredentials();
     if (!creds) return failed("auth_required");
-    let token = await this.accessToken(creds);
-    if (!token) return failed("auth_required");
+    const resolved = await this.accessToken(creds);
+    if (!resolved) return failed("auth_required");
+    let token = resolved.token;
+    const didRefresh = resolved.refreshed;
 
     const raw = Buffer.from(
       buildRawMessage(
@@ -210,8 +225,9 @@ export class GmailSendConnector implements Connector {
     try {
       res = await this.postSend(raw, token);
       if (res.status === 401) {
-        // 服务端判 token 失效：有刷新条件就刷一次重试，没有直接收 auth_required。
+        // 服务端判 token 失效：尚未刷新过且有刷新条件就刷一次重试，否则直接收 auth_required。
         await closeResponseBody(res);
+        if (didRefresh) return failed("auth_required");
         const refreshed = await this.refreshAccessToken(creds);
         if (!refreshed) return failed("auth_required");
         token = refreshed;

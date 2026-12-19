@@ -26,12 +26,15 @@ function fail(reason: string): ParamCheck {
 }
 
 function isEmail(value: unknown): value is string {
-  return (
+  const shaped = (
     typeof value === "string" &&
     value.length <= MAX_EMAIL_LEN &&
     !CONTROL_CHARS.test(value) &&
     EMAIL_RE.test(value)
   );
+  if (!shaped) return false;
+  const local = value.slice(0, value.indexOf("@"));
+  return !local.startsWith(".") && !local.endsWith(".") && !local.includes("..");
 }
 
 function checkEmailList(value: unknown, key: string, min: number): ParamCheck {
@@ -67,9 +70,11 @@ export function validateGmailSendParams(params: unknown): ParamCheck {
   if (typeof record.subject !== "string" || record.subject.length < 1 || record.subject.length > 200) {
     return fail("subject_length");
   }
+  if (record.subject.trim().length < 1) return fail("subject_length");
   if (CONTROL_CHARS.test(record.subject)) return fail("subject_control_chars");
 
   if (typeof record.body !== "string" || record.body.length < 1) return fail("body_empty");
+  if (record.body.trim().length < 1) return fail("body_empty");
   if (Buffer.byteLength(record.body, "utf8") > 32 * 1024) return fail("body_too_large");
   if (BODY_CONTROL_CHARS.test(record.body)) return fail("body_control_chars");
 
@@ -77,6 +82,7 @@ export function validateGmailSendParams(params: unknown): ParamCheck {
     if (typeof record.account !== "string" || !ACCOUNT_RE.test(record.account)) {
       return fail("account_invalid");
     }
+    if (record.account === "." || record.account === "..") return fail("account_invalid");
   }
   return { ok: true };
 }

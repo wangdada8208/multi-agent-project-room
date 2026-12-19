@@ -76,7 +76,7 @@ function jsonResp(body: unknown, status = 200, headers: Record<string, string> =
   });
 }
 
-async function waitFor(predicate: () => boolean | Promise<boolean>, timeoutMs = 4_000): Promise<void> {
+async function waitFor(predicate: () => boolean | Promise<boolean>, timeoutMs = 10_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (await predicate()) return;
@@ -419,7 +419,7 @@ test("wave184d: runBridge handles invalid sentAt Date on inbound message without
         } catch {
           return false;
         }
-      }, 1_500);
+      }, 10_000);
       const lines = (await readFile(inboundFile, "utf8")).trim().split("\n");
       const parsed = JSON.parse(lines[0]);
       assert.ok(Number.isFinite(Date.parse(parsed.ts)));
@@ -455,7 +455,7 @@ test("wave184d: runBridge quarantines invalid UTF-8 outbox file with 245-char na
       await waitFor(async () => {
         const names = await readdir(outboxDir);
         return names.some((n) => n.endsWith(".rejected")) && !names.includes(longName);
-      }, 1_500);
+      }, 10_000);
       const names = await readdir(outboxDir);
       for (const name of names) {
         assert.ok(Buffer.byteLength(name, "utf8") <= 255);

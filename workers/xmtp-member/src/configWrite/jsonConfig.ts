@@ -148,17 +148,27 @@ function insertProperty(text: string, obj: ObjectNode, key: string, value: unkno
   }
   return text.slice(0, insertPos) + prefix + text.slice(insertPos);
 }
+const UNSAFE_JSON_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+function assertSafeJsonKey(key: string): void {
+  if (UNSAFE_JSON_KEYS.has(key)) throw new ConfigWriteError("invalid_json_key");
+}
 function nestedValue(path: readonly string[], serverName: string, entry: unknown): unknown {
-  if (path.length === 0) return { [serverName]: entry };
+  if (path.length === 0) {
+    assertSafeJsonKey(serverName);
+    return { [serverName]: entry };
+  }
+  assertSafeJsonKey(path[0]);
   return { [path[0]]: nestedValue(path.slice(1), serverName, entry) };
 }
 function upsertAtPath(text: string, obj: ObjectNode, path: readonly string[], serverName: string, entry: unknown, depth: number): string {
   if (path.length === 0) {
+    assertSafeJsonKey(serverName);
     const existing = obj.properties.find((p) => p.key === serverName);
     if (existing) return text.slice(0, existing.value.start) + pretty(entry, depth + 1) + text.slice(existing.value.end);
     return insertProperty(text, obj, serverName, entry, depth);
   }
   const key = path[0];
+  assertSafeJsonKey(key);
   const child = obj.properties.find((p) => p.key === key);
   if (!child) return insertProperty(text, obj, key, nestedValue(path.slice(1), serverName, entry), depth);
   if (child.value.type !== "object") throw new ConfigWriteError("invalid_json_shape");
