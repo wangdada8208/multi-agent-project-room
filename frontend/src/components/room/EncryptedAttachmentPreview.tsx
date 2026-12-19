@@ -5,12 +5,12 @@ import "../ui/glisseCompat";
 import {
   buildChecklistItemFromAttachment,
   classifyAttachmentPreview,
-  formatAttachmentBytes,
   parseUnifiedPatch,
   type AttachmentChecklistDraft,
   type AttachmentPreviewClassification,
   type UnifiedPatchParseResult,
 } from "../../lib/domain/attachmentReview";
+import { formatSafeAttachmentSize, sanitizeSafeFileName } from "../../lib/domain/messageStreamPresence";
 import {
   decryptXmtpAttachment,
   XmtpAttachmentError,
@@ -139,13 +139,7 @@ function useNarrowViewport(): boolean {
 
 
 export function sanitizeAttachmentDownloadName(fileName: string): string {
-  const cleaned = fileName
-    .replace(/[\\/\u0000-\u001f\u007f]/gu, "-")
-    .replace(/\.{2,}/gu, ".")
-    .replace(/^[.\-\s]+/gu, "")
-    .trim()
-    .slice(0, 120);
-  return cleaned && cleaned !== "." && cleaned !== ".." ? cleaned : "附件";
+  return sanitizeSafeFileName(fileName, "附件", 120);
 }
 
 function saveAttachmentBytes(plaintext: XmtpAttachmentPlaintext): boolean {
@@ -264,7 +258,7 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
         <span className="encrypted-attachment-preview__file-icon" aria-hidden><FileText size={18} /></span>
         <div>
           <h3>{plaintext.fileName || "未命名附件"}</h3>
-          <p>{formatAttachmentBytes(plaintext.bytes.byteLength)} · {classification.statusLabel}</p>
+          <p>{formatSafeAttachmentSize(plaintext.bytes.byteLength)} · {classification.statusLabel}</p>
         </div>
       </header>
       {classification.kind === "image" && classification.canPreview && objectUrl ? (

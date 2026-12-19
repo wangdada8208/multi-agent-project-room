@@ -417,4 +417,91 @@ describe("AssistantStatusStrip", () => {
     }
   });
 
+  it("renders a done status dot for needs_review rows and strips control characters from labels", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("rev", "小\u0000林\u202e", "needs_review")], () => {})));
+      const button = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
+      expect(button?.className).toContain("wb-assistant-strip__row--needs_review");
+      expect(button?.querySelector(".pd-status-dot")?.getAttribute("data-kind")).toBe("done");
+      expect(button?.textContent).not.toContain("\u0000");
+      expect(button?.textContent).not.toContain("\u202e");
+      expect(button?.getAttribute("aria-label")).toContain("等你验收");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("handles overflow button click by selecting the first hidden row", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const onSelect = vi.fn();
+    const hidden = row("c", "第三位", "needs_review");
+
+    try {
+      act(() => root.render(stripElement([row("a", "一", "working"), row("b", "二", "blocked"), hidden], onSelect)));
+      const more = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__more");
+      act(() => more?.click());
+      expect(onSelect).toHaveBeenCalledWith(hidden);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("keeps assistant status strip CSS tokenized with 40px desktop and 44px mobile targets", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/AssistantStatusStrip.css`, "utf8");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/u);
+    expect(css).toContain("min-height: 40px");
+    expect(css).toContain("min-height: 44px");
+    expect(css).toContain("var(--attn-bg)");
+    expect(css).toContain("var(--jade-bg)");
+  });
+
+  it("displays an attention dot and attn class for blocked rows", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("blk", "阿澈", "blocked")], () => {})));
+      const button = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
+      expect(button?.className).toContain("wb-assistant-strip__row--blocked");
+      expect(button?.querySelector(".pd-status-dot")?.getAttribute("data-kind")).toBe("attention");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("displays a working dot and shimmer text for working rows", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("wrk", "小林", "working")], () => {})));
+      const button = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
+      expect(button?.querySelector(".pd-status-dot")?.getAttribute("data-kind")).toBe("working");
+      expect(button?.querySelector(".sr-only")?.textContent).toBe("干活中");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
 });

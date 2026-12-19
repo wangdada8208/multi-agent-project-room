@@ -18,8 +18,14 @@
   min-height: 40px;
   padding: var(--s-2) var(--s-4);
   border-radius: var(--r-xl);
+  background: var(--bg-subtle);
   cursor: pointer;
   list-style: none;
+  transition: background-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-assistant-workstream__content[open] > .wb-assistant-workstream__head {
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
 }
 
 .wb-assistant-workstream__head::-webkit-details-marker {
@@ -28,6 +34,7 @@
 
 .wb-assistant-workstream__head > svg {
   color: var(--text-2);
+  transition: transform var(--dur-2) var(--ease-standard);
 }
 
 .wb-assistant-workstream__content[open] > .wb-assistant-workstream__head > svg {
@@ -67,6 +74,15 @@
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-assistant-workstream .wb-assistant-workstream__lane--blocked {
+  box-shadow: inset 3px 0 0 var(--attn);
+}
+
+.wb-assistant-workstream .wb-assistant-workstream__lane--review {
+  box-shadow: inset 3px 0 0 var(--jade);
 }
 
 .wb-assistant-workstream__content {
@@ -116,20 +132,30 @@
 
 .wb-assistant-workstream__state {
   border-radius: var(--r-full);
-  padding: 1px var(--s-2);
+  padding: 2px var(--s-2);
   background: var(--bg-subtle);
+  border: 1px solid var(--border-1);
   color: var(--text-2);
   font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: 16px;
 }
 
 .wb-assistant-workstream__lane--blocked .wb-assistant-workstream__state {
-  background: var(--warn-bg);
-  color: var(--warn);
+  background: var(--attn-bg);
+  border-color: var(--attn-border);
+  color: var(--attn);
 }
 
 .wb-assistant-workstream__lane--review .wb-assistant-workstream__state {
-  background: var(--ok-bg);
-  color: color-mix(in srgb, var(--ok) 85%, var(--text-1));
+  background: var(--jade-bg);
+  border-color: var(--jade-border);
+  color: var(--jade);
+}
+
+.wb-assistant-workstream__action {
+  color: var(--text-1);
+  font-weight: var(--fw-medium);
 }
 
 .wb-assistant-workstream__nextline {
@@ -142,6 +168,7 @@
 .wb-assistant-workstream__time {
   color: var(--text-3);
   font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-assistant-workstream__footer {
@@ -204,5 +231,13 @@
   .wb-assistant-workstream .wb-assistant-workstream__lane,
   .wb-assistant-workstream__more {
     min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-assistant-workstream__head,
+  .wb-assistant-workstream__head > svg,
+  .wb-assistant-workstream .wb-assistant-workstream__lane {
+    transition: none;
   }
 }
