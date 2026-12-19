@@ -360,6 +360,8 @@ import model134_member185d_connectors_reporters_bounds as m134_member185d  # noq
 import model134_backend183b_auth_invites_bounds as m134_backend183b  # noqa: E402
 import model135_frontend189c_settings_helper_unlock_bounds as m135_frontend189c  # noqa: E402
 import model135_backend182b_approvals_seats_bootstrap_bounds as m135_backend182b  # noqa: E402
+import model136_frontend190c_191c_onboarding_home_bounds as m136_frontend190c  # noqa: E402
+import model136_member186d_config_connectors_redact_bounds as m136_member186d  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -725,6 +727,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m134_backend183b.run_checks(mutate=mutate))
     checks.extend(m135_frontend189c.run_checks(mutate=mutate))
     checks.extend(m135_backend182b.run_checks(mutate=mutate))
+    checks.extend(m136_frontend190c.run_checks(mutate=mutate))
+    checks.extend(m136_member186d.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
