@@ -27,6 +27,14 @@ import {
   approvalDecisionAnswers,
   type ApprovalDecisionAction,
 } from "../lib/domain/pendingRequests";
+import {
+  approvalRoomOptions,
+  approvalsClearStateCopy,
+  dedupeApprovalGroups,
+  filterApprovalGroups,
+  normalizeApprovalRoomFilter,
+  type ApprovalsEmptyCopy,
+} from "../lib/domain/approvalsInbox";
 import "./ApprovalsPage.css";
 
 
@@ -110,18 +118,6 @@ function LoadingSkeleton() {
         </section>
       ))}
     </div>
-  );
-}
-
-function EmptyState() {
-  return (
-    <section className="approvals-empty" tabIndex={-1}>
-      <h2>目前没有等你拍板的事项</h2>
-      <div className="approvals-empty__actions">
-        <Link className="ui-button ui-button--primary" to="/home">回到首页看房间</Link>
-        <Link className="ui-button ui-button--secondary" to="/agents">去接助手</Link>
-      </div>
-    </section>
   );
 }
 
@@ -365,6 +361,7 @@ function ApprovalsPageContent() {
   const [notice, setNotice] = useState<{ text: string } | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [filter, setFilter] = useState<ApprovalFilter>("all");
+  const [roomFilter, setRoomFilter] = useState<string>("all");
   const [triage, setTriage] = useState<ApprovalTriageState>({ mode: "browse", itemId: null });
   const [peekItem, setPeekItem] = useState<ApprovalCenterItem | null>(null);
 
@@ -418,7 +415,8 @@ function ApprovalsPageContent() {
     return [...groupsWithAdditions, ...extraGroups.values()];
   }, [center.groups, center.rooms, decisionQueue.entries]);
 
-  const visibleItems = useMemo(() => visibleGroups.flatMap((group) => group.items), [visibleGroups]);
+  const { visibleItems, roomOptions, activeRoomFilter, displayedGroups, filteredItems, emptyCopy } =
+    computeApprovalsInboxView(visibleGroups, filter, roomFilter);
   const filterCounts = useMemo(() => ({
     all: visibleItems.length,
     human: visibleItems.filter((item) => item.kind === "human").length,
@@ -430,7 +428,7 @@ function ApprovalsPageContent() {
       .map((group) => ({ ...group, items: group.items.filter((item) => item.kind === filter) }))
       .filter((group) => group.items.length > 0);
   }, [filter, visibleGroups]);
-  const filteredItems = useMemo(() => filteredGroups.flatMap((group) => group.items), [filteredGroups]);
+  void filteredGroups;
   const activeTriageIndex = triage.itemId ? filteredItems.findIndex((item) => item.id === triage.itemId) : -1;
 
   useEffect(() => {
@@ -702,6 +700,31 @@ function ApprovalsPageContent() {
               value={filter}
               onValueChange={(value) => setFilter(value as ApprovalFilter)}
             />
+            {roomOptions.length >= 2 && (
+              <div className="approvals-room-filters" role="group" aria-label="按房间筛选审批">
+                <button
+                  type="button"
+                  className={`approvals-room-chip${activeRoomFilter === "all" ? " approvals-room-chip--selected" : ""}`}
+                  aria-pressed={activeRoomFilter === "all"}
+                  onClick={() => setRoomFilter("all")}
+                >
+                  <span>全部房间</span>
+                  <strong>{visibleItems.length}</strong>
+                </button>
+                {roomOptions.map((option) => (
+                  <button
+                    key={option.roomId}
+                    type="button"
+                    className={`approvals-room-chip${activeRoomFilter === option.roomId ? " approvals-room-chip--selected" : ""}`}
+                    aria-pressed={activeRoomFilter === option.roomId}
+                    onClick={() => setRoomFilter(option.roomId)}
+                  >
+                    <span>{option.roomName}</span>
+                    <strong>{option.count}</strong>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -762,9 +785,17 @@ function ApprovalsPageContent() {
             <p>检查网络连接后再试。</p>
             <Button variant="secondary" onClick={() => void center.reload()}>重新加载</Button>
           </section>
-        ) : filteredGroups.length === 0 ? <EmptyState /> : (
+        ) : displayedGroups.length === 0 ? (
+          <EmptyState
+            copy={emptyCopy}
+            onResetFilter={() => {
+              setFilter("all");
+              setRoomFilter("all");
+            }}
+          />
+        ) : (
           <div className="approvals-list">
-            {filteredGroups.map((group) => {
+            {displayedGroups.map((group) => {
               const encrypted = isEncryptedRoom(group.room);
               const roomSelectable = group.items.filter((item) => selectableItems.some((selectable) => selectable.id === item.id));
               const roomAllSelected = roomSelectable.length > 0 && roomSelectable.every((item) => selectedIds.has(item.id));
@@ -842,6 +873,56 @@ export function ApprovalsPage() {
         <ApprovalsPageContent />
       </ApprovalCenterFeedContext.Provider>
     </AppQueryProvider>
+  );
+}
+
+function computeApprovalsInboxView(
+  visibleGroups: ApprovalCenterGroup[],
+  filter: ApprovalFilter,
+  roomFilter: string,
+) {
+  const dedupedVisibleGroups = dedupeApprovalGroups(visibleGroups);
+  const visibleItems = dedupedVisibleGroups.flatMap((group) => group.items);
+  const roomOptions = approvalRoomOptions(dedupedVisibleGroups);
+  const activeRoomFilter = normalizeApprovalRoomFilter(roomFilter, dedupedVisibleGroups);
+  const displayedGroups = filterApprovalGroups(dedupedVisibleGroups, {
+    actorFilter: filter,
+    roomFilter: activeRoomFilter,
+  });
+  const filteredItems = displayedGroups.flatMap((group) => group.items);
+  const emptyCopy = approvalsClearStateCopy({
+    totalVisible: visibleItems.length,
+    actorFilter: filter,
+    roomFilter: activeRoomFilter,
+  });
+  return { visibleItems, roomOptions, activeRoomFilter, displayedGroups, filteredItems, emptyCopy };
+}
+
+function EmptyState({ copy, onResetFilter }: {
+  copy?: ApprovalsEmptyCopy;
+  onResetFilter?: () => void;
+}) {
+  const resolved = copy ?? approvalsClearStateCopy({ totalVisible: 0, actorFilter: "all", roomFilter: "all" });
+  return (
+    <section className={`approvals-empty${resolved.kind === "zero-inbox" ? " approvals-empty--clear" : ""}`} tabIndex={-1}>
+      {resolved.kind === "zero-inbox" && (
+        <span className="approvals-empty__check" aria-hidden="true">
+          <Check size={22} strokeWidth={2.2} />
+        </span>
+      )}
+      <h2>{resolved.title}</h2>
+      <p className="approvals-empty__desc">{resolved.description}</p>
+      <div className="approvals-empty__actions">
+        {resolved.showResetFilter && onResetFilter ? (
+          <Button variant="primary" onClick={onResetFilter}>清空筛选</Button>
+        ) : (
+          <>
+            <Link className="ui-button ui-button--primary" to="/home">回到首页看房间</Link>
+            <Link className="ui-button ui-button--secondary" to="/agents">去接助手</Link>
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -1,5 +1,5 @@
 import { AppQueryProvider } from "../lib/appQueryClient";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
@@ -14,7 +14,7 @@ import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { StatusDot, StatusHalo } from "../components/ui/StatusDot";
 import { Drawer } from "../components/ui/Drawer";
-import { Search } from "lucide-react";
+import { Check, Pause, Play, Search } from "lucide-react";
 import { hasOpenModalLayer, isEditableShortcutTarget } from "../hooks/useGlobalShortcuts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useViewportWidth } from "../hooks/useViewportWidth";
@@ -23,7 +23,13 @@ import { useTargetRoom } from "../hooks/agents/useTargetRoom";
 import { findAgentPreset } from "../lib/agentPresets";
 import { apiUrl, getHomeSummary, type HomeSummaryResponse } from "../lib/api";
 import { HOME_SUMMARY_QUERY_KEY } from "../hooks/useWorkspaceAttention";
-import { isMobileBrowser } from "../lib/localHelper";
+import { helperPackageUrl, isMobileBrowser, pauseRoomSeat, resumeRoomSeat } from "../lib/localHelper";
+import {
+  buildAssistantOnboardingSteps,
+  extractLatestOutcomeSummary,
+  fleetPauseActionCopy,
+  summarizeAssistantHubCounts,
+} from "../lib/domain/assistantsHub";
 import { assistantHealthLabel } from "../lib/domain/streamItems";
 import { KeyboardHintBar } from "../components/layout/ShellSidebar";
 import "../components/agents/Agents.css";
@@ -43,6 +49,8 @@ export interface FleetRow {
   source: FleetSource;
   /** 最近一次状态更新时间（既有 workStates 时间戳），无则不展示健康微条。 */
   healthAt?: string | null;
+  /** 最近一句已净化的白话成果摘要（来自房间既有动态摘要）。 */
+  latestSummary?: string | null;
 }
 
 const fleetStateOrder: Record<FleetState, number> = {
@@ -123,6 +131,7 @@ function fleetRowsFrom(summary: HomeSummaryResponse | null | undefined): FleetRo
         state: seat.paused_at ? "paused" as const : stateBySeat.get(seat.seat_id) ?? "idle" as const,
         source: seat.source === "invite" || seat.kind === "cloud-agent" ? "cloud" as const : "local" as const,
         healthAt: updatedAtBySeat.get(seat.seat_id) ?? null,
+        latestSummary: extractLatestOutcomeSummary(seat, roomSummary.activity_summary?.items),
       }));
   }).sort((left, right) => fleetStateOrder[left.state] - fleetStateOrder[right.state] || left.name.localeCompare(right.name, "zh-CN"));
 }
@@ -134,7 +143,9 @@ function fleetGroupsFrom(rows: readonly FleetRow[]): Array<{ source: FleetSource
   }));
 }
 
-function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean; shortcutsEnabled: boolean }) {
+function AgentFleetOverview({ managing, shortcutsEnabled, onboarding }: {
+  managing: boolean; shortcutsEnabled: boolean; onboarding: OnboardingContext;
+}) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>("all");
   const fleetRef = useRef<HTMLElement>(null);
@@ -147,6 +158,7 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
     retry: false,
   });
   const rows = fleetRowsFrom(summaryQuery.data);
+  const hubCounts = summarizeAssistantHubCounts(rows);
   useEffect(() => {
     let wanted: string | null = null;
     try {
@@ -228,7 +240,7 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
     <div className="agent-fleet__head">
       <div>
         <h2 id="agent-fleet-title">助手现在怎么样</h2>
-        <p>先看谁需要你，再决定接入新的助手。</p>
+        <p>{hubCounts.uniqueRoomCount > 1 ? `跨 ${hubCounts.uniqueRoomCount} 个房间 · 共 ${hubCounts.total} 位助手，` : ""}先看谁需要你，再决定接入新的助手。</p>
       </div>
       {rows.length ? <div className="agent-fleet__counts" aria-label="助手状态汇总">
         {fleetDisplayStates.map((state) => counts[state] ? (
@@ -237,20 +249,8 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
       </div> : null}
     </div>
     <AgentFleetControls search={search} searchRef={searchRef} shortcutsEnabled={shortcutsEnabled}
-      statusFilter={statusFilter} counts={counts} total={rows.length} onSearch={setSearch} onFilter={setStatusFilter} />
-    {summaryQuery.isError ? <div className="agent-fleet__empty" role="alert">
-      <strong>暂时读不到助手状态。</strong>
-      <p>请检查网络后重试；不影响下方接入操作。</p>
-      <Button variant="secondary" size="sm" onClick={() => void summaryQuery.refetch()}>重试</Button>
-    </div> : summaryQuery.isPending && rows.length === 0 ? <div className="agent-fleet__empty" role="status">
-      <strong>正在读取助手状态…</strong>
-    </div> : rows.length === 0 ? <div className="agent-fleet__empty">
-      <EmptyState scene="assistants" title="还没有接入助手。"
-        description="从下面选择电脑端或云端助手，接入后会在这里看到进度。" />
-    </div> : !hasMatches ? <p className="agent-fleet__empty" role="status">没有找到符合条件的助手。
-      <button type="button" className="agent-fleet__clear" onClick={() => { setSearch(""); setStatusFilter("all"); }}>清空筛选</button>
-    </p>
-      : <div className="agent-fleet__groups" onKeyDown={handleFleetKeyDown}>
+      statusFilter={statusFilter} counts={counts} pausedCount={hubCounts.paused} needsReviewCount={hubCounts.needs_review} total={rows.length} onSearch={setSearch} onFilter={setStatusFilter} />
+    {summaryQuery.isError ? <div className="agent-fleet__empty" role="alert"><strong>暂时读不到助手状态。</strong><p>请检查网络后重试；不影响下方接入操作。</p><Button variant="secondary" size="sm" onClick={() => void summaryQuery.refetch()}>重试</Button></div> : summaryQuery.isPending && rows.length === 0 ? <div className="agent-fleet__empty" role="status"><strong>正在读取助手状态…</strong></div> : rows.length === 0 ? <div className="agent-fleet__empty agent-fleet__empty--onboarding"><EmptyState scene="assistants" title="还没有接入助手。" description="按下面 3 步连接电脑端助手，就能在房间里直接 @ 它干活。" /><AssistantOnboardingGuide onboarding={onboarding} /></div> : !hasMatches ? <p className="agent-fleet__empty" role="status">没有找到符合条件的助手。<button type="button" className="agent-fleet__clear" onClick={() => { setSearch(""); setStatusFilter("all"); }}>清空筛选</button></p> : <div className="agent-fleet__groups" onKeyDown={handleFleetKeyDown}>
       {fleetGroups.map((group) => group.rows.length > 0 && (
         <section className="agent-fleet-group" key={group.source} aria-labelledby={`agent-fleet-group-${group.source}`}>
           <div className="agent-fleet-group__head">
@@ -273,26 +273,24 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
                 }}
               >
                 <span className="agent-fleet-card__brand" aria-hidden="true">
-                  {row.state === "working"
-                    ? <StatusHalo kind="working"><AssistantBrand name={row.name} /></StatusHalo>
-                    : <AssistantBrand name={row.name} />}
+                  {row.state === "working" ? <StatusHalo kind="working"><AssistantBrand name={row.name} /></StatusHalo> : <AssistantBrand name={row.name} />}
                 </span>
                 <span className="agent-fleet-card__identity">
                   {row.state !== "working" && <StatusDot kind={row.state === "blocked" || row.state === "needs_review" ? "attention" : "idle"} />}
                   <strong>{row.name}</strong>
                 </span>
-                <span className="agent-fleet-card__state">
-                  <strong>{fleetStateCopy[row.state]}</strong>
-                </span>
+                <span className="agent-fleet-card__state"><strong>{fleetStateCopy[row.state]}</strong></span>
                 <span className="agent-fleet-card__action">{fleetActionCopy[row.state]}</span>
                 <span className="agent-fleet-card__secondary">
                   <span className="agent-fleet-card__room">在「{row.roomName}」</span>
                   <small className="agent-fleet-card__detail">{fleetStateDetailCopy[row.state]}</small>
+                  {row.latestSummary && <small className="agent-fleet-card__summary">{row.latestSummary}</small>}
                   {(row.state === "working" || row.state === "blocked" || row.state === "needs_review") && assistantHealthLabel({ lastActivityAt: row.healthAt }) && (
                     <small className="agent-fleet-card__health">{assistantHealthLabel({ lastActivityAt: row.healthAt })}</small>
                   )}
                 </span>
               </Link>
+              <FleetPauseFooter row={row} />
             </li>)}
           </ul>
         </section>
@@ -301,19 +299,153 @@ function AgentFleetOverview({ managing, shortcutsEnabled }: { managing: boolean;
   </section>;
 }
 
-export type FleetStatusFilter = "all" | "attention" | "working" | "idle";
+interface OnboardingContext {
+  hasHelper: boolean;
+  hasPaired: boolean;
+  roomId?: string;
+  roomName?: string;
+  isMobile: boolean;
+  rescanning: boolean;
+  onRescan: () => void;
+}
+
+function FleetPauseFooter({ row }: { row: FleetRow }) {
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const pauseCopy = fleetPauseActionCopy(row.state);
+
+  async function handleToggle() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (pauseCopy.action === "pause") await pauseRoomSeat(row.roomId, row.key);
+      else await resumeRoomSeat(row.roomId, row.key);
+      await queryClient.invalidateQueries({ queryKey: HOME_SUMMARY_QUERY_KEY });
+    } catch {
+      setError(pauseCopy.errorMessage);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="agent-fleet-card__footer">
+      <span className="agent-fleet-card__footer-hint">
+        {row.state === "paused" ? "已暂停 · 恢复后继续工作" : "运行中 · 可随时暂停"}
+      </span>
+      <button
+        type="button"
+        className={`agent-fleet-pause-btn${row.state === "paused" ? " agent-fleet-pause-btn--resume" : ""}`}
+        aria-label={`${pauseCopy.ariaVerb}${row.name}`}
+        disabled={busy}
+        onClick={() => void handleToggle()}
+      >
+        {pauseCopy.action === "pause"
+          ? <Pause size={13} strokeWidth={2.2} aria-hidden="true" />
+          : <Play size={13} strokeWidth={2.2} aria-hidden="true" />}
+        <span>{busy ? pauseCopy.pendingLabel : pauseCopy.label}</span>
+      </button>
+      {error && <span className="agent-fleet-card__error" role="alert">{error}</span>}
+    </div>
+  );
+}
+
+function AssistantOnboardingGuide({ onboarding }: { onboarding: OnboardingContext }) {
+  const steps = buildAssistantOnboardingSteps({
+    hasHelper: onboarding.hasHelper,
+    hasPaired: onboarding.hasPaired,
+    hasRoom: Boolean(onboarding.roomId),
+    roomName: onboarding.roomName,
+    isMobile: onboarding.isMobile,
+  });
+  const roomHref = onboarding.roomId ? `/rooms/${encodeURIComponent(onboarding.roomId)}` : "/home";
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  async function handleCopyPageLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2_000);
+    } catch {
+      setCopiedLink(false);
+    }
+  }
+
+  return (
+    <div className="agent-onboarding" aria-label="三步接入小助手">
+      <ol className="agent-onboarding__steps">
+        {steps.map((step) => (
+          <li key={step.id} className="agent-onboarding__step" data-state={step.state}>
+            <span className="agent-onboarding__num" aria-hidden="true">
+              {step.state === "done" ? <Check size={14} strokeWidth={2.4} /> : step.number}
+            </span>
+            <div className="agent-onboarding__body">
+              <strong>{step.title}</strong>
+              <p>{step.description}</p>
+            </div>
+            <div className="agent-onboarding__action">
+              {step.id === "download" ? (
+                onboarding.isMobile ? (
+                  <button
+                    type="button"
+                    className="ui-button ui-button--secondary agent-onboarding__btn"
+                    onClick={() => void handleCopyPageLink()}
+                  >
+                    {copiedLink ? "已复制链接" : "复制电脑链接"}
+                  </button>
+                ) : (
+                  <a
+                    className="ui-button ui-button--primary agent-onboarding__btn"
+                    href={helperPackageUrl(window.location.origin)}
+                    download
+                  >
+                    下载小助手
+                  </a>
+                )
+              ) : step.id === "pair" ? (
+                <button
+                  type="button"
+                  className="ui-button ui-button--secondary agent-onboarding__btn"
+                  disabled={onboarding.rescanning}
+                  onClick={() => {
+                    onboarding.onRescan();
+                    document.getElementById("wb-setup-computer")?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+                  }}
+                >
+                  {onboarding.rescanning ? "检查中…" : "连一下电脑"}
+                </button>
+              ) : (
+                <Link className="ui-button ui-button--secondary agent-onboarding__btn" to={roomHref}>
+                  {onboarding.roomId ? "去房间看看" : "回到房间列表"}
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+export type FleetStatusFilter = "all" | "attention" | "needs_review" | "working" | "idle" | "paused";
 
 export const fleetStatusFilterCopy: Record<FleetStatusFilter, string> = {
   all: "全部",
   attention: "等你处理",
+  needs_review: "等你验收",
   working: "正在干活",
   idle: "空闲",
+  paused: "已暂停",
 };
 
 export function fleetRowMatchesStatusFilter(row: Pick<FleetRow, "state">, filter: FleetStatusFilter): boolean {
   if (filter === "all") return true;
   if (filter === "attention") return row.state === "blocked" || row.state === "needs_review";
+  if (filter === "needs_review") return row.state === "needs_review";
   if (filter === "working") return row.state === "working";
+  if (filter === "paused") return row.state === "paused";
   return row.state === "idle" || row.state === "paused";
 }
 
@@ -321,12 +453,14 @@ export function visibleFleetRows(rows: readonly FleetRow[], search: string, filt
   return fleetRowsMatchingSearch(rows, search).filter((row) => fleetRowMatchesStatusFilter(row, filter));
 }
 
-function AgentFleetControls({ search, searchRef, shortcutsEnabled, statusFilter, counts, total, onSearch, onFilter }: {
+function AgentFleetControls({ search, searchRef, shortcutsEnabled, statusFilter, counts, pausedCount, needsReviewCount, total, onSearch, onFilter }: {
   search: string;
   searchRef: RefObject<HTMLInputElement | null>;
   shortcutsEnabled: boolean;
   statusFilter: FleetStatusFilter;
   counts: Record<"working" | "blocked" | "needs_review" | "idle", number>;
+  pausedCount: number;
+  needsReviewCount: number;
   total: number;
   onSearch: (value: string) => void;
   onFilter: (filter: FleetStatusFilter) => void;
@@ -337,21 +471,25 @@ function AgentFleetControls({ search, searchRef, shortcutsEnabled, statusFilter,
       <input ref={searchRef} type="search" aria-label="搜索助手" aria-keyshortcuts={shortcutsEnabled ? "/" : undefined} placeholder="搜索助手、房间或状态"
         value={search} onChange={(event) => onSearch(event.target.value)} />
     </label>
-    <FleetStatusFilterButtons value={statusFilter} counts={counts} total={total} onChange={onFilter} />
+    <FleetStatusFilterButtons value={statusFilter} counts={counts} pausedCount={pausedCount} needsReviewCount={needsReviewCount} total={total} onChange={onFilter} />
   </div>;
 }
 
-function FleetStatusFilterButtons({ value, counts, total, onChange }: {
+function FleetStatusFilterButtons({ value, counts, pausedCount, needsReviewCount, total, onChange }: {
   value: FleetStatusFilter;
   counts: Record<"working" | "blocked" | "needs_review" | "idle", number>;
+  pausedCount: number;
+  needsReviewCount: number;
   total: number;
   onChange: (filter: FleetStatusFilter) => void;
 }) {
   const filterCounts: Record<FleetStatusFilter, number> = {
     all: total,
     attention: counts.blocked + counts.needs_review,
+    needs_review: needsReviewCount,
     working: counts.working,
     idle: counts.idle,
+    paused: pausedCount,
   };
   return <div className="agent-fleet__filters" role="group" aria-label="按状态筛选助手">
     {(Object.keys(fleetStatusFilterCopy) as FleetStatusFilter[]).map((filter) => <button
@@ -444,7 +582,19 @@ function AgentsPageContent() {
       </header>
       <CreateTargetRoom target={target} />
       <KeyboardHintBar assistantShortcuts={{ enabled: shortcutsEnabled, onToggle: toggleAssistantShortcuts }} />
-      <AgentFleetOverview managing={managing} shortcutsEnabled={shortcutsEnabled} />
+      <AgentFleetOverview
+        managing={managing}
+        shortcutsEnabled={shortcutsEnabled}
+        onboarding={{
+          hasHelper: local.probe?.state === "running",
+          hasPaired: Boolean(local.probe?.state === "running" && local.probe.hello.paired),
+          roomId: target.roomId || undefined,
+          roomName: room?.name,
+          isMobile: phone,
+          rescanning: local.rescanning,
+          onRescan: () => void local.handleManualRescan(),
+        }}
+      />
       <AgentPathGuide />
       <div className="wb-setup-paths">
         {cloud}

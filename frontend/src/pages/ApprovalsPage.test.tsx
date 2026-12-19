@@ -983,4 +983,107 @@ describe("ApprovalsPage", () => {
     expect(fetchRooms).not.toHaveBeenCalled();
     expect(listRoomRedemptions).not.toHaveBeenCalled();
   });
+
+  it("renders warm zero-inbox clear state with checkmark when no requests remain", async () => {
+    await renderApp();
+    const empty = container.querySelector(".approvals-empty--clear");
+    expect(empty).not.toBeNull();
+    expect(empty?.querySelector(".approvals-empty__check")).not.toBeNull();
+    expect(empty?.querySelector("h2")?.textContent).toBe("目前没有等你拍板的事项");
+    expect(empty?.querySelector(".approvals-empty__desc")?.textContent).toContain("全部清零");
+  });
+
+  it("shows quiet room filter chips only when pending requests span multiple rooms", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "only-room", token: "invite-1", redeemer_display_name: "林小满" })]);
+    await renderApp();
+    expect(container.querySelector(".approvals-room-filters")).toBeNull();
+  });
+
+  it("filters pending approvals by room and composes with actor filter", async () => {
+    rowsByRoom.set("room-a", [
+      redemption({ id: "r-a-human", token: "inv-1", kind: "human", redeemer_display_name: "林小满" }),
+      redemption({ id: "r-a-agent", token: "inv-2", kind: "agent", redeemer_user_id: null }),
+    ]);
+    rowsByRoom.set("room-b", [
+      redemption({ id: "r-b-human", token: "inv-3", kind: "human", redeemer_display_name: "阿澄" }),
+    ]);
+    sessionStorage.setItem("mapr-cloud-invite:inv-2", "Muse");
+    await renderApp();
+
+    const roomGroup = container.querySelector('.approvals-room-filters[role="group"]');
+    expect(roomGroup?.getAttribute("aria-label")).toBe("按房间筛选审批");
+    const roomBChip = [...(roomGroup?.querySelectorAll("button") ?? [])].find((btn) => btn.textContent?.includes("发布准备"));
+    expect(roomBChip).toBeDefined();
+    await act(async () => roomBChip?.click());
+    expect(roomBChip?.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelectorAll("[data-approval-item-id]")).toHaveLength(1);
+    expect(container.textContent).toContain("阿澄");
+    expect(container.textContent).not.toContain("林小满");
+
+    const agentTab = [...container.querySelectorAll<HTMLButtonElement>(".approvals-filter-row .lg-segmented [role='radio']")]
+      .find((btn) => btn.textContent?.includes("云端助手"));
+    expect(agentTab).toBeDefined();
+    await act(async () => {
+      agentTab?.click();
+      await Promise.resolve();
+    });
+    expect(container.querySelectorAll("[data-approval-item-id]")).toHaveLength(0);
+    expect(container.textContent).toContain("当前筛选下没有待处理事项");
+
+    await act(async () => buttonByText("清空筛选").click());
+    expect(container.querySelectorAll("[data-approval-item-id]")).toHaveLength(3);
+  });
+
+  it("prevents 3x duplicate approval cards when the API returns repeated entries", async () => {
+    const dup = redemption({ id: "dup-1", token: "invite-dup", redeemer_display_name: "林小满" });
+    rowsByRoom.set("room-a", [dup, { ...dup }, { ...dup }]);
+    await renderApp();
+    expect(container.querySelectorAll('[data-approval-item-id="dup-1"]')).toHaveLength(1);
+    expect(container.querySelectorAll("[data-approval-item-id]")).toHaveLength(1);
+  });
+
+  it("keeps room filter chips and empty state styled with warm hairline tokens and touch floor", async () => {
+    const css = await wave180cCssSource("./ApprovalsPage.css");
+    expect(css).toContain("--inbox-hairline: var(--border-2);");
+    expect(css).toContain("--inbox-hairline-hover: var(--border-3);");
+    expect(css).toMatch(/\.approvals-room-chip\s*\{[^}]*min-height:\s*40px/u);
+    expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 1023px\)[\s\S]*\.approvals-room-chip[\s\S]*min-height:\s*44px/u);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.approvals-room-chip\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).not.toContain("linear-gradient");
+  });
+
+  it("keeps filtered-empty and zero-inbox copy free of engineering terms", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "clean-1", token: "inv-clean", redeemer_display_name: "林小满" })]);
+    rowsByRoom.set("room-b", [redemption({ id: "clean-2", token: "inv-clean-2", kind: "agent", redeemer_user_id: null })]);
+    await renderApp();
+
+    const roomAChip = [...container.querySelectorAll<HTMLButtonElement>(".approvals-room-chip")]
+      .find((btn) => btn.textContent?.includes("产品讨论"));
+    await act(async () => roomAChip?.click());
+    const agentTab = [...container.querySelectorAll<HTMLButtonElement>(".approvals-filter-row .lg-segmented [role='radio']")]
+      .find((btn) => btn.textContent?.includes("云端助手"));
+    await act(async () => {
+      agentTab?.click();
+      await Promise.resolve();
+    });
+
+    const emptyText = container.querySelector(".approvals-empty")?.textContent ?? "";
+    expect(emptyText).toContain("当前筛选下没有待处理事项");
+    expect(emptyText).not.toMatch(/XMTP|MCP|Hub|0x|token|webhook|scope|pending|Agent/i);
+  });
+
+  it("keeps room filter chips keyboard selectable with aria-pressed state", async () => {
+    rowsByRoom.set("room-a", [redemption({ id: "k-a", token: "inv-ka", redeemer_display_name: "林小满" })]);
+    rowsByRoom.set("room-b", [redemption({ id: "k-b", token: "inv-kb", redeemer_display_name: "阿澄" })]);
+    await renderApp();
+
+    const chips = [...container.querySelectorAll<HTMLButtonElement>(".approvals-room-chip")];
+    expect(chips).toHaveLength(3);
+    expect(chips[0].getAttribute("aria-pressed")).toBe("true");
+    expect(chips[1].getAttribute("aria-pressed")).toBe("false");
+    expect(chips[2].getAttribute("aria-pressed")).toBe("false");
+    expect(chips[0].textContent).toBe("全部房间2");
+    expect(chips[1].textContent).toBe("产品讨论1");
+    expect(chips[2].textContent).toBe("发布准备1");
+  });
 });
