@@ -179,13 +179,22 @@ async def offer(db, delivery):
     return await _offer_locked(db, delivery, task, agent, source)
 
 async def authorize(db, agent_id, raw):
-    delivery = await db.get(Delivery, str(raw.get("delivery_id", "")), populate_existing=True)
+    raw_delivery_id = raw.get("delivery_id", "")
+    delivery_id = raw_delivery_id if isinstance(raw_delivery_id, str) else str(raw_delivery_id)
+    if "\x00" in delivery_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in delivery_id):
+        raise DeliveryDenied()
+    row = (await db.execute(
+        select(Delivery, A2ATask)
+        .outerjoin(A2ATask, A2ATask.id == Delivery.task_id)
+        .where(Delivery.delivery_id == delivery_id)
+        .execution_options(populate_existing=True)
+    )).first()
+    delivery, task = row if row is not None else (None, None)
     if not (delivery and delivery.agent_user_id == agent_id
             and delivery.task_id == raw.get("task_id")
             and delivery.target_room == raw.get("target_room")
             and type(raw.get("attempt")) is int and delivery.attempt == raw["attempt"]):
         raise DeliveryDenied()
-    task = await db.get(A2ATask, delivery.task_id, populate_existing=True)
     if task is None or task.room_id != delivery.target_room:
         raise DeliveryDenied()
     if raw.get("type") == "task_cancel_ack" and task.status == "canceled":

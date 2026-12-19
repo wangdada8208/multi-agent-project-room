@@ -8,6 +8,13 @@ import os
 
 from fastapi import Request
 
+def _forwarded_for_header(request: Request) -> str | None:
+    if hasattr(request.headers, "getlist"):
+        values = [value for value in request.headers.getlist("X-Forwarded-For") if value]
+        return ",".join(values) if values else None
+    return request.headers.get("X-Forwarded-For")
+
+
 logger = logging.getLogger(__name__)
 _DEFAULT_PRIVATE_NETWORKS = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
 _TRUSTED_PROXIES_ENV = "MAPR_TRUSTED_PROXIES"
@@ -123,7 +130,7 @@ def _client_ip(request: Request) -> str:
     prepend a forged address of its choosing.
     """
     client_host = _unmapped_ipv4_host(request.client.host if request.client else "unknown")
-    forwarded = request.headers.get("X-Forwarded-For")
+    forwarded = _forwarded_for_header(request)
     if not forwarded or not _is_trusted_proxy(client_host):
         return _rate_limit_bucket_key(client_host)
     hops = [
