@@ -120,6 +120,9 @@ class BatchDecideRequest(BaseModel):
         for item in value:
             if not isinstance(item, str) or not item.strip() or len(item) > 36:
                 raise ValueError("approval_ids entries must be bounded strings")
+            if item != item.strip():
+                raise ValueError("approval_ids entries must not have surrounding whitespace")
+            _reject_forbidden_text(item, multiline=False)
         return value
 
 
@@ -148,6 +151,8 @@ async def create_approval(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Create a new approval request."""
+    if not room_id or "\0" in room_id or any(unicodedata.category(c) == "Cs" for c in room_id):
+        raise HTTPException(status_code=403, detail="No access to this room")
     room, permission = await get_room_access(room_id, current_user, db)
     ensure_room_role(room, permission, min_role="member")
 
@@ -197,6 +202,8 @@ async def list_approvals(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """List approvals with optional status filter."""
+    if not room_id or "\0" in room_id or any(unicodedata.category(c) == "Cs" for c in room_id):
+        raise HTTPException(status_code=403, detail="No access to this room")
     room, permission = await get_room_access(room_id, current_user, db)
     ensure_room_role(room, permission)
     approvals = await approval_service.list_approvals(
@@ -247,6 +254,8 @@ async def approve_approval(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Approve or reject an approval request."""
+    if not approval_id or "\0" in approval_id or any(unicodedata.category(c) == "Cs" for c in approval_id):
+        raise HTTPException(status_code=404, detail="Approval not found")
     try:
         result = await approval_service.decide_approval(
             db=db,
