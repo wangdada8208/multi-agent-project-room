@@ -76,7 +76,7 @@ BAD_CONTROL_AND_SURROGATE = st.sampled_from([
     "\ud800",
     "\udfff",
     "a\ud800b",
-    "\r\n",
+    "a\r\nb",
     "\x1b[31m",
 ])
 
@@ -465,6 +465,14 @@ def test_login_request_rejects_nul_and_surrogate_username(bad: str):
 def test_login_request_rejects_whitespace_only_username(ws: str):
     with pytest.raises(ValidationError):
         LoginRequest(username=ws, password="ValidPassword!1")
+
+
+@seed(183)
+@hyp_settings(**HYP)
+@given(ws=WHITESPACE_ONLY)
+def test_login_request_strips_outer_whitespace_for_rate_limit_parity(ws: str):
+    req = LoginRequest(username=f"{ws}Alice_User{ws}", password="ValidPassword!1")
+    assert req.username == "Alice_User"
 
 
 @seed(183)

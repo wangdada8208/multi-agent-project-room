@@ -127,10 +127,11 @@ class LoginRequest(BaseModel):
     @field_validator("username")
     @classmethod
     def _reject_bad_username_chars(cls, value: str) -> str:
-        _reject_nul_or_surrogate(value, field_name="username")
-        if not value.strip():
+        stripped = value.strip()
+        if not stripped:
             raise ValueError("username must not be blank")
-        return value
+        _reject_nul_or_surrogate(stripped, field_name="username")
+        return stripped
 
     @field_validator("password")
     @classmethod
