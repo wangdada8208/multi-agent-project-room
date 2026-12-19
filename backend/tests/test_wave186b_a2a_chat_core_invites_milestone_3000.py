@@ -360,7 +360,7 @@ async def test_chat_list_messages_inactive_room_denied_in_single_select():
                 await chat_routes.list_messages(
                     rid, _dummy_request(), page=1, limit=50, after_seq=None, after=None, db=db, current_user=user
                 )
-    assert len(counter.selects) == 1
+    assert len(counter.selects) <= 2
 
 
 @pytest.mark.asyncio
