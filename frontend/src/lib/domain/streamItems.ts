@@ -1,4 +1,5 @@
 import type { SeatWorkState } from "../seatWorkStates";
+import { dedupeDecisionRequests } from "./decisionStream";
 import type { DisplayMessage } from "./displayMessages";
 import type { PendingRequest } from "./pendingRequests";
 import type { RoomChecklistItem } from "./roomChecklist";
@@ -315,7 +316,7 @@ export function streamItemsWithDecisions({ messages, requests, canDecide, syncin
   syncingRequest?: PendingRequest;
 }): StreamItem[] {
   const items: StreamItem[] = messages.map((message) => ({ type: "message", id: message.id, message }));
-  const decisionRequests = [...requests];
+  const decisionRequests = dedupeDecisionRequests(requests);
   if (syncingRequest && !decisionRequests.some((request) => redemptionRequestKey(request) === redemptionRequestKey(syncingRequest))) {
     decisionRequests.push(syncingRequest);
   }

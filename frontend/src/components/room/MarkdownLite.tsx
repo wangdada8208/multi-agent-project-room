@@ -1,6 +1,7 @@
 import { Fragment, useId, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
+import { summarizeCodeBlock } from "../../lib/domain/codeBlockSummary";
 import { describeEnvelope } from "../../lib/envelopeView";
 import { useCopyFeedback } from "./useCopyFeedback";
 import { splitTextMatches } from "../../lib/textHighlight";
@@ -458,61 +459,11 @@ function renderBlocks(
 
 const COLLAPSED_CODE_LINE_COUNT = 14;
 
-const LANGUAGE_LABELS: Record<string, string> = {
-  bash: "终端命令",
-  c: "C",
-  cpp: "C++",
-  css: "CSS 样式",
-  diff: "差异对比",
-  go: "Go",
-  html: "HTML 页面",
-  java: "Java",
-  javascript: "JavaScript",
-  js: "JavaScript",
-  json: "JSON 数据",
-  jsx: "React JSX",
-  markdown: "Markdown 文本",
-  md: "Markdown 文本",
-  patch: "差异补丁",
-  py: "Python",
-  python: "Python",
-  rs: "Rust",
-  rust: "Rust",
-  sh: "终端命令",
-  shell: "终端命令",
-  sql: "SQL 查询",
-  ts: "TypeScript",
-  tsx: "React TSX",
-  typescript: "TypeScript",
-  text: "纯文本",
-  plaintext: "纯文本",
-  yaml: "YAML 配置",
-  yml: "YAML 配置",
-};
-
-function languageLabel(language: string) {
-  const trimmed = language.trim();
-  if (!trimmed) return "代码";
-  return LANGUAGE_LABELS[trimmed.toLowerCase()] ?? trimmed;
-}
-
 function splitCodeLines(code: string, lineCount: number) {
   if (lineCount === 0) return [];
   if (code.length === 0) return Array.from({ length: lineCount }, () => "");
   const lines = code.split("\n");
   return lines.length === lineCount ? lines : lines.slice(0, lineCount);
-}
-
-function isDiffLikeBlock(language: string, lines: readonly string[]) {
-  const normalized = language.trim().toLowerCase();
-  if (normalized === "diff" || normalized === "patch") return true;
-  const hasHunk = lines.some((line) => line.startsWith("@@"));
-  const hasFilePair = lines.some((line) => line.startsWith("--- ")) && lines.some((line) => line.startsWith("+++ "));
-  const hasGitHeader = lines.some((line) => line.startsWith("diff --git "));
-  const hasChangedLine = lines.some((line) => (
-    (line.startsWith("+") && !line.startsWith("+++")) || (line.startsWith("-") && !line.startsWith("---"))
-  ));
-  return hasChangedLine && (hasHunk || hasFilePair || hasGitHeader);
 }
 
 function diffLineKind(line: string) {
@@ -547,7 +498,7 @@ function CodeCopyButton({ text }: { text: string }) {
     <>
       <button type="button" className={`wb-code-copy${copied ? " wb-code-copy--copied" : ""}`}
         aria-label={copied ? "已复制代码" : feedback === "failed" ? "重试复制代码" : "复制代码"} onClick={() => void copy()}>
-        {copied ? <Check size={13} strokeWidth={2.2} aria-hidden="true" /> : <Copy size={13} strokeWidth={1.9} aria-hidden="true" />}
+        {copied ? null : <Copy size={13} strokeWidth={1.9} aria-hidden="true" />}
         <span>{copied ? "已复制 ✓" : feedback === "failed" ? "重试复制" : "复制代码"}</span>
       </button>
       <span className="sr-only" role="status">{copied ? "代码已复制" : feedback === "failed" ? "没能复制，请重试" : ""}</span>
@@ -558,7 +509,8 @@ function CodeCopyButton({ text }: { text: string }) {
 function CodeBlock({ language, code, lineCount }: { language: string; code: string; lineCount: number }) {
   const [expanded, setExpanded] = useState(false);
   const lines = splitCodeLines(code, lineCount);
-  const diff = isDiffLikeBlock(language, lines);
+  const summary = summarizeCodeBlock(language, code, lineCount);
+  const diff = summary.isDiff;
   const collapsible = lineCount > COLLAPSED_CODE_LINE_COUNT;
   const collapsed = collapsible && !expanded;
   const bodyId = useId();
@@ -566,7 +518,17 @@ function CodeBlock({ language, code, lineCount }: { language: string; code: stri
   return (
     <div className={`wb-code${diff ? " wb-code--diff" : ""}`} data-line-count={lineCount} data-collapsible={collapsible ? "true" : "false"} data-collapsed={collapsed ? "true" : "false"} data-diff={diff ? "true" : "false"}>
       <header>
-        <span className="wb-code__lang">{languageLabel(language)}</span>
+        <span className="wb-code__heading">
+          <span className="wb-code__lang">{summary.headerTitle}</span>
+          {diff ? (
+            <span className="wb-code__diff-stats" aria-label={summary.statsSummary}>
+              {summary.addedLines > 0 && <span className="wb-code__stat wb-code__stat--add">+{summary.addedLines}</span>}
+              {summary.removedLines > 0 && <span className="wb-code__stat wb-code__stat--del">−{summary.removedLines}</span>}
+            </span>
+          ) : (
+            <span className="wb-code__meta">{summary.lineCountLabel}</span>
+          )}
+        </span>
         <span className="wb-code__actions">
           {collapsible && (
             <button type="button" className="wb-code-toggle" aria-expanded={!collapsed} aria-controls={bodyId}
