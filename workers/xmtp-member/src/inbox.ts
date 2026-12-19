@@ -37,6 +37,7 @@ function normalizeActionResultPayload(value: unknown): ActionResultRecord | null
     && !hasOnlyKeys(raw, ["kind", "status", "receipt"])
     && !hasOnlyKeys(raw, ["kind", "status", "summary"])
     && !hasOnlyKeys(raw, ["kind", "status"])) return null;
+  if (typeof raw.status !== "string") return null;
   if (raw.kind !== "action_result" || !["executed", "failed", "uncertain"].includes(String(raw.status))) return null;
   const out: ActionResultRecord = { kind: "action_result", status: raw.status as ActionResultRecord["status"] };
   if (raw.receipt !== undefined) {
