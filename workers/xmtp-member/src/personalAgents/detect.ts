@@ -64,8 +64,13 @@ export async function detectPersonalAgents(deps: PersonalAgentDetectDeps): Promi
 
 export function resolveWhitelistedPath(homeDir: string, target: ConfigTarget, platform: NodeJS.Platform): string {
   const rel = targetPathFor(target, platform);
-  const resolved = path.resolve(homeDir, rel);
-  const home = path.resolve(homeDir);
-  if (resolved !== home && !resolved.startsWith(home + path.sep)) throw new Error("unsafe_config_path");
+  if (!rel || /[\x00-\x1f\x7f]/.test(rel) || /[\x00-\x1f\x7f]/.test(homeDir)) {
+    throw new Error("unsafe_config_path");
+  }
+  const ops = platform === "win32" ? path.win32 : path.posix;
+  const home = ops.resolve(homeDir);
+  const resolved = ops.resolve(home, rel);
+  const prefix = home.endsWith(ops.sep) ? home : home + ops.sep;
+  if (resolved === home || !resolved.startsWith(prefix)) throw new Error("unsafe_config_path");
   return resolved;
 }
