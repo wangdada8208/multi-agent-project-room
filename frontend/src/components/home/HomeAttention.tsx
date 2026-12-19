@@ -5,6 +5,7 @@ import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/a
 import type { HomeCompletionItem, HomeWorkingAssistantItem } from "../../lib/domain/homeTriage";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY, WorkspaceMotion } from "../motion";
+import { dedupeAttentionItems } from "../../lib/domain/homeWorkspace";
 import { HOME_STATUS_LABELS, homeAttentionItemCopy } from "./plainStatus";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
@@ -147,13 +148,14 @@ export function HomeAttention({
   }, [selectionMode]);
 
   if (items.length === 0 && snoozedItems.length === 0) return null;
+  const visibleItems = dedupeAttentionItems(items);
 
   return (
     <WorkspaceMotion>
       <section className={`wb-attention${selectionMode ? " wb-attention--selection" : ""}`} aria-label="等你处理">
         <div className="wb-section-head wb-attention__head">
           <h2>等你处理</h2>
-          <span className="wb-section-head__count">{items.length > 0 ? items.length : "已清空"}</span>
+          <span className="wb-section-head__count">{visibleItems.length > 0 ? visibleItems.length : "已清空"}</span>
           <div className="wb-section-head__right">
             {snoozedItems.length > 0 && (
               <button
@@ -203,7 +205,7 @@ export function HomeAttention({
         {items.length > 0 && (
           <ul className="wb-attention__list">
             <SpringPresence>
-              {items.map((item) => {
+              {visibleItems.map((item) => {
                 const decisionState = decisionStates.get(item.id);
                 const decisionBatchSize = decisionBatchSizes.get(item.id) ?? 1;
                 const highlighted = item.id === highlightedItemId;
@@ -276,9 +278,14 @@ export function HomeAttention({
                             <span>正在提交「{decisionName(decisionState)}」…</span>
                           </div>
                         ) : (
-                          <small>
-                            {item.kind === "needsReview" ? "等你验收" : "等你拍板"}
-                            {copy.detail && ` · ${copy.detail}`}
+                          <small className="wb-attention__meta">
+                            <span
+                              className="wb-attention__kind-chip"
+                              data-tone={item.kind === "needsReview" ? "review" : "attention"}
+                            >
+                              {item.kind === "needsReview" ? "等你验收" : "等你拍板"}
+                            </span>
+                            {copy.detail && <span className="wb-attention__detail">{copy.detail}</span>}
                           </small>
                         )}
                       </div>

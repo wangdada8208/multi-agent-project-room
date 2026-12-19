@@ -126,4 +126,92 @@ describe("ShellSidebar", () => {
     act(() => row?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true })));
     expect(onNavigate).toHaveBeenCalledTimes(1);
   });
+
+  it("hides the sidebar outcome summary when all rooms are idle", () => {
+    render({ rooms: [shellRoom({ status: "idle" })] });
+    expect(host.querySelector(".app-rail__summary")).toBeNull();
+  });
+
+  it("shows decide summary chip in amber tone when rooms need decisions", () => {
+    render({
+      rooms: [
+        shellRoom({ room: { ...room, id: "r1" }, status: "decide" }),
+        shellRoom({ room: { ...room, id: "r2" }, status: "decide" }),
+        shellRoom({ room: { ...room, id: "r3" }, status: "idle" }),
+      ],
+    });
+    const chip = host.querySelector(".app-rail__summary-chip[data-tone='attention']");
+    expect(chip?.textContent).toBe("待拍板 2");
+  });
+
+  it("shows working summary chip in jade tone alongside decide chip", () => {
+    render({
+      rooms: [
+        shellRoom({ room: { ...room, id: "r1" }, status: "decide" }),
+        shellRoom({ room: { ...room, id: "r2" }, status: "working" }),
+      ],
+    });
+    expect(host.querySelector(".app-rail__summary-chip[data-tone='attention']")?.textContent).toBe("待拍板 1");
+    expect(host.querySelector(".app-rail__summary-chip[data-tone='working']")?.textContent).toBe("处理中 1");
+  });
+
+  it("shows review summary chip when only review rooms need attention", () => {
+    render({
+      rooms: [shellRoom({ room: { ...room, id: "r1" }, status: "review" })],
+    });
+    const chip = host.querySelector(".app-rail__summary-chip[data-tone='review']");
+    expect(chip?.textContent).toBe("待验收 1");
+  });
+
+  it("exposes combined attention and working counts via aria-label on the summary strip", () => {
+    render({
+      rooms: [
+        shellRoom({ room: { ...room, id: "r1" }, status: "decide" }),
+        shellRoom({ room: { ...room, id: "r2" }, status: "review" }),
+        shellRoom({ room: { ...room, id: "r3" }, status: "working" }),
+      ],
+    });
+    expect(host.querySelector(".app-rail__summary")?.getAttribute("aria-label")).toBe("待处理 2 个，正在处理 1 个");
+  });
+
+  it("applies semantic data-tone attributes on room status pills", () => {
+    render({
+      rooms: [
+        shellRoom({ room: { ...room, id: "r1" }, status: "decide" }),
+        shellRoom({ room: { ...room, id: "r2" }, status: "working" }),
+        shellRoom({ room: { ...room, id: "r3" }, status: "review" }),
+      ],
+    });
+    const tones = [...host.querySelectorAll(".app-rail__status-pill")].map((el) => el.getAttribute("data-tone"));
+    expect(tones).toEqual(["attention", "working", "review"]);
+  });
+
+  it("caps sidebar unread counters at 99+ without wrapping away the status label", () => {
+    render({ rooms: [shellRoom({ status: "working", unread: 250 })] });
+    const pill = host.querySelector(".app-rail__status-pill");
+    expect(pill?.textContent).toContain("正在处理");
+    expect(pill?.textContent).toContain("99+");
+  });
+
+  it("keeps create-room shortcut contract intact when onCreateRoom is provided", () => {
+    const onCreateRoom = vi.fn();
+    act(() => root.render(
+      <MemoryRouter>
+        <ShellSidebar
+          rooms={[]}
+          paletteOpen={false}
+          usesCommandKey
+          onOpenPalette={vi.fn()}
+          onCreateRoom={onCreateRoom}
+          navigation={<Link to="/home">首页</Link>}
+          renderRoomLink={(linkedRoom, children) => <Link to={`/rooms/${linkedRoom.id}`}>{children}</Link>}
+          account={<button type="button">账户</button>}
+        />
+      </MemoryRouter>,
+    ));
+    const createBtn = host.querySelector<HTMLButtonElement>(".app-rail__new");
+    expect(createBtn?.getAttribute("aria-keyshortcuts")).toBe("N");
+    act(() => createBtn?.click());
+    expect(onCreateRoom).toHaveBeenCalledTimes(1);
+  });
 });

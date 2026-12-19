@@ -8,6 +8,7 @@ import { AvatarStack } from "../ui/AvatarStack";
 import type { AvatarProps } from "../ui/Avatar";
 import { ConfirmInline } from "../ui/ConfirmInline";
 import { StatusDot } from "../ui/StatusDot";
+import { formatRoomStatusBadge } from "../../lib/domain/homeWorkspace";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import type { HomeRoomStatusVm } from "./plainStatus";
 
@@ -95,18 +96,25 @@ export function HomeRoomCard({
 
   const summary = safeActivitySummary(room, liveSeats, activity);
   const statusDotKind = visibleAttention?.kind === "decide" ? "attention" : visibleAttention?.kind === "working" ? "working" : visibleAttention?.kind === "review" ? "done" : "idle";
+  const statusTone = visibleAttention?.kind ?? "idle";
 
   return (
-    <article className={`wb-room-card pd-card${archived ? " wb-room-card--archived" : ""}`}>
+    <article
+      className={`wb-room-card pd-card wb-room-card--${statusTone}${archived ? " wb-room-card--archived" : ""}`}
+      data-room-status={statusTone}
+    >
       <div className="wb-room-card__main">
         <Link className="wb-room-card__row" to={`/rooms/${encodeURIComponent(room.id)}`}>
           <StatusDot kind={statusDotKind} className={`wb-room-card__dot${statusDotKind === "attention" ? " wb-room-card__dot--attention" : ""}`} />
           <div className="wb-room-card__copy">
             <div className="wb-room-card__heading">
               <h3 className="wb-room-card__title">{room.name}</h3>
-              {isGroupReady && <span title="已端到端加密" role="img" aria-label="已端到端加密"><PaperIcon name="lock" size={13} /></span>}
-              {visibleAttention && <span className={`wb-room-card__status${visibleAttention.kind === "idle" && liveSeats.length === 0 ? " sr-only" : ""}`}>
-                {visibleAttention.label}{visibleAttention.count > 1 ? ` ${visibleAttention.count}` : ""}
+              {isGroupReady && <span className="wb-room-card__lock" title="已端到端加密" role="img" aria-label="已端到端加密"><PaperIcon name="lock" size={13} /></span>}
+              {visibleAttention && <span
+                className={`wb-room-card__status wb-room-card__status--${visibleAttention.kind}${visibleAttention.kind === "idle" && liveSeats.length === 0 ? " sr-only" : ""}`}
+                data-tone={visibleAttention.kind}
+              >
+                {formatRoomStatusBadge(visibleAttention)}
               </span>}
               {isEncrypted && !isGroupReady && <span className="sr-only">进入后启用加密</span>}
             </div>

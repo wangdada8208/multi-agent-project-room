@@ -166,12 +166,35 @@
   background: var(--bg-hover);
   color: var(--text-2);
   font: var(--fw-medium) var(--fs-caption)/22px var(--font-sans);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.app-rail__status-pill[data-tone="attention"] { background: var(--attn-bg); color: var(--attn); }
-.app-rail__status-pill:is([data-tone="review"], [data-tone="working"]) { background: var(--jade-bg); color: var(--jade); }
-.app-rail__status-pill:is([data-tone="pinned"], [data-tone="unread"]) { background: var(--bg-pressed); }
+.app-rail__status-pill[data-tone="attention"] { background: var(--attn-bg); color: var(--attn); box-shadow: inset 0 0 0 1px var(--attn-border); }
+.app-rail__status-pill:is([data-tone="review"], [data-tone="working"]) { background: var(--jade-bg); color: var(--jade); box-shadow: inset 0 0 0 1px var(--jade-border); }
+.app-rail__status-pill:is([data-tone="pinned"], [data-tone="unread"]) { background: var(--bg-pressed); color: var(--text-1); }
 .app-rail__status-pill[data-tone="idle"] { background: transparent; color: var(--text-3); }
+.app-rail__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  min-width: 0;
+}
+.app-rail__summary-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding-inline: 6px;
+  border-radius: var(--r-full);
+  font-size: 11px;
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.app-rail__summary-chip[data-tone="attention"] { background: var(--attn-bg); color: var(--attn); box-shadow: inset 0 0 0 1px var(--attn-border); }
+.app-rail__summary-chip:is([data-tone="working"], [data-tone="review"]) { background: var(--jade-bg); color: var(--jade); box-shadow: inset 0 0 0 1px var(--jade-border); }
+.app-rail__rooms h2 .app-rail__summary + .pd-row__actions { margin-inline-start: 4px; }
 .app-rail__me { display: flex; align-items: center; gap: 2px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-1); }
 .app-rail__me .app-account { flex: 1; min-width: 0; }
 .app-rail__theme {
