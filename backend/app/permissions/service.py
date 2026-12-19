@@ -20,7 +20,7 @@ async def get_room_permission(
     user: User,
     db: AsyncSession,
 ) -> RoomPermission | None:
-    """Get the permission record for a user in a room."""
+    if not _ids_ok(room_id, user.id): return None
     stmt = select(RoomPermission).where(
         RoomPermission.room_id == room_id,
         RoomPermission.user_id == user.id,
@@ -34,7 +34,7 @@ async def get_room_access(
     user: User,
     db: AsyncSession,
 ) -> tuple[Room | None, RoomPermission | None]:
-    """Load the room and this user's permission in one boundary query."""
+    if not _ids_ok(room_id, user.id): return None, None
     row = (await db.execute(
         select(Room, RoomPermission)
         .select_from(Room)
@@ -81,3 +81,16 @@ async def require_role(room_id: str, user: User, db: AsyncSession, min_role: str
     """Require at least the specified role in a room. Raises PermissionDenied if insufficient."""
     room, permission = await get_room_access(room_id, user, db)
     return ensure_room_role(room, permission, min_role)
+
+
+def _is_storable_id(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and "\0" not in value
+        and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+    )
+
+
+def _ids_ok(room_id: object, user_id: object) -> bool:
+    return _is_storable_id(room_id) and _is_storable_id(user_id)

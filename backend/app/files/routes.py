@@ -14,7 +14,7 @@ from sqlalchemy import and_, inspect as sa_inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
-from app.permissions.service import ensure_room_role, get_room_access, require_role, roles_at_least
+from app.permissions.service import _is_storable_id, ensure_room_role, get_room_access, require_role, roles_at_least
 from app.api.invites_support import _require_role_for_update
 from app.files.storage import (
     MAX_FILE_SIZE,
@@ -165,6 +165,11 @@ async def _recheck_upload_membership(
         raise
 
 
+def _ensure_safe_upload_target(room_upload_dir: Path, resolved: str) -> None:
+    if room_upload_dir.is_symlink() or Path(resolved).parent != room_upload_dir.resolve():
+        raise HTTPException(status_code=400, detail="Path traversal detected")
+
+
 @router.get("")
 async def list_files(
     room_id: str,
@@ -206,15 +211,16 @@ async def list_files(
         .order_by(file_page.uploaded_at.desc(), file_page.id)
     )
     _reject_noncanonical_file_pagination(request, limit, offset)
+    if not _is_storable_id(room_id):
+        _ensure_hub_room_access(None, None)
     rows = (await db.execute(stmt)).all()
     records, has_more = page_records(rows)
     if rows:
         room, permission, _first_file = rows[0]
         _ensure_hub_room_access(room, permission)
     else:
-        # A missing room has no joined row at all. Reload only the access side so
-        # missing/foreign/inactive rooms keep the same denial as before.
-        await _require_hub_room_access(db, room_id, current_user)
+        # Missing room has no joined row at all; fail closed without a second SELECT.
+        _ensure_hub_room_access(None, None)
 
     return {
         "files": [r.to_dict() for r in records],
@@ -270,6 +276,7 @@ async def upload_file(
     resolved = str(file_path.resolve())
     if not resolved.startswith(str(room_upload_dir.resolve())):
         raise HTTPException(status_code=400, detail="Path traversal detected")
+    _ensure_safe_upload_target(room_upload_dir, resolved)
 
     temp_path = room_upload_dir / temp_name_for(stored_name)
     try:
@@ -309,6 +316,11 @@ async def download_file(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if not _is_storable_id(room_id):
+        _ensure_hub_room_access(None, None)
+    if not _is_storable_id(file_id):
+        await _require_hub_room_access(db, room_id, current_user)
+        raise HTTPException(status_code=404, detail="File not found")
     stmt = (
         select(Room, RoomPermission, RoomFile)
         .select_from(Room)

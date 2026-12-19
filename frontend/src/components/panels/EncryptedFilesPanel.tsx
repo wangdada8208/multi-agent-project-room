@@ -1,6 +1,7 @@
 import { useId } from "react";
-import { LockKeyhole } from "lucide-react";
+import { LockKeyhole, ShieldCheck } from "lucide-react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import { encryptedFilesTrustCopy } from "../../lib/domain/roomCreationRoutines";
 import { EncryptedAttachmentMessage, resolveAttachment } from "../room/EncryptedAttachmentMessage";
 
 export function EncryptedFilesPanel({ roomId, messages }: {
@@ -9,11 +10,26 @@ export function EncryptedFilesPanel({ roomId, messages }: {
 }) {
   const headingId = useId();
   const files = messages.filter((message) => message.room_id === roomId && resolveAttachment(message));
+  const trust = encryptedFilesTrustCopy(files.length);
 
   return (
-    <section className="panel-section wb-files" aria-labelledby={headingId}>
-      <h3 id={headingId}><LockKeyhole size={16} aria-hidden="true" /> 加密文件</h3>
-      <p className="wb-files__intro">这里显示这台设备已收到的房间附件。打开附件即可查看或保存原文件。</p>
+    <section className="panel-section wb-files wb-files--encrypted" aria-labelledby={headingId}>
+      <div className="wb-files__header">
+        <div className="wb-files__heading">
+          <h3 id={headingId}>
+            <LockKeyhole size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span>加密文件</span>
+          </h3>
+          <span className="wb-files__trust-pill">
+            <ShieldCheck size={12} strokeWidth={2.2} aria-hidden="true" />
+            <span>{trust.badge}</span>
+          </span>
+        </div>
+      </div>
+      <div className="wb-files__trust-banner">
+        <strong>{trust.headline}</strong>
+        <p>{trust.detail}</p>
+      </div>
       {files.length > 0 ? (
         <ul className="wb-files__list">
           {files.map((message) => (
@@ -23,7 +39,10 @@ export function EncryptedFilesPanel({ roomId, messages }: {
           ))}
         </ul>
       ) : (
-        <p className="wb-files__empty">还没有收到附件。用聊天输入框旁的回形针分享文件。</p>
+        <div className="wb-files__empty">
+          <strong>还没有收到附件。用聊天输入框旁的回形针分享文件。</strong>
+          <span>{trust.detail}</span>
+        </div>
       )}
     </section>
   );
