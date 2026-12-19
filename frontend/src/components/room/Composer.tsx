@@ -1,5 +1,5 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
-import { LoaderCircle, Paperclip, RefreshCw, X } from "lucide-react";
+import { FileCode2, FileText, Image as ImageIcon, LoaderCircle, Lock, Paperclip, RefreshCw, Slash, UserRound, Users, X } from "lucide-react";
 import { PaperIcon } from "../ui/PaperIcon";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
@@ -16,6 +16,16 @@ import {
   type ComposerIntent,
   type RecipientRef,
 } from "../../lib/domain/composerCommands";
+import {
+  COMPOSER_CAPSULE_LABELS,
+  computeComposerCapsuleState,
+  describeComposerAttachment,
+  describeComposerDraft,
+  describeRecipientPill,
+  formatComposerHint,
+  planSlashQuickTrigger,
+  summarizePendingAttachments,
+} from "../../lib/domain/composerCapsules";
 import { filterComposerMenuActions, type ComposerMenuAction } from "./composerMenuActions";
 import { MentionPicker, groupMentionCandidates, mentionOptionId, recipientRefFromMentionCandidate, type MentionWorkStateMap } from "./MentionPicker";
 import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
@@ -587,6 +597,21 @@ export function Composer({
       .finally(() => finishSend(sendRoomKey));
   };
 
+  const openActions = () => {
+    const selection = inputRef.current?.selectionStart ?? text.length;
+    const plan = planSlashQuickTrigger(text, selection);
+    if (plan.kind === "focus-existing") {
+      setInputState((previous) => ({ ...previous, cursor: plan.nextCursor }));
+      setCommandDismissed(false);
+      setCommandActiveIndex(0);
+      setMenuDismissedAt(null);
+      focusAt(plan.nextCursor);
+      return;
+    }
+    updateText(plan.nextText, plan.nextCursor);
+    focusAt(plan.nextCursor);
+  };
+
   const closeRecovery = () => {
     if (saveDraft(inputRef.current?.value ?? text)) setRecovery({ kind: "none" });
   };
@@ -606,8 +631,26 @@ export function Composer({
     },
   }));
 
+  const draftSummary = describeComposerDraft({ text, hasAttachment: Boolean(pendingAttachment) });
   const canSend = Boolean(text.trim() || pendingAttachment);
   const sendState = sending ? "sending" : canSend ? "ready" : "empty";
+  const capsuleState = computeComposerCapsuleState({
+    disabled,
+    hasMentionMenu: hasPicker,
+    hasCommandMenu,
+    intent,
+  });
+  const hintCopy = formatComposerHint(intent);
+  const pendingAttachmentView = pendingAttachment
+    ? describeComposerAttachment({
+        fileName: pendingAttachment.fileName,
+        byteSize: pendingAttachment.byteSize,
+        mimeType: pendingAttachment.mimeType,
+      })
+    : null;
+  const attachmentSummary = pendingAttachment
+    ? summarizePendingAttachments([{ byteSize: pendingAttachment.byteSize }])
+    : null;
   const controls = [
     hasCommandMenu ? commandMenuId : "",
     hasPicker ? pickerId : "",
@@ -621,48 +664,80 @@ export function Composer({
   const exactStandaloneCommand = exactCommand && isStandaloneComposerCommand(text, exactCommand);
   const recoveryCopy = recovery.kind === "none" ? null : COMPOSER_RECOVERY_COPY[recovery.kind];
 
+  const AttachmentIcon = pendingAttachmentView?.kind === "image"
+    ? ImageIcon
+    : pendingAttachmentView?.kind === "code"
+      ? FileCode2
+      : pendingAttachmentView?.kind === "document"
+        ? FileText
+        : Paperclip;
+
   return (
     <div className="wb-composer-wrap">
-      {(recipients.length > 0 || replyTarget || pendingAttachment) && (
-        <div className="composer-pills" aria-label="这条消息的上下文">
-          {pendingAttachment && (
-            <span className="composer-pill composer-attachment-pill">
+      {pendingAttachment && pendingAttachmentView && attachmentSummary && (
+        <section className="composer-attachment-strip" aria-label={COMPOSER_CAPSULE_LABELS.attachmentTitle}>
+          <div className="composer-attachment-strip__head">
+            <span className="composer-attachment-strip__lock">
+              <Lock size={12} strokeWidth={2.2} aria-hidden="true" />
+              <span>{pendingAttachmentView.privacyNote}</span>
+            </span>
+            <span className="composer-attachment-strip__count">{attachmentSummary.label}</span>
+          </div>
+          <div className="composer-attachment-strip__list">
+            <span className="composer-pill composer-attachment-pill" data-kind={pendingAttachmentView.kind}>
               <button
                 type="button"
                 className="composer-attachment-pill__open"
                 onClick={() => setAttachmentPreviewOpen(true)}
-                aria-label={`查看加密附件 ${pendingAttachment.fileName}`}
+                aria-label={pendingAttachmentView.openAriaLabel}
               >
-                <Paperclip size={13} strokeWidth={2} aria-hidden />
+                <span className={`composer-attachment-pill__icon composer-attachment-pill__icon--${pendingAttachmentView.kind}`} aria-hidden="true">
+                  <AttachmentIcon size={15} strokeWidth={1.9} />
+                </span>
                 <span className="composer-attachment-pill__copy">
-                  <strong>{pendingAttachment.fileName}</strong>
-                  <small>已在这台设备加密 · 点击查看</small>
+                  <strong>{pendingAttachmentView.displayName}</strong>
+                  <small>{pendingAttachmentView.kindLabel} · {pendingAttachmentView.sizeLabel} · {pendingAttachmentView.statusLabel}</small>
                 </span>
               </button>
               <button
                 type="button"
                 className="composer-attachment-pill__remove"
                 onClick={removePendingAttachment}
-                aria-label={`移除附件 ${pendingAttachment.fileName}`}
+                aria-label={pendingAttachmentView.removeAriaLabel}
               >
-                <X size={12} strokeWidth={2} aria-hidden />
+                <X size={13} strokeWidth={2} aria-hidden="true" />
               </button>
             </span>
-          )}
-          {recipients.map((recipient) => (
-            <span className="composer-pill" key={recipient.key}>
-              <span className="composer-pill__label">给 {recipient.label}</span>
-              <button
-                type="button"
-                className="composer-pill__remove"
-                onClick={() => removeRecipient(recipient.key)}
-                aria-label={`不再发给 ${recipient.label}`}
-                disabled={disabled}
+          </div>
+        </section>
+      )}
+      {(recipients.length > 0 || replyTarget) && (
+        <div className="composer-pills" aria-label="这条消息的上下文">
+          {recipients.map((recipient) => {
+            const pill = describeRecipientPill(recipient);
+            const RecipientIcon = pill.isAllShortcut ? Users : UserRound;
+            return (
+              <span
+                className={`composer-pill composer-pill--recipient composer-pill--${pill.isAllShortcut ? "all" : pill.kind}`}
+                key={pill.key}
               >
-                <X size={13} strokeWidth={2} />
-              </button>
-            </span>
-          ))}
+                <span className="composer-pill__icon" aria-hidden="true">
+                  <RecipientIcon size={12} strokeWidth={2} />
+                </span>
+                <span className="composer-pill__label">{pill.displayText}</span>
+                {!pill.isAllShortcut && <span className="composer-pill__kind" aria-hidden="true">{pill.kindLabel}</span>}
+                <button
+                  type="button"
+                  className="composer-pill__remove"
+                  onClick={() => removeRecipient(recipient.key)}
+                  aria-label={pill.removeAriaLabel}
+                  disabled={disabled}
+                >
+                  <X size={13} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </span>
+            );
+          })}
           {replyTarget && (
             <div className="chat-input__reply-banner composer-pill composer-pill--reply">
               <span className="chat-input__reply-text composer-pill__label">
@@ -675,7 +750,7 @@ export function Composer({
                 title="取消回复"
                 aria-label="取消回复"
               >
-                <X size={13} strokeWidth={2} />
+                <X size={13} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -850,7 +925,33 @@ export function Composer({
         />
         <div className="wb-composer__bar">
           <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} triggerRef={attachmentTriggerRef} />
-          <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><PaperIcon name="at" /></button>
+          <button
+            type="button"
+            className={`wb-mention-trigger wb-composer-capsule${capsuleState.mentionActive ? " wb-composer-capsule--active" : ""}`}
+            aria-label={COMPOSER_CAPSULE_LABELS.mentionAria}
+            aria-expanded={capsuleState.mentionActive}
+            aria-controls={hasPicker ? pickerId : undefined}
+            data-active={capsuleState.mentionActive ? "true" : undefined}
+            onClick={openMentions}
+            disabled={disabled}
+          >
+            <PaperIcon name="at" size={14} />
+            <span className="wb-composer-capsule__label">{COMPOSER_CAPSULE_LABELS.mention}</span>
+          </button>
+          <button
+            type="button"
+            className={`wb-action-trigger wb-composer-capsule${capsuleState.actionsActive ? " wb-composer-capsule--active" : ""}`}
+            aria-label={COMPOSER_CAPSULE_LABELS.actionsAria}
+            aria-expanded={capsuleState.actionsActive}
+            aria-controls={hasCommandMenu ? commandMenuId : undefined}
+            data-active={capsuleState.actionsActive ? "true" : undefined}
+            onClick={openActions}
+            disabled={disabled}
+          >
+            <Slash size={13} strokeWidth={2.2} aria-hidden="true" />
+            <span className="wb-composer-capsule__label">{COMPOSER_CAPSULE_LABELS.actions}</span>
+          </button>
+          <div className="wb-composer__bar-break" aria-hidden="true" />
           <div className="composer-intent" role="radiogroup" aria-label="选择发送方式" title="Alt+M 切换聊天与交办"
             onKeyDown={(event) => {
               if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
@@ -859,14 +960,11 @@ export function Composer({
               setIntent(next);
               event.currentTarget.querySelector<HTMLButtonElement>(`[data-intent="${next}"]`)?.focus();
             }}>
-            <button type="button" role="radio" data-intent="chat" aria-checked={intent === "chat"} aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
-            <button type="button" role="radio" data-intent="handoff" aria-checked={intent === "handoff"} aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
+            <button type="button" role="radio" data-intent="chat" aria-checked={intent === "chat"} aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>{COMPOSER_CAPSULE_LABELS.chat}</button>
+            <button type="button" role="radio" data-intent="handoff" aria-checked={intent === "handoff"} aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>{COMPOSER_CAPSULE_LABELS.handoff}</button>
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
           <span className="composer-mode-note">{intent === "handoff" ? "交给助手做" : "只聊天"}</span>
-          <span className="wb-composer__hint" title="Shift + Enter 换行">
-            <kbd className="pd-kbd">/</kbd> 快捷动作 · <kbd className="pd-kbd">@</kbd> 喊助手 · <kbd className="pd-kbd">Enter</kbd> 发送
-          </span>
           <button
             type="button"
             className={`wb-send wb-send--${sendState}${intent === "handoff" ? " wb-send--handoff" : ""}`}
@@ -883,6 +981,14 @@ export function Composer({
                 : <><PaperIcon name="up" size={14} /><span className="wb-send__label">发送</span></>}
           </button>
         </div>
+      </div>
+      <div className="wb-composer__meta">
+        <span className={`wb-composer__draft-stat${draftSummary.isLong ? " wb-composer__draft-stat--long" : ""}`}>
+          {draftSummary.metaLabel ?? ""}
+        </span>
+        <span className="wb-composer__hint" title={hintCopy.secondary}>
+          <kbd className="pd-kbd">/</kbd> 快捷动作 · <kbd className="pd-kbd">@</kbd> 喊助手 · <kbd className="pd-kbd">Enter</kbd> {intent === "handoff" ? "交办" : "发送"} · <kbd className="pd-kbd">Shift+Enter</kbd> 换行
+        </span>
       </div>
       {draftSaveFailed && <p className="composer-draft-status" role="status">草稿未能保存，离开房间前请保留这段文字。</p>}
       {draftConflict && <p className="composer-draft-status" role="status">已恢复多个标签页中的草稿，请检查后再发送。</p>}
