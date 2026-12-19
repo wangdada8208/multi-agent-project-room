@@ -53,6 +53,10 @@ class ClaimRequest(BaseModel):
     code: SecretStr = Field(max_length=128)
 
 
+def _bad_text(value: str) -> bool:
+    return "\0" in value or any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+
+
 def _digest(code: str, salt: str) -> str:
     return hashlib.sha256((salt + ":" + code).encode()).hexdigest()
 
@@ -166,6 +170,7 @@ async def claim_invitation(payload: ClaimRequest, db: AsyncSession = Depends(get
     if len(code) > 128:
         _reject_claim()
     invite_id = code.partition(".")[0]
+    if not invite_id or _bad_text(code): _reject_claim()
     invite = await db.get(AgentBindingInvite, invite_id)
     if invite is None or not hmac.compare_digest(_digest(code, invite.token_salt), invite.token_hash):
         _reject_claim()
@@ -221,6 +226,8 @@ async def owned_agents(db: AsyncSession = Depends(get_db), user: User = Depends(
 async def revoke_invitation(invite_id: str, db: AsyncSession = Depends(get_db),
                             user: User = Depends(get_current_user)):
     owner = await _human(db, user)
+    if not invite_id or len(invite_id) > 36 or _bad_text(invite_id):
+        raise HTTPException(404, "Invitation not found")
     found = await db.scalar(select(AgentBindingInvite.id).where(
         AgentBindingInvite.id == invite_id, AgentBindingInvite.issuer_user_id == owner.id))
     if found is None:

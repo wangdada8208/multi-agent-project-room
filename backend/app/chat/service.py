@@ -130,6 +130,8 @@ async def list_messages(
 
 async def resolve_room(db: AsyncSession, identifier: str) -> Room | None:
     """Resolve a room by exact ID first, or fallback to exact name match."""
+    if not identifier or "\0" in identifier or any(0xD800 <= ord(ch) <= 0xDFFF for ch in identifier):
+        return None
     room = await db.get(Room, identifier)
     if room:
         return room

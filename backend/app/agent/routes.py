@@ -90,6 +90,8 @@ async def list_agents(
 
 @router.get("/{agent_id}")
 async def get_agent(agent_id: str, db: AsyncSession = Depends(get_db)) -> dict:
+    if not agent_id or "\0" in agent_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in agent_id):
+        raise HTTPException(status_code=404, detail="Agent not found")
     agent = await agent_service.get_agent(db, agent_id)
     if agent is None:
         raise HTTPException(status_code=404, detail="Agent not found")
