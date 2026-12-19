@@ -106,6 +106,9 @@ export function guardHelperRequest(input: GuardInput): GuardResult {
   if (!host || !isLoopbackHostname(hostHostname(host))) {
     return { ok: false, status: 403 };
   }
+  if (/[\x00-\x1f\x7f]/.test(host)) {
+    return { ok: false, status: 403 };
+  }
   const origin = input.origin ?? null;
   const loopbackOrigin = origin !== null && isLoopbackOrigin(origin);
   const hubOk = origin !== null && isHubOrigin(origin, input.hubOrigin);
@@ -286,6 +289,7 @@ function decodeSegment(raw: string): string {
 function decodeIdentifier(raw: string): string {
   const value = decodeSegment(raw);
   if (HIDDEN_IDENTIFIER_RE.test(value)) throw new HelperHttpError(400, "bad_uri_segment");
+  if (value.includes("/") || value.includes("\\")) throw new HelperHttpError(400, "bad_uri_segment");
   return value;
 }
 
@@ -393,7 +397,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     res.setHeader("Cache-Control", "no-store");
     const method = (req.method || "GET").toUpperCase();
     const target = req.url || "/";
-    const badTarget = !target.startsWith("/") || target.startsWith("//") || /[\s\x00-\x1f\x7f]/.test(target);
+    const badTarget = !target.startsWith("/") || target.startsWith("//") || target.includes("\\") || /[\s\x00-\x1f\x7f]/.test(target);
     if (badTarget) {
       res.writeHead(400, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
       res.end(JSON.stringify({ ok: false, reason: "bad_request_target" }));
@@ -671,6 +675,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         const b = await readBody(req);
         const code = typeof b?.code === "string" ? b.code.trim() : "";
         if (!code) throw new HelperHttpError(400, "code_required");
+        if (code.length > 256 || HIDDEN_IDENTIFIER_RE.test(code)) throw new HelperHttpError(400, "code_invalid");
         // Wave 133D P0-4②：可选 device_label（≤24 字白话名）；传了但不合法 → 400，
         // 不静默截断。未传则沿用既有 hostname 命名。
         const hasLabel = b?.device_label !== undefined;
