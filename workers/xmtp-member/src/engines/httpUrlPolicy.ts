@@ -7,6 +7,8 @@ const LOOPBACK_HTTP_RE = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/i;
 export function isAllowedHttpsOrLoopbackHttpUrl(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
   if (!trimmed) return false;
+  const authority = trimmed.match(/^https?:\/\/([^/?#]+)/i)?.[1] ?? "";
+  if (authority.includes("@") || /[\x00-\x1F\x7F]/.test(authority)) return false;
   try {
     const parsed = new URL(trimmed);
     if (!parsed.hostname || parsed.username || parsed.password) return false;

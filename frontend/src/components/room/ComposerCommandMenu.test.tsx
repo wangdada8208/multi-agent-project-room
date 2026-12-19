@@ -40,3 +40,39 @@ it("renders plain-Chinese actions as listbox options with the active option link
     host.remove();
   }
 });
+
+it("keeps mousedown from stealing textarea focus and groups adjacent actions under plain labels", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    act(() => root.render(<ComposerCommandMenu id="grouped" items={COMPOSER_COMMAND_ACTIONS} onChoose={vi.fn()} />));
+    const groups = [...host.querySelectorAll('[role="group"]')].map((node) => node.getAttribute("aria-label"));
+    expect(groups).toEqual(["跟进进度", "查找聊天", "管理房间", "发送与交办"]);
+    const firstOption = host.querySelector<HTMLButtonElement>('[role="option"]');
+    const mouseDown = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    firstOption?.dispatchEvent(mouseDown);
+    expect(mouseDown.defaultPrevented).toBe(true);
+    expect(firstOption?.tabIndex).toBe(-1);
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+  }
+});
+
+it("renders an empty listbox shell cleanly when no actions match", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    act(() => root.render(<ComposerCommandMenu id="empty" items={[]} onChoose={vi.fn()} />));
+    expect(host.querySelectorAll('[role="option"]')).toHaveLength(0);
+    expect(host.querySelectorAll('[role="group"]')).toHaveLength(0);
+    expect(host.querySelector("footer")?.textContent).toBe("↑↓ 选择 · Enter 确认 · Esc 关闭");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+  }
+});

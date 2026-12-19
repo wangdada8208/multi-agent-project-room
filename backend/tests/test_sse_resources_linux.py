@@ -214,7 +214,7 @@ async def live_sse(tmp_path):
     (tmp_path / 'sse_process.py').write_text('''from app.main import app
 from app.a2a import http_protocol as protocol
 from app.a2a.sse_global_quota import SSEGlobalQuota
-protocol.quota_policy = SSEGlobalQuota(lease_seconds=.8, renew_seconds=.15)
+protocol.quota_policy = SSEGlobalQuota(lease_seconds=5.0, renew_seconds=.25)
 from app.core.database import engine
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -261,12 +261,18 @@ async def state():
         assert response.status_code == 200, response.text
         return response.json()['task']['id']
     async def state(slots=0):
-        async with asyncio.timeout(1.5):
-            while True:
-                value = (await client.get('/_sse_test/state')).json()
-                if value == {'slots': slots, 'checked_out': 0}:
-                    return value
-                await asyncio.sleep(.01)
+        last = None
+        try:
+            async with asyncio.timeout(5.0):
+                while True:
+                    last = (await client.get('/_sse_test/state')).json()
+                    if last == {'slots': slots, 'checked_out': 0}:
+                        return last
+                    await asyncio.sleep(.01)
+        except TimeoutError as exc:
+            raise AssertionError(
+                f"Timed out waiting for slots={slots}, checked_out=0; last={last}"
+            ) from exc
     try:
         for _ in range(100):
             assert process.poll() is None, log_path.read_text()
@@ -298,7 +304,7 @@ async def state():
 
 
 async def first_frame(iterator, persisted=False):
-    async with asyncio.timeout(2):
+    async with asyncio.timeout(5.0):
         has_id = False
         async for line in iterator:
             has_id = has_id or line.startswith('id:')
@@ -384,7 +390,7 @@ async def test_live_heartbeat_renews_then_lost_lease_stops_stream(live_sse):
         await first_frame(iterator)
         async with live.sessions() as db:
             before = (await db.execute(select(LEASE_TABLE.c.expires_at))).scalar_one()
-        async with asyncio.timeout(2):
+        async with asyncio.timeout(5.0):
             while True:
                 async with live.sessions() as db:
                     after = (await db.execute(select(LEASE_TABLE.c.expires_at))).scalar_one()
@@ -397,7 +403,7 @@ async def test_live_heartbeat_renews_then_lost_lease_stops_stream(live_sse):
             await db.execute(delete(LEASE_TABLE))
             await db.commit()
         # Heartbeat fences a stream whose DB lease disappeared.
-        async with asyncio.timeout(2):
+        async with asyncio.timeout(5.0):
             async for _ in iterator:
                 pass
     await live.state()

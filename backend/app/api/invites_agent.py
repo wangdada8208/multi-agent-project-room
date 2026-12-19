@@ -13,10 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.eip191 import (
     ACTION_AGENT_REGISTER,
+    nonce_identifier_is_canonical,
     normalize_address,
     require_signed_nonce,
 )
 from app.core.security import create_access_token
+from app.core.text import metadata_text_is_clean
 from app.core.timestamps import as_utc
 from app.helper.models import AgentSeat
 from app.models.room import Room
@@ -216,12 +218,30 @@ async def _agent_register(
         room=room,
     )
 
+def _require_canonical_invite_token(token: str) -> None:
+    if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+
+
+def _signature_text_is_exact(signature: str) -> bool:
+    return (
+        isinstance(signature, str)
+        and 10 <= len(signature) <= 200
+        and signature == signature.strip()
+        and not any(ch.isspace() for ch in signature)
+        and metadata_text_is_clean(signature)
+    )
+
+
 async def agent_register(
     token: str,
     payload: AgentRegisterRequest,
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """Cloud agent self-registration through a signed invite redemption."""
+    _require_canonical_invite_token(token)
+    if not _signature_text_is_exact(payload.signature):
+        raise HTTPException(status_code=422, detail="Missing or malformed signed proof")
     normalized_address = normalize_address(payload.xmtp_address)
     await require_signed_nonce(
         db,
@@ -249,10 +269,19 @@ async def agent_register_status(
     X-MAPR-Signature headers (preferred so proofs stay out of URL logs) or
     query parameters for backward compatibility.
     """
+    _require_canonical_invite_token(token)
     raw_address = x_mapr_address if x_mapr_address is not None else address
     raw_nonce = x_mapr_nonce if x_mapr_nonce is not None else nonce
     raw_signature = x_mapr_signature if x_mapr_signature is not None else signature
-    if not raw_address or not raw_nonce or len(raw_nonce) > 128 or not raw_signature or len(raw_signature) < 10 or len(raw_signature) > 200:
+    if (
+        not raw_address
+        or len(raw_address) != 42
+        or not raw_nonce
+        or len(raw_nonce) > 128
+        or not nonce_identifier_is_canonical(raw_nonce)
+        or not raw_signature
+        or not _signature_text_is_exact(raw_signature)
+    ):
         raise HTTPException(status_code=422, detail="Missing or malformed signed proof")
     normalized_address = normalize_address(raw_address)
     await require_signed_nonce(
