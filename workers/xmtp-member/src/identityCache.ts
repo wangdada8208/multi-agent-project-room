@@ -11,32 +11,19 @@ function hasIdentityControlText(value: string): boolean {
   return IDENTITY_CONTROL_TEXT_RE.test(value);
 }
 
-function identityTextBytes(value: string): number {
-  return Buffer.byteLength(value, "utf8");
-}
-
-/** 有界 LRU 身份缓存：只缓存成功解析结果，失败不毒化缓存；条目数与字节总量双封顶。 */
+const identityTextBytes = (s: string) => Buffer.byteLength(s, "utf8");
 export class BoundedIdentityCache {
-  private values = new Map<string, string>();
+  private _v = new Map<string, string>();
+  private get values() { this.currentWindow(); return this._v; }
   private byteSize = 0;
   private readonly limit: number;
-
   constructor(limit = 512) {
     if (!Number.isSafeInteger(limit) || limit < 1) throw new Error("invalid_identity_cache_limit");
     if (limit > IDENTITY_CACHE_MAX_ENTRIES) throw new Error("invalid_identity_cache_limit");
     this.limit = limit;
   }
-
-  get size(): number {
-    return this.values.size;
-  }
-
-  private remove(inboxId: string): void {
-    const value = this.values.get(inboxId);
-    if (value === undefined) return;
-    this.values.delete(inboxId);
-    this.byteSize -= identityTextBytes(inboxId) + identityTextBytes(value);
-  }
+  get size() { return this.values.size; }
+  private remove(k: string) { const v = this.values.get(k); if (v !== undefined) { this.values.delete(k); this.byteSize -= identityTextBytes(k) + identityTextBytes(v); } }
 
   async resolve(inboxId: string, lookup: (inboxId: string) => Promise<string>): Promise<string> {
     if (typeof inboxId !== "string" || !inboxId || hasIdentityControlText(inboxId)) return "";
@@ -46,9 +33,12 @@ export class BoundedIdentityCache {
       this.values.set(inboxId, hit);
       return hit;
     }
+    if (!inboxId.trim()) return "";
+    const window = this.windowStart;
     const value = await lookup(inboxId);
     if (!value) return "";
     if (typeof value !== "string" || hasIdentityControlText(value)) return "";
+    if (window !== this.currentWindow()) return "";
     const keyBytes = identityTextBytes(inboxId);
     const valueBytes = identityTextBytes(value);
     if (keyBytes > IDENTITY_CACHE_MAX_KEY_BYTES || valueBytes > IDENTITY_CACHE_MAX_VALUE_BYTES) return value;
@@ -89,7 +79,7 @@ export class BoundedIdentityCache {
     const time = performance.now();
     if (Number.isFinite(time) && time - this.windowStart >= IDENTITY_CACHE_TTL_MS) {
       this.windowStart = time;
-      this.values.clear();
+      this._v.clear();
       this.byteSize = 0;
     }
     return this.windowStart;
