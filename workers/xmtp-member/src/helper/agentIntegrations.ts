@@ -52,13 +52,13 @@ async function configured(spec: PersonalAgentSpec, homeDir: string, platform: No
   } catch { return false; }
 }
 function seatIdFromBody(body: unknown): string {
-  if (!body || typeof body !== "object" || typeof (body as any).seatId !== "string") throw new HelperHttpError(400, "seat_id_required");
+  if (!body || typeof body !== "object" || Array.isArray(body) || !Object.hasOwn(body, "seatId") || typeof (body as any).seatId !== "string") throw new HelperHttpError(400, "seat_id_required");
   const seatId = (body as any).seatId;
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(seatId)) throw new HelperHttpError(400, "invalid_seat_id");
   return seatId;
 }
 function requireConfirmation(body: unknown): void {
-  if (!body || typeof body !== "object" || (body as any).confirm !== true) throw new HelperHttpError(400, "confirmation_required");
+  if (!body || typeof body !== "object" || !Object.hasOwn(body, "confirm") || (body as any).confirm !== true) throw new HelperHttpError(400, "confirmation_required");
   if ("method" in body && (body as any).method !== "auto") throw new HelperHttpError(400, "unsupported_method");
 }
 function configError(err: unknown): never {
