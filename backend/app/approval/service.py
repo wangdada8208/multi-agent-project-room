@@ -9,6 +9,7 @@ import unicodedata
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.approval.models import Approval, ActionGrant
 from app.models.room import Room
@@ -399,6 +400,12 @@ async def decide_batch(
     """
     if decision not in ("approved", "rejected"):
         raise ValueError("decision must be 'approved' or 'rejected'")
+    if not isinstance(approval_ids, (list, tuple)):
+        raise ValueError("approval_ids must be a list")
+    for raw_id in approval_ids:
+        if not isinstance(raw_id, str) or not raw_id.strip():
+            raise ValueError("approval_ids entries must be non-empty strings")
+        _require_storable_text(raw_id, "approval_id")
     ordered_ids = list(dict.fromkeys(str(a) for a in approval_ids))
     if not ordered_ids:
         raise ValueError("approval_ids must not be empty")
@@ -516,6 +523,9 @@ async def verify_and_consume_grant(
     agent_name: str | None = None,
 ) -> ActionGrant:
     """Verify grant validity, single-use, scope, expiration, and parameter integrity, then consume."""
+    if not isinstance(grant_id, str) or not grant_id:
+        raise ValueError("Action grant not found")
+    _require_storable_text(grant_id, "grant_id")
     grant = await db.get(ActionGrant, grant_id)
     if not grant:
         raise ValueError("Action grant not found")
@@ -541,13 +551,18 @@ async def verify_and_consume_grant(
 
     claim = await db.execute(
         update(ActionGrant)
-        .where(ActionGrant.id == grant_id, ActionGrant.consumed_at.is_(None))
+        .where(
+            ActionGrant.id == grant_id,
+            ActionGrant.consumed_at.is_(None),
+            ActionGrant.expires_at > now,
+        )
         .values(consumed_at=now)
+        .execution_options(synchronize_session=False)
     )
     if claim.rowcount != 1:
         await db.rollback()
         raise ValueError("Action grant has already been consumed")
     await db.commit()
-    await db.refresh(grant)
+    set_committed_value(grant, "consumed_at", now)
     logger.info("action grant consumed id=%s scope=%s", grant.id, scope)
     return grant

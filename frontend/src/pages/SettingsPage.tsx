@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { Check, KeyRound, Lock, MonitorSmartphone, ShieldCheck } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, KeyRound, Lock, MonitorSmartphone, ShieldCheck, ShieldAlert } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { AppQueryProvider } from "../lib/appQueryClient";
 import { SignOutOtherBrowsersDialog } from "../components/layout/SignOutOtherBrowsersDialog";
@@ -18,18 +18,27 @@ import {
   resetLocalXmtpIdentity,
 } from "../lib/xmtpLocalIdentity";
 import { useAuthStore } from "../stores/authStore";
+import {
+  classifyPasswordChangeError,
+  deriveEncryptionPosture,
+  formatRecoveryTimestampLabel,
+  PRIVACY_GUARANTEES,
+  SETTINGS_SECTIONS,
+  type PasswordChangeErrors,
+  type PasswordChangeField,
+} from "../lib/domain/privacySettings";
 import "./SettingsPage.css";
 
 const RESET_WORD = "重设";
 
 const themeChoices: readonly { value: ThemePreference; label: string; help: string }[] = [
-  { value: "system", label: "跟随系统", help: "手机或电脑换色时一起换" },
+  { value: "system", label: "跟随系统", help: "随系统自动切换" },
   { value: "light", label: "浅色", help: "明亮纸面" },
   { value: "dark", label: "深色", help: "柔和暗色" },
 ];
 
-type PasswordFieldName = "current" | "next" | "confirm";
-type PasswordErrors = Partial<Record<PasswordFieldName, string>>;
+type PasswordFieldName = PasswordChangeField;
+type PasswordErrors = PasswordChangeErrors;
 
 const passwordInputIds: Record<PasswordFieldName, string> = {
   current: "settings-current-password",
@@ -39,40 +48,6 @@ const passwordInputIds: Record<PasswordFieldName, string> = {
 
 function firstPasswordError(errors: PasswordErrors): PasswordFieldName | null {
   return (["current", "next", "confirm"] as const).find((field) => errors[field]) ?? null;
-}
-
-function PasswordField({ id, label, value, error, hint, placeholder, autoComplete, disabled, onChange }: {
-  id: string;
-  label: string;
-  value: string;
-  error?: string;
-  hint?: string;
-  placeholder: string;
-  autoComplete: string;
-  disabled: boolean;
-  onChange: (value: string) => void;
-}) {
-  const hintId = hint ? `${id}-hint` : "";
-  return (
-    <div className="settings-field">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        className="input"
-        type="password"
-        value={value}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        minLength={autoComplete === "new-password" ? 8 : undefined}
-        required
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        {...fieldErrorProps(id, error ?? "", hintId)}
-      />
-      {hint ? <p className="settings-hint" id={hintId}>{hint}</p> : null}
-      <FormFieldError inputId={id} message={error ?? ""} className="settings-field-error" />
-    </div>
-  );
 }
 
 function SettingsPageContent() {
@@ -97,11 +72,22 @@ function SettingsPageContent() {
   const [vaultExists, setVaultExists] = useState(() => hasEncryptedVault());
   const [recoveryPassedAt, setRecoveryPassedAt] = useState<number | null>(null);
   const [unlocked, setUnlocked] = useState(() => hasUnlockedXmtpKey());
+  const pendingFocusField = useRef<PasswordFieldName | null>(null);
+
+  useEffect(() => {
+    if (passwordBusy || !pendingFocusField.current) return;
+    const field = pendingFocusField.current;
+    pendingFocusField.current = null;
+    document.getElementById(passwordInputIds[field])?.focus();
+  }, [passwordBusy, passwordErrors]);
 
   useEffect(() => {
     if (!confirmingReset) return;
     document.getElementById("settings-reset-confirmation")?.focus();
   }, [confirmingReset]);
+
+  const posture = deriveEncryptionPosture({ vaultExists, unlocked });
+  const recoverySummary = formatRecoveryTimestampLabel(recoveryPassedAt);
 
   function clearPasswordError(field: PasswordFieldName) {
     setPasswordErrors((errors) => {
@@ -115,7 +101,12 @@ function SettingsPageContent() {
   }
 
   function focusPasswordField(field: PasswordFieldName) {
-    document.getElementById(passwordInputIds[field])?.focus();
+    pendingFocusField.current = field;
+    const target = document.getElementById(passwordInputIds[field]) as HTMLInputElement | null;
+    if (target && !target.disabled) {
+      pendingFocusField.current = null;
+      target.focus();
+    }
   }
 
   function validatePasswordForm(): PasswordErrors {
@@ -148,7 +139,7 @@ function SettingsPageContent() {
       setConfirmPassword("");
       setPasswordDone(true);
     } catch (error) {
-      const message = error instanceof Error && error.message ? error.message : "修改密码失败，请重试。";
+      const message = classifyPasswordChangeError(error instanceof Error ? error.message : "").message;
       if (message.includes("当前密码")) {
         setPasswordErrors({ current: message });
         focusPasswordField("current");
@@ -186,24 +177,34 @@ function SettingsPageContent() {
     <AppShell mobileTopbarTitle="设置">
       <div className="settings-page">
         <header className="settings-page__head">
-          <div>
+          <div className="settings-page__head-copy">
             <h1>设置</h1>
             <p>管理账号、外观和房间锁。</p>
           </div>
+          <nav className="settings-section-nav" aria-label="设置分组">
+            {SETTINGS_SECTIONS.map((item) => (
+              <a key={item.id} className="settings-section-nav__link" href={`#${item.targetId}`}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </header>
+
+        <SettingsPostureCard posture={posture} recoverySummary={recoverySummary} />
 
         <div className="settings-layout">
           <div className="settings-layout__identity">
-            <section className="settings-card settings-profile pd-card" aria-labelledby="settings-profile-title">
+            <section id="settings-profile-section" className="settings-card settings-profile pd-card" aria-labelledby="settings-profile-title">
               <Avatar actor="me" name={name} size="lg" />
               <div className="settings-profile__copy">
+                <span className="settings-profile__kicker">当前账号</span>
                 <h2 id="settings-profile-title">{name}</h2>
                 <p>账号名：{user?.username || "未知"}</p>
                 {user?.email ? <p>邮箱：{user.email}</p> : <p>未绑定邮箱</p>}
               </div>
             </section>
 
-            <section className="settings-card pd-card" aria-labelledby="settings-theme-title">
+            <section id="settings-theme-section" className="settings-card pd-card" aria-labelledby="settings-theme-title">
               <div className="settings-card__head">
                 <div>
                   <h2 id="settings-theme-title">外观</h2>
@@ -232,7 +233,7 @@ function SettingsPageContent() {
           </div>
 
           <div className="settings-layout__security">
-            <section className="settings-card settings-password-card pd-card" aria-labelledby="settings-password-title">
+            <section id="settings-password-section" className="settings-card settings-password-card pd-card" aria-labelledby="settings-password-title">
               <div className="settings-card__head">
                 <div>
                   <h2 id="settings-password-title"><Lock size={17} aria-hidden="true" />登录密码</h2>
@@ -280,7 +281,7 @@ function SettingsPageContent() {
             </section>
 
             <div className="settings-security-stack">
-              <section className="settings-card pd-card" aria-labelledby="settings-encryption-title">
+              <section id="settings-encryption-section" className="settings-card pd-card" aria-labelledby="settings-encryption-title">
                 <div className="settings-card__head">
                   <div>
                     <h2 id="settings-encryption-title"><KeyRound size={17} aria-hidden="true" />加密恢复</h2>
@@ -288,8 +289,8 @@ function SettingsPageContent() {
                   </div>
                 </div>
                 <div className="settings-fact-list">
-                  <div><span>这台设备的房间锁</span><strong>{vaultExists ? "已设置" : "还没有设置"}</strong></div>
-                  <div><span>当前状态</span><strong>{unlocked ? "已解锁" : "未解锁"}</strong></div>
+                  <div><span>这台设备的房间锁</span><strong>{posture.deviceLockValue}</strong></div>
+                  <div><span>当前状态</span><strong>{posture.sessionStateValue}</strong></div>
                 </div>
                 <Suspense fallback={null}><RecoveryDrill identityAddress={user?.id ?? null} passedAtMs={recoveryPassedAt} onPassedAtChange={setRecoveryPassedAt} onSaved={() => undefined} onTryPassed={() => undefined} onFamilyConfirmed={() => undefined} /></Suspense>
                 <div className="settings-reset-preview" aria-label="重设前先看清楚">
@@ -335,7 +336,7 @@ function SettingsPageContent() {
                 )}
               </section>
 
-              <section className="settings-card pd-card" aria-labelledby="settings-sessions-title">
+              <section id="settings-sessions-section" className="settings-card pd-card" aria-labelledby="settings-sessions-title">
                 <div className="settings-card__head">
                   <div>
                     <h2 id="settings-sessions-title"><MonitorSmartphone size={17} aria-hidden="true" />登录设备</h2>
@@ -371,6 +372,90 @@ function SettingsPageContent() {
         <SignOutOtherBrowsersDialog open={otherBrowsersOpen} onClose={() => setOtherBrowsersOpen(false)} />
       </div>
     </AppShell>
+  );
+}
+
+function PasswordField({ id, label, value, error, hint, placeholder, autoComplete, disabled, onChange }: {
+  id: string;
+  label: string;
+  value: string;
+  error?: string;
+  hint?: string;
+  placeholder: string;
+  autoComplete: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const hintId = hint ? `${id}-hint` : "";
+  return (
+    <div className="settings-field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        className="input"
+        type="password"
+        value={value}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        minLength={autoComplete === "new-password" ? 8 : undefined}
+        required
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        {...fieldErrorProps(id, error ?? "", hintId)}
+      />
+      {hint ? <p className="settings-hint" id={hintId}>{hint}</p> : null}
+      <FormFieldError inputId={id} message={error ?? ""} className="settings-field-error" />
+    </div>
+  );
+}
+
+function SettingsPostureCard({ posture, recoverySummary }: {
+  posture: ReturnType<typeof deriveEncryptionPosture>;
+  recoverySummary: string;
+}) {
+  return (
+    <section
+      className={`settings-posture settings-posture--${posture.tone}`}
+      aria-labelledby="settings-posture-title"
+      data-posture={posture.level}
+    >
+      <div className="settings-posture__main">
+        <span className="settings-posture__icon" aria-hidden="true">
+          {posture.tone === "ok" ? <ShieldCheck size={20} strokeWidth={1.9} /> : <ShieldAlert size={20} strokeWidth={1.9} />}
+        </span>
+        <div className="settings-posture__copy">
+          <div className="settings-posture__title-row">
+            <span className={`settings-posture__badge settings-posture__badge--${posture.tone}`}>
+              {posture.badgeLabel}
+            </span>
+            <h2 id="settings-posture-title">{posture.headline}</h2>
+          </div>
+          <p>{posture.detail}</p>
+        </div>
+      </div>
+      <dl className="settings-posture__metrics">
+        <div>
+          <dt>房间锁</dt>
+          <dd>{posture.deviceLockValue}</dd>
+        </div>
+        <div>
+          <dt>当前会话</dt>
+          <dd>{posture.sessionStateValue}</dd>
+        </div>
+        <div>
+          <dt>恢复演练</dt>
+          <dd>{recoverySummary}</dd>
+        </div>
+      </dl>
+      <ul className="settings-posture__promises" aria-label="隐私承诺">
+        {PRIVACY_GUARANTEES.map((item) => (
+          <li key={item.id}>
+            <Check size={14} strokeWidth={2.2} aria-hidden="true" />
+            <span>{item.title}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
