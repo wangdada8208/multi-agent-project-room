@@ -26,6 +26,7 @@ from app.helper import service
 from app.permissions.service import require_role
 from app.helper import work_state as work_state_store
 from app.helper.models import AgentSeat, HelperDevice
+from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 
@@ -115,14 +116,21 @@ async def _set_agent_seat_work_state(
 async def _require_agent_and_sponsor_authority_under_room_lock(
     db: AsyncSession, seat: AgentSeat
 ) -> None:
-    """Verify agent membership, active human sponsor, and sponsor membership in 1 SELECT."""
+    """Verify and lock agent/sponsor memberships and active human sponsor in 1 SELECT.
+
+    Uses INNER JOINs on PostgreSQL so ``FOR UPDATE OF (agent_perm, sponsor_perm)``
+    blocks on concurrent membership removal/demotion (never reading stale rows).
+    If any required row is absent after locking, falls back to the individual
+    locked checks to preserve exact 403 error classification.
+    """
     sponsor = aliased(User)
     sponsor_perm = aliased(RoomPermission)
     agent_perm = aliased(RoomPermission)
     stmt = (
         select(agent_perm.role, sponsor.user_type, sponsor.is_active, sponsor_perm.role)
         .select_from(AgentSeat)
-        .outerjoin(
+        .join(Room, and_(Room.id == AgentSeat.room_id, Room.is_active.is_(True)))
+        .join(
             agent_perm,
             and_(
                 agent_perm.room_id == AgentSeat.room_id,
@@ -131,16 +139,16 @@ async def _require_agent_and_sponsor_authority_under_room_lock(
         )
     )
     if seat.helper_id is not None:
-        stmt = stmt.outerjoin(HelperDevice, HelperDevice.id == AgentSeat.helper_id).outerjoin(
+        stmt = stmt.join(HelperDevice, HelperDevice.id == AgentSeat.helper_id).join(
             sponsor, sponsor.id == HelperDevice.owner_user_id
         )
     else:
         agent_user = aliased(User)
-        stmt = stmt.outerjoin(agent_user, agent_user.id == AgentSeat.agent_user_id).outerjoin(
+        stmt = stmt.join(agent_user, agent_user.id == AgentSeat.agent_user_id).join(
             sponsor, sponsor.id == agent_user.owner_user_id
         )
     stmt = (
-        stmt.outerjoin(
+        stmt.join(
             sponsor_perm,
             and_(
                 sponsor_perm.room_id == AgentSeat.room_id,
@@ -150,8 +158,12 @@ async def _require_agent_and_sponsor_authority_under_room_lock(
         .where(AgentSeat.id == seat.id)
         .execution_options(populate_existing=True)
     )
+    if db.get_bind().dialect.name == "postgresql":
+        stmt = stmt.with_for_update(of=(agent_perm, sponsor_perm))
     row = (await db.execute(stmt)).first()
     if row is None:
+        await service._require_seat_agent_membership(db, seat)
+        await service._require_seat_sponsor_authority_under_room_lock(db, seat)
         raise HTTPException(403, "Requires owner or member role")
     agent_role, sponsor_type, sponsor_active, sponsor_role = row
     if agent_role not in ("owner", "member"):
