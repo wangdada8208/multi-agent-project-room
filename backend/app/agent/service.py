@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timezone
+from types import SimpleNamespace
 
 from fastapi import HTTPException
 from sqlalchemy import func, or_, select
@@ -247,8 +248,8 @@ async def register_agent(
 ) -> dict:
     """Create or update an agent registration by name."""
     if agent_user_id is not None and not preauthorized:
-        actor = await db.get(User, agent_user_id, populate_existing=True)
-        await authorize_agent_registration(db, actor, name)
+        # authorize_agent_registration re-reads and locks the row with populate_existing=True.
+        await authorize_agent_registration(db, SimpleNamespace(id=agent_user_id), name)
     capabilities = validate_capability_entries(capabilities) if capabilities is not None else None
     skills = validate_skill_entries(skills) if skills is not None else None
     result = await db.execute(
