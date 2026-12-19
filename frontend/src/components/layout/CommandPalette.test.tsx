@@ -145,7 +145,7 @@ describe("CommandPalette", () => {
   let host: HTMLDivElement;
   let root: Root;
   let queryClient: QueryClient;
-  let onCreateRoom: ReturnType<typeof vi.fn<() => void>>;
+  let onCreateRoom: ReturnType<typeof vi.fn<(initialRoomName?: string) => void>>;
   let onShowShortcuts: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let onScheduleApprovalDecisions: ReturnType<typeof vi.fn<(items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => string | null>>;
@@ -164,7 +164,7 @@ describe("CommandPalette", () => {
       return 1;
     });
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    onCreateRoom = vi.fn<() => void>();
+    onCreateRoom = vi.fn<(initialRoomName?: string) => void>();
     onShowShortcuts = vi.fn<() => void>();
     onClose = vi.fn<() => void>();
     onScheduleApprovalDecisions = vi.fn<(items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => string | null>(() => null);
@@ -923,5 +923,181 @@ describe("CommandPalette", () => {
     expect(host.textContent).toContain("没有找到匹配操作");
     await press("Escape");
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("shows the local-only privacy note in plain words in the zero state", () => {
+    renderPalette();
+    const note = host.querySelector(".command-palette__privacy");
+    expect(note?.textContent).toContain("只在这台电脑已解锁的消息里查找，平台看不到聊天内容");
+    expect(host.querySelector(".command-palette")?.textContent)
+      .not.toMatch(/xmtp|vault|e2ee|payload/iu);
+  });
+
+  it("shows quiet shortcut capsules at the row end in the zero state", () => {
+    renderPalette();
+    const createRow = [...host.querySelectorAll<HTMLButtonElement>(".command-palette__item--command")]
+      .find((row) => row.textContent?.includes("新建房间"));
+    expect(createRow?.querySelector(".command-palette__shortcut")?.textContent).toBe("N");
+    const roomRow = host.querySelector('.command-palette__item--room .command-palette__shortcut');
+    expect(roomRow?.textContent).toBe("↵");
+    expect(host.querySelector(".command-palette__footer")?.textContent).toContain("Esc");
+  });
+
+  it("puts recently visited rooms first in the zero state with a recent badge", () => {
+    localStorage.setItem("mapr-command-palette-recents", JSON.stringify(["room-c"]));
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-a": { name: "甲房" },
+      "room-b": { name: "乙房" },
+      "room-c": { name: "丙房" },
+    }));
+    renderPalette();
+    expect(roomOptions().map((row) => row.querySelector("strong")?.textContent).slice(0, 3))
+      .toEqual(["丙房", "甲房", "乙房"]);
+    expect(roomOptions()[0].querySelector(".command-palette__recent")?.textContent).toBe("最近");
+    expect(roomOptions()[1].querySelector(".command-palette__recent")).toBeNull();
+  });
+
+  it("ignores stored recents that no longer name an existing room", () => {
+    localStorage.setItem("mapr-command-palette-recents", JSON.stringify(["gone-room", "room-b"]));
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-a": { name: "甲房" },
+      "room-b": { name: "乙房" },
+    }));
+    renderPalette();
+    expect([...host.querySelectorAll(".command-palette__item--room .command-palette__recent")]).toHaveLength(1);
+    expect(roomOptions()[0].querySelector("strong")?.textContent).toBe("乙房");
+  });
+
+  it("records a visited room so the next zero state surfaces it first", async () => {
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-a": { name: "甲房" },
+      "room-b": { name: "乙房" },
+    }));
+    renderPalette();
+    const target = roomOptions().find((row) => row.textContent?.includes("乙房"));
+    await act(async () => target?.click());
+    expect(JSON.parse(localStorage.getItem("mapr-command-palette-recents") ?? "[]")).toEqual(["room-b"]);
+    await act(async () => Promise.resolve());
+    expect(roomOptions()[0].querySelector("strong")?.textContent).toBe("乙房");
+    expect(roomOptions()[0].querySelector(".command-palette__recent")?.textContent).toBe("最近");
+  });
+
+  it("offers clearing the search text from the no-match state and restores every option", async () => {
+    renderPalette();
+    await type("∅∅不存在xyz");
+    expect(roomOptions()).toHaveLength(0);
+    const clear = [...host.querySelectorAll<HTMLButtonElement>(".command-palette__empty-action")]
+      .find((button) => button.textContent?.includes("清空搜索词"));
+    expect(clear).toBeDefined();
+    await act(async () => clear?.click());
+    expect(input().value).toBe("");
+    expect(document.activeElement).toBe(input());
+    expect(host.querySelectorAll('[role="option"]').length).toBeGreaterThan(0);
+  });
+
+  it("creates a room carrying the searched name from the no-match state", async () => {
+    renderPalette();
+    await type("周末计划室");
+    const create = [...host.querySelectorAll<HTMLButtonElement>(".command-palette__empty-action")]
+      .find((button) => button.textContent?.includes("周末计划室"));
+    expect(create?.textContent).toContain("新建房间");
+    await act(async () => create?.click());
+    expect(onClose).toHaveBeenCalled();
+    expect(onCreateRoom).not.toHaveBeenCalled();
+    renderPalette("/home", false);
+    await vi.waitFor(() => expect(onCreateRoom).toHaveBeenCalledTimes(1));
+    expect(onCreateRoom).toHaveBeenCalledWith("周末计划室");
+  });
+
+  it("shows the searched name in the no-match state without leaving a dead end", async () => {
+    renderPalette();
+    await type("不存在的操作zzz");
+    expect(host.querySelector(".command-palette__empty-title")?.textContent).toBe("没有找到匹配操作");
+    expect(host.querySelector(".command-palette__empty")?.textContent).toContain("不存在的操作zzz");
+    expect(host.querySelectorAll(".command-palette__empty-action")).toHaveLength(2);
+  });
+
+  it("jumps to the first and last rows with Home and End", async () => {
+    renderPalette();
+    const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+    const initialCount = options().length;
+    expect(initialCount).toBeGreaterThan(1);
+    await press("End");
+    expect(options()[initialCount - 1].getAttribute("aria-selected")).toBe("true");
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[initialCount - 1].id);
+    await press("Home");
+    expect(options()[0].getAttribute("aria-selected")).toBe("true");
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[0].id);
+  });
+
+  it("keeps the combobox contract wired to the highlighted option", async () => {
+    renderPalette();
+    const field = input();
+    expect(field.getAttribute("role")).toBe("combobox");
+    expect(field.getAttribute("aria-expanded")).toBe("true");
+    expect(field.getAttribute("aria-controls")).toBe("command-palette-list");
+    expect(field.getAttribute("aria-autocomplete")).toBe("list");
+    await press("ArrowDown");
+    const highlighted = host.querySelector('[role="option"][aria-selected="true"]');
+    expect(highlighted).not.toBeNull();
+    expect(field.getAttribute("aria-activedescendant")).toBe(highlighted?.id);
+  });
+
+  it("closes from the visible close button", async () => {
+    renderPalette();
+    const close = host.querySelector<HTMLButtonElement>('button[aria-label="关闭命令面板"]');
+    expect(close).not.toBeNull();
+    await act(async () => close?.click());
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps skeleton rows at the full row height so loading cannot shift layout", async () => {
+    const css = await readPaletteCss();
+    expect(css).toMatch(/\.command-palette__skeleton-row\s*\{[^}]*min-height:\s*40px;/u);
+    expect(css).toMatch(/\.command-palette__skeleton-row \{ min-height: 44px; \}/u);
+    expect(css).toMatch(/\.command-palette__skeleton-row \{ min-height: 52px; \}/u);
+  });
+
+  it("keeps no-match actions at the 40px desktop and 44px small-screen floors", async () => {
+    const css = await readPaletteCss();
+    expect(css).toMatch(/\.command-palette__empty-action \{[^}]*min-height:\s*40px;/u);
+    expect(css).toMatch(/\.command-palette__empty-action \{ min-height: 44px; \}/u);
+  });
+
+  it("groups typed results under the plain room and assistant headings", async () => {
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": { name: "发布冲刺", seats: [seat("seat-1", "room-1", "Muse")] },
+    }));
+    renderPalette();
+    await type("发布");
+    const headings = () => [...host.querySelectorAll(".command-palette__group-heading > span")].map((node) => node.textContent);
+    expect(headings()).toContain("快速切房");
+    expect(roomOptions().map((row) => row.querySelector("strong")?.textContent)).toEqual(["发布冲刺"]);
+    await type("助手");
+    expect(headings()).toContain("助手总览");
+  });
+
+  it("renders the same plain zero state under the dark theme", () => {
+    document.documentElement.dataset.theme = "dark";
+    renderPalette();
+    expect(host.querySelector(".command-palette__privacy")?.textContent)
+      .toContain("平台看不到聊天内容");
+    expect(host.querySelectorAll(".command-palette__shortcut").length).toBeGreaterThan(2);
+  });
+
+  it("fixed-seed arbitrary queries always keep exactly one highlight or a productive empty state", async () => {
+    renderPalette();
+    await fc.assert(fc.asyncProperty(
+      fc.string({ unit: "binary", maxLength: 30 }),
+      async (value) => {
+        await type(value);
+        const options = host.querySelectorAll('[role="option"]');
+        if (options.length === 0) {
+          expect(host.querySelectorAll(".command-palette__empty-action").length).toBe(2);
+        } else {
+          expect(host.querySelectorAll('[aria-selected="true"]')).toHaveLength(1);
+        }
+      },
+    ), { seed: propertySeed(18507), numRuns: 40 });
   });
 });
