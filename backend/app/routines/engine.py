@@ -31,6 +31,7 @@ from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
 from app.models.user import User
+from app.permissions.service import _is_storable_id
 from app.routines.schemas import (
     CADENCE_KINDS,
     DEFAULT_MAX_RUNS_PER_DAY,
@@ -187,14 +188,19 @@ async def resolve_room_seats(
     refs = list(dict.fromkeys(seat_refs))
     if not refs:
         return {}
+    query_refs = [ref for ref in refs if _is_storable_id(ref)]
+    if not _is_storable_id(room_id) or not query_refs:
+        resolved = {ref: None for ref in refs}
+        _prime_seat_resolution(db, room_id, resolved)
+        return resolved
     seats = (await db.execute(
         select(AgentSeat).where(
             AgentSeat.room_id == room_id,
             AgentSeat.removed_at.is_(None),
             or_(
-                AgentSeat.id.in_(refs),
-                AgentSeat.agent_key.in_(refs),
-                AgentSeat.agent_user_id.in_(refs),
+                AgentSeat.id.in_(query_refs),
+                AgentSeat.agent_key.in_(query_refs),
+                AgentSeat.agent_user_id.in_(query_refs),
             ),
         ).execution_options(populate_existing=True)
     )).scalars().all()
@@ -250,6 +256,8 @@ async def resolve_room_seat(db: AsyncSession, room_id: str, seat_ref: str) -> Ag
 async def _resolve_room_seat_agent(
     db: AsyncSession, room_id: str, seat_ref: str,
 ) -> tuple[AgentSeat | None, User | None]:
+    if not _is_storable_id(room_id) or not _is_storable_id(seat_ref):
+        return None, None
     agent_member_exists = select(RoomPermission.id).where(
         RoomPermission.room_id == AgentSeat.room_id,
         RoomPermission.user_id == AgentSeat.agent_user_id,
@@ -373,6 +381,8 @@ async def monitor_counts(db: AsyncSession, room_id: str, at: datetime) -> dict:
 async def _latest_baseline_event(
     db: AsyncSession, room_id: str, routine_id: str,
 ) -> ActivityEvent | None:
+    if not _is_storable_id(room_id) or not _is_storable_id(routine_id):
+        return None
     return (await db.execute(
         select(ActivityEvent).where(
             ActivityEvent.room_id == room_id,
@@ -384,6 +394,8 @@ async def _latest_baseline_event(
 
 
 async def _runs_today(db: AsyncSession, room_id: str, routine_id: str, day_start: datetime) -> int:
+    if not _is_storable_id(room_id) or not _is_storable_id(routine_id):
+        return 0
     return int(await db.scalar(
         select(func.count()).select_from(ActivityEvent).where(
             ActivityEvent.room_id == room_id,

@@ -1,6 +1,7 @@
 """Bounded lease housekeeping. SQL state is shared; notifications are process-local."""
 import asyncio
 import logging
+import math
 from sqlalchemy import select
 from app.a2a.models import A2ATask
 from app.a2a.task_service import ACTIVE_STATUSES
@@ -16,6 +17,12 @@ BATCH_SIZE = 50
 
 class DeliverySweeper:
     def __init__(self, session_factory, interval=10.0, pass_timeout=5.0):
+        if (
+            isinstance(interval, bool) or isinstance(pass_timeout, bool)
+            or not isinstance(interval, (int, float)) or not isinstance(pass_timeout, (int, float))
+            or not math.isfinite(interval) or not math.isfinite(pass_timeout)
+        ):
+            raise ValueError("Positive sweeper timings required")
         if interval <= 0 or pass_timeout <= 0:
             raise ValueError("Positive sweeper timings required")
         self.session_factory = session_factory

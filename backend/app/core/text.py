@@ -166,6 +166,8 @@ def validate_xmtp_group_id(value: str) -> str:
     ASCII prevents control characters and invisible Unicode from entering
     signatures, revocation audit rows, and exact group-binding comparisons.
     """
+    if not isinstance(value, str):
+        raise ValueError("invalid xmtp_group_id")
     if not _XMTP_GROUP_ID_RE.fullmatch(value):
         raise ValueError("invalid xmtp_group_id")
     return value

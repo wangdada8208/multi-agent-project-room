@@ -17,7 +17,12 @@ def tagged_select(
     expressions: Mapping[str, Any],
 ) -> Any:
     """Return one UNION branch whose missing fields are typed NULLs."""
-    names = {name for name, _type in columns}
+    if not isinstance(section, str) or not section or len(section) > 16 or section != section.strip():
+        raise ValueError("invalid tagged union section")
+    column_names = [name for name, _type in columns]
+    if len(column_names) != len(set(column_names)):
+        raise ValueError("duplicate tagged union columns")
+    names = set(column_names)
     unknown = set(expressions) - names
     if unknown:
         raise ValueError(f"unknown tagged union columns: {sorted(unknown)}")

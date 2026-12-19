@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.invites_support import _require_role_for_update
 from app.knowledge.models import KnowledgeDoc
 from app.models.user import User
-from app.permissions.service import PermissionDenied
+from app.permissions.service import PermissionDenied, _is_storable_id
 
 
 def _snippet(content: str, query: str, size: int = 120) -> str:
@@ -43,7 +43,7 @@ async def create_doc(
 ) -> KnowledgeDoc:
     if author_id is None:
         raise ValueError("knowledge documents require an authenticated author")
-    author = await db.get(User, author_id)
+    author = await db.get(User, author_id) if _is_storable_id(author_id) else None
     if author is None:
         raise ValueError("knowledge document author does not exist")
     room, _permission = await _require_role_for_update(db, room_id, author, min_role="member")
@@ -69,6 +69,8 @@ async def list_docs(
     limit: int = 100,
     offset: int = 0,
 ) -> tuple[list[KnowledgeDoc], bool]:
+    if not _is_storable_id(room_id):
+        return [], False
     result = await db.execute(
         select(KnowledgeDoc)
         .where(KnowledgeDoc.room_id == room_id)
@@ -81,6 +83,8 @@ async def list_docs(
 
 
 async def get_doc(db: AsyncSession, room_id: str, doc_id: str) -> KnowledgeDoc | None:
+    if not _is_storable_id(room_id) or not _is_storable_id(doc_id):
+        return None
     result = await db.execute(
         select(KnowledgeDoc).where(
             KnowledgeDoc.room_id == room_id,
@@ -91,6 +95,8 @@ async def get_doc(db: AsyncSession, room_id: str, doc_id: str) -> KnowledgeDoc |
 
 
 async def search_docs(db: AsyncSession, room_id: str, query: str) -> list[dict]:
+    if not _is_storable_id(room_id) or not _is_storable_id(query):
+        return []
     escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     result = await db.execute(
         select(KnowledgeDoc)
