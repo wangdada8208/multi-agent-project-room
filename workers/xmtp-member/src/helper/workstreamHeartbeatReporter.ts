@@ -95,13 +95,13 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   const fetchImpl = options.fetchImpl ?? fetch;
   const wallNow = options.now ?? (() => Date.now());
   const now = options.monotonicNow ?? (options.now ? wallNow : () => performance.now());
-  const samePhaseMs = options.samePhaseMs ?? DEFAULT_SAME_PHASE_MS;
+  const samePhaseMs = reporterDelayMs(options.samePhaseMs, DEFAULT_SAME_PHASE_MS, 0);
   const debounceMs = reporterDelayMs(options.debounceMs, DEFAULT_DEBOUNCE_MS, 0);
   const refreshMs = reporterDelayMs(options.refreshMs, DEFAULT_REFRESH_MS);
   const timeoutMs = reporterDelayMs(options.timeoutMs, DEFAULT_TIMEOUT_MS);
   const retryBaseMs = reporterDelayMs(options.retryBaseMs, DEFAULT_RETRY_BASE_MS);
   const retryMaxMs = reporterDelayMs(options.retryMaxMs, DEFAULT_RETRY_MAX_MS);
-  const unsupportedCooldownMs = options.unsupportedCooldownMs ?? DEFAULT_UNSUPPORTED_COOLDOWN_MS;
+  const unsupportedCooldownMs = reporterDelayMs(options.unsupportedCooldownMs, DEFAULT_UNSUPPORTED_COOLDOWN_MS, 0);
   const scheduleTimer = options.scheduleTimer ?? defaultScheduleTimer;
   const epoch = Math.max(1, Math.floor(wallNow()));
   const entries = new Map<string, Entry>();
@@ -111,6 +111,10 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   const roomUnsupported = (roomId: string): boolean => {
     const until = unsupportedRooms.get(roomId);
     if (until === undefined) return false;
+    if (until - now() > unsupportedCooldownMs) {
+      unsupportedRooms.delete(roomId);
+      return false;
+    }
     if (until > now()) return true;
     unsupportedRooms.delete(roomId);
     return false;
@@ -286,7 +290,9 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
       const candidate = entry.pending;
       if (!candidate) return;
 
-      const waitMs = entry.nextPostAt - now();
+      const current = now();
+      if (entry.nextPostAt - current > debounceMs) entry.nextPostAt = current;
+      const waitMs = entry.nextPostAt - current;
       if (waitMs > 0) {
         await waitForWake(entry, waitMs);
         continue;

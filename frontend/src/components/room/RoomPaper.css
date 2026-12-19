@@ -144,8 +144,9 @@
 }
 .wb-paper-room .wb-composer .composer-attachment-dock__note { display: none; }
 .wb-paper-room .wb-composer .wb-composer__input { display: block; width: 100%; min-height: calc(2lh + 8px); max-height: 13rem; height: auto; padding: 12px 14px 0; line-height: var(--lh-chat); }
-.wb-paper-room .wb-composer__bar { display: flex; flex-wrap: nowrap; min-width: 0; gap: 3px; padding: 5px 10px 8px; }
-.wb-paper-room .wb-composer__bar > .wb-mention-trigger { display: grid; }
+.wb-paper-room .wb-composer__bar { display: flex; flex-wrap: nowrap; align-items: center; min-width: 0; gap: 6px; padding: 6px 10px 9px; }
+.wb-paper-room .wb-composer__bar > .wb-mention-trigger { display: inline-flex; }
+.wb-paper-room .wb-composer__bar > .wb-action-trigger { display: inline-flex; }
 .wb-paper-room .composer-intent {
   position: relative;
   order: -1;
@@ -211,8 +212,10 @@
   .wb-paper-room .wb-chat .wb-message { gap: 8px; }
   .wb-paper-room .wb-mobile-command-deck { position: relative; inset: auto; margin: 0 8px; }
   .wb-paper-room .wb-composer-wrap { width: calc(100% - 20px); padding-bottom: calc(8px + var(--safe-bottom)); }
+  .wb-paper-room .wb-composer__bar { flex-wrap: wrap; row-gap: 6px; padding: 6px 8px 8px; }
+  .wb-paper-room .composer-intent { order: 4; }
   .wb-paper-room .wb-composer__hint { display: none; }
-  .wb-paper-room .wb-composer :is(.composer-intent button, .wb-send, .wb-mention-trigger, .composer-attachment-dock__trigger) { min-width: 44px; min-height: 44px; }
+  .wb-paper-room .wb-composer :is(.composer-intent button, .wb-send, .wb-mention-trigger, .wb-action-trigger, .composer-attachment-dock__trigger) { min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wb-checklist-pane, .wb-paper-room .composer-intent::before { transition: none; }
@@ -271,6 +274,7 @@
 .wb-paper-room .wb-room-dock { background: transparent; }
 .wb-paper-room .wb-chat .wb-composer {
   max-width: var(--composer-max);
+  margin-inline: auto;
   border-radius: 26px;
 }
 .wb-paper-room .wb-composer__bar .ui-icon-button,

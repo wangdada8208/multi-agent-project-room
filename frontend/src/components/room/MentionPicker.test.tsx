@@ -110,3 +110,36 @@ it("suggests an idle substitute only when the highlighted assistant is busy or b
     vi.restoreAllMocks();
   }
 });
+
+it("renders a plain empty state and skips busy hints for humans, shortcuts, or pending seats", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const pending: MentionCandidate = { id: "p", name: "待加入助手", actor: "cloud", disabled: false, status: "待入群" };
+  const human: MentionCandidate = { id: "h", name: "小陈", actor: "human", disabled: false };
+  const states = new Map([
+    ["p", { workState: "working" }],
+    ["h", { workState: "blocked" }],
+  ]);
+  expect(mentionBusyHint(pending, [pending], states)).toBeNull();
+  expect(mentionBusyHint(human, [human], states)).toBeNull();
+  try {
+    act(() => root.render(
+      <Composer disabled={false} onlineAgents={[]} candidates={[pending]} onSend={() => true} />,
+    ));
+    const input = host.querySelector("textarea");
+    if (!input) throw new Error("Missing composer textarea");
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set;
+      setter?.call(input, "@不存在的人");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(host.querySelector(".composer-menu__empty")?.textContent).toBe("没找到可提及的人或助手");
+    expect(host.querySelector(".wb-mentions__busy")).toBeNull();
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  }
+});

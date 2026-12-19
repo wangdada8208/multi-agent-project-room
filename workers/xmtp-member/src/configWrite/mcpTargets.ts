@@ -19,15 +19,18 @@ export function jsonEntry(target: JsonConfigTarget, connection: McpConnection): 
 }
 
 export function yamlFields(target: YamlConfigTarget, connection: McpConnection): string[] {
-  if (target.entryStyle === "goose") return [
-    `name: ${connection.serverName}`,
-    "type: streamable_http",
-    "enabled: true",
-    `uri: ${q(connection.url)}`,
-    "timeout: 60",
-    "headers:",
-    `  Authorization: ${q(auth(connection))}`,
-  ];
+  if (target.entryStyle === "goose") {
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(connection.serverName)) throw new ConfigWriteError("invalid_seat_id");
+    return [
+      `name: ${connection.serverName}`,
+      "type: streamable_http",
+      "enabled: true",
+      `uri: ${q(connection.url)}`,
+      "timeout: 60",
+      "headers:",
+      `  Authorization: ${q(auth(connection))}`,
+    ];
+  }
   return [
     "type: streamable_http",
     `url: ${q(connection.url)}`,

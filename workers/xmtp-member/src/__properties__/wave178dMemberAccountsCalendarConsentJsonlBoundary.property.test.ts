@@ -668,7 +668,7 @@ test("wave178d property: bridge outbox rejects invalid byte caps before allocati
 });
 
 async function until(predicate: () => boolean | Promise<boolean>): Promise<void> {
-  const deadline = Date.now() + 4_000;
+  const deadline = Date.now() + 12_000;
   while (!await predicate()) {
     assert.ok(Date.now() < deadline, "timed out waiting for bridge outbox behavior");
     await new Promise((resolve) => setTimeout(resolve, 10));

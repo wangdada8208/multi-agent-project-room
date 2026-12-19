@@ -99,6 +99,10 @@ function keyOf(target: SeatWorkStateTarget): string {
   return JSON.stringify([target.roomId, target.seatId]);
 }
 
+function safeDedupeMs(value: number | undefined): number {
+  return reporterDelayMs(value, DEFAULT_DEDUPE_MS, 0);
+}
+
 class WorkStatePostError extends Error {
   readonly retryable: boolean;
 
@@ -130,7 +134,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   const fetchImpl = options.fetchImpl ?? fetch;
   const wallNow = options.now ?? (() => Date.now());
   const now = options.monotonicNow ?? (options.now ? wallNow : () => performance.now());
-  const dedupeMs = options.dedupeMs ?? DEFAULT_DEDUPE_MS;
+  const dedupeMs = safeDedupeMs(options.dedupeMs);
   const debounceMs = reporterDelayMs(options.debounceMs, DEFAULT_DEBOUNCE_MS, 0);
   const refreshMs = reporterDelayMs(options.refreshMs, DEFAULT_REFRESH_MS);
   const timeoutMs = reporterDelayMs(options.timeoutMs, DEFAULT_TIMEOUT_MS);
@@ -303,7 +307,9 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
       const candidate = entry.pending;
       if (!candidate) return;
 
-      const waitMs = entry.nextPostAt - now();
+      const current = now();
+      if (entry.nextPostAt - current > debounceMs) entry.nextPostAt = current;
+      const waitMs = entry.nextPostAt - current;
       if (waitMs > 0) {
         await waitForWake(entry, waitMs);
         continue;
