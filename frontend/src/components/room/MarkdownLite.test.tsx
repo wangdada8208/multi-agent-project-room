@@ -219,4 +219,48 @@ describe("MarkdownLite safe rich inline rendering", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("shows a plain-language diff summary header with file name and add/remove counts", () => {
+    const diff = [
+      "diff --git a/src/room.ts b/src/room.ts",
+      "--- a/src/room.ts",
+      "+++ b/src/room.ts",
+      "@@ -1,2 +1,3 @@",
+      "-const mode = 'old';",
+      "+const mode = 'warm';",
+      "+const clean = true;",
+    ].join("\n");
+    const doc = new DOMParser().parseFromString(render(`\`\`\`diff\n${diff}\n\`\`\``), "text/html");
+    expect(doc.querySelector(".wb-code__lang")?.textContent).toBe("改动摘要 · room.ts");
+    expect(doc.querySelector(".wb-code__stat--add")?.textContent).toBe("+2");
+    expect(doc.querySelector(".wb-code__stat--del")?.textContent).toBe("−1");
+    expect(doc.querySelector(".wb-code__diff-stats")?.getAttribute("aria-label")).toBe("新增 2 行 · 删除 1 行");
+  });
+
+  it("shows a file-count summary when a diff touches multiple files", () => {
+    const diff = [
+      "diff --git a/src/a.ts b/src/a.ts",
+      "+++ b/src/a.ts",
+      "+const a = 1;",
+      "diff --git a/src/b.ts b/src/b.ts",
+      "+++ b/src/b.ts",
+      "+const b = 2;",
+    ].join("\n");
+    const doc = new DOMParser().parseFromString(render(`\`\`\`patch\n${diff}\n\`\`\``), "text/html");
+    expect(doc.querySelector(".wb-code__lang")?.textContent).toBe("改动摘要 · 2 个文件");
+    expect(doc.querySelector(".wb-code__stat--add")?.textContent).toBe("+2");
+    expect(doc.querySelector(".wb-code__stat--del")).toBeNull();
+  });
+
+  it("shows a line-count label for regular code blocks", () => {
+    const doc = new DOMParser().parseFromString(render("```ts\nconst a = 1;\nconst b = 2;\nconst c = 3;\n```"), "text/html");
+    expect(doc.querySelector(".wb-code__lang")?.textContent).toBe("TypeScript");
+    expect(doc.querySelector(".wb-code__meta")?.textContent).toBe("3 行");
+    expect(doc.querySelector(".wb-code__diff-stats")).toBeNull();
+  });
+
+  it("keeps zero inline styles on rendered code and diff blocks", () => {
+    const doc = new DOMParser().parseFromString(render("```diff\n@@ -1 +1 @@\n-a\n+b\n```"), "text/html");
+    expect(doc.querySelectorAll("[style]")).toHaveLength(0);
+  });
 });
