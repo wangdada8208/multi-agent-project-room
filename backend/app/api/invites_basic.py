@@ -15,6 +15,7 @@ from app.core.eip191 import (
     ACTION_AGENT_REGISTER,
     ACTION_INVITE_REDEEM,
     issue_nonce,
+    nonce_identifier_is_canonical,
     normalize_address,
 )
 from app.core.security import get_current_user
@@ -92,6 +93,8 @@ async def get_invite_info(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """Public read endpoint to check invite status (multi-use semantics)."""
+    if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
     invite = await _get_invite_or_404(db, token)
 
     now = datetime.now(timezone.utc)

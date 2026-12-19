@@ -176,6 +176,8 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
     if not _transport_text_is_exact(credential, max_length=8192):
         raise HTTPException(status_code=401, detail="无效的 Google 登录凭证")
     token = credential
+    if not _claim_text_is_clean(token):
+        raise HTTPException(status_code=401, detail="无效的 Google 登录凭证")
 
     try:
         header = jwt.get_unverified_header(token)

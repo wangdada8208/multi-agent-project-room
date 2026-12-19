@@ -10,7 +10,7 @@ import unicodedata
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -77,6 +77,24 @@ def _validate_storable_username(value: str) -> str:
     return value
 
 
+def _reject_nul_or_surrogate(value: str, *, field_name: str) -> str:
+    if any(unicodedata.category(ch) in ("Cc", "Cs") for ch in value):
+        raise ValueError(f"{field_name} contains invalid characters")
+    return value
+
+
+def _has_pending_oauth_mutation(db: AsyncSession, user_id: str, provider: str) -> bool:
+    for collection in (db.new, db.dirty, db.deleted):
+        for obj in collection:
+            if (
+                isinstance(obj, UserOAuthAccount)
+                and obj.user_id == user_id
+                and obj.provider == provider
+            ):
+                return True
+    return False
+
+
 class RegisterRequest(BaseModel):
     username: str = Field(min_length=3, max_length=64, pattern=r"^[\w.-]+$")
     password: str = Field(min_length=8, max_length=128)
@@ -96,10 +114,28 @@ class RegisterRequest(BaseModel):
             raise ValueError("显示名不能为空白或不可见字符")
         return cleaned
 
+    @field_validator("password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
+
 
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=254)
     password: str = Field(max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def _reject_bad_username_chars(cls, value: str) -> str:
+        _reject_nul_or_surrogate(value, field_name="username")
+        if not value.strip():
+            raise ValueError("username must not be blank")
+        return value
+
+    @field_validator("password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
 
 
 class ChangePasswordRequest(BaseModel):
@@ -107,6 +143,11 @@ class ChangePasswordRequest(BaseModel):
 
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("current_password", "new_password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
 
 
 class EmailSendCodeRequest(BaseModel):
@@ -127,6 +168,11 @@ class EmailRegisterRequest(BaseModel):
         if value is None:
             return None
         return _validate_storable_username(value)
+
+    @field_validator("password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
 
 
 class EmailLoginRequest(BaseModel):
@@ -149,8 +195,17 @@ def _auth_response(user: User, *, access_token: str | None = None) -> dict:
 _dummy_hash: str | None = None
 
 
+def _user_already_locked_in_tx(db: AsyncSession, user: User) -> bool:
+    if db.get_bind().dialect.name != "postgresql":
+        return False
+    locked = db.info.get("mapr_user_cred_locks")
+    tx = db.sync_session.get_transaction()
+    return bool(locked is not None and tx is not None and locked.get(user.id) is tx)
+
+
 async def _lock_user_credential_row(db: AsyncSession, user: User) -> User:
-    """Serialize password verification and rotation on the user's database row."""
+    if _user_already_locked_in_tx(db, user):
+        return user
     result = await db.execute(
         select(User)
         .where(User.id == user.id)
@@ -167,28 +222,73 @@ def _timing_dummy_hash() -> str:
     return _dummy_hash
 
 
-async def _find_user_by_email(db: AsyncSession, normalized_email: str) -> User | None:
-    result = await db.execute(
-        select(User).where(User.normalized_email == normalized_email).limit(1)
+async def _find_user_by_email(
+    db: AsyncSession, normalized_email: str, *, for_update: bool = True
+) -> User | None:
+    has_google = exists(
+        select(UserOAuthAccount.id).where(
+            UserOAuthAccount.user_id == User.id,
+            UserOAuthAccount.provider == "google",
+        )
     )
-    return result.scalar_one_or_none()
+    stmt = (
+        select(User).where(User.normalized_email == normalized_email).limit(1)
+        .add_columns(has_google.label("has_google_binding"))
+    )
+    postgresql = db.get_bind().dialect.name == "postgresql"
+    if for_update and postgresql:
+        stmt = stmt.with_for_update(of=User).execution_options(populate_existing=True)
+    row = (await db.execute(stmt)).first()
+    if row is None:
+        return None
+    user, has_google_binding = row
+    if for_update and postgresql:
+        tx = db.sync_session.get_transaction()
+        if tx is not None:
+            db.info.setdefault("mapr_user_cred_locks", {})[user.id] = tx
+            db.info.setdefault("mapr_user_google_bindings", {})[user.id] = (
+                bool(has_google_binding),
+                tx,
+            )
+    return user
 
 
 async def _find_oauth_account(
     db: AsyncSession, *, provider: str, provider_subject: str
 ) -> UserOAuthAccount | None:
     result = await db.execute(
-        select(UserOAuthAccount)
+        select(UserOAuthAccount, User)
+        .outerjoin(User, User.id == UserOAuthAccount.user_id)
         .where(
             UserOAuthAccount.provider == provider,
             UserOAuthAccount.provider_subject == provider_subject,
         )
         .limit(1)
+        .execution_options(populate_existing=True)
     )
-    return result.scalar_one_or_none()
+    row = result.first()
+    if row is None:
+        return None
+    oauth_link, _linked_user = row
+    if _linked_user is not None:
+        # Keep a strong ref while oauth_link is live so Session.identity_map's
+        # weakref does not drop the joined User before the caller's db.get().
+        oauth_link._linked_user = _linked_user
+    return oauth_link
 
 
 async def _has_provider_binding(db: AsyncSession, *, user_id: str, provider: str) -> bool:
+    if provider == "google" and db.get_bind().dialect.name == "postgresql":
+        bindings = db.info.get("mapr_user_google_bindings")
+        cached = bindings.pop(user_id, None) if bindings is not None else None
+        tx = db.sync_session.get_transaction()
+        if (
+            cached is not None
+            and cached[1] is tx
+            and tx is not None
+            and not _has_pending_oauth_mutation(db, user_id, provider)
+        ):
+            return cached[0]
     result = await db.execute(
         select(UserOAuthAccount.id)
         .where(
@@ -286,7 +386,7 @@ async def send_email_code(
     if not email_is_configured(settings):
         raise HTTPException(status_code=503, detail="邮件服务尚未配置")
 
-    existing = await _find_user_by_email(db, normalized_email)
+    existing = await _find_user_by_email(db, normalized_email, for_update=False)
     if payload.purpose == "register":
         if existing is not None:
             raise HTTPException(status_code=409, detail="该邮箱已注册，请直接登录")
