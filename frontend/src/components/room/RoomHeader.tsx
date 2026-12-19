@@ -48,6 +48,7 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Escape") setQuietMenuOpen(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -101,12 +102,8 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
               {quietMenuOpen && (
                 <div className="wb-room-quiet__menu" role="menu" aria-label="房间安静">
                   {quietActive && <p className="wb-room-quiet__state">正在{quietMode}，普通提醒先不打扰；等你拍板的高风险事项仍会提醒。</p>}
-                  <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}>
-                    安静 1 小时
-                  </button>
-                  <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}>
-                    安静到我打开它
-                  </button>
+                  <button type="button" role="menuitem" className="wb-room-quiet__item" aria-current={quietActive && quietUntil !== ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined} onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}>安静 1 小时</button>
+                  <button type="button" role="menuitem" className="wb-room-quiet__item" aria-current={quietActive && quietUntil === ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined} onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}>安静到我打开它</button>
                   {quietActive && (
                     <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(null)}>
                       恢复提醒

@@ -297,4 +297,42 @@ describe("RoomSearch mobile structure and result actions", () => {
     expect(host.querySelector(".search-coverage")).toBeNull();
   });
 
+  it("marks encrypted search with local-only scope and mentions not sending to server", async () => {
+    const search = staticSearch({
+      range: { count: 4, oldest: Date.parse("2026-12-01T08:00:00.000Z"), newest: Date.parse("2026-12-01T09:00:00.000Z") },
+    });
+    await act(async () => root.render(<RoomSearch search={search} encrypted={true} onSelectMessage={vi.fn()} />));
+    expect(host.querySelector(".wb-search")?.getAttribute("data-search-scope")).toBe("local-only");
+    expect(host.querySelector(".wb-search")?.textContent).toContain("仅在本机已解密消息中搜索，不发往服务器");
+  });
+
+  it("highlights regex metacharacters safely inside encrypted search results", async () => {
+    const specialMessages = [
+      { id: "msg-regex", senderInboxId: "sender-inbox", content: "确认参数 [a+b]*(c)? 是否一致", createdAt },
+    ];
+    const specialDisplay = [
+      { ...displayMessage, id: "msg-regex", content: "确认参数 [a+b]*(c)? 是否一致" },
+    ];
+    await act(async () => root.render(<Harness onSelectMessage={vi.fn()} messages={specialMessages} displayMessages={specialDisplay} />));
+    await typeSearch("[a+b]*(c)?");
+    const mark = host.querySelector("mark.wb-search-mark");
+    expect(mark?.textContent).toBe("[a+b]*(c)?");
+  });
+
+  it("ignores Escape while IME composition is active", async () => {
+    const closeSearch = vi.fn();
+    const search = staticSearch({ searchQuery: "needle", closeSearch });
+    await act(async () => root.render(<RoomSearch search={search} encrypted={true} onSelectMessage={vi.fn()} />));
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索消息"]');
+    const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "isComposing", { value: true });
+    await act(async () => input?.dispatchEvent(event));
+    expect(closeSearch).not.toHaveBeenCalled();
+  });
+
+  it("suggests clearing the sender filter when encrypted search has zero matches with sender selected", async () => {
+    const search = staticSearch({ searchQuery: "空词", searchSender: "sender-inbox" });
+    await act(async () => root.render(<RoomSearch search={search} encrypted={true} onSelectMessage={vi.fn()} />));
+    expect(host.querySelector(".search-empty")?.textContent).toContain("切换回全部发送者");
+  });
 });
