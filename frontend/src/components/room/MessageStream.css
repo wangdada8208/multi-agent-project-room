@@ -92,6 +92,54 @@
   font-variant-numeric: tabular-nums;
 }
 
+.wb-room .wb-chat .wb-system--receipt {
+  width: fit-content;
+  max-width: min(100%, 640px);
+  padding: 5px 12px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  color: var(--text-2);
+}
+
+.wb-room .wb-chat .wb-system--receipt-approved {
+  border-color: var(--ok-border);
+}
+
+.wb-room .wb-chat .wb-system--receipt-denied {
+  border-color: var(--danger-border);
+}
+
+.wb-room .wb-chat .wb-system--receipt-pending {
+  border-color: var(--attn-border);
+}
+
+.wb-system__badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: 17px;
+  font-weight: var(--fw-medium);
+}
+
+.wb-system__badge--approved {
+  background: var(--ok-bg);
+  color: color-mix(in srgb, var(--ok) 85%, var(--text-1));
+}
+
+.wb-system__badge--denied {
+  background: var(--danger-bg);
+  color: color-mix(in srgb, var(--danger) 82%, var(--text-1));
+}
+
+.wb-system__badge--pending {
+  background: var(--attn-bg);
+  color: var(--attn);
+}
+
 .wb-message__cont-time {
   display: flex;
   justify-content: center;
@@ -222,15 +270,30 @@
   max-width: 100%;
   min-width: 0;
   margin-block: 10px 6px;
-  border-color: var(--code-border);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-lg);
   background: var(--code-bg);
+  overflow: hidden;
 }
 
 .wb-room .wb-chat .wb-code > header {
-  min-height: 32px;
-  padding: 3px 6px 3px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 2px 6px 2px 12px;
+  border-bottom: 1px solid var(--code-border);
   color: var(--text-2);
   background: var(--code-header-bg);
+}
+
+.wb-code__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .wb-code__lang {
@@ -238,6 +301,44 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+}
+
+.wb-code__meta {
+  flex: none;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wb-code__diff-stats {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono-compact);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-code__stat {
+  padding: 1px 6px;
+  border-radius: var(--r-full);
+  font-weight: var(--fw-medium);
+}
+
+.wb-code__stat--add {
+  background: var(--ok-bg);
+  color: color-mix(in srgb, var(--ok) 85%, var(--text-1));
+}
+
+.wb-code__stat--del {
+  background: var(--danger-bg);
+  color: color-mix(in srgb, var(--danger) 82%, var(--text-1));
 }
 
 .wb-code-copy {
@@ -325,33 +426,33 @@
 }
 
 .wb-code--diff {
-  --wb-diff-add-bg: color-mix(in srgb, seagreen 13%, var(--code-bg));
-  --wb-diff-add-text: darkgreen;
-  --wb-diff-del-bg: color-mix(in srgb, firebrick 13%, var(--code-bg));
-  --wb-diff-del-text: darkred;
-  --wb-diff-hunk-bg: var(--bg-hover);
+  --wb-diff-add-bg: var(--ok-bg);
+  --wb-diff-add-text: color-mix(in srgb, var(--ok) 85%, var(--text-1));
+  --wb-diff-del-bg: var(--danger-bg);
+  --wb-diff-del-text: color-mix(in srgb, var(--danger) 82%, var(--text-1));
+  --wb-diff-hunk-bg: var(--bg-subtle);
   --wb-diff-hunk-text: var(--text-1);
-  --wb-diff-meta-text: var(--text-3);
+  --wb-diff-meta-text: var(--text-2);
 }
 
 [data-theme="dark"] .wb-code--diff {
-  --wb-diff-add-bg: color-mix(in srgb, mediumseagreen 20%, var(--code-bg));
-  --wb-diff-add-text: palegreen;
-  --wb-diff-del-bg: color-mix(in srgb, lightcoral 20%, var(--code-bg));
-  --wb-diff-del-text: lightpink;
-  --wb-diff-hunk-bg: var(--bg-hover);
-  --wb-diff-hunk-text: var(--text-link);
+  --wb-diff-add-bg: var(--ok-bg);
+  --wb-diff-add-text: color-mix(in srgb, var(--ok) 88%, var(--text-1));
+  --wb-diff-del-bg: var(--danger-bg);
+  --wb-diff-del-text: color-mix(in srgb, var(--danger) 88%, var(--text-1));
+  --wb-diff-hunk-bg: var(--bg-subtle);
+  --wb-diff-hunk-text: var(--text-1);
   --wb-diff-meta-text: var(--text-2);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .wb-code--diff {
-    --wb-diff-add-bg: color-mix(in srgb, mediumseagreen 20%, var(--code-bg));
-    --wb-diff-add-text: palegreen;
-    --wb-diff-del-bg: color-mix(in srgb, lightcoral 20%, var(--code-bg));
-    --wb-diff-del-text: lightpink;
-    --wb-diff-hunk-bg: var(--bg-hover);
-    --wb-diff-hunk-text: var(--text-link);
+    --wb-diff-add-bg: var(--ok-bg);
+    --wb-diff-add-text: color-mix(in srgb, var(--ok) 88%, var(--text-1));
+    --wb-diff-del-bg: var(--danger-bg);
+    --wb-diff-del-text: color-mix(in srgb, var(--danger) 88%, var(--text-1));
+    --wb-diff-hunk-bg: var(--bg-subtle);
+    --wb-diff-hunk-text: var(--text-1);
     --wb-diff-meta-text: var(--text-2);
   }
 }
@@ -517,6 +618,12 @@
     max-width: calc(100% - 20px);
   }
 
+  .wb-room .wb-chat .wb-code > header {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding: 4px 6px 4px 10px;
+  }
+
   .wb-room .wb-chat .wb-code pre {
     padding: 10px;
     font-size: 12px;
@@ -645,6 +752,11 @@
   margin-inline: 0;
   padding-inline-start: 36px;
   text-align: start;
+}
+
+.wb-paper-room .wb-chat .wb-system--receipt {
+  margin-inline-start: 36px;
+  padding: 5px 12px;
 }
 
 .wb-paper-room .wb-conclusion {

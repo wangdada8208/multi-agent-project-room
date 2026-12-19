@@ -190,4 +190,155 @@ describe("InlineDecisionCard", () => {
     }
   });
 
+  it("renders a clean in-place approved receipt while preserving expandable context", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(
+        <InlineDecisionCard
+          request={request({ displayName: "林小满" })}
+          canDecide
+          busy={false}
+          encrypted
+          resolution={{ outcome: "approved", resolvedBy: "我", resolvedAt: "2026-12-19T10:12:00.000Z" }}
+          onDecide={() => {}}
+        />,
+      ));
+      const card = host.querySelector<HTMLElement>('[data-stream-kind="decision-receipt"]');
+      expect(card?.dataset.decisionOutcome).toBe("approved");
+      expect(card?.textContent).toContain("林小满 已获准加入房间");
+      expect(card?.textContent).toContain("已同意");
+      expect(card?.textContent).toContain("我 处理");
+      expect(card?.querySelector(".wb-decision-card__actions")).toBeNull();
+      expect(card?.querySelectorAll("[style]")).toHaveLength(0);
+
+      const toggle = card?.querySelector<HTMLButtonElement>(".wb-decision-card__details-toggle");
+      expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+      act(() => toggle?.click());
+      expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+      expect(card?.querySelector(".wb-decision-card__details")?.textContent).toContain("房主设备完成确认前");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("renders denied and expired receipt states cleanly without action buttons", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(
+        <InlineDecisionCard
+          request={request({ displayName: "阿明" })}
+          canDecide
+          busy={false}
+          encrypted={false}
+          resolution={{ outcome: "denied", note: "暂时不对外开放" }}
+          onDecide={() => {}}
+        />,
+      ));
+      expect(host.querySelector('[data-decision-outcome="denied"]')?.textContent).toContain("阿明 的申请已拒绝，未进入房间");
+      expect(host.textContent).toContain("已拒绝");
+      expect(host.textContent).toContain("暂时不对外开放");
+      expect(host.querySelector(".wb-decision-card__actions")).toBeNull();
+
+      act(() => root.render(
+        <InlineDecisionCard
+          request={request({ displayName: "阿明" })}
+          canDecide
+          busy={false}
+          encrypted={false}
+          resolution={{ outcome: "expired" }}
+          onDecide={() => {}}
+        />,
+      ));
+      expect(host.querySelector('[data-decision-outcome="expired"]')?.textContent).toContain("阿明 的申请已过期");
+      expect(host.textContent).toContain("已过期");
+      expect(host.textContent).toContain("请重新发送邀请链接");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("renders an approved cloud assistant receipt with seat language", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(
+        <InlineDecisionCard
+          request={request({ kind: "agent", displayName: "小助手" })}
+          canDecide
+          busy={false}
+          encrypted
+          resolution={{ outcome: "approved" }}
+          onDecide={() => {}}
+        />,
+      ));
+      expect(host.textContent).toContain("小助手 已获得助手席位");
+      expect(host.textContent).toContain("已保留记录");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("prioritizes syncing feedback over a receipt while still entering the encrypted room", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(
+        <InlineDecisionCard
+          request={request({ displayName: "林小满" })}
+          canDecide
+          busy={false}
+          encrypted
+          syncingName="林小满"
+          resolution={{ outcome: "approved" }}
+          onDecide={() => {}}
+        />,
+      ));
+      expect(host.querySelector('[data-stream-kind="decision"]')).not.toBeNull();
+      expect(host.textContent).toContain("正在让对方进入加密房间…");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("scrubs engineering jargon from applicant names inside decision cards", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(
+        <InlineDecisionCard
+          request={request({ displayName: "Muse XMTP webhook" })}
+          canDecide
+          busy={false}
+          encrypted
+          onDecide={() => {}}
+        />,
+      ));
+      expect(host.textContent).not.toMatch(/XMTP|webhook/iu);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
 });
