@@ -1470,3 +1470,172 @@ describe("Wave 29B home touch and contrast contracts", () => {
     expect(rooms).toContain(".wb-onb-invite__input,");
   });
 });
+
+describe("Wave 191C outcome-oriented home triage and filters", () => {
+  it("renders the four Direction C filter tabs with live counts", async () => {
+    const rDecide: Room = { ...room, id: "r-decide", name: "拍板房间" };
+    const rWorking: Room = { ...room, id: "r-working", name: "干活房间" };
+    const rReview: Room = { ...room, id: "r-review", name: "验收房间" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "安静房间" };
+    mockHome([rDecide, rWorking, rReview, rIdle], (summary, input) => {
+      if (input.id === rDecide.id) {
+        summary.pending_redemption_count = 1;
+        summary.pending_redemptions = [pendingRedemption({ id: "red-1" })];
+      }
+      if (input.id === rWorking.id) {
+        summary.seats = [seat({ seat_id: "seat-w", room_id: rWorking.id, group_status: "added" })];
+        summary.work_state_summary = { working: 1, blocked: 0, needs_review: 0 };
+        summary.workStates = [{
+          seatId: "seat-w",
+          workState: "working",
+          updatedAt: "2026-12-19T10:00:00Z",
+        }];
+      }
+      if (input.id === rReview.id) {
+        summary.seats = [seat({ seat_id: "seat-r", room_id: rReview.id, group_status: "added" })];
+        summary.work_state_summary = { working: 0, blocked: 0, needs_review: 1 };
+        summary.workStates = [{
+          seatId: "seat-r",
+          workState: "needs_review",
+          updatedAt: "2026-12-19T10:05:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const tabs = [...container.querySelectorAll(".wb-rooms-toolbar .lg-tab")].map((el) => el.textContent?.trim());
+    expect(tabs).toEqual(["全部", "等你处理 2", "助手干活中 1", "刚完成 1"]);
+  });
+
+  it("groups mixed rooms into 需要你处理, 正在干活, and 全部房间 buckets", async () => {
+    const rDecide: Room = { ...room, id: "r-decide", name: "需要拍板" };
+    const rWorking: Room = { ...room, id: "r-working", name: "助手施工" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "日常讨论" };
+    mockHome([rDecide, rWorking, rIdle], (summary, input) => {
+      if (input.id === rDecide.id) {
+        summary.pending_redemption_count = 1;
+        summary.pending_redemptions = [pendingRedemption({ id: "red-2" })];
+      }
+      if (input.id === rWorking.id) {
+        summary.seats = [seat({ seat_id: "seat-w2", room_id: rWorking.id, group_status: "added" })];
+        summary.workStates = [{
+          seatId: "seat-w2",
+          workState: "working",
+          updatedAt: "2026-12-19T10:00:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const groups = [...container.querySelectorAll(".wb-rooms-group__head h3")].map((el) => el.textContent?.trim());
+    expect(groups).toEqual(["需要你处理", "正在干活", "全部房间"]);
+  });
+
+  it("filters rooms down to 助手干活中 and shows a single flat grid", async () => {
+    const rWorking: Room = { ...room, id: "r-working", name: "正在研发" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "备用房间" };
+    mockHome([rWorking, rIdle], (summary, input) => {
+      if (input.id === rWorking.id) {
+        summary.seats = [seat({ seat_id: "seat-w3", room_id: rWorking.id, group_status: "added" })];
+        summary.workStates = [{
+          seatId: "seat-w3",
+          workState: "working",
+          updatedAt: "2026-12-19T10:00:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const workingTab = [...container.querySelectorAll<HTMLButtonElement>(".wb-rooms-toolbar .lg-tab")]
+      .find((el) => el.textContent?.includes("助手干活中"));
+    expect(workingTab).toBeDefined();
+    await act(async () => workingTab?.click());
+
+    expect(container.querySelectorAll(".wb-rooms-group").length).toBe(0);
+    const titles = [...container.querySelectorAll(".wb-room-card__title")].map((el) => el.textContent?.trim());
+    expect(titles).toEqual(["正在研发"]);
+  });
+
+  it("filters rooms down to 刚完成 when selected", async () => {
+    const rReview: Room = { ...room, id: "r-review", name: "待验收房间" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "安静房间" };
+    mockHome([rReview, rIdle], (summary, input) => {
+      if (input.id === rReview.id) {
+        summary.seats = [seat({ seat_id: "seat-r2", room_id: rReview.id, group_status: "added" })];
+        summary.workStates = [{
+          seatId: "seat-r2",
+          workState: "needs_review",
+          updatedAt: "2026-12-19T10:05:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const reviewTab = [...container.querySelectorAll<HTMLButtonElement>(".wb-rooms-toolbar .lg-tab")]
+      .find((el) => el.textContent?.includes("刚完成"));
+    await act(async () => reviewTab?.click());
+
+    const titles = [...container.querySelectorAll(".wb-room-card__title")].map((el) => el.textContent?.trim());
+    expect(titles).toEqual(["待验收房间"]);
+  });
+
+  it("shows a plain-language empty state with clear-filter recovery when no room matches a status filter", async () => {
+    mockHome([{ ...room, id: "r-idle", name: "闲置房间" }]);
+    await renderHome();
+
+    const pendingTab = [...container.querySelectorAll<HTMLButtonElement>(".wb-rooms-toolbar .lg-tab")]
+      .find((el) => el.textContent?.includes("等你处理"));
+    await act(async () => pendingTab?.click());
+
+    expect(container.querySelector(".pd-empty__title")?.textContent).toBe("暂时没有等你处理的房间");
+    const clearBtn = [...container.querySelectorAll<HTMLButtonElement>(".pd-empty__action button")]
+      .find((el) => el.textContent?.includes("清空筛选"));
+    expect(clearBtn).toBeDefined();
+    await act(async () => clearBtn?.click());
+    expect(container.querySelectorAll(".wb-room-card").length).toBe(1);
+  });
+
+  it("deduplicates repeated approval redemptions so zero duplicate approval cards render", async () => {
+    const rDup: Room = { ...room, id: "r-dup", name: "审批去重" };
+    mockHome([rDup], (summary) => {
+      summary.pending_redemption_count = 2;
+      summary.pending_redemptions = [
+        pendingRedemption({ id: "same-red" }),
+        pendingRedemption({ id: "same-red" }),
+      ];
+    });
+    await renderHome();
+
+    const approvalItems = container.querySelectorAll(".wb-attention__item--approval");
+    expect(approvalItems.length).toBe(1);
+    expect(container.querySelector(".wb-rooms-head p")?.textContent).toBe("有 1 件事等你处理。");
+  });
+
+  it("renders semantic kind chip tone inside attention rows", async () => {
+    const rDecide: Room = { ...room, id: "r-decide", name: "审批房间" };
+    mockHome([rDecide], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption({ id: "red-chip" })];
+    });
+    await renderHome();
+
+    const chip = container.querySelector(".wb-attention__kind-chip");
+    expect(chip?.getAttribute("data-tone")).toBe("attention");
+    expect(chip?.textContent).toBe("等你拍板");
+  });
+
+  it("shows a calm working summary headline when no items wait on the user but an assistant is active", async () => {
+    const rWorking: Room = { ...room, id: "r-working", name: "运行中房间" };
+    mockHome([rWorking], (summary) => {
+      summary.seats = [seat({ seat_id: "seat-run", room_id: rWorking.id, group_status: "added" })];
+      summary.workStates = [{
+        seatId: "seat-run",
+        workState: "working",
+        updatedAt: "2026-12-19T10:00:00Z",
+      }];
+    });
+    await renderHome();
+
+    expect(container.querySelector(".wb-rooms-head p")?.textContent).toBe("1 个房间里有助手正在干活，目前不用你操心。");
+  });
+});
