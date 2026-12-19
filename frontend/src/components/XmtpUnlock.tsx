@@ -42,6 +42,7 @@ import {
 import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { FirstUnlockProgress } from "./room/FirstUnlockProgress";
 import { Button } from "./ui/Button";
+import { assessPassphraseStrength } from "../lib/domain/privacySettings";
 
 const AtmosphereWallpaper = lazy(() => import("./ui/AtmosphereWallpaper").then(
   ({ AtmosphereWallpaper }) => ({ default: AtmosphereWallpaper }),
@@ -561,6 +562,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const activeStage = workState.kind === "working" ? workState.stage : null;
   const visibleError = error || failureMessage;
   const showFirstDraft = pending || waitingDraft.length > 0;
+  const strength = creating ? assessPassphraseStrength(password) : null;
   const recoveryCopy = workState.kind === "failed"
     ? STAGE_RECOVERY[workState.stage][workState.reason]
     : workState.kind === "working" && workState.stage !== "ready"
@@ -573,14 +575,18 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         <AtmosphereWallpaper mode="auth" seed={roomIdFromLocation() ?? "parlor-lock"} dormant={!pending} />
       </Suspense>
       <section className="unlock-card unlock-card--paper pd-paper-lift" aria-labelledby="xmtp-unlock-title">
-        <h3 id="xmtp-unlock-title">
-          {creating ? (
-            <KeyRound size={18} strokeWidth={1.9} />
-          ) : (
-            <Lock size={18} strokeWidth={1.9} />
-          )}
-          <span>{creating ? "给你的私密房间上把锁" : "输入口令，打开房间锁"}</span>
-        </h3>
+        <div className="unlock-card__head">
+          <span className="unlock-card__icon" aria-hidden="true">
+            {creating ? (
+              <KeyRound size={18} strokeWidth={1.9} />
+            ) : (
+              <Lock size={18} strokeWidth={1.9} />
+            )}
+          </span>
+          <h3 id="xmtp-unlock-title">
+            <span>{creating ? "给你的私密房间上把锁" : "输入口令，打开房间锁"}</span>
+          </h3>
+        </div>
         {!pending && (
           <div id="unlock-passphrase-help" className="unlock-desc">
             <p>输入口令后只在这台设备上解锁，平台看不到聊天内容。</p>
@@ -624,6 +630,19 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
               </button>
             </div>
             {passwordError && <p className="error-text" id="xmtp-unlock-password-error" role="alert">{passwordError}</p>}
+            {creating && strength && password.length > 0 && (
+              <div className={`unlock-strength unlock-strength--${strength.tone}`} role="status" aria-live="polite">
+                <div className="unlock-strength__bars" aria-hidden="true">
+                  {[1, 2, 3, 4].map((level) => (
+                    <span key={level} className={strength.score >= level ? "is-on" : ""} />
+                  ))}
+                </div>
+                <span className="unlock-strength__meta">
+                  <strong>{strength.label}</strong>
+                  <span>{strength.hint}</span>
+                </span>
+              </div>
+            )}
             {!creating && <p className="unlock-local-mark"><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />只在这台设备解开</p>}
           </div>
 
@@ -747,6 +766,10 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
             {pending ? "正在进入…" : creating ? "保存并进入" : "解锁"}
           </button>
         </form>
+        <ul className="unlock-trust-strip" aria-label="隐私保障">
+          <li><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" /><span>本地加密解锁</span></li>
+          <li><Lock size={13} strokeWidth={2} aria-hidden="true" /><span>服务器不保存口令</span></li>
+        </ul>
       </section>
     </div>
   );
