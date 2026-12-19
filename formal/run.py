@@ -352,6 +352,8 @@ import model130_frontend185c_command_palette_search_bounds as m130_frontend  # n
 import model130_member183d_runtime_helper_ledger_bounds as m130_member  # noqa: E402
 import model131_backend180b_frontend186c_decision_cards_bounds as m131_cards  # noqa: E402
 import model131_frontend187c_assistants_approvals_bounds as m131_hub  # noqa: E402
+import model132_member184d_outbox_bridge_bounds as m132_member184d  # noqa: E402
+import model132_backend181b_invites_templates_members_bounds as m132_backend181b  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -709,6 +711,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m130_member.run_checks(mutate=mutate))
     checks.extend(m131_cards.run_checks(mutate=mutate))
     checks.extend(m131_hub.run_checks(mutate=mutate))
+    checks.extend(m132_member184d.run_checks(mutate=mutate))
+    checks.extend(m132_backend181b.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
