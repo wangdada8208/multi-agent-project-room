@@ -184,6 +184,7 @@ export async function rotatePairingToken(options: {
 }): Promise<PairingTokenRotation> {
   const { envFile, seatId, previousToken, nextToken } = options;
   if (!seatId || !previousToken || !nextToken || /[\r\n\0]/.test(nextToken)) throw new Error("invalid_pairing_token_rotation");
+  if (/[\r\n\0]/.test(previousToken)) throw new Error("invalid_pairing_token_rotation");
   if (!isPrintableAsciiText(nextToken, 4096)) throw new Error("invalid_pairing_token_rotation");
   if (/['"`#]/.test(nextToken)) throw new Error("invalid_pairing_token_rotation");
   let release: () => Promise<void>;
@@ -198,10 +199,14 @@ export async function rotatePairingToken(options: {
     if (!stored) return "not_applicable";
     const lines = parseEnvLines(stored.contents);
     const values = envValues(lines);
+    const seatIds = lines.filter((l) => l.key === "MAPR_SEAT_ID" && l.value !== undefined).map((l) => l.value);
+    if (seatIds.length !== 1) return "not_applicable";
     if (values.get("MAPR_SEAT_ID") !== seatId) return "not_applicable";
 
     const tokenKeys = new Set(["MAPR_AGENT_TOKEN", "HUB_TOKEN"]);
-    const currentTokens = [...tokenKeys].map((key) => values.get(key)).filter((value): value is string => Boolean(value));
+    const currentTokens = lines
+      .filter((l) => l.key !== undefined && tokenKeys.has(l.key) && Boolean(l.value))
+      .map((l) => l.value as string);
     if (currentTokens.length > 0 && currentTokens.every((value) => value === nextToken)) return "already_rotated";
     if (!currentTokens.includes(previousToken)) return "not_applicable";
 
@@ -276,7 +281,7 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
 }
 
 export function explicitRevocation(status: number, body: unknown): boolean {
-  if ((status !== 401 && status !== 403) || !body || typeof body !== "object" || !("detail" in body)) return false;
+  if ((status !== 401 && status !== 403) || !body || typeof body !== "object" || Array.isArray(body) || !("detail" in body)) return false;
   const detail = body.detail;
   if (typeof detail === "string") {
     return ["Helper token invalid", "Invalid token", "Inactive account", "User not found", "Account type mismatch",

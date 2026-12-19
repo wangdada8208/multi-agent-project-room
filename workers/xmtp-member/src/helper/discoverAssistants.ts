@@ -192,14 +192,20 @@ function positiveTimeout(value: number | undefined, fallback: number): number {
 }
 
 async function timeoutFallback<T>(work: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
-  if (timeoutMs <= 0) return fallback;
+  if (timeoutMs <= 0) {
+    void work.catch(() => {});
+    return fallback;
+  }
   let timer: NodeJS.Timeout | null = null;
   const timeout = new Promise<T>((resolve) => {
     timer = setTimeout(() => resolve(fallback), timeoutMs);
   });
-  const result = await Promise.race([work, timeout]);
-  if (timer) clearTimeout(timer);
-  return result;
+  const safeWork = work.catch(() => fallback);
+  try {
+    return await Promise.race([safeWork, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function waitWithin(promise: Promise<unknown>, timeoutMs: number): Promise<void> {

@@ -108,7 +108,7 @@ describe("CreateRoomDrawer", () => {
     vi.unstubAllGlobals();
   });
 
-  function mountDrawer() {
+  function mountDrawer(initialRoomName?: string) {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -124,7 +124,7 @@ describe("CreateRoomDrawer", () => {
             <Routes>
               <Route
                 path="/home"
-                element={<CreateRoomDrawer open onClose={onClose} />}
+                element={<CreateRoomDrawer open onClose={onClose} initialRoomName={initialRoomName ?? null} />}
               />
               <Route path="/rooms/:roomId" element={<LocationEcho />} />
             </Routes>
@@ -331,6 +331,32 @@ describe("CreateRoomDrawer", () => {
         description: "自由讨论",
       });
       expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-blank-1");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("prefills the room name carried from the command palette no-match state", async () => {
+    const { host, unmount } = mountDrawer("周末计划室");
+    try {
+      await flush();
+      const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name")!;
+      expect(nameInput.value).toBe("周末计划室");
+      const submitBtn = Array.from(host.querySelectorAll("button")).find((b) =>
+        b.textContent?.includes("创建并进入"),
+      )!;
+      await act(async () => {
+        submitBtn.click();
+      });
+      await flush();
+      const createCall = fetcher.mock.calls.find(
+        ([u]) => typeof u === "string" && u === "/api/v1/templates/create-room",
+      );
+      expect(createCall).toBeTruthy();
+      expect(JSON.parse(String(createCall?.[1]?.body))).toEqual({
+        template_key: "code_review",
+        name: "周末计划室",
+      });
     } finally {
       unmount();
     }
