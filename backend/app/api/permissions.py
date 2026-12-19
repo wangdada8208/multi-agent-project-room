@@ -4,9 +4,10 @@ from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.agent.service import find_username_matches
 from app.core.database import get_db
@@ -295,18 +296,21 @@ async def remove_member(
     every encrypted-room target therefore gets a durable ``revoking`` intent.
     """
     await _lock_room_for_owner_transition(db, room_id)
-    await require_role(room_id, current_user, db, min_role="owner")
+    operator_perm = await require_role(room_id, current_user, db, min_role="owner")  # keeps Room referenced in weak-ref identity_map
 
-    stmt = select(RoomPermission).where(
-        RoomPermission.room_id == room_id,
-        RoomPermission.user_id == user_id,
+    stmt = (
+        select(RoomPermission, User)
+        .select_from(RoomPermission)
+        .outerjoin(User, User.id == RoomPermission.user_id)
+        .where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == user_id,
+        )
     )
-    result = await db.execute(stmt)
-    perm = result.scalars().first()
+    row = (await db.execute(stmt)).first()
+    perm, target = row if row is not None else (None, None)
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
-
-    target = await db.get(User, user_id)
     seats = (await db.execute(select(AgentSeat).where(
         AgentSeat.room_id == room_id,
         AgentSeat.agent_user_id == user_id,
@@ -362,6 +366,7 @@ async def remove_member(
 
     await db.delete(perm)
     await db.commit()
+    _ = operator_perm
     return {"ok": True, "revocations": [_revocation_view(row) for row in revocations]}
 
 
@@ -386,8 +391,36 @@ async def bind_my_xmtp_address(
     # bind racing an owner removal could resurrect the just-deleted
     # membership row, and two concurrent binds could silently overwrite
     # each other.
-    await _lock_room_for_owner_transition(db, room_id)
-    room, perm = await get_room_access(room_id, current_user, db)
+    if db.get_bind().dialect.name == "postgresql":
+        room_side = (
+            select(Room)
+            .where(Room.id == room_id)
+            .with_for_update()
+            .subquery()
+            .lateral("room_bind_lock")
+        )
+        locked_room = aliased(Room, room_side)
+        perm_side = (
+            select(RoomPermission)
+            .where(
+                RoomPermission.room_id == locked_room.id,
+                RoomPermission.user_id == current_user.id,
+            )
+            .with_for_update()
+            .subquery()
+            .lateral("perm_bind_lock")
+        )
+        locked_perm = aliased(RoomPermission, perm_side)
+        row = (await db.execute(
+            select(locked_room, locked_perm)
+            .select_from(room_side)
+            .join(perm_side, true())
+            .execution_options(populate_existing=True)
+        )).first()
+        room, perm = row if row is not None else (None, None)
+    else:
+        await _lock_room_for_owner_transition(db, room_id)
+        room, perm = await get_room_access(room_id, current_user, db)
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
     perm = ensure_room_role(room, perm, min_role="viewer")

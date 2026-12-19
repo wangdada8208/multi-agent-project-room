@@ -198,8 +198,10 @@ def _validate_house_rules(value) -> dict:
     extra = set(value) - {"scopes", "notes"} - ({"corrections"} if "corrections" in value else set())
     if extra:
         raise HTTPException(status_code=422, detail="house_rules has unsupported keys")
-    scopes = value.get("scopes") or {}
-    notes = value.get("notes") or []
+    raw_scopes = value.get("scopes")
+    raw_notes = value.get("notes")
+    scopes = {} if raw_scopes is None else raw_scopes
+    notes = [] if raw_notes is None else raw_notes
     if not isinstance(scopes, dict):
         raise HTTPException(status_code=422, detail="house_rules.scopes must be an object")
     if len(scopes) > _MAX_HOUSE_RULE_SCOPES:
@@ -231,10 +233,15 @@ def _validate_house_rules(value) -> dict:
                 detail="house_rules suggestions may only be 'ask' or 'cannot' — "
                 "template metadata can never auto-grant authority",
             )
+        if s in cleaned:
+            raise HTTPException(
+                status_code=422, detail="house_rules.scopes contains duplicate keys"
+            )
         cleaned[s] = decision
     result = {"scopes": cleaned, "notes": [n for n in notes]}
     if "corrections" in value:
-        corrections = value.get("corrections") or []
+        raw_corrections = value.get("corrections")
+        corrections = [] if raw_corrections is None else raw_corrections
         if not isinstance(corrections, list) or len(corrections) > _MAX_CORRECTIONS:
             raise HTTPException(status_code=422, detail="house_rules.corrections is too large")
         cleaned_corrections = []
@@ -278,6 +285,7 @@ def _validate_house_rules(value) -> dict:
                     or not metadata_text_is_clean(opt)
                     or has_visually_blank_chars(opt)
                     or has_invisible_metadata_chars(opt)
+                    or not opt
                 ):
                     raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
             created = entry.get("created_at")
