@@ -177,9 +177,14 @@ export class RevocationStore {
   async add(entry: RevokedEntry): Promise<void> {
     return this.enqueue(async () => {
       const previous = this.snapshotState();
-      const key = this.key(entry.address, entry.conversation_id);
+      const normalized: RevokedEntry = {
+        ...entry,
+        address: entry.address.toLowerCase(),
+        sender: entry.sender.toLowerCase(),
+      };
+      const key = this.key(normalized.address, normalized.conversation_id);
       if (!this.entries.has(key)) this.evictExactEntries();
-      this.entries.set(key, entry);
+      this.entries.set(key, normalized);
       try {
         await writeJsonSecure(this.file, this.persisted());
       } catch (error) {

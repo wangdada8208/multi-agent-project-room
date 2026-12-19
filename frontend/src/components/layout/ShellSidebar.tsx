@@ -1,6 +1,7 @@
 import { Pin, X } from "lucide-react";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { formatCompactCount, summarizeSidebarRooms, type HomeSidebarSummary } from "../../lib/domain/homeWorkspace";
 import { currentUnlockedXmtpIdentity, currentUnlockedXmtpKey, subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
 import type { Room } from "../../types/chat";
 import type { HomePlainStatusKind } from "../home/plainStatus";
@@ -29,6 +30,7 @@ export function ShellSidebar({
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
     if (event.target instanceof Element && event.target.closest("a[href]")) onNavigate?.();
   }
+  const summary = summarizeSidebarRooms(rooms);
 
   return (
     <aside className="app-rail" data-section="nav" onClickCapture={closeOnLink}>
@@ -60,6 +62,7 @@ export function ShellSidebar({
       <nav className="app-rail__rooms" aria-label="房间">
         <h2 className="pd-row pd-section-label">
           <span>房间</span>
+          <RailSummaryStrip summary={summary} />
           {!onCreateRoom && <span className="pd-row__actions">
             <Link to="/setup" aria-label="新建房间" title="新建房间"><PaperIcon name="plus" size={14} /></Link>
           </span>}
@@ -83,6 +86,29 @@ export function ShellSidebar({
       </nav>
       <div className="app-rail__me">{account}</div>
     </aside>
+  );
+}
+
+function RailSummaryStrip({ summary }: { summary: HomeSidebarSummary }) {
+  if (summary.decideCount === 0 && summary.workingCount === 0 && summary.reviewCount === 0) return null;
+  return (
+    <span className="app-rail__summary" aria-label={`待处理 ${summary.attentionTotal} 个，正在处理 ${summary.workingCount} 个`}>
+      {summary.decideCount > 0 && (
+        <span className="app-rail__summary-chip" data-tone="attention">
+          待拍板 {formatCompactCount(summary.decideCount)}
+        </span>
+      )}
+      {summary.workingCount > 0 && (
+        <span className="app-rail__summary-chip" data-tone="working">
+          处理中 {formatCompactCount(summary.workingCount)}
+        </span>
+      )}
+      {summary.decideCount === 0 && summary.workingCount === 0 && summary.reviewCount > 0 && (
+        <span className="app-rail__summary-chip" data-tone="review">
+          待验收 {formatCompactCount(summary.reviewCount)}
+        </span>
+      )}
+    </span>
   );
 }
 
