@@ -120,6 +120,7 @@ export class OutgoingRequests {
 
   /** 过期请求不再接受任何响应。 */
   isExpired(req: OutgoingRequestRecord, now: Date): boolean {
+    if (!Number.isFinite(now.getTime())) return true;
     return Date.parse(req.expires_at) <= now.getTime();
   }
 
@@ -162,8 +163,16 @@ export class OutgoingRequests {
    * 首个终态响应（disclosure/action_result/denial）落标记。
    * 返回 false = 已经响应过——重复响应幂等丢弃，不报错也不覆盖。
    */
+  private assertMarkRespondedArgs(responseGrantId: string | null, now: Date): void {
+    if (!Number.isFinite(now.getTime())) throw new Error("invalid_outgoing_response_time");
+    if (responseGrantId !== null && !boundedText(responseGrantId, MAX_GRANT_ID_CHARS)) {
+      throw new Error("invalid_outgoing_response_grant_id");
+    }
+  }
+
   async markResponded(requestId: string, responseGrantId: string | null, now: Date): Promise<boolean> {
     return this.enqueue(async () => {
+      this.assertMarkRespondedArgs(responseGrantId, now);
       const found = this.items.find((i) => i.request_id === requestId);
       if (!found || found.responded_at) return false;
       const previousRespondedAt = found.responded_at;
