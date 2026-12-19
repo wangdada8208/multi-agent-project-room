@@ -19,7 +19,11 @@ from app.core.eip191 import (
 )
 from app.core.security import bearer_scheme, get_current_user
 from app.core.timestamps import as_utc
-from app.helper.service_revocation import active_revocation_for_room_user, latest_member_revocation, member_revocation_exists
+from app.helper.service_revocation import (
+    active_revocation_for_room_user,
+    latest_member_revocation,
+    member_revocation_exists,
+)
 from app.models.room import Room
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
@@ -53,19 +57,13 @@ async def _expire_due_pending_redemption(
         raise HTTPException(status_code=410, detail="加入申请已过期")
     return await db.get(RoomInviteRedemption, redemption.id, populate_existing=True) or redemption
 
-async def accept_room_invite(
+async def accept_room_invite_with_invite(
     token: str,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    invite,
+    db: AsyncSession,
+    current_user: User,
 ) -> dict:
-    """Grant authenticated user access to the invited room.
-
-    On a requires_approval invite this does NOT grant membership — it files a
-    pending human redemption so the approval gate cannot be bypassed through
-    /accept. Approval grants the invite's role (member|viewer).
-    """
-    invite = await _get_invite_or_404(db, token)
-
+    """Grant authenticated user access using an already-loaded invite row."""
     now = datetime.now(timezone.utc)
     if as_utc(now) >= as_utc(invite.expires_at):
         raise HTTPException(status_code=410, detail="邀请链接已过期")
@@ -163,6 +161,23 @@ async def accept_room_invite(
         return {"room_id": invite.room_id, "role": existing_perm.role}
 
     return {"room_id": invite.room_id, "role": perm.role}
+
+
+async def accept_room_invite(
+    token: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Grant authenticated user access to the invited room.
+
+    On a requires_approval invite this does NOT grant membership — it files a
+    pending human redemption so the approval gate cannot be bypassed through
+    /accept. Approval grants the invite's role (member|viewer).
+    """
+    invite = await _get_invite_or_404(db, token)
+    return await accept_room_invite_with_invite(
+        token, invite, db=db, current_user=current_user
+    )
 
 def _consumed_redeem_response(
     room: Room,
@@ -291,6 +306,8 @@ async def redeem_room_invite(
         if as_utc(now) >= expires_at_utc:
             raise HTTPException(status_code=410, detail="邀请链接已过期")
         if human_prior is not None and human_prior.status == "pending":
+            if room is None or not room.is_active:
+                raise HTTPException(status_code=404, detail="房间不存在或已关闭")
             # Attach the now-verified address to the pending request instead
             # of filing a duplicate keyed by address.
             if human_prior.redeemer_address is None:

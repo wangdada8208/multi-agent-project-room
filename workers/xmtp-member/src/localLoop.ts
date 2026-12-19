@@ -22,7 +22,21 @@ export interface LoopGuardStatus {
   guardLimit: number;
 }
 
+function normalizeNonNegSafeInt(raw: unknown): number {
+  return typeof raw === "number" && Number.isFinite(raw) && raw >= 0
+    ? Math.min(Math.floor(raw), Number.MAX_SAFE_INTEGER)
+    : 0;
+}
+
+function normalizeGuardLimit(raw: number | undefined): number {
+  return raw !== undefined && Number.isFinite(raw) && raw >= 0
+    ? Math.min(Math.floor(raw), Number.MAX_SAFE_INTEGER)
+    : DEFAULT_GUARD_LIMIT;
+}
+
 export function loopGuardStatus(state: Pick<LocalLoopState, "agentChain">, guardLimit = DEFAULT_GUARD_LIMIT): LoopGuardStatus {
+  state = { agentChain: normalizeNonNegSafeInt(state.agentChain) };
+  guardLimit = normalizeGuardLimit(guardLimit);
   const consecutiveAgentTurns = Number.isFinite(state.agentChain) ? Math.max(0, Number(state.agentChain)) : 0;
   return {
     loopGuardPaused: guardLimit > 0 && consecutiveAgentTurns >= guardLimit,
@@ -65,8 +79,14 @@ export function ingest(
   outbound: string | null;
   reason: "mentioned" | "turn" | "not_this_turn" | "loop_guard";
 } {
+  state = {
+    ...state,
+    agentChain: normalizeNonNegSafeInt(state.agentChain),
+    turnIndex: normalizeNonNegSafeInt(state.turnIndex),
+    turnsSeen: normalizeNonNegSafeInt(state.turnsSeen),
+  };
   const senderIsAgent = opts?.senderIsAgent ?? false;
-  const guardLimit = opts?.guardLimit ?? DEFAULT_GUARD_LIMIT;
+  const guardLimit = normalizeGuardLimit(opts?.guardLimit);
   const prevChain = state.agentChain;
   const agentChain = senderIsAgent ? prevChain + 1 : 0;
   const guardActive = guardLimit > 0 && agentChain >= guardLimit;
@@ -111,6 +131,12 @@ export function ingest(
 }
 
 export async function saveLoopState(file: string, state: LocalLoopState): Promise<void> {
+  state = {
+    ...state,
+    turnIndex: normalizeNonNegSafeInt(state.turnIndex),
+    turnsSeen: normalizeNonNegSafeInt(state.turnsSeen),
+    agentChain: normalizeNonNegSafeInt(state.agentChain),
+  };
   const cleanState: LocalLoopState = {
     participants: Array.isArray(state.participants) ? [...state.participants] : [],
     selfName: String(state.selfName),
