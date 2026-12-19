@@ -19,10 +19,12 @@ from app.helper.service_seats import _can_manage_seat, _fresh_seat_under_room_lo
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import require_role
+from app.permissions.service import _is_storable_id, ensure_room_role, require_role
 
 
 async def _seat_in_room(db: AsyncSession, room_id: str, seat_id: str) -> AgentSeat:
+    if not (_is_storable_id(room_id) and _is_storable_id(seat_id)):
+        raise HTTPException(404, "Seat not found")
     seat = await db.get(AgentSeat, seat_id)
     if seat is None or seat.room_id != room_id:
         raise HTTPException(404, "Seat not found")

@@ -26,6 +26,7 @@ from app.models.room_permission import RoomPermission
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.api.invites_support import _require_role_for_update
+from app.permissions.service import _is_storable_id
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
 
@@ -422,6 +423,8 @@ async def get_room(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    if not _is_storable_id(room_id):
+        raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
     room_rows = (await db.execute(
         select(Room, RoomPermission)
         .select_from(Room)
@@ -476,7 +479,8 @@ async def get_room(
 @router.delete("/{room_id}")
 async def deactivate_room(room_id: str, db: AsyncSession = Depends(get_db),
                           current_user: User = Depends(get_current_user)) -> dict:
-    """Owner-only soft deletion; retain FK history, revoke all live subscriptions."""
+    """Owner-only soft deletion."""
+    if not _is_storable_id(room_id): raise HTTPException(403, "只有房主可以执行此操作")
     room = await db.get(Room, room_id, populate_existing=True, with_for_update=True)
     permission = (await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == room_id, RoomPermission.user_id == current_user.id))).scalar_one_or_none()
@@ -551,6 +555,8 @@ async def get_shared_room_messages(
     existing status code instead of conflating them)."""
     from app.models.room_share import RoomShareToken
 
+    if not _is_storable_id(token):
+        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
     row = (await db.execute(
         select(RoomShareToken, User.is_active, RoomPermission, Room)
         .select_from(RoomShareToken)
@@ -594,6 +600,8 @@ async def revoke_share_token(
     from app.models.room_share import RoomShareToken
 
     await _require_role_for_update(db, room_id, current_user, min_role="owner")
+    if not _is_storable_id(token):
+        raise HTTPException(status_code=404, detail="分享链接不存在")
     stmt = delete(RoomShareToken).where(
         RoomShareToken.room_id == room_id,
         RoomShareToken.token == token,
