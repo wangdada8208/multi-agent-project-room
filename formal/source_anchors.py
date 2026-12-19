@@ -60,6 +60,8 @@ import model129_frontend184c_lock_members_drawer_bounds as m129_frontend
 import model129_backend_member_stable_invariants as m129_stable
 import model130_frontend185c_command_palette_search_bounds as m130_frontend
 import model130_member183d_runtime_helper_ledger_bounds as m130_member
+import model131_backend180b_frontend186c_decision_cards_bounds as m131_cards
+import model131_frontend187c_assistants_approvals_bounds as m131_hub
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15521,6 +15523,8 @@ for prefix, module in (
     ("m129.stable", m129_stable),
     ("m130.frontend", m130_frontend),
     ("m130.member", m130_member),
+    ("m131.cards", m131_cards),
+    ("m131.hub", m131_hub),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
