@@ -10,6 +10,7 @@ export function normalizeConnectorTimeoutMs(value: number | undefined): number {
 }
 
 export function connectorFetchInit(init: RequestInit, timeoutMs: number): RequestInit {
+  timeoutMs = normalizeConnectorTimeoutMs(timeoutMs);
   const timeout = AbortSignal.timeout(timeoutMs);
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
   return { ...init, signal, redirect: "error" };

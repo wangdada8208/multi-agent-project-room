@@ -107,13 +107,14 @@ class AgentDiscovery:
                     last_seen_at=datetime.now(timezone.utc),
                 )
                 db.add(record)
+                await db.flush()
                 status = "registered"
 
+            record_id = record.id
             await db.commit()
-            await db.refresh(record)
 
         return {
-            "id": record.id,
+            "id": record_id,
             "agent_name": agent_name,
             "card_url": card_url,
             "status": status,

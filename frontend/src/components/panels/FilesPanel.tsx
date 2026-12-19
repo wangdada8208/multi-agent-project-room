@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, FileText, Upload } from "lucide-react";
+import { Download, FileText, FolderOpen, Upload } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import {
   ARTIFACT_PREVIEW_MAX_CHARS,
@@ -8,6 +8,7 @@ import {
   isMarkdownArtifact,
   isPreviewableTextFile,
 } from "../../lib/domain/artifacts";
+import { summarizeRoomFiles } from "../../lib/domain/roomCreationRoutines";
 import { MarkdownLite } from "../room/MarkdownLite";
 
 interface RoomFile {
@@ -121,9 +122,28 @@ export function FilesPanel({ roomId }: { roomId: string }) {
     }
   }
 
+  const summary = summarizeRoomFiles(files);
+
   return (
     <section className="panel-section wb-files" aria-labelledby="room-files-title">
-      <h3 id="room-files-title">房间文件</h3>
+      <div className="wb-files__header">
+        <div className="wb-files__heading">
+          <h3 id="room-files-title">
+            <FolderOpen size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span>房间文件</span>
+          </h3>
+          <span className="wb-files__summary">{summary.summaryText}</span>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary wb-files__upload"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+        >
+          <Upload size={15} strokeWidth={1.9} aria-hidden="true" />
+          <span>{uploading ? "上传中..." : "上传文件"}</span>
+        </button>
+      </div>
       <p className="wb-files__intro">将需要一起查看的文件放在这里，房间成员可以下载。</p>
       <input
         ref={inputRef}
@@ -132,75 +152,73 @@ export function FilesPanel({ roomId }: { roomId: string }) {
         hidden
         onChange={(e) => handleUpload(e.target.files)}
       />
-      <button
-        type="button"
-        className="btn btn-primary wb-files__upload"
-        onClick={() => inputRef.current?.click()}
-        disabled={uploading}
-      >
-        <Upload size={15} strokeWidth={1.9} />
-        <span>{uploading ? "上传中..." : "上传文件"}</span>
-      </button>
       {error && <p className="panel-error" role="alert">{error}</p>}
 
       {files.length === 0 ? (
-        <p className="wb-files__empty">还没有共享文件。上传后会显示在这里。</p>
+        <div className="wb-files__empty">
+          <strong>还没有共享文件。</strong>
+          <span>上传后会显示在这里，方便所有成员随时查阅。</span>
+        </div>
       ) : (
-        files.map((f) => {
-          const previewable = isPreviewableTextFile(f.filename, f.size);
-          const preview = previews.get(f.id);
-          const previewOpen = openPreviewId === f.id;
-          return (
-            <div key={f.id} className="file-entry">
-              <div className="file-row pd-row">
-                <FileText size={18} strokeWidth={1.8} aria-hidden="true" className="file-row__icon" />
-                <div className="file-row__info">
-                  <span className="file-row__name">{f.filename}</span>
-                  <small>{artifactKindLabel(f.filename)} · {formatSize(f.size)} · {artifactSourceLabel({ actorName: f.uploaded_by, uploadedAt: f.uploaded_at })}</small>
-                </div>
-                {previewable && (
+        <div className="wb-files__entries">
+          {files.map((f) => {
+            const previewable = isPreviewableTextFile(f.filename, f.size);
+            const preview = previews.get(f.id);
+            const previewOpen = openPreviewId === f.id;
+            return (
+              <div key={f.id} className="file-entry">
+                <div className="file-row pd-row">
+                  <span className="file-row__icon-box" aria-hidden="true">
+                    <FileText size={16} strokeWidth={1.9} className="file-row__icon" />
+                  </span>
+                  <div className="file-row__info">
+                    <span className="file-row__name">{f.filename}</span>
+                    <small>{artifactKindLabel(f.filename)} · {formatSize(f.size)} · {artifactSourceLabel({ actorName: f.uploaded_by, uploadedAt: f.uploaded_at })}</small>
+                  </div>
+                  {previewable && (
+                    <button
+                      type="button"
+                      className="file-row__preview"
+                      aria-expanded={previewOpen}
+                      aria-controls={`file-preview-${f.id}`}
+                      onClick={() => void togglePreview(f)}
+                    >
+                      {previewOpen ? "收起" : "预览"}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    className="file-row__preview"
-                    aria-expanded={previewOpen}
-                    aria-controls={`file-preview-${f.id}`}
-                    onClick={() => void togglePreview(f)}
+                    className="file-row__download"
+                    aria-label={`下载 ${f.filename}`}
+                    title="下载"
+                    onClick={() => void handleDownload(f)}
                   >
-                    {previewOpen ? "收起" : "预览"}
+                    <Download size={16} strokeWidth={1.85} aria-hidden="true" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="file-row__download"
-                  aria-label={`下载 ${f.filename}`}
-                  title="下载"
-                  onClick={() => void handleDownload(f)}
-                >
-                  <Download size={16} strokeWidth={1.85} aria-hidden="true" />
-                </button>
-              </div>
-              {previewable && previewOpen && (
-                <div className="file-preview" id={`file-preview-${f.id}`} role="region" aria-label={`${f.filename} 预览`}>
-                  {preview?.status === "loading" || !preview ? (
-                    <p role="status">正在打开预览…</p>
-                  ) : preview.status === "error" ? (
-                    <p role="status">预览没打开，下载后看完整内容。</p>
-                  ) : isMarkdownArtifact(f.filename) ? (
-                    <>
-                      <MarkdownLite text={preview.text} />
-                      {preview.truncated && <p className="file-preview__note">只预览前一部分，完整内容请下载。</p>}
-                    </>
-                  ) : (
-                    <>
-                      <pre className="file-preview__text" tabIndex={0}>{preview.text}</pre>
-                      {preview.truncated && <p className="file-preview__note">只预览前一部分，完整内容请下载。</p>}
-                    </>
-                  )}
                 </div>
-              )}
-            </div>
-          );
-        })
+                {previewable && previewOpen && (
+                  <div className="file-preview" id={`file-preview-${f.id}`} role="region" aria-label={`${f.filename} 预览`}>
+                    {preview?.status === "loading" || !preview ? (
+                      <p role="status">正在打开预览…</p>
+                    ) : preview.status === "error" ? (
+                      <p role="status">预览没打开，下载后看完整内容。</p>
+                    ) : isMarkdownArtifact(f.filename) ? (
+                      <>
+                        <MarkdownLite text={preview.text} />
+                        {preview.truncated && <p className="file-preview__note">只预览前一部分，完整内容请下载。</p>}
+                      </>
+                    ) : (
+                      <>
+                        <pre className="file-preview__text" tabIndex={0}>{preview.text}</pre>
+                        {preview.truncated && <p className="file-preview__note">只预览前一部分，完整内容请下载。</p>}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
     </section>
   );

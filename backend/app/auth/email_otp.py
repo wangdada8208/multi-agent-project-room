@@ -487,6 +487,7 @@ async def send_verification_email(
     subject, text_body, html_body = _build_otp_email_content(
         code, purpose, settings.email_otp_ttl_seconds
     )
+    _validate_delivery_headers(settings.email_from_address, settings.email_from_name, to_email)
     from_address = settings.email_from_address.strip()
     from_name = settings.email_from_name.strip() or "Parlor"
 
@@ -584,3 +585,11 @@ async def send_verification_email(
         return
 
     raise HTTPException(status_code=503, detail="邮件服务尚未配置")
+
+
+def _validate_delivery_headers(from_address: str, from_name: str, to_email: str) -> None:
+    """Reject CR/LF/NUL/control chars before constructing email headers."""
+    if (from_address and not metadata_text_is_clean(from_address)) or not metadata_text_is_clean(from_name):
+        raise HTTPException(status_code=503, detail="邮件服务配置无效")
+    if not metadata_text_is_clean(to_email):
+        raise HTTPException(status_code=422, detail="邮箱包含非法控制字符")
