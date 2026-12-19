@@ -136,8 +136,11 @@ def _check_rate_limit_sync(request: Request, endpoint: str, identifier: str | No
 
 async def _clear_attempts_async(request: Request, endpoint: str, identifier: str | None) -> None:
     rl = _canonical()
-    if identifier:
-        keys = [f"{endpoint}:acc:{identifier.strip().casefold()}"]
+    if identifier is not None:
+        normalized = identifier.strip().casefold()
+        if not normalized:
+            return
+        keys = [f"{endpoint}:acc:{normalized}"]
     else:
         keys = [f"{endpoint}:ip:{rl._client_ip(request)}"]
 
@@ -160,8 +163,11 @@ async def _clear_attempts_async(request: Request, endpoint: str, identifier: str
 
 def _clear_attempts_sync(request: Request, endpoint: str, identifier: str | None) -> None:
     rl = _canonical()
-    if identifier:
-        keys = [f"{endpoint}:acc:{identifier.strip().casefold()}"]
+    if identifier is not None:
+        normalized = identifier.strip().casefold()
+        if not normalized:
+            return
+        keys = [f"{endpoint}:acc:{normalized}"]
     else:
         keys = [f"{endpoint}:ip:{rl._client_ip(request)}"]
 
