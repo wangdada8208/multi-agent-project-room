@@ -18,6 +18,14 @@ export function buildTaskPrompt(task: TaskEnvelope, options?: {
   ].join("\n");
 }
 
+function assertRecipientString(value: unknown): asserts value is string {
+  if (typeof value !== "string") throw new Error("invalid_result_recipient");
+}
+
+function isResultRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
 function boundedModelText(value: string, maxLength: number): string {
   return truncateUtf16PreserveSurrogate(
     stripInvisibleUnicodeControlText(value, { allowJoiners: true }),
@@ -30,12 +38,13 @@ export function buildResult(
   modelText: string,
   toAddress: string
 ): ResultEnvelope {
+  assertRecipientString(toAddress);
   let summary = modelText;
   let evidence: string[] = [];
 
   try {
     const parsed = JSON.parse(modelText);
-    if (parsed && typeof parsed === "object") {
+    if (isResultRecord(parsed)) {
       if (typeof parsed.summary === "string") {
         summary = parsed.summary;
       }

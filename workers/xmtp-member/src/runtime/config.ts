@@ -99,6 +99,9 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
   if (hubToken !== undefined && !validHubBindingToken(hubToken)) throw new Error("invalid_hub_token");
   if (env.HUB_ROOM_ID && !validHubRoomId(env.HUB_ROOM_ID)) throw new Error("invalid_hub_room_id");
   if (env.XMTP_GROUP_ID && !XMTP_GROUP_ID_RE.test(env.XMTP_GROUP_ID)) throw new Error("invalid_xmtp_group_id");
+  if (env.MEMBER_MODEL_URL && env.MEMBER_MODEL_URL.trim() !== env.MEMBER_MODEL_URL.replace(/^ +| +$/g, "")) {
+    throw new Error("invalid_member_model_url");
+  }
   const memberModelUrl = env.MEMBER_MODEL_URL?.trim();
   if (memberModelUrl && (
     memberModelUrl.length > 2048 || /[\s\\]/u.test(memberModelUrl) ||
@@ -117,7 +120,7 @@ export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberC
     allowedSenders: parseAllowedSenders(env.XMTP_ALLOWED_SENDERS),
     hubBaseUrl,
     hubToken,
-    hubRoomId: env.HUB_ROOM_ID,
+    hubRoomId: env.HUB_ROOM_ID || undefined,
     loopStatePath: env.XMTP_LOOP_STATE_PATH || defaultStatePath,
     memberModelApiKey: env.MEMBER_MODEL_API_KEY,
     memberModelUrl,
