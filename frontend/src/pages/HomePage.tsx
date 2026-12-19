@@ -63,7 +63,17 @@ import {
 } from "../lib/domain/triageActions";
 import { summarizeHomeStatus, type HomeWorkStateSummaryInput } from "../lib/domain/homeStatus";
 import { buildHomeRoomPulseItems, buildWorkingAssistantItems } from "../lib/domain/homeTriage";
-import { homePlainStatusRank, homeRoomStatusFrom, type HomeRoomStatusVm } from "../components/home/plainStatus";
+import {
+  dedupeAttentionItems,
+  deriveHomeWorkspaceView,
+  homeBucketMeta,
+  matchesHomeFilter,
+  sortHomeRooms,
+  type HomePrimaryFilter,
+  type HomeRoomBucket,
+  type HomeWorkspaceFilter,
+} from "../lib/domain/homeWorkspace";
+import { homeRoomStatusFrom, type HomeRoomStatusVm } from "../components/home/plainStatus";
 import { pendingRequestsFrom, type PendingRequest } from "../lib/domain/pendingRequests";
 import {
   approveRedemption,
@@ -92,7 +102,7 @@ import "../components/rooms/Rooms.css";
 import "./HomePage.css";
 
 
-type RoomFilter = "all" | "mine" | "pending" | "new" | "mentions";
+type RoomFilter = HomeWorkspaceFilter;
 
 type RoomPermissionsResponse = {
   members?: Array<Pick<RoomPermissionMember, "user_id" | "user_type">>;
@@ -433,7 +443,10 @@ function HomePageContent() {
     return list;
   }, [ownedRooms, pendingByRoom]);
 
-  const attentionItems = homeSummary ? workspaceAttention.items : legacyAttentionItems;
+  const attentionItems = useMemo(
+    () => dedupeAttentionItems(homeSummary ? workspaceAttention.items : legacyAttentionItems),
+    [homeSummary, workspaceAttention.items, legacyAttentionItems],
+  );
   const attentionTriage = useMemo(
     () => splitAttentionItems(attentionItems, attentionSnoozes, Date.now()),
     [attentionItems, attentionSnoozes],
@@ -901,38 +914,49 @@ function HomePageContent() {
     workStateSummary: homeWorkStateSummary,
   }), [rooms, seatsByRoom, activityByRoom, pendingApprovalCount, homeWorkStateSummary]);
 
+  const activeAttentionRoomIds = useMemo(
+    () => new Set(activeAttentionItems.map((item) => item.roomId)),
+    [activeAttentionItems],
+  );
+  const activityAtByRoomId = useMemo(
+    () => new Map(rooms.map((room) => [room.id, activityByRoom.get(room.id)?.items?.[0]?.created_at ?? room.created_at])),
+    [rooms, activityByRoom],
+  );
   const filteredRoomsWithDone = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return rooms
-      .filter((room) => {
-        if (filter === "mine" && room.created_by !== user?.id) return false;
-        if (filter === "pending" && !activeAttentionItems.some((item) => item.roomId === room.id)) return false;
-        if (filter === "new" && !unreadRoomIds.has(room.id) && !activeAttentionItems.some((item) => item.roomId === room.id)) return false;
-        if (filter === "mentions" && !mentionRoomIds.has(room.id)) return false;
-        if (!q) return true;
-        return roomMatchesSearch({
-          room,
-          seats: seatsByRoom.get(room.id) ?? [],
-          attention: roomAttentionById.get(room.id),
-          workStates: homeSummary?.room_summaries[room.id]?.workStates ?? [],
-          pendingCount: pendingByRoom.get(room.id)?.length ?? 0,
-        }, q);
-      })
-      .sort((a, b) => {
-        const rankDiff = homePlainStatusRank(roomAttentionById.get(a.id)?.kind ?? "idle")
-          - homePlainStatusRank(roomAttentionById.get(b.id)?.kind ?? "idle");
-        if (rankDiff !== 0) return rankDiff;
-        const aAt = activityByRoom.get(a.id)?.items?.[0]?.created_at ?? a.created_at;
-        const bAt = activityByRoom.get(b.id)?.items?.[0]?.created_at ?? b.created_at;
-        const activityDiff = Date.parse(bAt) - Date.parse(aAt);
-        return activityDiff || a.id.localeCompare(b.id);
-      });
-  }, [rooms, filter, search, user?.id, pendingByRoom, activityByRoom, roomAttentionById, seatsByRoom, homeSummary, activeAttentionItems]);
-
+    return sortHomeRooms(rooms.filter((room) => (
+      matchesHomeFilter(room, { filter, currentUserId: user?.id, status: roomAttentionById.get(room.id), activeAttentionRoomIds, unreadRoomIds, mentionRoomIds })
+      && (!q || roomMatchesSearch({
+        room,
+        seats: seatsByRoom.get(room.id) ?? [],
+        attention: roomAttentionById.get(room.id),
+        workStates: homeSummary?.room_summaries[room.id]?.workStates ?? [],
+        pendingCount: pendingByRoom.get(room.id)?.length ?? 0,
+      }, q))
+    )), { statusByRoomId: roomAttentionById, activityAtByRoomId });
+  }, [rooms, filter, search, user?.id, pendingByRoom, activityAtByRoomId, roomAttentionById, seatsByRoom, homeSummary, activeAttentionRoomIds, unreadRoomIds, mentionRoomIds]);
   const { activeRooms: filteredRooms, archivedRooms } = useMemo(
     () => partitionRoomsByDone(filteredRoomsWithDone, doneRoomIds),
     [filteredRoomsWithDone, doneRoomIds],
   );
+  const {
+    filterOptions,
+    activeFilterValue,
+    summary: workspaceSummary,
+    populatedBuckets,
+    showGroupedRooms,
+    emptyStateCopy,
+  } = useMemo(() => deriveHomeWorkspaceView({
+    allRooms: rooms,
+    visibleRooms: filteredRooms,
+    filter,
+    search,
+    statusByRoomId: roomAttentionById,
+    activeAttentionItems,
+    activeAttentionRoomIds,
+    mentionRoomIds,
+    archivedCount: archivedRooms.length,
+  }), [rooms, filteredRooms, filter, search, roomAttentionById, activeAttentionItems, activeAttentionRoomIds, mentionRoomIds, archivedRooms.length]);
 
   async function handleToggleRoomDone(room: Room, done: boolean) {
     const previous = doneRoomIds;
@@ -1137,10 +1161,7 @@ function HomePageContent() {
               month: "long", day: "numeric", weekday: "long",
             }).format(today)}</time>
             <h1>{greeting}，{userName}</h1>
-            <p>{activeAttentionItems.length > 0
-              ? `有 ${activeAttentionItems.length} 件事等你处理。`
-              : roomsLoading ? "正在查看房间动态…" : "目前没有等你处理的事。"}
-            </p>
+            <p>{roomsLoading ? "正在查看房间动态…" : workspaceSummary.headline}</p>
           </div>
           {!showFirstTimeOnboarding && <button type="button" className="wb-home-ask" onClick={() => openCreateRoom()}>
             <PaperIcon name="plus" size={16} />新建房间
@@ -1260,17 +1281,16 @@ function HomePageContent() {
                   </button>
                 )}
               </label>
-              <Segmented<RoomFilter>
+              <Segmented<HomePrimaryFilter>
                 label="筛选房间"
-                value={filter}
+                value={activeFilterValue}
                 onChange={setFilter}
-                options={[
-                  { value: "all", label: "最近" },
-                  { value: "mine", label: "我创建的" },
-                  { value: "pending", label: "等你处理" },
-                  { value: "new", label: "有新消息" },
-                  ...(mentionRoomIds.size > 0 ? [{ value: "mentions" as RoomFilter, label: "只看@我的" }] : []),
-                ]}
+                options={filterOptions.map((option) => ({
+                  value: option.value,
+                  label: option.value !== "all" && option.count > 0
+                    ? `${option.label} ${option.count}`
+                    : option.label,
+                }))}
               />
             </div>
 
@@ -1294,55 +1314,54 @@ function HomePageContent() {
               <EmptyState
                 className="wb-rooms-state wb-rooms-state--empty"
                 scene="search"
-                title="没有找到匹配的房间"
-                description="换个关键词，或清空筛选查看全部房间。"
+                title={emptyStateCopy.title}
+                description={emptyStateCopy.description}
                 action={(
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setSearch("");
-                      setFilter("all");
-                    }}
-                  >
-                    清空筛选
-                  </Button>
+                  <>
+                    {emptyStateCopy.showClearFilter && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setSearch("");
+                          setFilter("all");
+                        }}
+                      >
+                        清空筛选
+                      </Button>
+                    )}
+                    {emptyStateCopy.showCreateRoom && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => openCreateRoom()}
+                      >
+                        新建房间
+                      </Button>
+                    )}
+                  </>
                 )}
               />
             ) : (
-              <div className="wb-rooms-grid">
-                {filteredRooms.map((room) => {
-                  const keyboardActive = room.id === highlightedRoomId;
-                  return (
-                    <div
-                      key={room.id}
-                      ref={(node) => {
-                        if (node) roomCardShellRefs.current.set(room.id, node);
-                        else roomCardShellRefs.current.delete(room.id);
-                      }}
-                      className={`wb-room-card-shell${keyboardActive ? " wb-room-card-shell--keyboard-active" : ""}`}
-                      data-room-card-shell={room.id}
-                      data-keyboard-active={keyboardActive ? "true" : undefined}
-                    >
-                      <HomeRoomCard
-                        room={room}
-                        currentUserId={user?.id}
-                        currentUserName={userName}
-                        pendingCount={pendingByRoom.get(room.id)?.length ?? 0}
-                        attention={roomAttentionById.get(room.id)}
-                        seats={seatsByRoom.get(room.id) ?? []}
-                        activity={activityByRoom.get(room.id) ?? null}
-                        confirmingDelete={confirmDeleteId === room.id}
-                        deleting={deletingId === room.id}
-                        onRequestDelete={() => setConfirmDeleteId(room.id)}
-                        onCancelDelete={() => setConfirmDeleteId(null)}
-                        onConfirmDelete={() => void handleDeleteRoom(room)}
-                        onToggleArchived={() => void handleToggleRoomDone(room, true)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+              <HomeRoomCollection
+                rooms={filteredRooms}
+                showGrouped={showGroupedRooms}
+                buckets={populatedBuckets}
+                highlightedRoomId={highlightedRoomId}
+                roomCardShellRefs={roomCardShellRefs}
+                currentUserId={user?.id}
+                currentUserName={userName}
+                pendingByRoom={pendingByRoom}
+                roomAttentionById={roomAttentionById}
+                seatsByRoom={seatsByRoom}
+                activityByRoom={activityByRoom}
+                confirmDeleteId={confirmDeleteId}
+                deletingId={deletingId}
+                onRequestDelete={setConfirmDeleteId}
+                onCancelDelete={() => setConfirmDeleteId(null)}
+                onConfirmDelete={(room) => void handleDeleteRoom(room)}
+                onToggleArchived={(room) => void handleToggleRoomDone(room, true)}
+              />
             )}
             {archivedRooms.length > 0 && (
               <section className="wb-home-archive" aria-label="已完成的房间">
@@ -1393,6 +1412,105 @@ function HomePageContent() {
 
 export function HomePage() {
   return <AppQueryProvider><HomePageContent /></AppQueryProvider>;
+}
+
+function HomeRoomCollection({
+  rooms,
+  showGrouped,
+  buckets,
+  highlightedRoomId,
+  roomCardShellRefs,
+  currentUserId,
+  currentUserName,
+  pendingByRoom,
+  roomAttentionById,
+  seatsByRoom,
+  activityByRoom,
+  confirmDeleteId,
+  deletingId,
+  onRequestDelete,
+  onCancelDelete,
+  onConfirmDelete,
+  onToggleArchived,
+}: {
+  rooms: readonly Room[];
+  showGrouped: boolean;
+  buckets: ReadonlyArray<{ bucket: HomeRoomBucket; rooms: Room[] }>;
+  highlightedRoomId: string | null;
+  roomCardShellRefs: React.MutableRefObject<Map<string, HTMLDivElement>>;
+  currentUserId?: string;
+  currentUserName: string;
+  pendingByRoom: ReadonlyMap<string, PendingRequest[]>;
+  roomAttentionById: ReadonlyMap<string, HomeRoomStatusVm>;
+  seatsByRoom: ReadonlyMap<string, readonly HubSeatView[] | undefined>;
+  activityByRoom: ReadonlyMap<string, HubActivityFeed | null | undefined>;
+  confirmDeleteId: string | null;
+  deletingId: string | null;
+  onRequestDelete: (roomId: string) => void;
+  onCancelDelete: () => void;
+  onConfirmDelete: (room: Room) => void;
+  onToggleArchived: (room: Room) => void;
+}) {
+  const renderCard = (room: Room) => {
+    const keyboardActive = room.id === highlightedRoomId;
+    return (
+      <div
+        key={room.id}
+        ref={(node) => {
+          if (node) roomCardShellRefs.current.set(room.id, node);
+          else roomCardShellRefs.current.delete(room.id);
+        }}
+        className={`wb-room-card-shell${keyboardActive ? " wb-room-card-shell--keyboard-active" : ""}`}
+        data-room-card-shell={room.id}
+        data-keyboard-active={keyboardActive ? "true" : undefined}
+      >
+        <HomeRoomCard
+          room={room}
+          currentUserId={currentUserId}
+          currentUserName={currentUserName}
+          pendingCount={pendingByRoom.get(room.id)?.length ?? 0}
+          attention={roomAttentionById.get(room.id)}
+          seats={seatsByRoom.get(room.id) ?? []}
+          activity={activityByRoom.get(room.id) ?? null}
+          confirmingDelete={confirmDeleteId === room.id}
+          deleting={deletingId === room.id}
+          onRequestDelete={() => onRequestDelete(room.id)}
+          onCancelDelete={onCancelDelete}
+          onConfirmDelete={() => onConfirmDelete(room)}
+          onToggleArchived={() => onToggleArchived(room)}
+        />
+      </div>
+    );
+  };
+
+  if (!showGrouped) {
+    return <div className="wb-rooms-grid">{rooms.map(renderCard)}</div>;
+  }
+
+  return (
+    <div className="wb-rooms-groups">
+      {buckets.map(({ bucket, rooms: groupRooms }) => {
+        const meta = homeBucketMeta(bucket);
+        return (
+          <section
+            key={bucket}
+            className={`wb-rooms-group wb-rooms-group--${bucket}`}
+            aria-label={meta.title}
+          >
+            <div className="wb-rooms-group__head">
+              <span className={`wb-rooms-group__dot wb-rooms-group__dot--${bucket}`} aria-hidden="true" />
+              <h3>{meta.title}</h3>
+              <span className="wb-rooms-group__count">{groupRooms.length}</span>
+              <span className="wb-rooms-group__hint">{meta.hint}</span>
+            </div>
+            <div className="wb-rooms-grid">
+              {groupRooms.map(renderCard)}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
 }
 
 export default HomePage;

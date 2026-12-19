@@ -3,10 +3,11 @@
   display: grid;
   gap: 20px;
   margin: 8px 0 18px;
-  padding: 22px;
+  padding: 24px 26px;
   border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
+  box-shadow: var(--sh-card);
 }
 
 .wb-home-start__head {
@@ -91,8 +92,9 @@
 }
 
 .wb-home-start__steps li.is-current .wb-home-start__index {
-  color: var(--text-1);
-  box-shadow: var(--ring-hair-strong);
+  color: var(--accent-fg);
+  background: var(--key-bg);
+  box-shadow: none;
 }
 
 .wb-home-start__steps li.is-done .wb-home-start__index {
@@ -130,7 +132,9 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: -4px 0 0;
+  margin: -2px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-1);
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
