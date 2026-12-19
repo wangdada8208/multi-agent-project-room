@@ -101,6 +101,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [signoutOtherBrowsersOpen, setSignoutOtherBrowsersOpen] = useState(false);
   const createRoomOpen = useWorkspaceUiStore((state) => state.createRoomOpen);
+  const createRoomInitialName = useWorkspaceUiStore((state) => state.createRoomInitialName);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
   const closeCreateRoom = useWorkspaceUiStore((state) => state.closeCreateRoom);
   const name = user?.display_name || user?.username || "我的账号";
@@ -372,7 +373,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
       )}
       <ShortcutHelpModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <SignOutOtherBrowsersDialog open={signoutOtherBrowsersOpen} onClose={() => setSignoutOtherBrowsersOpen(false)} />
-      <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} />
+      <CreateRoomDrawer open={createRoomOpen} onClose={closeCreateRoom} initialRoomName={createRoomInitialName} />
       {!roomId && <nav className="app-mobile-tabs" aria-label="主导航" data-glass-scope="chrome">
         <Link to="/home" aria-current={navCurrent(location.pathname, "/home")}><PaperIcon name="home" size={20} /><span>首页</span></Link>
         <Link to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined} aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>

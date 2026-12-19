@@ -335,8 +335,22 @@ async def _validate_routine_seats(db: AsyncSession, room: Room, settings) -> Non
     routines = settings.get("routines") if isinstance(settings, dict) else None
     if not isinstance(routines, list) or not 1 <= len(routines) <= 4:
         return
-    from app.routines.engine import resolve_room_seat
+    refs = [
+        routine.get("seat_ref")
+        for routine in routines
+        if isinstance(routine, dict)
+        and isinstance(routine.get("seat_ref"), str)
+        and routine.get("seat_ref").strip()
+    ]
+    if not refs:
+        return
+    from app.routines.engine import resolve_room_seat, resolve_room_seats
 
+    # One batched SELECT primes this transaction's seat resolution; the
+    # per-ref checks below then answer from that snapshot instead of
+    # issuing one SELECT per routine. The first unresolvable ref in
+    # routine order still rejects the whole write.
+    await resolve_room_seats(db, room.id, refs)
     for routine in routines:
         ref = routine.get("seat_ref") if isinstance(routine, dict) else None
         if isinstance(ref, str) and ref.strip():
@@ -689,10 +703,11 @@ async def bind_xmtp_group(
     )
     if result.rowcount == 1:
         await db.commit()
-        refreshed = (await db.execute(
-            select(Room).where(Room.id == room_id).execution_options(populate_existing=True)
-        )).scalar_one()
-        return refreshed.to_dict()
+        # rowcount==1 proves this transaction claimed the row with exactly
+        # the requested group id, so the locked copy already in hand is
+        # authoritative once its one changed column is set in memory.
+        room.xmtp_group_id = payload.xmtp_group_id
+        return room.to_dict()
 
     # No row was changed.  End the now-empty transaction so the re-read is a
     # fresh PostgreSQL snapshot, then classify idempotent retry versus conflict.

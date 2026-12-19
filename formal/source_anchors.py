@@ -58,6 +58,8 @@ import model128_backend179b_frontend183c_bounds as m128_stable
 import model128_member182d_accounts_consent_secure_bounds as m128_member
 import model129_frontend184c_lock_members_drawer_bounds as m129_frontend
 import model129_backend_member_stable_invariants as m129_stable
+import model130_frontend185c_command_palette_search_bounds as m130_frontend
+import model130_member183d_runtime_helper_ledger_bounds as m130_member
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15517,6 +15519,8 @@ for prefix, module in (
     ("m128.member", m128_member),
     ("m129.frontend", m129_frontend),
     ("m129.stable", m129_stable),
+    ("m130.frontend", m130_frontend),
+    ("m130.member", m130_member),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

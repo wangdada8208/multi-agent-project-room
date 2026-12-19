@@ -4,6 +4,7 @@ import type { useMessageSearch } from "../../hooks/room/useMessageSearch";
 import { excerptAroundMatch, splitTextMatches } from "../../lib/textHighlight";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { COMMAND_PALETTE_PRIVACY_NOTE } from "../../lib/domain/commandPaletteSearch";
 
 function HighlightedText({ text, query }: { text: string; query: string }) {
   return <>{splitTextMatches(text, query).map((part, index) => part.match
@@ -150,7 +151,7 @@ export function RoomSearch({ search, encrypted, onSelectMessage, onClose }: {
       </div>
     </form>
     {encrypted && <p className="search-coverage">
-      {range ? `搜索这间房间已加载的 ${range.count} 条消息（${dates}）` : "这间房间暂时没有已加载的消息"}
+      {range ? `搜索这间房间已加载的 ${range.count} 条消息（${dates}）。${COMMAND_PALETTE_PRIVACY_NOTE}` : `这间房间暂时没有已加载的消息。${COMMAND_PALETTE_PRIVACY_NOTE}`}
     </p>}
     {search.searchError && <p className="wb-error" role="alert">{search.searchError}</p>}
     {showEmpty && <p className="search-empty" role="status">{emptyText}</p>}

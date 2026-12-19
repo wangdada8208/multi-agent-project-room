@@ -273,4 +273,28 @@ describe("RoomSearch mobile structure and result actions", () => {
     expect(host.querySelector(".search-result")).not.toBeNull();
   });
 
+  it("states the local-only privacy boundary beside the encrypted coverage note", async () => {
+    const search = staticSearch({
+      range: { count: 12, oldest: Date.parse("2026-11-29T08:00:00.000Z"), newest: Date.parse("2026-11-29T09:00:00.000Z") },
+    });
+    await act(async () => root.render(<RoomSearch search={search} encrypted={true} onSelectMessage={vi.fn()} />));
+    const coverage = host.querySelector(".search-coverage");
+    expect(coverage?.textContent).toContain("已加载的 12 条消息");
+    expect(coverage?.textContent).toContain("只在这台电脑已解锁的消息里查找，平台看不到聊天内容");
+  });
+
+  it("keeps the same privacy boundary when no messages are loaded yet", async () => {
+    const search = staticSearch();
+    await act(async () => root.render(<RoomSearch search={search} encrypted={true} onSelectMessage={vi.fn()} />));
+    expect(host.querySelector(".search-coverage")?.textContent)
+      .toContain("只在这台电脑已解锁的消息里查找，平台看不到聊天内容");
+    expect(host.querySelector(".wb-search")?.textContent).not.toMatch(/xmtp|vault|e2ee|payload/iu);
+  });
+
+  it("does not show the local-only coverage note for hub transport", async () => {
+    const search = staticSearch();
+    await act(async () => root.render(<RoomSearch search={search} encrypted={false} onSelectMessage={vi.fn()} />));
+    expect(host.querySelector(".search-coverage")).toBeNull();
+  });
+
 });

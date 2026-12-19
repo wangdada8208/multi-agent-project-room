@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { isUtf8 } from "node:buffer";
 import { spawn, type ChildProcess } from "node:child_process";
+import { createHash } from "node:crypto";
 import { constants, watch, type FSWatcher } from "node:fs";
-import { chmod, lstat, mkdir, open, opendir, rename, rm, stat } from "node:fs/promises";
+import { chmod, lstat, mkdir, open, opendir, rename, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -56,25 +57,26 @@ async function readOutboxChunks(handle: OpenedOutboxFile, bytes: Buffer): Promis
 }
 
 export async function readOpenedOutboxTextBounded(handle: OpenedOutboxFile, maxBytes: number): Promise<OutboxTextRead> {
-  const fileInfo = await handle.stat();
-  if (!fileInfo.isFile()) {
-    await handle.close();
-    throw new Error("unsafe_outbox_file");
-  }
-  if (!Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_REPLY_BYTES) {
-    await handle.close();
-    throw new Error("invalid_outbox_max_bytes");
-  }
-  const bytes = Buffer.alloc(maxBytes + 1);
-  let bytesRead = 0;
+  let c = false;
   try {
-    bytesRead = await readOutboxChunks(handle, bytes);
-  } finally {
-    await handle.close();
-  }
-  if (bytesRead > maxBytes) return { status: "too_large" };
-  if (!isUtf8(bytes.subarray(0, bytesRead))) return { status: "invalid_utf8" };
-  return { status: "ok", text: bytes.toString("utf8", 0, bytesRead) };
+    const fileInfo = await handle.stat();
+    if (!fileInfo.isFile()) {
+      await handle.close(); c = true;
+      throw new Error("unsafe_outbox_file");
+    }
+    if (!Number.isInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_REPLY_BYTES) {
+      await handle.close(); c = true;
+      throw new Error("invalid_outbox_max_bytes");
+    }
+    const bytes = Buffer.alloc(maxBytes + 1);
+    let bytesRead = 0;
+    try { c = true; bytesRead = await readOutboxChunks(handle, bytes); } finally {
+      await handle.close();
+    }
+    if (bytesRead > maxBytes) return { status: "too_large" };
+    if (!isUtf8(bytes.subarray(0, bytesRead))) return { status: "invalid_utf8" };
+    return { status: "ok", text: bytes.toString("utf8", 0, bytesRead) };
+  } catch (e) { if (!c) await handle.close(); throw e; }
 }
 
 export async function readOutboxTextBounded(filePath: string, maxBytes: number): Promise<OutboxTextRead> {
@@ -375,6 +377,32 @@ export class InboundMessageDedupe {
   }
 }
 
+const MAX_OUTBOX_ARTIFACT_NAME_BYTES = 255;
+
+export function outboxArtifactName(file: string, options: { prefix?: string; suffix?: string } = {}): string {
+  const prefix = options.prefix ?? "";
+  const suffix = options.suffix ?? "";
+  const direct = `${prefix}${file}${suffix}`;
+  if (Buffer.byteLength(direct, "utf8") <= MAX_OUTBOX_ARTIFACT_NAME_BYTES) return direct;
+  const digest = createHash("sha256").update(file, "utf8").digest("hex").slice(0, 32);
+  const fixedBytes = Buffer.byteLength(prefix, "utf8") + Buffer.byteLength(suffix, "utf8") + digest.length + 1;
+  const headBudget = Math.max(0, MAX_OUTBOX_ARTIFACT_NAME_BYTES - fixedBytes);
+  const head = utf8PrefixByBytes(file, headBudget);
+  return `${prefix}${head}-${digest}${suffix}`;
+}
+
+function validSentAtIso(raw: unknown): string {
+  return (raw instanceof Date && Number.isFinite(raw.getTime()) ? raw : new Date()).toISOString();
+}
+
+function outboxArtifactStem(file: string, suffixBudget: number): string {
+  return outboxArtifactName(file, { suffix: "x".repeat(suffixBudget) }).slice(0, -suffixBudget);
+}
+
+function sentName(file: string): string {
+  return outboxArtifactName(file, { prefix: `${Date.now()}-` });
+}
+
 async function pruneFilesBySuffix(dir: string, maxFiles: number, suffix: string, invalidError: string): Promise<void> {
   if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error(invalidError);
   const retained: { name: string; mtimeMs: number }[] = [];
@@ -382,7 +410,11 @@ async function pruneFilesBySuffix(dir: string, maxFiles: number, suffix: string,
   try {
     for await (const entry of first) {
       if (!entry.isFile() || !entry.name.endsWith(suffix)) continue;
-      const info = await stat(path.join(dir, entry.name));
+      const info = await lstat(path.join(dir, entry.name)).catch((error) => {
+        if (errnoCode(error) === "ENOENT") return null;
+        throw error;
+      });
+      if (!info || info.isSymbolicLink() || !info.isFile()) continue;
       retained.push({ name: entry.name, mtimeMs: info.mtimeMs });
       retained.sort((a, b) => a.mtimeMs - b.mtimeMs || a.name.localeCompare(b.name));
       if (retained.length > maxFiles) retained.shift();
@@ -398,7 +430,11 @@ async function pruneFilesBySuffix(dir: string, maxFiles: number, suffix: string,
   try {
     for await (const entry of second) {
       if (!entry.isFile() || !entry.name.endsWith(suffix)) continue;
-      const info = await stat(path.join(dir, entry.name));
+      const info = await lstat(path.join(dir, entry.name)).catch((error) => {
+        if (errnoCode(error) === "ENOENT") return null;
+        throw error;
+      });
+      if (!info || info.isSymbolicLink() || !info.isFile()) continue;
       if (beforeCutoff({ name: entry.name, mtimeMs: info.mtimeMs })) {
         await rm(path.join(dir, entry.name), { force: true });
       }
@@ -797,7 +833,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
             activity = undefined;
           } else {
             if (paused) io.stdout("[bot-bridge] 房主已恢复席位");
-            activity = new AbortController();
+            if (paused !== false || !activity) activity = new AbortController();
           }
           paused = next;
         },
@@ -892,7 +928,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
         stop();
         throw new BridgeError("群会话不可用");
       }
-      signal.throwIfAborted();
+      sendSignal.throwIfAborted();
       await boundedXmtpCall(client.sendText(roomGroup, body, sendSignal), xmtpCallTimeoutMs, sendSignal);
     };
 
@@ -909,7 +945,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
         if (typeof wireText !== "string") return;
         const text = roomTextForProcessing(wireText).text;
         if (!text.trim()) return;
-        const ts = (ctx.message?.sentAt ?? new Date()).toISOString();
+        const ts = validSentAtIso(ctx.message?.sentAt);
         const frame = trustFrame(text, { sender, role: "unknown", roomId: seat?.room_id || roomGroup, sentAt: ts });
         const frameBytes = Buffer.byteLength(frame, "utf8");
         const persistedFrame = frameBytes <= 32 * 1024 ? frame : `[omitted ${frameBytes}-byte inbound frame]`;
@@ -991,7 +1027,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       if (!pendingArchive) return;
       const src = pendingArchive;
       try {
-        await rename(src, path.join(sentDir, `${Date.now()}-${path.basename(src)}`));
+        await rename(src, path.join(sentDir, outboxArtifactName(path.basename(src), { prefix: `${Date.now()}-` })));
       } catch (error) {
         if (errnoCode(error) !== "ENOENT") throw error;
         // A missing archive directory is retryable while the delivered source still exists.
@@ -1013,7 +1049,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
       flushing = true;
       let failed = false;
       const rejectUtf8 = async (src: string) => {
-        const file = path.basename(src);
+        const file = outboxArtifactStem(path.basename(src), 32);
         const rejected = path.join(outboxDir, `${file}.${Date.now()}-${process.pid}.rejected`);
         await rename(src, rejected);
         io.stderr("[bot-bridge] 发件箱消息不是有效 UTF-8，已隔离");
@@ -1025,8 +1061,9 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
           for await (const dirent of outbox) {
             if (active.aborted || signal.aborted) break;
             if (!dirent.isFile() || !dirent.name.endsWith(".txt")) continue;
-            const file = dirent.name;
-            const src = path.join(outboxDir, file);
+            const rawFile = dirent.name;
+            const file = outboxArtifactStem(rawFile, 32);
+            const src = path.join(outboxDir, rawFile);
             let text: string;
             try {
               const read = deps.outboxReadImpl
@@ -1049,7 +1086,7 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
             try {
               await send(text, active);
               pendingArchive = src;
-              await rename(src, path.join(sentDir, `${Date.now()}-${file}`));
+              await rename(src, path.join(sentDir, sentName(rawFile)));
               pendingArchive = undefined;
             } catch {
               failed = true;

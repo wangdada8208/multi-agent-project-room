@@ -234,7 +234,7 @@ function validHeartbeat(value: unknown): HeartbeatResponse | null {
 }
 
 function validActivityIngest(value: unknown): HubActivityIngestResult | null {
-  if (!isRecord(value) || !Number.isInteger(value.accepted) || !Number.isInteger(value.duplicates)) return null;
+  if (!isRecord(value) || !Number.isSafeInteger(value.accepted) || !Number.isSafeInteger(value.duplicates)) return null;
   if ((value.accepted as number) < 0 || (value.duplicates as number) < 0) return null;
   return { accepted: value.accepted as number, duplicates: value.duplicates as number };
 }

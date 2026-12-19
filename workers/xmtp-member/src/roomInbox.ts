@@ -596,6 +596,9 @@ export class RoomInbox {
       if (event.kind === "claim") this.applyClaim(event.id, event.message);
       else if (event.kind === "restore") this.applyRestore(event.messages);
       else if (event.kind === "cursors") {
+        if (event.acknowledged > event.delivered || event.delivered > this.nextCursor) {
+          throw new Error("corrupt_room_inbox_segment");
+        }
         this.delivered = Math.max(this.delivered, event.delivered);
         this.acknowledged = Math.max(this.acknowledged, event.acknowledged);
       } else if (event.kind === "sync") {

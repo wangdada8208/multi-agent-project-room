@@ -220,4 +220,85 @@ describe("MessageItem", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("renders approval and denial system messages as compact receipt pills", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture("审批已批准：林小满 加入房间", {
+        sender_id: "system",
+        sender_type: "system",
+        msg_type: "system",
+      })} />));
+      const approved = host.querySelector<HTMLElement>(".wb-system--receipt-approved");
+      expect(approved?.dataset.receiptKind).toBe("approved");
+      expect(approved?.querySelector(".wb-system__badge--approved")?.textContent).toBe("已同意");
+
+      act(() => root.render(<MessageItem message={fixture("审批已拒绝：阿明", {
+        sender_id: "system",
+        sender_type: "system",
+        msg_type: "system",
+      })} />));
+      const denied = host.querySelector<HTMLElement>(".wb-system--receipt-denied");
+      expect(denied?.dataset.receiptKind).toBe("denied");
+      expect(denied?.querySelector(".wb-system__badge--denied")?.textContent).toBe("已拒绝");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("renders structured assistant progress blocks as collapsed action cards with expandable steps", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const content = [
+      "```progress 核对房间文案",
+      "- [x] 检查欢迎说明",
+      "- [~] 复核深浅色对比度",
+      "- [ ] 汇总修改摘要",
+      "```",
+      "完成后会直接发在房内。",
+    ].join("\n");
+
+    try {
+      act(() => root.render(<MessageItem message={fixture(content, { actor: "cloud" })} />));
+      const toggle = host.querySelector<HTMLButtonElement>(".wb-action-card__summary");
+      expect(toggle).not.toBeNull();
+      expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+      expect(host.textContent).toContain("核对房间文案");
+      expect(host.textContent).toContain("完成后会直接发在房内。");
+      expect(host.querySelector(".wb-action-card__panel")).toBeNull();
+
+      act(() => toggle?.click());
+      expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+      expect(host.querySelectorAll(".wb-action-card__step")).toHaveLength(3);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("does not turn human messages containing progress fences into assistant action cards", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const content = "```progress 示例\n- [x] 第一步\n- [ ] 第二步\n```";
+
+    try {
+      act(() => root.render(<MessageItem message={fixture(content, { actor: "human", sender_type: "human" })} />));
+      expect(host.querySelector('[data-stream-kind="action-card"]')).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
 });

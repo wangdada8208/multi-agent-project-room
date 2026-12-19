@@ -33,6 +33,7 @@ export function canonicalStringify(value: unknown): string {
   }
 
   function serializeCanonicalValue(value: unknown): string | undefined {
+    if (typeof value === "bigint") unsupportedCanonicalValue();
     if (value === undefined || typeof value === "function" || typeof value === "symbol") return undefined;
     if (value === null || typeof value !== "object") return JSON.stringify(value);
     if (Array.isArray(value)) {

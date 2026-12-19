@@ -88,6 +88,7 @@ function historyTimestampCandidateNs(item: HistoryMessageLike): bigint | null {
 
 /** 单条毒时间戳的游标推进决策：返回确定性候选 ns（无则 null）。 */
 function poisonCursorNs(item: HistoryMessageLike, pageMaxNs: bigint | null, nowMs: number): bigint | null {
+  if (!Number.isFinite(nowMs)) return pageMaxNs;
   const candidate = historyTimestampCandidateNs(item);
   if (candidate !== null && Number(candidate / 1_000_000n) - nowMs > MAX_HISTORY_CLOCK_SKEW_MS) return pageMaxNs;
   if (candidate === null) return pageMaxNs;
