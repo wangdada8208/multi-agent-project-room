@@ -248,7 +248,7 @@ function parseLedgerBase(value: unknown): LedgerBase | null {
   const hash = record.entry_hash;
   const signer = record.signer;
   const signature = record.signature;
-  if (record.version !== 1 || !Number.isInteger(seq) || (seq as number) <= 0
+  if (record.version !== 1 || !Number.isSafeInteger(seq) || (seq as number) <= 0
     || typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash)
     || typeof signer !== "string" || !/^0x[0-9a-f]{40}$/.test(signer)
     || typeof signature !== "string" || !/^0x[0-9a-f]+$/i.test(signature)) return null;
@@ -257,6 +257,10 @@ function parseLedgerBase(value: unknown): LedgerBase | null {
 
 function hasLedgerBaseKey(value: unknown): boolean {
   return Boolean(value && typeof value === "object" && "ledger_base" in value);
+}
+
+function hasAnyChainField(record: LedgerEntry): boolean {
+  return record.seq !== undefined || record.prev_hash !== undefined || record.entry_hash !== undefined;
 }
 
 function isLedgerObject(value: unknown): boolean {
@@ -311,10 +315,10 @@ async function lastChainedEntry(file: string): Promise<{ seq: number; entry_hash
       continue;
     }
     const record = parsed as LedgerEntry;
-    const hasSeq = Number.isInteger(record.seq);
+    const hasSeq = Number.isSafeInteger(record.seq);
     const hasPrevHash = typeof record.prev_hash === "string";
     const hasEntryHash = typeof record.entry_hash === "string";
-    if (hasSeq || hasPrevHash || hasEntryHash) {
+    if (hasSeq || hasPrevHash || hasEntryHash || hasAnyChainField(record)) {
       if (!hasSeq || !hasPrevHash || !hasEntryHash || !validLedgerEventShape(record)) throw corrupt();
       const atMs = strictIsoTimestampMs(record.at) as number;
       if ((latestAtMs !== undefined && atMs < latestAtMs)
@@ -478,7 +482,7 @@ async function appendChained(file: string, entry: LedgerEntry, options: Resolved
 
 
 function chainedFields(entry: LedgerEntry): entry is LedgerEntry & { seq: number; prev_hash: string; entry_hash: string } {
-  return Number.isInteger(entry.seq) && typeof entry.prev_hash === "string" && typeof entry.entry_hash === "string";
+  return Number.isSafeInteger(entry.seq) && typeof entry.prev_hash === "string" && typeof entry.entry_hash === "string";
 }
 
 async function compactLedgerIfNeeded(file: string, options: ResolvedAppendLedgerOptions): Promise<void> {
@@ -603,11 +607,11 @@ function verifySequence(
   if (opts?.base) bySeq.set(opts.base.seq, opts.base.entry_hash);
   entries.forEach((entry, i) => {
     const line = opts?.entryLines?.[i] ?? (opts?.firstLine ?? 1) + i;
-    const hasSeq = Number.isInteger(entry.seq);
+    const hasSeq = Number.isSafeInteger(entry.seq);
     const hasPrev = typeof entry.prev_hash === "string";
     const hasHash = typeof entry.entry_hash === "string";
     if (!(hasSeq && hasPrev && hasHash)) {
-      if (hasSeq || hasPrev || hasHash) {
+      if (hasSeq || hasPrev || hasHash || hasAnyChainField(entry)) {
         issues.push({ code: "chain_fields_incomplete", line, detail: "entry has some but not all chain fields" });
       } else if (chainStarted) {
         // 链已开始后出现无链字段的行：无法证明它与链的先后关系。
