@@ -4,12 +4,18 @@ import type { HouseRuleDecision, RoomTemplateInfo } from "../../lib/api";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { Tag } from "../ui/Tag";
-import { plainTemplateLanguage } from "./TemplatePicker";
+import {
+  buildTemplateRuleHighlights,
+  clampRoomRounds,
+  formatHumanRoleName,
+  formatHumanTemplateNote,
+  plainTemplateText,
+  templateBadgeLabel,
+} from "../../lib/domain/roomCreationRoutines";
 import {
   HOUSE_RULE_DECISION_LABEL,
   parseTemplateRoles,
   SCOPE_LABELS,
-  type ParsedTemplateRole,
   type TemplateOverrideDraft,
 } from "./templateMeta";
 
@@ -19,60 +25,6 @@ export interface TemplateRulesPreviewProps {
   customizing: boolean;
   onToggleCustomizing: () => void;
   onChangeDraft: (updater: (prev: TemplateOverrideDraft) => TemplateOverrideDraft) => void;
-}
-
-function humanRoleName(name: string): string {
-  const cleaned = name
-    .replace(/\s*\([^)]*\)/gu, "")
-    .replace(/(?:\s+[A-Za-z][A-Za-z-]*)+$/u, "")
-    .trim();
-  return cleaned || name;
-}
-
-function sentence(value: string): string {
-  const cleaned = plainTemplateLanguage(value);
-  return /[。！？.!?]$/u.test(cleaned) ? cleaned : `${cleaned}。`;
-}
-
-function humanTemplateNote(note: string): string {
-  if (note.includes("gmail.send") && note.includes("cannot")) return "不会替你对外发邮件。";
-  if (note.includes("gmail.send") && note.includes("ask")) return "要发邮件前，会先问你。";
-  if (note.includes("默认 ask") || note.includes("默认ask")) return "助手要查看或使用你的其他账号前，都会先问你。";
-  if (note.includes("三轮无法达成共识")) return "讨论三轮后仍没有结论时，会交给你决定。";
-  return sentence(note);
-}
-
-function buildTemplateSummaries(
-  description: string | null | undefined,
-  roles: readonly ParsedTemplateRole[],
-  scopeEntries: readonly (readonly [string, HouseRuleDecision])[],
-  notes: readonly string[],
-  rounds: number | undefined,
-): string[] {
-  const summaries: string[] = [];
-  if (description?.trim()) {
-    summaries.push(sentence(description));
-  } else {
-    const roleNames = roles.map((role) => humanRoleName(role.name)).filter(Boolean).slice(0, 3);
-    if (roleNames.length === 1) summaries.push(`这个模板会安排${roleNames[0]}帮你处理房间事务。`);
-    if (roleNames.length > 1) summaries.push(`这个模板会安排${roleNames.join("、")}一起协作。`);
-  }
-
-  if (scopeEntries.some(([, decision]) => decision === "ask")) {
-    summaries.push("助手要查看或使用你的其他账号前，都会先问你。");
-  }
-
-  const gmailDecision = scopeEntries.find(([scope]) => scope === "gmail.send")?.[1];
-  if (gmailDecision === "cannot") summaries.push("不会替你对外发邮件。");
-  if (gmailDecision === "ask") summaries.push("要发邮件前，也必须先问你。");
-
-  if (summaries.length < 3 && notes.length > 0) {
-    summaries.push(`还附带 ${notes.length} 条房间建议，可在详情中查看。`);
-  }
-  if (summaries.length < 3 && rounds != null) {
-    summaries.push(`讨论最多进行 ${rounds} 轮，避免一直停不下来。`);
-  }
-  return summaries.slice(0, 3);
 }
 
 export function TemplateRulesPreview({
@@ -111,8 +63,17 @@ export function TemplateRulesPreview({
   const scopeEntries = Object.entries(activeDraft.house_rules.scopes);
   const notes = activeDraft.house_rules.notes;
   const rounds = activeDraft.default_max_rounds ?? template.default_max_rounds ?? undefined;
-  const summaries = buildTemplateSummaries(template.description, roles, scopeEntries, notes, rounds);
+  const summaries = buildTemplateRuleHighlights({
+    description: template.description,
+    roleNames: roles.map((role) => role.name),
+    scopeEntries,
+    noteCount: notes.length,
+    maxRounds: rounds,
+  });
   const hasAdvancedDetails = roles.length > 0 || scopeEntries.length > 0 || notes.length > 0;
+  const askCount = scopeEntries.filter(([, decision]) => decision === "ask").length;
+  const cannotCount = scopeEntries.filter(([, decision]) => decision === "cannot").length;
+  const archetypeLabel = templateBadgeLabel(template);
 
   return (
     <div className="wb-preview-box pd-card">
@@ -123,6 +84,13 @@ export function TemplateRulesPreview({
           {rounds != null ? `默认 ${rounds} 轮 · ` : ""}建房后可在「规则」中修改
         </small>
       </header>
+
+      <div className="wb-preview-chips" aria-label="规则摘要标签">
+        <span className="wb-preview-chip">{archetypeLabel}</span>
+        {rounds != null && <span className="wb-preview-chip">最多 {rounds} 轮</span>}
+        {askCount > 0 && <span className="wb-preview-chip wb-preview-chip--ask">{askCount} 项需先问你</span>}
+        {cannotCount > 0 && <span className="wb-preview-chip wb-preview-chip--cannot">{cannotCount} 项禁止自动执行</span>}
+      </div>
 
       {summaries.length > 0 && (
         <section className="wb-preview-box__section">
@@ -146,8 +114,8 @@ export function TemplateRulesPreview({
                   <div className="wb-preview-roles">
                     {roles.map((role) => (
                       <div key={role.name} className="wb-preview-role">
-                        <strong>{humanRoleName(role.name)}</strong>
-                        <span>{plainTemplateLanguage(role.summary)}</span>
+                        <strong>{formatHumanRoleName(role.name)}</strong>
+                        <span>{plainTemplateText(role.summary)}</span>
                       </div>
                     ))}
                   </div>
@@ -175,7 +143,7 @@ export function TemplateRulesPreview({
               {notes.length > 0 && (
                 <ul className="wb-preview-notes">
                   {notes.map((note, idx) => (
-                    <li key={`${idx}-${note}`}>{humanTemplateNote(note)}</li>
+                    <li key={`${idx}-${note}`}>{formatHumanTemplateNote(note)}</li>
                   ))}
                 </ul>
               )}
@@ -305,14 +273,13 @@ export function TemplateRulesPreview({
                 min={1}
                 max={64}
                 value={activeDraft.default_max_rounds ?? ""}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const nextRounds = clampRoomRounds(e.target.value);
                   onChangeDraft((prev) => ({
                     ...prev,
-                    default_max_rounds: e.target.value
-                      ? Math.min(64, Math.max(1, Number(e.target.value)))
-                      : undefined,
-                  }))
-                }
+                    default_max_rounds: nextRounds,
+                  }));
+                }}
               />
             </label>
           </div>
