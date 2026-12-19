@@ -95,7 +95,7 @@ export class GmailReceiptConnector implements Connector {
     }
     const listData: any = await readJsonResponseBounded(listRes, GMAIL_LIST_RESPONSE_MAX_BYTES);
     const msgId = listData?.messages?.[0]?.id;
-    if (typeof msgId !== "string" || !/^[\x21-\x7E]{1,128}$/.test(msgId)) {
+    if (typeof msgId !== "string" || !/^[\x21-\x7E]{1,128}$/.test(msgId) || msgId === "." || msgId === "..") {
       throw new Error("No matching receipt email found");
     }
 
@@ -117,7 +117,12 @@ export class GmailReceiptConnector implements Connector {
     );
     const subject = typeof subjectHeader?.value === "string" ? subjectHeader.value : "无主题";
 
-    const internalMs = Number(msgData?.internalDate);
+    const rawInternalDate = msgData?.internalDate;
+    const internalMs = typeof rawInternalDate === "number"
+      ? rawInternalDate
+      : typeof rawInternalDate === "string" && /^\d+$/.test(rawInternalDate)
+        ? Number(rawInternalDate)
+        : Number.NaN;
     if (!Number.isSafeInteger(internalMs) || internalMs < 0 || internalMs > 8.64e15) {
       throw new Error("Gmail receipt timestamp is malformed");
     }
@@ -133,6 +138,11 @@ export class GmailReceiptConnector implements Connector {
       for (const nested of part.parts) collect(nested, depth + 1);
     }
     collect(msgData?.payload);
+    for (const part of parts) {
+      if (!part.filename && part.body?.data !== undefined && typeof part.body.data !== "string") {
+        throw new Error("Gmail message body encoding is invalid");
+      }
+    }
     const rawBody = parts.filter(p => !p.filename && p.body?.data)
       .map(p => decodeStrictBase64Url(p.body.data, "Gmail message body encoding is invalid").toString("utf8")).join("\n");
 
@@ -140,7 +150,10 @@ export class GmailReceiptConnector implements Connector {
     let attachmentSha256: string | null = null;
     {
       for (const part of parts) {
-        if (part?.filename && part.filename.length > 0) {
+        if (typeof part?.filename === "string" && part.filename.length > 0) {
+          if (part.body?.attachmentId === "." || part.body?.attachmentId === "..") {
+            throw new Error("Receipt attachment id is malformed");
+          }
           attachmentName = excerpt(part.filename, 200);
           const declaredSize = requiredAttachmentSize(part.body?.size);
           let encoded = part.body?.data;

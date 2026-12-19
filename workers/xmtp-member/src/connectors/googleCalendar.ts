@@ -76,6 +76,9 @@ export class GoogleCalendarConnector implements Connector {
     if (!calendar || calendar.errors?.length || !Array.isArray(calendar.busy)) {
       throw new Error("Google Calendar query failed; availability is unknown");
     }
+    if (calendar.errors != null && !Array.isArray(calendar.errors)) {
+      throw new Error("Google Calendar query failed; availability is unknown");
+    }
     if (calendar.busy.length > MAX_BUSY_SLOTS) {
       throw new Error("Google Calendar busy response is too large");
     }
