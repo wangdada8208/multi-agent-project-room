@@ -1000,4 +1000,57 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     root = createRoot(host);
   });
 
+  it("shows the passphrase strength indicator only while creating a new lock", async () => {
+    expect(host.querySelector(".unlock-strength")).toBeNull();
+    await act(async () => setNativeValue(inputByLabel(host, "设置口令"), "short"));
+    expect(host.querySelector(".unlock-strength")?.classList.contains("unlock-strength--weak")).toBe(true);
+    expect(host.querySelector(".unlock-strength")?.textContent).toContain("长度不足");
+    await act(async () => setNativeValue(inputByLabel(host, "设置口令"), "Quiet Morning Tea 2026!"));
+    expect(host.querySelector(".unlock-strength")?.classList.contains("unlock-strength--strong")).toBe(true);
+    expect(host.querySelector(".unlock-strength")?.textContent).toContain("很强");
+  });
+
+  it("hides the strength meter on the returning unlock screen", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+    await act(async () => setNativeValue(inputByLabel(host, "加密口令"), "short"));
+    expect(host.querySelector(".unlock-strength")).toBeNull();
+    expect(host.textContent).toContain("只在这台设备解开");
+  });
+
+  it("renders the plain-language trust strip without engineering jargon or inline styles", () => {
+    const strip = host.querySelector(".unlock-trust-strip");
+    expect(strip?.textContent).toContain("本地加密解锁");
+    expect(strip?.textContent).toContain("服务器不保存口令");
+    expect(host.querySelector("[style]")).toBeNull();
+    expect(host.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|CLI)\b|0x[0-9a-fA-F]{4,}/i);
+  });
+
+  it("uses pure solid Direction C tokens and zero inline style rules in unlock CSS", async () => {
+    const unlockCss = await readUnlockCss();
+    expect(unlockCss).toContain("background: var(--bg-surface);");
+    expect(unlockCss).toContain("border: 1px solid var(--border-2);");
+    expect(unlockCss).not.toContain("linear-gradient(");
+    expect(unlockCss).not.toContain("radial-gradient(");
+  });
+
+  it("keeps the password reveal button accessible with aria-pressed toggling", async () => {
+    const toggle = buttonByLabel(host, "显示口令");
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => toggle.click());
+    expect(buttonByLabel(host, "隐藏口令").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("gives the passphrase strength bar four CSS segments without inline widths", async () => {
+    await act(async () => setNativeValue(inputByLabel(host, "设置口令"), "abcdefghij"));
+    const segments = host.querySelectorAll(".unlock-strength__bars > span");
+    expect(segments).toHaveLength(4);
+    expect(host.querySelectorAll(".unlock-strength__bars > span.is-on")).toHaveLength(2);
+    expect(host.querySelector(".unlock-strength [style]")).toBeNull();
+  });
+
 });

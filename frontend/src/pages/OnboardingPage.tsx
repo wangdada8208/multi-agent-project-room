@@ -11,6 +11,12 @@ import { fetchRooms } from "../lib/api";
 import { apiJson } from "../lib/apiError";
 import { listRoomSeats } from "../lib/localHelper";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import {
+  ONBOARDING_SCENARIOS,
+  countCompletedSteps,
+  resolveNextOnboardingAction,
+  type OnboardingScenarioKey,
+} from "../lib/domain/onboardingFlow";
 import { useAuthStore } from "../stores/authStore";
 import "../components/rooms/Rooms.css";
 
@@ -95,20 +101,9 @@ export function markOnboardingDismissed(): void {
   }
 }
 
-type OnboardingScenario = "solo" | "team";
+type OnboardingScenario = OnboardingScenarioKey;
 
-const scenarioCopy: Record<OnboardingScenario, { heading: string; lead: string; hint: string }> = {
-  solo: {
-    heading: "一个人也可以先带一队助手开始。",
-    lead: "先开一个房间，把电脑端或云端助手接进来。需要同事时，随时拉他们进同一间房。",
-    hint: "适合自己先整理事情：房间开好后就接助手，邀请同事可以以后再说。",
-  },
-  team: {
-    heading: "和同事从一个房间开始。",
-    lead: "先开一个房间，再把邀请链接发给同事。助手也可以进同一间房一起干活。",
-    hint: "适合一开始就要协作：房间开好后发邀请，同事进来就能看到之后的对话。",
-  },
-};
+const scenarioCopy = ONBOARDING_SCENARIOS;
 
 type RoomPermissionsResponse = {
   members?: Array<Pick<RoomPermissionMember, "user_id" | "user_type">>;
@@ -175,8 +170,9 @@ export function onboardingSteps(progress: Pick<OnboardingProgress, "roomCount" |
 
 function ProgressSteps({ steps }: { steps: OnboardingStep[] }) {
   const currentKey = steps.find((step) => !step.done)?.key;
+  const doneCount = countCompletedSteps(steps);
   return (
-    <ol className="wb-onb-progress" aria-label="新手进度">
+    <ol className="wb-onb-progress" aria-label={`新手进度（已完成 ${doneCount}/${steps.length}）`}>
       {steps.map((step) => (
         <li
           key={step.key}
@@ -218,7 +214,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   const [scenario, setScenario] = useState<OnboardingScenario>("solo");
   const inviteInputRef = useRef<HTMLInputElement | null>(null);
   const steps = onboardingSteps(progress);
-  const nextStep = steps.find((step) => !step.done);
+  const nextAction = resolveNextOnboardingAction(progress);
 
   function handleTemplateClick() {
     if (onStartTemplate) {
@@ -258,12 +254,6 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   }
 
   if (progress.roomCount > 0) {
-    const nextHref = nextStep?.key === "agent"
-      ? "/agents"
-      : nextStep?.key === "invite" && progress.firstRoomId
-        ? `/rooms/${encodeURIComponent(progress.firstRoomId)}?panel=invite`
-        : "/home";
-    const nextLabel = nextStep?.key === "agent" ? "去接入助手" : nextStep?.key === "invite" ? "去邀请一位同事" : "查看房间";
     return (
       <section className="wb-onb-next pd-card" aria-label="新手进度">
         <div className="wb-onb-next__copy">
@@ -272,8 +262,8 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
           <ProgressSteps steps={steps} />
         </div>
         <div className="wb-onb-next__actions">
-          <Link to={nextHref} className="ui-button ui-button--primary ui-button--sm">
-            {nextLabel}
+          <Link to={nextAction.href} className="ui-button ui-button--primary ui-button--sm">
+            {nextAction.label}
             <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
           </Link>
           <DismissButton onDismiss={onDismiss} />
