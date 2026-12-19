@@ -172010,98 +172010,98 @@
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-pem-full",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: pem-full yields '[REDACTED_PRIVATE_KEY]'",
+      "meaning": "m136_rd_redact_secrets_patterns: pem-full yields (True, False, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-pem-truncated",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: pem-truncated yields '[REDACTED_PRIVATE_KEY]'",
+      "meaning": "m136_rd_redact_secrets_patterns: pem-truncated yields (True, False, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-sk-token",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: sk-token yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: sk-token yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-gh-pat",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: gh-pat yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: gh-pat yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-ghp-token",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: ghp-token yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: ghp-token yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-slack-xoxb",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: slack-xoxb yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: slack-xoxb yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-google-aiza",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: google-aiza yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: google-aiza yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-aws-akia",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: aws-akia yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: aws-akia yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-aws-asia",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: aws-asia yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: aws-asia yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-google-ya29",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: google-ya29 yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: google-ya29 yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-mapr-mhp",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: mapr-mhp yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: mapr-mhp yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-mapr-mpc",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: mapr-mpc yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: mapr-mpc yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-mapr-mjt",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: mapr-mjt yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: mapr-mjt yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-pem-lower",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: pem-lower yields '[REDACTED_PRIVATE_KEY]'",
+      "meaning": "m136_rd_redact_secrets_patterns: pem-lower yields (True, False, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
@@ -172409,70 +172409,70 @@
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-pem",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: pem yields ('[REDACTED_PRIVATE_KEY]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: pem yields ((True, False, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-sk",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: sk yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: sk yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-gh",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: gh yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: gh yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-url",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: url yields ('https://[REDACTED_CREDENTIALS]@host/path', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: url yields ((False, False, True, False, False, True, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-assign",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: assign yields ('token=[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: assign yields ((False, True, False, False, False, False, False, False, False, True), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-jwt",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: jwt yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: jwt yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-hex",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: hex yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: hex yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-aws",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: aws yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: aws yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-clean",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: clean yields ('plain room message', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: clean yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-empty",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: empty yields ('', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: empty yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
@@ -386789,7 +386789,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: pem-full yields '[REDACTED_PRIVATE_KEY]'",
+      "invariant": "m136_rd_redact_secrets_patterns: pem-full yields (True, False, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386798,7 +386798,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: pem-truncated yields '[REDACTED_PRIVATE_KEY]'",
+      "invariant": "m136_rd_redact_secrets_patterns: pem-truncated yields (True, False, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386807,7 +386807,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: sk-token yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: sk-token yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386816,7 +386816,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: gh-pat yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: gh-pat yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386825,7 +386825,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: ghp-token yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: ghp-token yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386834,7 +386834,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: slack-xoxb yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: slack-xoxb yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386843,7 +386843,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: google-aiza yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: google-aiza yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386852,7 +386852,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: aws-akia yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: aws-akia yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386861,7 +386861,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: aws-asia yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: aws-asia yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386870,7 +386870,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: google-ya29 yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: google-ya29 yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386879,7 +386879,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: mapr-mhp yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: mapr-mhp yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386888,7 +386888,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: mapr-mpc yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: mapr-mpc yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386897,7 +386897,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: mapr-mjt yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: mapr-mjt yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -386906,7 +386906,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_patterns: pem-lower yields '[REDACTED_PRIVATE_KEY]'",
+      "invariant": "m136_rd_redact_secrets_patterns: pem-lower yields (True, False, False, False, False, False, False, False, False, False)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390047,7 +390047,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: pem yields ('[REDACTED_PRIVATE_KEY]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: pem yields ((True, False, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390056,7 +390056,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: sk yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: sk yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390065,7 +390065,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: gh yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: gh yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390074,7 +390074,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: url yields ('https://[REDACTED_CREDENTIALS]@host/path', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: url yields ((False, False, True, False, False, True, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390083,7 +390083,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: assign yields ('token=[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: assign yields ((False, True, False, False, False, False, False, False, False, True), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390092,7 +390092,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: jwt yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: jwt yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390101,7 +390101,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: hex yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: hex yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390110,7 +390110,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: aws yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: aws yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390119,7 +390119,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: clean yields ('plain room message', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: clean yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,
@@ -390128,7 +390128,7 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds",
-      "invariant": "m136_rd_redact_secrets_idempotence: empty yields ('', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: empty yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "status": "proved",
       "states_explored": 2,
       "transitions_explored": 1,

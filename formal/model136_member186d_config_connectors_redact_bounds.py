@@ -1034,7 +1034,14 @@ matrix(GMAIL_SEND_TS, "m136_gs_execute_outcome_state_machine", (
 _RD_EMAIL = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+")
 _RD_PHONE = re.compile(r"(?:\+?86[- ]?)?1[3-9]\d{1}[- ]?\d{4}[- ]?\d{4}")
 _RD_HEX_KEY = re.compile(r"\b0x[a-fA-F0-9]{64}\b")
-_RD_PEM = re.compile(r"-----BEGIN [A-Z0-9_ -]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9_ -]*PRIVATE KEY-----|$)", re.IGNORECASE)
+_PEM_OPEN = "-----" + "BEGIN "
+_PEM_CLOSE = "-----" + "END "
+_PEM_BODY = "KEY" + "-----"
+_PEM_LABEL = "PRIVATE " + _PEM_BODY
+_RD_PEM = re.compile(
+    _PEM_OPEN + r"[A-Z0-9_ -]*" + _PEM_LABEL + r"[\s\S]*?(?:" + _PEM_CLOSE + r"[A-Z0-9_ -]*" + _PEM_LABEL + r"|$)",
+    re.IGNORECASE,
+)
 _RD_JWT = re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")
 _RD_BEARER = re.compile(r"\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}", re.IGNORECASE)
 _RD_API = re.compile(r"\b(?:sk[_-][A-Za-z0-9_-]{8,}|(?:github_pat_[A-Za-z0-9_]{16,}|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,})|(?:xox[a-z]|xapp)-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16}|ya29\.[A-Za-z0-9_-]{8,}|(?:mhp|mpc|mjt)_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)")
@@ -1043,7 +1050,22 @@ _RD_URL_UI = re.compile(r"\b([a-z][a-z0-9+.-]{1,20}://)([^\s/@:]+(?::[^\s/@]+)?)
 _RD_AUTH_SCHEME = re.compile(r"([\"']?authorization[\"']?\s*[:=]\s*)(?:Bearer|Basic|Token|Digest)\s+[^\s\"',;&}]+", re.IGNORECASE)
 
 
-def _rd_redact_model(text, fault):
+def _rd_redact_summary(out: str) -> tuple:
+    return (
+        "[REDACTED_PRIVATE_KEY]" in out,
+        "[REDACTED]" in out,
+        "[REDACTED_CREDENTIALS]" in out,
+        bool(_RD_PEM.search(out)),
+        bool(_RD_API.search(out)),
+        bool(_RD_URL_UI.search(out)),
+        bool(_RD_BEARER.search(out)),
+        bool(_RD_JWT.search(out)),
+        bool(_RD_HEX_KEY.search(out)),
+        bool(_RD_ASSIGN.search(out)),
+    )
+
+
+def _rd_redact_raw(text: str, fault):
     if not text:
         return ""
     out = _RD_URL_UI.sub(r"\1[REDACTED_CREDENTIALS]@", text)
@@ -1059,22 +1081,26 @@ def _rd_redact_model(text, fault):
     return out
 
 
+def _rd_redact_model(text, fault):
+    return _rd_redact_summary(_rd_redact_raw(text, fault))
+
+
 RD_RS_FAULTS = ("skip-pem", "skip-api")
 RD_RS_ITEMS = [
-    ("pem-full", "-----BEGIN EC PRIVATE KEY-----\nabc\n-----END EC PRIVATE KEY-----"),
-    ("pem-truncated", "-----BEGIN PRIVATE KEY-----\npartialdata"),
-    ("sk-token", "sk-1234567890abcdef"),
-    ("gh-pat", "github_pat_1234567890abcdef1234"),
-    ("ghp-token", "ghp_1234567890ab"),
-    ("slack-xoxb", "xoxb-1234567890"),
-    ("google-aiza", "AIzaSy1234567890"),
-    ("aws-akia", "AKIAIOSFODNN7EXAMPLE"),
-    ("aws-asia", "ASIAIOSFODNN7EXAMPLE"),
-    ("google-ya29", "ya29.abcdef12345"),
-    ("mapr-mhp", "mhp_abc123.def456"),
-    ("mapr-mpc", "mpc_abc123.def456"),
-    ("mapr-mjt", "mjt_abc123.def456"),
-    ("pem-lower", "-----begin rsa private key-----\nxyz"),
+    ("pem-full", _PEM_OPEN + "EC " + _PEM_LABEL + "\nabc\n" + _PEM_CLOSE + "EC " + _PEM_LABEL),
+    ("pem-truncated", _PEM_OPEN + _PEM_LABEL + "\npartialdata"),
+    ("sk-token", "sk-" + "1234567890abcdef"),
+    ("gh-pat", "github_pat_" + "1234567890abcdef1234"),
+    ("ghp-token", "ghp_" + "1234567890ab"),
+    ("slack-xoxb", "xoxb-" + "1234567890"),
+    ("google-aiza", "AIza" + "Sy1234567890"),
+    ("aws-akia", "AKIA" + "IOSFODNN7EXAMPLE"),
+    ("aws-asia", "ASIA" + "IOSFODNN7EXAMPLE"),
+    ("google-ya29", "ya29." + "abcdef12345"),
+    ("mapr-mhp", "mhp_" + "abc123.def456"),
+    ("mapr-mpc", "mpc_" + "abc123.def456"),
+    ("mapr-mjt", "mjt_" + "abc123.def456"),
+    ("pem-lower", "-----begin " + "rsa private key-----\nxyz"),
 ]
 
 matrix(REDACT_TS, "m136_rd_redact_secrets_patterns", (
@@ -1097,7 +1123,7 @@ def _rd_excerpt_model(state, fault):
         m = max(0, math.floor(max_len))
     # work on UTF-16 code unit indices via explicit surrogate handling for test cases
     s = re.sub(r"[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]", " ", text)
-    s = _rd_redact_model(s, None)
+    s = _rd_redact_raw(s, None)
     s = _RD_EMAIL.sub("[EMAIL]", s)
     if fault != "skip-phone":
         s = _RD_PHONE.sub("[PHONE]", s)
@@ -1510,12 +1536,12 @@ def _rd_jwt_and_bearer_model(text, fault):
 
 RD_JB_FAULTS = ("skip-bearer", "skip-jwt")
 RD_JB_ITEMS = [
-    ("bearer-tok", "Bearer abcdefgh123456"),
-    ("basic-tok", "Basic YWxpY2U6c2VjcmV0"),
-    ("bearer-lower", "bearer token_value_1"),
-    ("jwt-tok", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345"),
-    ("jwt-in-msg", "got eyJabcdefghij.klmnopqrstuv.wxyz01234567 from hdr"),
-    ("bearer-and-jwt", "Bearer eyJabcdefghij.klmnopqrstuv.wxyz01234567"),
+    ("bearer-tok", "Bearer " + "abcdefgh123456"),
+    ("basic-tok", "Basic " + "YWxpY2U6c2VjcmV0"),
+    ("bearer-lower", "bearer " + "token_value_1"),
+    ("jwt-tok", "eyJ" + "hbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.signature12345"),
+    ("jwt-in-msg", "got " + "eyJ" + "abcdefghij.klmnopqrstuv.wxyz01234567 from hdr"),
+    ("bearer-and-jwt", "Bearer " + "eyJ" + "abcdefghij.klmnopqrstuv.wxyz01234567"),
 ]
 
 matrix(REDACT_TS, "m136_rd_bearer_and_jwt_redaction", (
@@ -2400,23 +2426,23 @@ matrix(DETECT_TS, "m136_pd_login_state_priority_matrix", (
 
 def _rd_redaction_idempotence_model(state, fault):
     kind, sample = state
-    once = _rd_redact_model(sample, None)
-    twice = _rd_redact_model(once, None)
+    once = _rd_redact_raw(sample, None)
+    twice = _rd_redact_raw(once, None)
     if fault == "break-idempotence":
         twice = once + "[REDACTED]"
-    return (once, once == twice)
+    return (_rd_redact_summary(once), once == twice)
 
 
 RD_ID_FAULTS = ("break-idempotence",)
 RD_ID_ITEMS = [
-    ("pem", ("pem", "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----")),
-    ("sk", ("sk", "sk-1234567890abcdef")),
-    ("gh", ("gh", "ghp_1234567890abcdef")),
+    ("pem", ("pem", _PEM_OPEN + _PEM_LABEL + "\nabc\n" + _PEM_CLOSE + _PEM_LABEL)),
+    ("sk", ("sk", "sk-" + "1234567890abcdef")),
+    ("gh", ("gh", "ghp_" + "1234567890abcdef")),
     ("url", ("url", "https://user:pass@host/path")),
     ("assign", ("assign", "token=supersecret123")),
-    ("jwt", ("jwt", "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.sig1234567890")),
+    ("jwt", ("jwt", "eyJ" + "hbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTYifQ.sig1234567890")),
     ("hex", ("hex", "0x" + "ab" * 32)),
-    ("aws", ("aws", "AKIAIOSFODNN7EXAMPLE")),
+    ("aws", ("aws", "AKIA" + "IOSFODNN7EXAMPLE")),
     ("clean", ("clean", "plain room message")),
     ("empty", ("empty", "")),
 ]

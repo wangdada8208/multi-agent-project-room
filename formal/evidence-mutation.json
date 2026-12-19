@@ -172010,98 +172010,98 @@
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-pem-full",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: pem-full yields '[REDACTED_PRIVATE_KEY]'",
+      "meaning": "m136_rd_redact_secrets_patterns: pem-full yields (True, False, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-pem-truncated",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: pem-truncated yields '[REDACTED_PRIVATE_KEY]'",
+      "meaning": "m136_rd_redact_secrets_patterns: pem-truncated yields (True, False, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-sk-token",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: sk-token yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: sk-token yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-gh-pat",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: gh-pat yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: gh-pat yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-ghp-token",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: ghp-token yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: ghp-token yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-slack-xoxb",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: slack-xoxb yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: slack-xoxb yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-google-aiza",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: google-aiza yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: google-aiza yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-aws-akia",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: aws-akia yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: aws-akia yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-aws-asia",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: aws-asia yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: aws-asia yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-google-ya29",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: google-ya29 yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: google-ya29 yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-mapr-mhp",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: mapr-mhp yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: mapr-mhp yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-mapr-mpc",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: mapr-mpc yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: mapr-mpc yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-mapr-mjt",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: mapr-mjt yields '[REDACTED]'",
+      "meaning": "m136_rd_redact_secrets_patterns: mapr-mjt yields (False, True, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_patterns-pem-lower",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_patterns: pem-lower yields '[REDACTED_PRIVATE_KEY]'",
+      "meaning": "m136_rd_redact_secrets_patterns: pem-lower yields (True, False, False, False, False, False, False, False, False, False)",
       "found": true
     },
     {
@@ -172409,70 +172409,70 @@
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-pem",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: pem yields ('[REDACTED_PRIVATE_KEY]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: pem yields ((True, False, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-sk",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: sk yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: sk yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-gh",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: gh yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: gh yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-url",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: url yields ('https://[REDACTED_CREDENTIALS]@host/path', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: url yields ((False, False, True, False, False, True, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-assign",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: assign yields ('token=[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: assign yields ((False, True, False, False, False, False, False, False, False, True), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-jwt",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: jwt yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: jwt yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-hex",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: hex yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: hex yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-aws",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: aws yields ('[REDACTED]', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: aws yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-clean",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: clean yields ('plain room message', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: clean yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
       "id": "m136.member186d.m136_rd_redact_secrets_idempotence-empty",
       "model": "wave199a-member186d-config-connectors-redact-bounds",
       "path": "workers/xmtp-member/src/connectors/redact.ts",
-      "meaning": "m136_rd_redact_secrets_idempotence: empty yields ('', True)",
+      "meaning": "m136_rd_redact_secrets_idempotence: empty yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "found": true
     },
     {
@@ -315892,7 +315892,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f31fa8646d0>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f31fa8646d0>, 1, None, 'Codex')",
+      "shortest_counterexample": "1. evaluate  →  (<object object at 0x7f79776986d0>, 1, None, 'Codex')\nviolation-state: (<object object at 0x7f79776986d0>, 1, None, 'Codex')",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -445695,7 +445695,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  frozenset({'b', 'a'})\nviolation-state: frozenset({'b', 'a'})",
+      "shortest_counterexample": "1. evaluate  →  frozenset({'a', 'b'})\nviolation-state: frozenset({'a', 'b'})",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -445708,7 +445708,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  frozenset({'b', 'c', 'a'})\nviolation-state: frozenset({'b', 'c', 'a'})",
+      "shortest_counterexample": "1. evaluate  →  frozenset({'a', 'c', 'b'})\nviolation-state: frozenset({'a', 'c', 'b'})",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -445721,7 +445721,7 @@
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  frozenset({'b', 'c', 'a'})\nviolation-state: frozenset({'b', 'c', 'a'})",
+      "shortest_counterexample": "1. evaluate  →  frozenset({'a', 'c', 'b'})\nviolation-state: frozenset({'a', 'c', 'b'})",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509065,12 +509065,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-pem-full-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: pem-full yields '[REDACTED_PRIVATE_KEY]'",
+      "invariant": "m136_rd_redact_secrets_patterns: pem-full yields (True, False, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  '-----BEGIN EC PRIVATE KEY-----\\nabc\\n-----END EC PRIVATE KEY-----'\nviolation-state: '-----BEGIN EC PRIVATE KEY-----\\nabc\\n-----END EC PRIVATE KEY-----'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, True, False, False, False, False, False, False)\nviolation-state: (False, False, False, True, False, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509078,12 +509078,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-pem-truncated-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: pem-truncated yields '[REDACTED_PRIVATE_KEY]'",
+      "invariant": "m136_rd_redact_secrets_patterns: pem-truncated yields (True, False, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  '-----BEGIN PRIVATE KEY-----\\npartialdata'\nviolation-state: '-----BEGIN PRIVATE KEY-----\\npartialdata'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, True, False, False, False, False, False, False)\nviolation-state: (False, False, False, True, False, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509091,12 +509091,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-sk-token-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: sk-token yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: sk-token yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'sk-1234567890abcdef'\nviolation-state: 'sk-1234567890abcdef'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509104,12 +509104,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-gh-pat-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: gh-pat yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: gh-pat yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'github_pat_1234567890abcdef1234'\nviolation-state: 'github_pat_1234567890abcdef1234'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509117,12 +509117,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-ghp-token-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: ghp-token yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: ghp-token yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'ghp_1234567890ab'\nviolation-state: 'ghp_1234567890ab'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509130,12 +509130,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-slack-xoxb-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: slack-xoxb yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: slack-xoxb yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'xoxb-1234567890'\nviolation-state: 'xoxb-1234567890'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509143,12 +509143,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-google-aiza-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: google-aiza yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: google-aiza yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'AIzaSy1234567890'\nviolation-state: 'AIzaSy1234567890'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509156,12 +509156,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-aws-akia-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: aws-akia yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: aws-akia yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'AKIAIOSFODNN7EXAMPLE'\nviolation-state: 'AKIAIOSFODNN7EXAMPLE'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509169,12 +509169,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-aws-asia-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: aws-asia yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: aws-asia yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'ASIAIOSFODNN7EXAMPLE'\nviolation-state: 'ASIAIOSFODNN7EXAMPLE'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509182,12 +509182,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-google-ya29-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: google-ya29 yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: google-ya29 yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'ya29.abcdef12345'\nviolation-state: 'ya29.abcdef12345'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509195,12 +509195,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-mapr-mhp-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: mapr-mhp yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: mapr-mhp yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'mhp_abc123.def456'\nviolation-state: 'mhp_abc123.def456'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509208,12 +509208,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-mapr-mpc-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: mapr-mpc yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: mapr-mpc yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'mpc_abc123.def456'\nviolation-state: 'mpc_abc123.def456'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509221,12 +509221,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-mapr-mjt-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: mapr-mjt yields '[REDACTED]'",
+      "invariant": "m136_rd_redact_secrets_patterns: mapr-mjt yields (False, True, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  'mjt_abc123.def456'\nviolation-state: 'mjt_abc123.def456'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, False, True, False, False, False, False, False)\nviolation-state: (False, False, False, False, True, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -509234,12 +509234,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_patterns-pem-lower-mutant",
-      "invariant": "m136_rd_redact_secrets_patterns: pem-lower yields '[REDACTED_PRIVATE_KEY]'",
+      "invariant": "m136_rd_redact_secrets_patterns: pem-lower yields (True, False, False, False, False, False, False, False, False, False)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  '-----begin rsa private key-----\\nxyz'\nviolation-state: '-----begin rsa private key-----\\nxyz'",
+      "shortest_counterexample": "1. evaluate  →  (False, False, False, True, False, False, False, False, False, False)\nviolation-state: (False, False, False, True, False, False, False, False, False, False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513771,12 +513771,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-pem-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: pem yields ('[REDACTED_PRIVATE_KEY]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: pem yields ((True, False, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('[REDACTED_PRIVATE_KEY]', False)\nviolation-state: ('[REDACTED_PRIVATE_KEY]', False)",
+      "shortest_counterexample": "1. evaluate  →  ((True, False, False, False, False, False, False, False, False, False), False)\nviolation-state: ((True, False, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513784,12 +513784,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-sk-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: sk yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: sk yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('[REDACTED]', False)\nviolation-state: ('[REDACTED]', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, True, False, False, False, False, False, False, False, False), False)\nviolation-state: ((False, True, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513797,12 +513797,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-gh-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: gh yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: gh yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('[REDACTED]', False)\nviolation-state: ('[REDACTED]', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, True, False, False, False, False, False, False, False, False), False)\nviolation-state: ((False, True, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513810,12 +513810,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-url-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: url yields ('https://[REDACTED_CREDENTIALS]@host/path', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: url yields ((False, False, True, False, False, True, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('https://[REDACTED_CREDENTIALS]@host/path', False)\nviolation-state: ('https://[REDACTED_CREDENTIALS]@host/path', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, False, True, False, False, True, False, False, False, False), False)\nviolation-state: ((False, False, True, False, False, True, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513823,12 +513823,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-assign-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: assign yields ('token=[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: assign yields ((False, True, False, False, False, False, False, False, False, True), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('token=[REDACTED]', False)\nviolation-state: ('token=[REDACTED]', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, True, False, False, False, False, False, False, False, True), False)\nviolation-state: ((False, True, False, False, False, False, False, False, False, True), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513836,12 +513836,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-jwt-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: jwt yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: jwt yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('[REDACTED]', False)\nviolation-state: ('[REDACTED]', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, True, False, False, False, False, False, False, False, False), False)\nviolation-state: ((False, True, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513849,12 +513849,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-hex-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: hex yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: hex yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('[REDACTED]', False)\nviolation-state: ('[REDACTED]', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, True, False, False, False, False, False, False, False, False), False)\nviolation-state: ((False, True, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513862,12 +513862,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-aws-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: aws yields ('[REDACTED]', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: aws yields ((False, True, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('[REDACTED]', False)\nviolation-state: ('[REDACTED]', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, True, False, False, False, False, False, False, False, False), False)\nviolation-state: ((False, True, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513875,12 +513875,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-clean-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: clean yields ('plain room message', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: clean yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('plain room message', False)\nviolation-state: ('plain room message', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, False, False, False, False, False, False, False, False, False), False)\nviolation-state: ((False, False, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
@@ -513888,12 +513888,12 @@
     },
     {
       "model": "wave199a-member186d-config-connectors-redact-bounds/m136_rd_redact_secrets_idempotence-empty-mutant",
-      "invariant": "m136_rd_redact_secrets_idempotence: empty yields ('', True)",
+      "invariant": "m136_rd_redact_secrets_idempotence: empty yields ((False, False, False, False, False, False, False, False, False, False), True)",
       "status": "counterexample",
       "states_explored": 2,
       "transitions_explored": 1,
       "max_depth": 1,
-      "shortest_counterexample": "1. evaluate  →  ('', False)\nviolation-state: ('', False)",
+      "shortest_counterexample": "1. evaluate  →  ((False, False, False, False, False, False, False, False, False, False), False)\nviolation-state: ((False, False, False, False, False, False, False, False, False, False), False)",
       "counterexample_actions": [
         "evaluate"
       ],
