@@ -64,27 +64,40 @@ function validateValueShape(line: string): void {
   let escaped = false;
   let squareDepth = 0;
   let curlyDepth = 0;
+  let expectEnd = false;
   for (const ch of value) {
     if (quote === '"') {
       if (escaped) escaped = false;
       else if (ch === "\\") escaped = true;
-      else if (ch === '"') quote = null;
+      else if (ch === '"') {
+        quote = null;
+        if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
+      }
       continue;
     }
     if (quote === "'") {
-      if (ch === "'") quote = null;
+      if (ch === "'") {
+        quote = null;
+        if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
+      }
       continue;
     }
-    if (ch === '"' || ch === "'") { quote = ch; continue; }
     if (ch === "#") break;
+    if (expectEnd) {
+      if (ch === " " || ch === "\t") continue;
+      throw new ConfigWriteError("invalid_toml");
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
     if (ch === "[") squareDepth += 1;
     else if (ch === "]") {
       squareDepth -= 1;
       if (squareDepth < 0) throw new ConfigWriteError("invalid_toml");
+      if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
     } else if (ch === "{") curlyDepth += 1;
     else if (ch === "}") {
       curlyDepth -= 1;
       if (curlyDepth < 0) throw new ConfigWriteError("invalid_toml");
+      if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
     }
   }
   if (quote || escaped || squareDepth !== 0 || curlyDepth !== 0) throw new ConfigWriteError("invalid_toml");
@@ -124,6 +137,11 @@ function validate(text: string): Line[] {
 function validateFields(fields: readonly string[]): void {
   for (const field of fields) {
     if (/[\x00-\x1f\x7f]/.test(field) || hasConfigControlChars(field)) throw new ConfigWriteError("toml_field_injection");
+    try {
+      validateValueShape(field);
+    } catch {
+      throw new ConfigWriteError("toml_field_injection");
+    }
   }
 }
 
@@ -213,7 +231,22 @@ export function removeTomlServer(current: string | null, style: "codex-table" | 
 export function tomlHasManagedServer(current: string | null, style: "codex-table" | "zeroclaw-array"): boolean {
   if (!current) return false;
   try {
-    validate(current);
-    return style === "codex-table" ? /^\s*\[mcp_servers\.parlor-[A-Za-z0-9_-]+\]\s*(?:#.*)?$/m.test(current) : /^\s*name\s*=\s*"parlor-[A-Za-z0-9_-]+"\s*(?:#.*)?$/m.test(current);
+    const lines = validate(current);
+    if (style === "codex-table") {
+      return lines.some((line) => {
+        if (!structural(line)) return false;
+        const header = headerOf(line);
+        return Boolean(header && !header.array && /^mcp_servers\.parlor-[A-Za-z0-9_-]+$/.test(header.name));
+      });
+    }
+    const tables = findTable(lines, "mcp.servers", null);
+    for (const range of tables) {
+      for (let i = range.start + 1; i < range.end; i += 1) {
+        if (structural(lines[i]) && /^\s*name\s*=\s*"parlor-[A-Za-z0-9_-]+"\s*(?:#.*)?$/.test(lines[i].text)) {
+          return true;
+        }
+      }
+    }
+    return false;
   } catch { return false; }
 }

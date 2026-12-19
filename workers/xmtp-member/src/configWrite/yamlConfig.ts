@@ -71,6 +71,7 @@ function validateMarkers(lines: readonly Line[]): void {
 function validate(text: string): Line[] {
   if (text.length > 0 && !text.endsWith("\n") && !text.endsWith("\r")) throw new ConfigWriteError("yaml_missing_final_newline");
   if (/(^|\n)\s*(---|\.\.\.)(?:\s|$)/.test(text)) throw new ConfigWriteError("ambiguous_yaml_document");
+  if (/\r\s*(---|\.\.\.)(?:\s|$)/.test(text)) throw new ConfigWriteError("ambiguous_yaml_document");
   const lines = linesOf(text);
   validateMarkers(lines);
   const frames = [{ indent: 0, keys: new Set<string>() }];
@@ -78,6 +79,7 @@ function validate(text: string): Line[] {
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text) || hasConfigControlChars(line.text)) throw new ConfigWriteError("invalid_yaml_control");
     if (!structural(line)) continue;
     if (line.text.startsWith("\t")) throw new ConfigWriteError("invalid_yaml");
+    if (/^[ \t]*<<\s*:/.test(line.text)) throw new ConfigWriteError("ambiguous_yaml");
     const key = keyOf(line);
     const sequence = sequenceInfo(line);
     if (!key && !sequence) throw new ConfigWriteError("invalid_yaml");
@@ -206,9 +208,12 @@ function cleanupOwnedRoot(text: string, rootKey: string): string {
   return removeMarkedRange(text, lines, range);
 }
 
+function validateRootKey(rootKey: string): void {
+  if (!/^[A-Za-z0-9_-]+$/.test(rootKey)) throw new ConfigWriteError("invalid_root_key");
+}
 function checked(text: string): string { validate(text); return text; }
-
 export function upsertYamlServer(current: string | null, rootKey: string, serverName: string, fields: readonly string[]): string {
+  validateRootKey(rootKey);
   if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
   validateFields(fields);
   if (!current || current.trim() === "") return checked(rootBlock(rootKey, serverName, fields, "\n"));
@@ -238,6 +243,7 @@ export function upsertYamlServer(current: string | null, rootKey: string, server
 }
 
 export function removeYamlServer(current: string | null, rootKey: string, serverName: string): string {
+  validateRootKey(rootKey);
   if (!current) return "";
   const lines = validate(current);
   const marked = markedRanges(lines, "server", serverName, "duplicate_yaml_key");
