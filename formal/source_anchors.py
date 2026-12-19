@@ -66,6 +66,8 @@ import model132_member184d_outbox_bridge_bounds as m132_member184d
 import model132_backend181b_invites_templates_members_bounds as m132_backend181b
 import model133_frontend188c_composer_capsules_bounds as m133_frontend188c
 import model133_backend_home_summary_config_bounds as m133_backend_core
+import model134_member185d_connectors_reporters_bounds as m134_member185d
+import model134_backend183b_auth_invites_bounds as m134_backend183b
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15533,6 +15535,8 @@ for prefix, module in (
     ("m132.backend181b", m132_backend181b),
     ("m133.frontend188c", m133_frontend188c),
     ("m133.backend_core", m133_backend_core),
+    ("m134.member185d", m134_member185d),
+    ("m134.backend183b", m134_backend183b),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
