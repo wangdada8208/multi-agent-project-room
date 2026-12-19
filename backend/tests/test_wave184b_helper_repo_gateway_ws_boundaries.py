@@ -528,6 +528,16 @@ def test_rate_limit_proxy_fallback_without_getlist():
         assert rate_limit_proxy._client_ip(req) == "203.0.113.42"
 
 
+def test_rate_limit_proxy_magicmock_headers_falls_back_to_get():
+    from unittest.mock import MagicMock
+
+    req = MagicMock()
+    req.client.host = "172.18.0.2"
+    req.headers.get.return_value = "203.0.113.50, 10.0.0.1"
+    with patch.object(rate_limit_proxy, "_effective_trusted_proxies", return_value=["10.0.0.0/8", "172.16.0.0/12"]):
+        assert rate_limit_proxy._client_ip(req) == "203.0.113.50"
+
+
 @seed(_SEED)
 @hyp_settings(**HYP)
 @given(

@@ -9,10 +9,16 @@ import os
 from fastapi import Request
 
 def _forwarded_for_header(request: Request) -> str | None:
-    if hasattr(request.headers, "getlist"):
-        values = [value for value in request.headers.getlist("X-Forwarded-For") if value]
-        return ",".join(values) if values else None
-    return request.headers.get("X-Forwarded-For")
+    headers = request.headers
+    getlist = getattr(headers, "getlist", None)
+    if callable(getlist):
+        raw_values = getlist("X-Forwarded-For")
+        if isinstance(raw_values, (list, tuple)):
+            values = [value for value in raw_values if isinstance(value, str) and value]
+            if values:
+                return ",".join(values)
+    raw = headers.get("X-Forwarded-For")
+    return raw if isinstance(raw, str) and raw else None
 
 
 logger = logging.getLogger(__name__)
