@@ -32,12 +32,15 @@ const MAX_GROUP_ROSTER_MEMBERS = 4096;
 function parseGroupMembers(list: unknown): Set<string> {
   const members = new Set<string>();
   if (!Array.isArray(list) || list.length === 0 || list.length > MAX_GROUP_ROSTER_MEMBERS) return members;
+  let totalIdentifiers = 0;
   for (const member of list) {
     if (!member || typeof member !== "object" || !("accountIdentifiers" in member)
       || !Array.isArray(member.accountIdentifiers) || member.accountIdentifiers.length === 0) {
       return new Set<string>();
     }
     for (const identifier of member.accountIdentifiers) {
+      totalIdentifiers += 1;
+      if (totalIdentifiers > MAX_GROUP_ROSTER_MEMBERS) return new Set<string>();
       if (!identifier || typeof identifier !== "object" || !("identifier" in identifier)
         || typeof identifier.identifier !== "string"
         || !/^0x[0-9a-f]{40}$/.test(identifier.identifier.toLowerCase())) {
@@ -71,6 +74,8 @@ export class GroupMemberCache {
   }
 
   async allows(sender: string, group: GroupLike, opts: { forceRefresh?: boolean } = {}): Promise<boolean> {
+    if (typeof sender !== "string") return false;
+    sender = sender.toLowerCase();
     if (typeof group?.members !== "function" || !group.id) return false;
     const key = group.id;
     let entry = this.cache.get(key);
@@ -166,6 +171,7 @@ export async function isSenderAuthorized(
   input: { sender: string; isGroup: boolean | null | undefined; conversation: GroupLike },
   deps: SenderAuthorizationDeps
 ): Promise<boolean> {
+  if (typeof input.sender !== "string") return false;
   if (typeof input.isGroup !== "boolean") return false;
   const sender = input.sender.toLowerCase();
   if (!/^0x[0-9a-f]{40}$/.test(sender)) return false;
