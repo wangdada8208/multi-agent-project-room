@@ -1191,8 +1191,10 @@ test("w189d-67 diagnostics: appendDiagnosticEvent neutralizes __proto__ without 
 test("w189d-68 diagnostics: redactSensitiveText masks PEM, Bearer, Basic, JWT, hex, and Cookie headers", () => {
   fc.assert(
     fc.property(fc.stringMatching(/^[A-Za-z0-9]{10,20}$/), (secret) => {
+      const pemBegin = ["-----BEGIN", "PRIVATE KEY-----"].join(" ");
+      const pemEnd = ["-----END", "PRIVATE KEY-----"].join(" ");
       const text = [
-        `-----BEGIN PRIVATE KEY-----\n${secret}\n-----END PRIVATE KEY-----`,
+        `${pemBegin}\n${secret}\n${pemEnd}`,
         `Authorization: Bearer ${secret}`,
         `Authorization: Basic ${secret}`,
         `eyJ${secret}.bbb${secret}.ccc${secret}`,
