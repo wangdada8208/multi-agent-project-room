@@ -96,4 +96,86 @@ describe("PracticeRoom", () => {
     expect(childRule?.[1]).toMatch(/min-width:\s*0/);
     expect(childRule?.[1]).toMatch(/max-width:\s*100%/);
   });
+
+  it("highlights the recommended @助手 chip for preferredFocus", () => {
+    act(() => root.render(<MemoryRouter><PracticeRoom preferredFocus="meeting" /></MemoryRouter>));
+    const recommended = host.querySelector<HTMLButtonElement>('.wb-practice__chip[data-recommended="true"]');
+    expect(recommended).not.toBeNull();
+    expect(recommended?.getAttribute("data-focus")).toBe("meeting");
+    expect(recommended?.textContent).toContain("@助手");
+    expect(recommended?.textContent).toContain("推荐");
+  });
+
+  it("advances data-practice-stage from pick to replying to confirm to done", () => {
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false }));
+    act(() => root.render(<MemoryRouter><PracticeRoom /></MemoryRouter>));
+    const section = host.querySelector("section.wb-practice");
+    expect(section?.getAttribute("data-practice-stage")).toBe("pick");
+
+    clickButton("总结一下刚才聊的重点");
+    act(() => { vi.advanceTimersByTime(20); });
+    expect(section?.getAttribute("data-practice-stage")).toBe("replying");
+
+    act(() => { vi.advanceTimersByTime(2500); });
+    expect(section?.getAttribute("data-practice-stage")).toBe("confirm");
+
+    clickButton("就按这三件办");
+    expect(section?.getAttribute("data-practice-stage")).toBe("done");
+  });
+
+  it("lets users replay the practice room and clears the stored done flag", () => {
+    localStorage.setItem("mapr-practice-done-v1", "1");
+    act(() => root.render(<MemoryRouter><PracticeRoom /></MemoryRouter>));
+    expect(host.textContent).toContain("已完成一次对话");
+
+    clickButton("再试一次");
+    expect(localStorage.getItem("mapr-practice-done-v1")).toBeNull();
+    expect(host.querySelector(".wb-practice__chips")).not.toBeNull();
+    expect(host.querySelector("section.wb-practice")?.getAttribute("data-practice-stage")).toBe("pick");
+  });
+
+  it("supports submitting a custom practice message through the form input", () => {
+    act(() => root.render(<MemoryRouter><PracticeRoom /></MemoryRouter>));
+    const input = host.querySelector<HTMLInputElement>("#practice-input");
+    if (!input) throw new Error("missing practice input");
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    act(() => {
+      setter?.call(input, "帮我整理明早计划");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const submit = host.querySelector<HTMLButtonElement>('button[type="submit"]');
+    expect(submit?.disabled).toBe(false);
+    act(() => {
+      submit?.closest("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    act(() => { vi.advanceTimersByTime(2500); });
+    expect(host.textContent).toContain("帮我整理明早计划");
+    expect(host.textContent).toContain("演示助手问你");
+  });
+
+  it("renders the local encrypted demo badge and keeps all copy jargon-free", () => {
+    act(() => root.render(<MemoryRouter><PracticeRoom /></MemoryRouter>));
+    const badge = host.querySelector(".wb-practice__badge");
+    expect(badge?.textContent).toContain("本地加密演示");
+    expect(host.textContent).not.toContain("XMTP");
+    expect(host.textContent).not.toContain("Webhook");
+    expect(host.textContent).not.toContain("MCP");
+  });
+
+  it("renders all three stage indicators with active state on the first step", () => {
+    act(() => root.render(<MemoryRouter><PracticeRoom /></MemoryRouter>));
+    const stages = [...host.querySelectorAll(".wb-practice__stage")];
+    expect(stages.map((s) => s.textContent)).toEqual([
+      "1选一句试派",
+      "2看助手回复",
+      "3点确认完成",
+    ]);
+    expect(stages[0]?.className).toContain("wb-practice__stage--active");
+  });
+
+  it("keeps the streaming caret and reduced-motion rule in PracticeRoom.css", async () => {
+    const source = await practiceCssSource();
+    expect(source).toContain(".wb-practice__caret");
+    expect(source).toContain("@media (prefers-reduced-motion: reduce)");
+  });
 });
