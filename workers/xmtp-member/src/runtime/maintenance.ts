@@ -28,12 +28,14 @@ export function createConsentLifecycleReconciler(deps: ConsentLifecycleDeps): ()
       console.error("Expiry error: consent_expiry_failed");
     }
     if (signal?.aborted) return;
+    if (deps.authorizationSignal?.().aborted) return;
     try {
       changed += await resendPendingReceipts(deps.actionDeps);
     } catch (err) {
       console.error("Receipt resend error: receipt_resend_failed");
     }
     if (signal?.aborted) return;
+    if (deps.authorizationSignal?.().aborted) return;
     if (changed > 0 && before !== deps.consentWorkState()) deps.emitConsentSettledWorkState();
   };
   return () => {
@@ -94,7 +96,9 @@ export function createLedgerCheckpointWriter(deps: LedgerCheckpointDeps): () => 
           }, 10_000, uploadSignal)
         );
         void closeResponseBody(res);
-        if (res.ok) lastUploadedCheckpointSeq = checkpoint.head_seq;
+        if (checkpoint.head_seq > lastUploadedCheckpointSeq) {
+          if (res.ok) lastUploadedCheckpointSeq = checkpoint.head_seq;
+        }
       } catch {
         // 检查点上传失败不致命，下轮定时刷新会自动重传。
       }
@@ -131,6 +135,10 @@ export function createMaintenanceTimer(deps: MaintenanceTimerDeps): NodeJS.Timeo
       });
   };
   const timer = setInterval(() => {
+    if (deps.lifetimeSignal?.aborted) {
+      clearInterval(timer);
+      return;
+    }
     if (deps.accessMode === "active" && !deps.seatUnavailable()) {
       runExclusive("consent", deps.reconcileConsentLifecycle, () => console.error("Consent reconciliation error: consent_reconcile_failed"));
     }
@@ -146,5 +154,9 @@ export function createMaintenanceTimer(deps: MaintenanceTimerDeps): NodeJS.Timeo
     if (deps.revocationReady()) runExclusive("revocations", () => deps.revocationReconciler.reconcile(), deps.reportRevocationError);
   }, 30_000);
   timer.unref();
+  if (deps.lifetimeSignal) {
+    if (deps.lifetimeSignal.aborted) clearInterval(timer);
+    else deps.lifetimeSignal.addEventListener("abort", () => clearInterval(timer), { once: true });
+  }
   return timer;
 }

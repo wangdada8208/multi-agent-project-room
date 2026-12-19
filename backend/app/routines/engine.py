@@ -174,26 +174,77 @@ def parse_routines(room: Room) -> list[dict]:
 # Seat / sender resolution
 # ---------------------------------------------------------------------------
 
-async def resolve_room_seat(db: AsyncSession, room_id: str, seat_ref: str) -> AgentSeat | None:
-    """Resolve seat_ref (seat id | agent_key | agent_user_id) to exactly one live seat."""
+async def resolve_room_seats(
+    db: AsyncSession, room_id: str, seat_refs,
+) -> dict[str, AgentSeat | None]:
+    """Batched ``resolve_room_seat``: one SELECT for every ref.
+
+    A ref resolves iff exactly one live seat of the room carries it as its
+    id, agent_key or agent_user_id (the same ambiguity rule as the single
+    resolver); unknown or ambiguous refs map to ``None``. An empty ref
+    list issues no statement at all.
+    """
+    refs = list(dict.fromkeys(seat_refs))
+    if not refs:
+        return {}
     seats = (await db.execute(
         select(AgentSeat).where(
             AgentSeat.room_id == room_id,
             AgentSeat.removed_at.is_(None),
             or_(
-                AgentSeat.id == seat_ref,
-                AgentSeat.agent_key == seat_ref,
-                AgentSeat.agent_user_id == seat_ref,
+                AgentSeat.id.in_(refs),
+                AgentSeat.agent_key.in_(refs),
+                AgentSeat.agent_user_id.in_(refs),
             ),
         ).execution_options(populate_existing=True)
     )).scalars().all()
-    matches = {
-        seat.id: seat for seat in seats
-        if seat_ref in (seat.id, seat.agent_key, seat.agent_user_id)
+    matches: dict[str, dict[str, AgentSeat]] = {ref: {} for ref in refs}
+    for seat in seats:
+        for ref in (seat.id, seat.agent_key, seat.agent_user_id):
+            found = matches.get(ref)  # type: ignore[arg-type]
+            if found is not None:
+                found[seat.id] = seat
+    resolved = {
+        ref: next(iter(found.values())) if len(found) == 1 else None
+        for ref, found in matches.items()
     }
-    if len(matches) != 1:
+    _prime_seat_resolution(db, room_id, resolved)
+    return resolved
+
+
+# Transaction-scoped snapshot of batched seat resolutions. Priming lets a
+# caller that already resolved a set of refs (the settings pre-check)
+# answer its per-ref questions without another SELECT per ref; entries
+# live only for the priming transaction, so post-commit resolutions
+# always re-query. Unprimed refs fall through to a fresh batched query.
+_SEAT_RESOLUTION_CACHE = "mapr_room_seat_resolution"
+
+
+def _primed_seat_resolution(db: AsyncSession, room_id: str) -> dict | None:
+    cache = db.info.get(_SEAT_RESOLUTION_CACHE)
+    if cache is None:
         return None
-    return next(iter(matches.values()))
+    transaction, rooms = cache
+    if transaction is not db.sync_session.get_transaction():
+        return None
+    return rooms.get(room_id)
+
+
+def _prime_seat_resolution(db: AsyncSession, room_id: str, resolved: dict) -> None:
+    transaction = db.sync_session.get_transaction()
+    cache = db.info.get(_SEAT_RESOLUTION_CACHE)
+    if cache is None or cache[0] is not transaction:
+        db.info[_SEAT_RESOLUTION_CACHE] = (transaction, {room_id: dict(resolved)})
+        return
+    cache[1].setdefault(room_id, {}).update(resolved)
+
+
+async def resolve_room_seat(db: AsyncSession, room_id: str, seat_ref: str) -> AgentSeat | None:
+    """Resolve seat_ref (seat id | agent_key | agent_user_id) to exactly one live seat."""
+    primed = _primed_seat_resolution(db, room_id)
+    if primed is not None and seat_ref in primed:
+        return primed[seat_ref]
+    return (await resolve_room_seats(db, room_id, [seat_ref]))[seat_ref]
 
 
 async def _resolve_room_seat_agent(

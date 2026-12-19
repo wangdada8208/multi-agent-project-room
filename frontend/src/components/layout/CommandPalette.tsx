@@ -47,6 +47,20 @@ import {
   undoableCommandPaletteBatchIds,
   type CommandPaletteBatch,
 } from "../../lib/domain/commandPaletteActions";
+import {
+  COMMAND_PALETTE_PRIVACY_NOTE,
+  COMMAND_PALETTE_RECENTS_STORAGE_KEY,
+  commandPaletteEmptyStateModel,
+  commandPaletteLoadingModel,
+  isRecentRoom,
+  normalizePaletteQuery,
+  paletteEndIndex,
+  paletteHomeIndex,
+  paletteOptionDomId,
+  paletteRowShortcut,
+  parsePaletteRecentRoomIds,
+  recordPaletteRecentRoom,
+} from "../../lib/domain/commandPaletteSearch";
 import type { ApprovalDecisionAction } from "../../lib/domain/pendingRequests";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
 import { HOME_SUMMARY_QUERY_KEY } from "../../hooks/useWorkspaceAttention";
@@ -485,6 +499,23 @@ function scheduleAttentionFocus(item: AttentionItemVm, timers: PaletteTimerRegis
   schedulePaletteTimer(timers, timerKey, tryFocus, 60);
 }
 
+function readPaletteRecentRoomIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    return parsePaletteRecentRoomIds(window.localStorage.getItem(COMMAND_PALETTE_RECENTS_STORAGE_KEY));
+  } catch {
+    return [];
+  }
+}
+
+function writePaletteRecentRoomIds(roomIds: readonly string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(COMMAND_PALETTE_RECENTS_STORAGE_KEY, JSON.stringify(roomIds));
+  } catch {
+  }
+}
+
 function readCommandPaletteLaterRecords(): AttentionSnoozeMap {
   if (typeof window === "undefined") return {};
   try {
@@ -591,7 +622,7 @@ export function CommandPalette({
   open: boolean;
   rooms: readonly Room[];
   onClose: () => void;
-  onCreateRoom: () => void;
+  onCreateRoom: (initialRoomName?: string) => void;
   onShowShortcuts: () => void;
   approvalDecisionEntries: Readonly<Record<string, ApprovalDecisionEntry>>;
   approvalDecisionErrors: Readonly<Record<string, string>>;
@@ -612,11 +643,12 @@ export function CommandPalette({
   const [hotkeysArmed, setHotkeysArmed] = useState(false);
   const [selectedAttentionIds, setSelectedAttentionIds] = useState<readonly string[]>([]);
   const [paletteLaterRecords, setPaletteLaterRecords] = useState<AttentionSnoozeMap>(() => readCommandPaletteLaterRecords());
+  const [recentRoomIds, setRecentRoomIds] = useState<string[]>(() => readPaletteRecentRoomIds());
   const [batches, setBatches] = useState<readonly CommandPaletteBatch[]>([]);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const laterBatchCounterRef = useRef(0);
-  const normalizedQuery = normalizeFuzzyText(query);
-  const { data: summary } = useQuery({
+  const normalizedQuery = normalizePaletteQuery(query);
+  const summaryQuery = useQuery({
     queryKey: HOME_SUMMARY_QUERY_KEY,
     queryFn: getHomeSummary,
     subscribed: open,
@@ -626,6 +658,7 @@ export function CommandPalette({
     refetchInterval: 30_000,
     retry: false,
   });
+  const { data: summary } = summaryQuery;
   const cachedSummary = isHomeSummaryResponse(summary) ? summary : null;
   const cachedRooms = useMemo(() => cachedSummary ? roomsFromHomeSummary(cachedSummary) : [], [cachedSummary]);
   const paletteRooms = cachedSummary ? cachedRooms : rooms;
@@ -661,20 +694,31 @@ export function CommandPalette({
 
   const entries = useMemo(() => {
     const rank = normalizedQuery ? entryKindRank : defaultRank;
-    const rowsByGroup = new Map<PaletteGroupId, { entry: PaletteEntry; score: number }[]>();
+    const rowsByGroup = new Map<PaletteGroupId, { entry: PaletteEntry; score: number; sourceIndex: number }[]>();
     for (const row of allEntries
-      .map((entry) => ({ entry, score: entryScore(entry, normalizedQuery) }))
-      .filter((row): row is { entry: PaletteEntry; score: number } => row.score !== null)) {
+      .map((entry, sourceIndex) => ({ entry, score: entryScore(entry, normalizedQuery), sourceIndex }))
+      .filter((row): row is { entry: PaletteEntry; score: number; sourceIndex: number } => row.score !== null)) {
       const group = paletteGroupId(row.entry);
       rowsByGroup.set(group, [...rowsByGroup.get(group) ?? [], row]);
     }
     for (const rows of rowsByGroup.values()) {
-      rows.sort((left, right) =>
-        left.score - right.score
-        || rank(left.entry) - rank(right.entry)
-        || entryPriority(left.entry) - entryPriority(right.entry)
-        || left.entry.label.localeCompare(right.entry.label, "zh-CN"),
-      );
+      rows.sort((left, right) => {
+        if (!normalizedQuery && left.entry.kind === "room" && right.entry.kind === "room") {
+          const leftRecentIndex = recentRoomIds.indexOf(left.entry.id);
+          const rightRecentIndex = recentRoomIds.indexOf(right.entry.id);
+          const leftRecent = leftRecentIndex >= 0;
+          const rightRecent = rightRecentIndex >= 0;
+          if (leftRecent !== rightRecent) return leftRecent ? -1 : 1;
+          const byStatus = entryPriority(left.entry) - entryPriority(right.entry);
+          if (byStatus !== 0) return byStatus;
+          if (leftRecent && rightRecent) return leftRecentIndex - rightRecentIndex;
+          return left.sourceIndex - right.sourceIndex;
+        }
+        return left.score - right.score
+          || rank(left.entry) - rank(right.entry)
+          || entryPriority(left.entry) - entryPriority(right.entry)
+          || left.entry.label.localeCompare(right.entry.label, "zh-CN");
+      });
     }
     return PALETTE_GROUPS
       .map((group, groupIndex) => {
@@ -688,7 +732,7 @@ export function CommandPalette({
         || left.groupIndex - right.groupIndex,
       )
       .flatMap((group) => group.rows.map((row) => row.entry));
-  }, [allEntries, normalizedQuery]);
+  }, [allEntries, normalizedQuery, recentRoomIds]);
   const groupedEntries = useMemo(() => {
     const groups: { id: PaletteGroupId; title: string; hint?: string; rows: { entry: PaletteEntry; index: number }[] }[] = [];
     entries.forEach((entry, index) => {
@@ -978,6 +1022,9 @@ export function CommandPalette({
 
   function execute(entry: PaletteEntry) {
     if (entry.kind === "room") {
+      const nextRecents = recordPaletteRecentRoom(recentRoomIds, entry.id);
+      setRecentRoomIds(nextRecents);
+      writePaletteRecentRoomIds(nextRecents);
       navigate(`/rooms/${encodeURIComponent(entry.id)}`);
     } else if (entry.kind === "attention") {
       navigate(entry.item.href);
@@ -1003,6 +1050,15 @@ export function CommandPalette({
       if (entries.length > 0) {
         const direction = event.key === "ArrowDown" ? 1 : -1;
         setActiveKey(entries[(active + direction + entries.length) % entries.length].key);
+      }
+      return;
+    }
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      setHotkeysArmed(true);
+      if (entries.length > 0) {
+        const targetIndex = event.key === "Home" ? paletteHomeIndex(entries.length) : paletteEndIndex(entries.length);
+        setActiveKey(entries[targetIndex].key);
       }
       return;
     }
@@ -1051,7 +1107,10 @@ export function CommandPalette({
     selectedLaterCount,
     quickKeysAvailable: hotkeysArmed && !(activeAttentionItem && attentionIsBusy(activeAttentionItem) && selectedAttentionItems.length === 0),
   });
-  const activeOptionId = entries[active] ? `command-palette-option-${active}` : undefined;
+  const emptyStateModel = commandPaletteEmptyStateModel(query);
+  const summaryLoading = location.pathname === "/approvals" && summaryQuery.isPending;
+  const loadingModel = commandPaletteLoadingModel({ isLoading: summaryLoading, entryCount: entries.length });
+  const activeOptionId = entries[active] ? (paletteOptionDomId(active) ?? undefined) : undefined;
 
   function undoPaletteBatch(batch: CommandPaletteBatch): void {
     if (batch.action === "later") {
@@ -1104,12 +1163,23 @@ export function CommandPalette({
           />
           <button type="button" aria-label="关闭命令面板" onClick={onClose}><X size={15} strokeWidth={1.9} /></button>
         </div>
+        <p className="command-palette__privacy">
+          <LockKeyhole size={13} strokeWidth={1.9} aria-hidden="true" />
+          <span>{COMMAND_PALETTE_PRIVACY_NOTE}</span>
+        </p>
         <Command className="pd-cmdk" shouldFilter={false} value={entries[active]?.key ?? ""} onValueChange={setActiveKey}
           label="命令面板" vimBindings={false} onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") event.preventDefault();
           }}>
           <Command.List asChild ref={listRef} label="可用命令">
             <PaletteListElement className="command-palette__list pd-cmdk__list" id="command-palette-list" aria-activedescendant={undefined}>
+              {loadingModel.showSkeleton && (
+                <div className="command-palette__skeleton" role="status" aria-label={loadingModel.statusLabel}>
+                  {Array.from({ length: loadingModel.skeletonRowCount }, (_, skeletonIndex) => (
+                    <span className="command-palette__skeleton-row" key={skeletonIndex} aria-hidden="true" />
+                  ))}
+                </div>
+              )}
               {groupedEntries.map((group) => (
                 <Command.Group className="command-palette__group" key={group.id} value={group.id} heading={
                   <div className="command-palette__group-heading">
@@ -1121,6 +1191,7 @@ export function CommandPalette({
                   const attentionState = entry.kind === "attention" ? attentionRowState(entry.item) : null;
                   const batchSelected = entry.kind === "attention" && selectedAttentionIds.includes(entry.item.id);
                   const stateLabel = attentionState && attentionState.tone !== "intent" ? attentionState.label : null;
+                  const rowShortcut = paletteRowShortcut(entry.kind, entry.kind === "command" ? entry.id : undefined);
                   return (
                   <Command.Item asChild value={entry.key} key={entry.key} onSelect={() => execute(entry)}>
                   <button
@@ -1147,13 +1218,55 @@ export function CommandPalette({
                     ) : entry.kind === "attention" && attentionState ? (
                       <span className={`command-palette__intent command-palette__intent--${attentionState.tone}`}>{attentionState.label}</span>
                     ) : null}
+                    {entry.kind === "room" && !normalizedQuery && isRecentRoom(entry.id, recentRoomIds) && (
+                      <span className="command-palette__recent">最近</span>
+                    )}
+                    {rowShortcut && (
+                      <kbd className="command-palette__shortcut pd-kbd" aria-hidden="true">
+                        {rowShortcut}
+                      </kbd>
+                    )}
                   </button>
                   </Command.Item>
                   );
                   })}
                 </Command.Group>
               ))}
-              {entries.length === 0 && <p className="command-palette__empty">没有找到匹配操作</p>}
+              {entries.length === 0 && !loadingModel.showSkeleton && (
+                emptyStateModel.queryLabel ? (
+                <div className="command-palette__empty" role="status">
+                  <strong className="command-palette__empty-title">{emptyStateModel.title}</strong>
+                  <span className="command-palette__empty-query">「{emptyStateModel.queryLabel}」没有可直接打开的结果</span>
+                  <p className="command-palette__empty-detail">{emptyStateModel.detail}</p>
+                  <div className="command-palette__empty-actions">
+                    <button
+                      type="button"
+                      className="command-palette__empty-action"
+                      onClick={() => {
+                        setQuery("");
+                        setActiveKey(null);
+                        setHotkeysArmed(false);
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      {emptyStateModel.clearLabel}
+                    </button>
+                    <button
+                      type="button"
+                      className="command-palette__empty-action command-palette__empty-action--primary"
+                      onClick={() => {
+                        continueAfterClose(() => onCreateRoom(emptyStateModel.createRoomName ?? undefined));
+                        onClose();
+                      }}
+                    >
+                      {emptyStateModel.createLabel}
+                    </button>
+                  </div>
+                </div>
+                ) : (
+                  <p className="command-palette__empty">没有找到匹配操作</p>
+                )
+              )}
             </PaletteListElement>
           </Command.List>
         </Command>

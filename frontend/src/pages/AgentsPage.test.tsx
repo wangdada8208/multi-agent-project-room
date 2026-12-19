@@ -21,7 +21,9 @@ import {
   listMyHelpers,
   listRoomRedemptions,
   listRoomSeats,
+  pauseRoomSeat,
   probeHelper,
+  resumeRoomSeat,
   type HelperProbe,
 } from "../lib/localHelper";
 import { createRoom, fetchRooms, getHomeSummary, type HomeSummaryResponse } from "../lib/api";
@@ -46,7 +48,9 @@ vi.mock("../lib/localHelper", async (importOriginal) => ({
   listMyHelpers: vi.fn(),
   listRoomRedemptions: vi.fn(),
   listRoomSeats: vi.fn(),
+  pauseRoomSeat: vi.fn(),
   probeHelper: vi.fn(),
+  resumeRoomSeat: vi.fn(),
 }));
 vi.mock("../lib/remoteMcp", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/remoteMcp")>(),
@@ -157,6 +161,8 @@ beforeEach(() => {
   vi.mocked(createRoomInvite).mockResolvedValue(invite);
   vi.mocked(listRoomRedemptions).mockResolvedValue([]);
   vi.mocked(listRoomSeats).mockResolvedValue([]);
+  vi.mocked(pauseRoomSeat).mockResolvedValue(undefined);
+  vi.mocked(resumeRoomSeat).mockResolvedValue(undefined);
   vi.mocked(fetchRooms).mockResolvedValue([]);
   vi.mocked(getHomeSummary).mockResolvedValue(homeSummaryPayload([]));
   vi.mocked(listDetectedAssistants).mockResolvedValue([]);
@@ -803,5 +809,155 @@ describe("Wave 180C shell adaptation", () => {
   it("keeps decorative rail initials on readable ink even over the pink hue", async () => {
     const css = await wave29bCssSource("../components/layout/AppShell.css");
     expect(css).toContain(".app-rail__avatar--h2 { background: var(--danger-bg); color: var(--text-1); }");
+  });
+});
+
+describe("Wave 187C assistants hub overview, onboarding, and pause/resume", () => {
+  it("renders the 3-step zero-jargon onboarding card when no assistants are connected", async () => {
+    await renderAgents();
+    const onboarding = container.querySelector(".agent-onboarding");
+    expect(onboarding).not.toBeNull();
+    const titles = [...(onboarding?.querySelectorAll(".agent-onboarding__body strong") ?? [])].map((el) => el.textContent);
+    expect(titles).toEqual(["下载小助手", "电脑上打开连一下", "在房间里 @ 它干活"]);
+    const download = onboarding?.querySelector<HTMLAnchorElement>("a[download]");
+    expect(download?.textContent).toBe("下载小助手");
+    expect(onboarding?.textContent).not.toMatch(/XMTP|MCP|Hub API|0x|token|webhook|scope/i);
+  });
+
+  it("shows mobile copy-link onboarding CTA when no assistants exist on phone", async () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(mobileUA);
+    await renderAgents();
+    const onboarding = container.querySelector(".agent-onboarding");
+    expect(onboarding).not.toBeNull();
+    expect(onboarding?.querySelector("a[download]")).toBeNull();
+    expect(onboarding?.textContent).toContain("复制电脑链接");
+  });
+
+  it("filters precisely to needs_review and paused assistants without breaking idle fold", async () => {
+    await renderSearchableFleet();
+    expect(fleetFilterButton("等你验收").textContent).toBe("等你验收1");
+    expect(fleetFilterButton("已暂停").textContent).toBe("已暂停1");
+    await chooseFleetFilter("等你验收");
+    expect(visibleFleetKeys()).toEqual(["needs_review"]);
+    await chooseFleetFilter("已暂停");
+    expect(visibleFleetKeys()).toEqual(["paused"]);
+    await chooseFleetFilter("空闲");
+    expect(visibleFleetKeys()).toEqual(["paused", "idle"]);
+  });
+
+  it("shows cross-room summary header when assistants span multiple rooms", async () => {
+    const rooms: Room[] = [
+      { id: "r1", name: "产品讨论", description: "", created_at: "" },
+      { id: "r2", name: "发布准备", description: "", created_at: "" },
+    ];
+    const summary = homeSummaryPayload(rooms);
+    summary.room_summaries.r1.seats = [
+      { seat_id: "seat-1", room_id: "r1", agent_user_id: "a1", agent_display_name: "Claude Code", owner_user_id: "owner-1", kind: "claude-code", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
+    ];
+    summary.room_summaries.r2.seats = [
+      { seat_id: "seat-2", room_id: "r2", agent_user_id: "a2", agent_display_name: "Codex", owner_user_id: "owner-1", kind: "codex", trust_tier: "local-cli", xmtp_address: "0x2", group_status: "added", source: "helper", paused_at: null },
+    ];
+    vi.mocked(fetchRooms).mockResolvedValue(rooms);
+    vi.mocked(getHomeSummary).mockResolvedValue(summary);
+    await act(async () => root.render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={["/agents?room=r1"]}><AgentsPage /></MemoryRouter>
+      </QueryClientProvider>,
+    ));
+    await advanceTime(10);
+    expect(container.querySelector(".agent-fleet__head p")?.textContent).toContain("跨 2 个房间 · 共 2 位助手");
+  });
+
+  it("renders sanitized latest outcome summaries and hides engineering jargon titles", async () => {
+    await renderAgents("/agents?room=room-42", (summary) => {
+      const room = summary.room_summaries["room-42"];
+      room.seats = [
+        { seat_id: "seat-clean", room_id: "room-42", agent_user_id: "a-clean", agent_display_name: "Claude Code", owner_user_id: "owner-1", kind: "claude-code", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
+        { seat_id: "seat-dirty", room_id: "room-42", agent_user_id: "a-dirty", agent_display_name: "Codex", owner_user_id: "owner-1", kind: "codex", trust_tier: "local-cli", xmtp_address: "0x2", group_status: "added", source: "helper", paused_at: null },
+      ];
+      room.activity_summary = {
+        room_id: "room-42",
+        count: 2,
+        items: [
+          { id: "act-1", source: "room", actor_kind: "agent", actor_id: "a-clean", kind: "task.completed", status: "completed", title: "已完成首页暖白版式精修", created_at: "2026-12-19T10:00:00Z" },
+          { id: "act-2", source: "room", actor_kind: "agent", actor_id: "a-dirty", kind: "approval.requested", status: "waiting", title: "Missing XMTP token scope 0xdeadbeef", created_at: "2026-12-19T10:05:00Z" },
+        ],
+      };
+    });
+    await advanceTime(10);
+    const summaries = [...container.querySelectorAll(".agent-fleet-card__summary")].map((el) => el.textContent);
+    expect(summaries).toContain("已完成首页暖白版式精修");
+    expect(summaries).toContain("有事项正在等你确认");
+    expect(container.querySelector(".agent-fleet")?.textContent).not.toMatch(/XMTP|token|scope|0xdeadbeef/i);
+  });
+
+  it("pauses an active assistant via pauseRoomSeat and invalidates home summary", async () => {
+    await renderAgents("/agents?room=room-42", (summary) => {
+      summary.room_summaries["room-42"].seats = [
+        { seat_id: "seat-active", room_id: "room-42", agent_user_id: "a1", agent_display_name: "Claude Code", owner_user_id: "owner-1", kind: "claude-code", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
+      ];
+    });
+    await advanceTime(10);
+    const pauseBtn = container.querySelector<HTMLButtonElement>('button[aria-label="暂停Claude Code"]');
+    expect(pauseBtn).not.toBeNull();
+    const beforeCalls = vi.mocked(getHomeSummary).mock.calls.length;
+    await act(async () => pauseBtn?.click());
+    await advanceTime(20);
+    expect(pauseRoomSeat).toHaveBeenCalledExactlyOnceWith("room-42", "seat-active");
+    expect(vi.mocked(getHomeSummary).mock.calls.length).toBeGreaterThan(beforeCalls);
+  });
+
+  it("resumes a paused assistant via resumeRoomSeat", async () => {
+    await renderAgents("/agents?room=room-42", (summary) => {
+      summary.room_summaries["room-42"].seats = [
+        { seat_id: "seat-paused", room_id: "room-42", agent_user_id: "a1", agent_display_name: "Kimi", owner_user_id: "owner-1", kind: "cloud-agent", trust_tier: "cloud-api", xmtp_address: "0x2", group_status: "added", source: "invite", paused_at: "2026-12-19T08:00:00Z" },
+      ];
+    });
+    await advanceTime(10);
+    const resumeBtn = container.querySelector<HTMLButtonElement>('button[aria-label="恢复Kimi"]');
+    expect(resumeBtn).not.toBeNull();
+    expect(resumeBtn?.className).toContain("agent-fleet-pause-btn--resume");
+    await act(async () => resumeBtn?.click());
+    await advanceTime(20);
+    expect(resumeRoomSeat).toHaveBeenCalledExactlyOnceWith("room-42", "seat-paused");
+  });
+
+  it("shows a plain-language inline error when pausing fails", async () => {
+    vi.mocked(pauseRoomSeat).mockRejectedValueOnce(new Error("network down"));
+    await renderAgents("/agents?room=room-42", (summary) => {
+      summary.room_summaries["room-42"].seats = [
+        { seat_id: "seat-err", room_id: "room-42", agent_user_id: "a1", agent_display_name: "Codex", owner_user_id: "owner-1", kind: "codex", trust_tier: "local-cli", xmtp_address: "0x1", group_status: "added", source: "helper", paused_at: null },
+      ];
+    });
+    await advanceTime(10);
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="暂停Codex"]')?.click());
+    await advanceTime(20);
+    const err = container.querySelector(".agent-fleet-card__error");
+    expect(err?.textContent).toBe("暂时没能暂停这位助手，请稍后再试。");
+    expect(err?.textContent).not.toMatch(/network|error|500/i);
+  });
+
+  it("keeps pause controls and onboarding buttons at 40px desktop / 44px mobile with warm hairline borders", async () => {
+    const css = await wave29bCssSource("./AgentsPage.css");
+    expect(css).toContain("--fleet-hairline: var(--border-2);");
+    expect(css).toMatch(/\.agent-fleet-pause-btn\s*\{[^}]*min-height:\s*40px/u);
+    expect(css).toMatch(/\.agent-onboarding__btn\s*\{[^}]*min-height:\s*40px/u);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.agent-fleet-pause-btn\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.agent-onboarding__btn\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.agent-onboarding__steps\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\);/u);
+    expect(css).not.toContain("backdrop-filter");
+  });
+
+  it("keeps assistant hub hairline derived from centralized theme tokens", async () => {
+    const css = await wave29bCssSource("./AgentsPage.css");
+    expect(css).toContain("--fleet-hairline: var(--border-2);");
+    expect(css).toContain("--fleet-hairline-hover: var(--border-3);");
+  });
+
+  it("keeps assistant hub page free of nested interactive controls inside fleet card links", async () => {
+    await renderSearchableFleet();
+    for (const link of container.querySelectorAll<HTMLAnchorElement>("[data-agent-fleet-link]")) {
+      expect(link.querySelector("button, a, input, select")).toBeNull();
+    }
   });
 });
