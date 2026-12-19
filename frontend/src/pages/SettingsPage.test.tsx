@@ -203,3 +203,81 @@ it("leaves extra room-lock guidance folded and keeps the reset consequences visi
   expect(consequences?.closest("details")).toBeNull();
   expect(consequences?.textContent).toContain("旧聊天");
 });
+
+it("renders the encryption posture summary card with unset state and privacy promises", async () => {
+  await renderSettings();
+  const posture = container.querySelector<HTMLElement>(".settings-posture");
+  expect(posture?.dataset.posture).toBe("unset");
+  expect(posture?.textContent).toContain("待设置");
+  expect(posture?.textContent).toContain("还没有在这台设备设置房间锁");
+  expect(posture?.textContent).toContain("口令只留在这台设备");
+  expect(posture?.textContent).toContain("服务器看不到明文");
+  expect(posture?.textContent).toContain("重设只影响当前设备");
+});
+
+it("updates the encryption posture summary card to locked when a local vault exists", async () => {
+  localStorage.setItem("mapr-xmtp-vault", JSON.stringify({
+    version: 1,
+    salt: "0x1234",
+    iv: "0x1234",
+    ciphertext: "0x1234",
+    iterations: 310000,
+  }));
+  await renderSettings();
+  const posture = container.querySelector<HTMLElement>(".settings-posture");
+  expect(posture?.dataset.posture).toBe("locked");
+  expect(posture?.textContent).toContain("已上锁");
+  expect(posture?.textContent).toContain("房间锁已设置，目前处于锁定状态");
+});
+
+it("provides five in-page section jump links pointing to rendered cards", async () => {
+  await renderSettings();
+  const nav = container.querySelector<HTMLElement>('nav[aria-label="设置分组"]');
+  expect(nav).toBeTruthy();
+  const links = [...nav!.querySelectorAll<HTMLAnchorElement>("a")];
+  expect(links).toHaveLength(5);
+  for (const link of links) {
+    const targetId = link.getAttribute("href")?.replace(/^#/, "");
+    expect(targetId).toBeTruthy();
+    expect(container.querySelector(`#${targetId}`)).not.toBeNull();
+  }
+});
+
+it("switches to dark theme and keeps settings labels free of engineering jargon", async () => {
+  await renderSettings();
+  const dark = container.querySelector<HTMLInputElement>('.settings-theme-grid input[value="dark"]');
+  expect(dark).toBeTruthy();
+  await act(async () => dark!.click());
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(container.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|CLI|token|endpoint|payload)\b|0x[0-9a-fA-F]{4,}/i);
+});
+
+it("sanitizes backend password errors containing engineering jargon", async () => {
+  vi.mocked(changePassword).mockRejectedValueOnce(new Error("JWT token rejected at endpoint"));
+  await renderSettings();
+  const inputs = [...container.querySelectorAll<HTMLInputElement>(".settings-form input")];
+  await act(async () => {
+    inputValue(inputs[0], "old-password");
+    inputValue(inputs[1], "new-password-1");
+    inputValue(inputs[2], "new-password-1");
+  });
+  await act(async () => button("保存新密码").click());
+  await flush();
+  const alert = container.querySelector('[role="alert"]');
+  expect(alert?.textContent).toBe("修改密码失败，请重试。");
+});
+
+it("maps short-password backend error to the new password field", async () => {
+  vi.mocked(changePassword).mockRejectedValueOnce(new Error("新密码长度至少需要 8 位"));
+  await renderSettings();
+  const inputs = [...container.querySelectorAll<HTMLInputElement>(".settings-form input")];
+  await act(async () => {
+    inputValue(inputs[0], "old-password");
+    inputValue(inputs[1], "new-password-1");
+    inputValue(inputs[2], "new-password-1");
+  });
+  await act(async () => button("保存新密码").click());
+  await flush();
+  expect(container.querySelector("#settings-new-password-error")?.textContent).toContain("至少需要 8 位");
+  expect(document.activeElement).toBe(container.querySelector("#settings-new-password"));
+});

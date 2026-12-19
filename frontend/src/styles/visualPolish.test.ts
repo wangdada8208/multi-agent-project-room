@@ -406,3 +406,39 @@ describe("Wave 177C Direction C search, invite, and checklist polish contracts",
     expect(checklistCss).toContain("box-shadow: var(--focus-ring);");
   });
 });
+
+describe("Wave 188C Direction C composer capsules and attachment strip contracts", () => {
+  it("styles the warm-white attachment strip, quick capsules, and popovers purely with design tokens", async () => {
+    const composerCss = await cssSource("../components/room/Composer.css");
+    const composerTsx = await cssSource("../components/room/Composer.tsx");
+    const roomPaper = await cssSource("../components/room/RoomPaper.css");
+
+    expect(composerTsx).not.toContain("style={{");
+    expect(composerCss).not.toMatch(/#[0-9a-f]{3,8}/iu);
+    expect(composerCss).toMatch(/\.composer-attachment-strip\s*\{[^}]*border:\s*1px solid var\(--border-2\);[^}]*background:\s*var\(--bg-surface\);/u);
+    expect(composerCss).toMatch(/\.composer-attachment-strip__lock\s*\{[^}]*color:\s*var\(--jade\);/u);
+    expect(composerCss).toMatch(/\.composer-command-menu-shell\s*\{[^}]*box-shadow:\s*var\(--sh-pop\);/u);
+    expect(composerCss).toMatch(/\.wb-mentions__busy\s*\{[^}]*background:\s*var\(--warn-bg\);[^}]*color:\s*var\(--warn\);/u);
+    expect(composerCss).toMatch(/\.wb-composer \.wb-composer-capsule\s*\{[^}]*height:\s*40px;/u);
+    expect(roomPaper).toContain(".wb-paper-room .wb-composer__bar > .wb-action-trigger { display: inline-flex; }");
+  });
+
+  it("keeps mobile and tablet composer quick capsules and busy switch buttons at 44px touch floors", async () => {
+    const composerCss = await cssSource("../components/room/Composer.css");
+    const roomPaper = await cssSource("../components/room/RoomPaper.css");
+
+    expect(composerCss).toMatch(/\.wb-composer \.wb-action-trigger\s*\{[^}]*height:\s*44px;/u);
+    expect(composerCss).toMatch(/\.wb-mentions__busy-switch\s*\{[^}]*min-height:\s*44px;/u);
+    expect(composerCss).toMatch(/\.wb-room \.wb-composer :is\([^)]*\.wb-action-trigger[^)]*\)\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;/u);
+    expect(roomPaper).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.wb-paper-room \.wb-composer__bar\s*\{[^}]*flex-wrap:\s*wrap;/u);
+    expect(roomPaper).toMatch(/@media \(max-width:\s*767px\)[\s\S]*?\.wb-paper-room \.composer-intent\s*\{\s*order:\s*4;/u);
+  });
+
+  it("preserves plain-language attachment privacy copy and Shift+Enter hint in Composer source", async () => {
+    const capsules = await cssSource("../lib/domain/composerCapsules.ts");
+    expect(capsules).toContain("文件会先在这台电脑上加锁，再发给房间里的人");
+    expect(capsules).toContain("Shift+Enter 换行");
+    expect(capsules).toContain("选助手");
+    expect(capsules).toContain("常用动作");
+  });
+});

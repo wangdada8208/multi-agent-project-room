@@ -106,3 +106,70 @@ it("lets a phone copy its handoff link without requesting a pairing code", async
   expect(createPairingCode).not.toHaveBeenCalled();
   expect(probeHelper).not.toHaveBeenCalled();
 });
+
+it("shows the three privacy promises on desktop helper setup page", async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  const strip = container.querySelector<HTMLElement>(".helper-page__promises");
+  expect(strip).toBeTruthy();
+  expect(strip?.textContent).toContain("消息先在本机加密");
+  expect(strip?.textContent).toContain("服务器不看明文");
+  expect(strip?.textContent).toContain("随时暂停或撤销");
+});
+
+it("marks step 1 done and step 2 current when helper is running but not yet paired", async () => {
+  vi.mocked(probeHelper).mockResolvedValue({
+    state: "running",
+    hello: { app: "mapr-helper", version: "1.0.0", paired: false, hub_origin: "http://localhost", owner_display_name: "房主" },
+  });
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  await flush();
+  const steps = [...container.querySelectorAll(".helper-page__steps > li")];
+  expect(steps).toHaveLength(3);
+  expect(steps[0].className).toBe("is-done");
+  expect(steps[1].className).toBe("is-current");
+  expect(steps[2].className).toBe("");
+  expect(container.querySelector(".helper-page__next")).toBeNull();
+});
+
+it("keeps step 1 current and hides the room-selection link when helper is not running", async () => {
+  vi.mocked(probeHelper).mockResolvedValue({ state: "not-running" });
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  const steps = [...container.querySelectorAll(".helper-page__steps > li")];
+  expect(steps[0].className).toBe("is-current");
+  expect(steps[1].className).toBe("");
+  expect(steps[2].className).toBe("");
+  expect(container.querySelector(".helper-page__next")).toBeNull();
+});
+
+it("renders the detected platform pill and OS badge on desktop", async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  const pill = container.querySelector(".helper-page__platform-pill");
+  const badge = container.querySelector(".helper-page__os-badge");
+  expect(pill?.textContent).toContain("已识别为");
+  expect(badge?.textContent?.trim()).toMatch(/^(macOS|Windows|Linux)$/u);
+});
+
+it("keeps helper page visible copy free of engineering jargon", async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  const visible = [
+    container.querySelector(".helper-page__hero")?.textContent ?? "",
+    container.querySelector(".helper-page__steps")?.textContent ?? "",
+    container.querySelector(".helper-page__promises")?.textContent ?? "",
+    container.querySelector(".helper-page__footer")?.textContent ?? "",
+  ].join(" ");
+  expect(visible).not.toMatch(/\b(?:XMTP|vault|MCP|CLI|token|endpoint|payload)\b|0x[0-9a-fA-F]{4,}/i);
+});
+
+it("renders the mobile platform pill without a download button or OS badge", async () => {
+  vi.mocked(isMobileBrowser).mockReturnValue(true);
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  expect(container.querySelector(".helper-page__platform-pill")?.getAttribute("data-platform")).toBe("mobile");
+  expect(container.querySelector(".helper-page__os-badge")).toBeNull();
+  expect(container.querySelector(".helper-page__promises")?.textContent).toContain("消息先在本机加密");
+});

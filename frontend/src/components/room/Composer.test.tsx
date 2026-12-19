@@ -1042,3 +1042,300 @@ describe("Composer Wave118C keyboard polish", () => {
     } finally { act(() => root.unmount()); host.remove(); }
   });
 });
+
+describe("Composer Wave188C capsules and attachment strip", () => {
+  function attachmentFile(name: string, text: string, type = "text/plain") {
+    const file = new File([text], name, { type });
+    const bytes = new TextEncoder().encode(text);
+    Object.defineProperty(file, "arrayBuffer", {
+      configurable: true,
+      value: async () => {
+        const copy = new ArrayBuffer(bytes.byteLength);
+        new Uint8Array(copy).set(bytes);
+        return copy;
+      },
+    });
+    return file;
+  }
+
+  function render188(props: Partial<ComponentProps<typeof Composer>> = {}) {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const send = vi.fn(() => true);
+    act(() => root.render(
+      <Composer
+        disabled={false}
+        onlineAgents={[]}
+        candidates={[
+          { id: "all", name: "全体", actor: "shortcut", disabled: false },
+          { id: "muse", name: "Muse", actor: "cloud", disabled: false },
+          { id: "lin", name: "林溪", actor: "human", disabled: false },
+        ]}
+        onSend={send}
+        {...props}
+      />,
+    ));
+    const input = host.querySelector<HTMLTextAreaElement>("textarea");
+    if (!input) throw new Error("Missing composer textarea");
+    return { host, root, input, send };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it("renders plain-Chinese @ 选助手 and / 常用动作 capsules with closed aria-expanded state", () => {
+    const { host, root } = render188();
+    try {
+      const mentionBtn = host.querySelector<HTMLButtonElement>(".wb-mention-trigger");
+      const actionBtn = host.querySelector<HTMLButtonElement>(".wb-action-trigger");
+      expect(mentionBtn?.textContent).toContain("选助手");
+      expect(mentionBtn?.getAttribute("aria-label")).toBe("提及成员");
+      expect(mentionBtn?.getAttribute("aria-expanded")).toBe("false");
+      expect(actionBtn?.textContent).toContain("常用动作");
+      expect(actionBtn?.getAttribute("aria-label")).toBe("常用动作");
+      expect(actionBtn?.getAttribute("aria-expanded")).toBe("false");
+      expect(host.textContent).not.toMatch(/\b(?:AES|XMTP|vault|blob|payload|MIME)\b/iu);
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("opens the mention picker via the @ 选助手 capsule and toggles aria-expanded", () => {
+    const { host, root, input } = render188();
+    try {
+      const mentionBtn = host.querySelector<HTMLButtonElement>(".wb-mention-trigger");
+      act(() => mentionBtn?.click());
+      expect(input.value).toBe("@");
+      expect(mentionBtn?.getAttribute("aria-expanded")).toBe("true");
+      expect(mentionBtn?.dataset.active).toBe("true");
+      expect(mentionBtn?.getAttribute("aria-controls")).toBe(host.querySelector(".wb-mentions")?.id);
+      expect(host.querySelector(".wb-action-trigger")?.getAttribute("aria-expanded")).toBe("false");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("opens the slash menu via the / 常用动作 capsule without losing an existing draft", () => {
+    const { host, root, input } = render188();
+    try {
+      typeText(input, "先保留这段讨论内容");
+      const actionBtn = host.querySelector<HTMLButtonElement>(".wb-action-trigger");
+      act(() => actionBtn?.click());
+      expect(input.value).toBe("先保留这段讨论内容\n/");
+      expect(actionBtn?.getAttribute("aria-expanded")).toBe("true");
+      expect(actionBtn?.dataset.active).toBe("true");
+      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("re-focuses an already open slash query instead of inserting a second slash", () => {
+    const { host, root, input } = render188();
+    try {
+      typeText(input, "/搜");
+      const actionBtn = host.querySelector<HTMLButtonElement>(".wb-action-trigger");
+      act(() => actionBtn?.click());
+      expect(input.value).toBe("/搜");
+      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("disables both quick capsules when composer is disabled", () => {
+    const { host, root } = render188({ disabled: true });
+    try {
+      expect(host.querySelector<HTMLButtonElement>(".wb-mention-trigger")?.disabled).toBe(true);
+      expect(host.querySelector<HTMLButtonElement>(".wb-action-trigger")?.disabled).toBe(true);
+      expect(host.querySelector<HTMLButtonElement>(".wb-mention-trigger")?.getAttribute("aria-expanded")).toBe("false");
+      expect(host.querySelector<HTMLButtonElement>(".wb-action-trigger")?.getAttribute("aria-expanded")).toBe("false");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("shows Shift+Enter newline hint and updates Enter verb for handoff mode", () => {
+    const { host, root } = render188();
+    try {
+      const hint = host.querySelector(".wb-composer__hint");
+      expect(hint?.textContent).toContain("/ 快捷动作 · @ 喊助手 · Enter 发送");
+      expect(hint?.textContent).toContain("Shift+Enter 换行");
+
+      act(() => host.querySelector<HTMLButtonElement>('[data-intent="handoff"]')?.click());
+      expect(hint?.textContent).toContain("Enter 交办");
+      expect(hint?.textContent).toContain("Shift+Enter 换行");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("shows a calm line counter for multiline drafts and flags long drafts", () => {
+    const { host, root, input } = render188();
+    try {
+      expect(host.querySelector(".wb-composer__draft-stat")?.textContent).toBe("");
+      typeText(input, "第一行\n第二行\n第三行");
+      expect(host.querySelector(".wb-composer__draft-stat")?.textContent).toBe("3 行");
+      expect(host.querySelector(".wb-composer__draft-stat--long")).toBeNull();
+
+      typeText(input, "长".repeat(420));
+      expect(host.querySelector(".wb-composer__draft-stat--long")?.textContent).toBe("1 行 · 420 字");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("labels assistant, human, and all-shortcut recipient pills distinctly", () => {
+    const { host, root, input } = render188();
+    try {
+      typeText(input, "@全体");
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+      typeText(input, "@Muse");
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+      typeText(input, "@林溪");
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+
+      expect(host.querySelector(".composer-pill--all")?.textContent).toContain("给 全体");
+      expect(host.querySelector(".composer-pill--assistant")?.textContent).toContain("助手");
+      expect(host.querySelector(".composer-pill--human")?.textContent).toContain("成员");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("renders the encrypted attachment strip with filename, size, kind label, and exact plain-language privacy note", async () => {
+    const { host, root } = render188({ encrypted: true });
+    try {
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Missing file input");
+      const content = "--- a/demo.ts\n+++ b/demo.ts\n@@ -1 +1 @@\n-old\n+new\n".repeat(40);
+      act(() => {
+        Object.defineProperty(fileInput, "files", { configurable: true, value: [attachmentFile("plan.diff", content)] });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.querySelector(".composer-attachment-strip") !== null, "encrypted attachment strip");
+
+      const stripText = host.querySelector(".composer-attachment-strip")?.textContent ?? "";
+      expect(stripText).toContain("文件会先在这台电脑上加锁，再发给房间里的人");
+      expect(stripText).toContain("plan.diff");
+      expect(stripText).toContain("改动");
+      expect(stripText).toContain("已在这台设备加密 · 点击查看");
+      expect(stripText).toMatch(/\d+(?:\.\d+)?\s*(?:B|KB|MB)/u);
+      expect(stripText).not.toMatch(/\b(?:AES|XMTP|vault|blob|payload|MIME)\b/iu);
+      expect(host.querySelector('.composer-attachment-pill[data-kind="code"]')).not.toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("classifies image attachments in the strip and removes cleanly on one click", async () => {
+    const { host, root } = render188({ encrypted: true });
+    try {
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Missing file input");
+      act(() => {
+        Object.defineProperty(fileInput, "files", { configurable: true, value: [attachmentFile("mockup.png", "png-data", "image/png")] });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.querySelector('.composer-attachment-pill[data-kind="image"]') !== null, "image attachment chip");
+      expect(host.querySelector(".composer-attachment-strip")?.textContent).toContain("图片");
+
+      const remove = host.querySelector<HTMLButtonElement>('button[aria-label="移除附件 mockup.png"]');
+      act(() => remove?.click());
+      expect(host.querySelector(".composer-attachment-strip")).toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("removes the encrypted attachment strip after switching rooms", async () => {
+    const { host, root } = render188({ encrypted: true, roomId: "room-one" });
+    try {
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Missing file input");
+      act(() => {
+        Object.defineProperty(fileInput, "files", { configurable: true, value: [attachmentFile("secret.pdf", "pdf-bytes", "application/pdf")] });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.querySelector(".composer-attachment-strip") !== null, "attachment strip before room switch");
+
+      act(() => root.render(
+        <Composer disabled={false} onlineAgents={[]} encrypted roomId="room-two" onSend={vi.fn(() => true)} />,
+      ));
+      expect(host.querySelector(".composer-attachment-strip")).toBeNull();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("renders zero inline style attributes outside the autosized textarea across composer states", async () => {
+    const { host, root, input } = render188({ encrypted: true });
+    try {
+      expect(host.querySelectorAll("[style]:not(textarea)")).toHaveLength(0);
+      act(() => host.querySelector<HTMLButtonElement>(".wb-action-trigger")?.click());
+      expect(host.querySelectorAll("[style]:not(textarea)")).toHaveLength(0);
+      typeText(input, "");
+      act(() => host.querySelector<HTMLButtonElement>('[data-intent="handoff"]')?.click());
+      expect(host.querySelectorAll("[style]:not(textarea)")).toHaveLength(0);
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("disables the attachment dock trigger when the room is not encrypted", () => {
+    const { host, root } = render188({ encrypted: false });
+    try {
+      expect(host.querySelector<HTMLButtonElement>(".composer-attachment-dock__trigger")?.disabled).toBe(true);
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("keeps a staged encrypted attachment visible after a failed send attempt", async () => {
+    const send = vi.fn(() => false);
+    const { host, root } = render188({ encrypted: true, onSend: send });
+    try {
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Missing file input");
+      act(() => {
+        Object.defineProperty(fileInput, "files", { configurable: true, value: [attachmentFile("report.txt", "encrypted body")] });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.querySelector(".composer-attachment-strip") !== null, "staged attachment before failure");
+      const sendButton = host.querySelector<HTMLButtonElement>(".wb-send");
+      await act(async () => { sendButton?.click(); });
+      await flushUntil(() => host.textContent?.includes("这条消息没有发出去") === true, "send failure bar");
+      expect(host.querySelector(".composer-attachment-strip")).not.toBeNull();
+      expect(host.querySelector(".composer-attachment-strip")?.textContent).toContain("report.txt");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("removes recipients in LIFO order on Backspace at position zero", () => {
+    const { host, root, input } = render188();
+    try {
+      typeText(input, "@Muse");
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+      typeText(input, "@林溪");
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+      expect(host.querySelectorAll(".composer-pill--recipient")).toHaveLength(2);
+      input.setSelectionRange(0, 0);
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", bubbles: true, cancelable: true })));
+      expect(host.querySelectorAll(".composer-pill--recipient")).toHaveLength(1);
+      expect(host.textContent).toContain("给 Muse");
+      expect(host.textContent).not.toContain("给 林溪");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("keeps existing reply target alongside recipient pills and attachment strip", async () => {
+    const { host, root, input } = render188({
+      encrypted: true,
+      replyTarget: { id: "r1", senderName: "林溪", excerpt: "请附上最新截图" },
+      onCancelReply: vi.fn(),
+    });
+    try {
+      typeText(input, "@Muse");
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+      const fileInput = host.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!fileInput) throw new Error("Missing file input");
+      act(() => {
+        Object.defineProperty(fileInput, "files", { configurable: true, value: [attachmentFile("ui.png", "png", "image/png")] });
+        fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await flushUntil(() => host.querySelector(".composer-attachment-strip") !== null, "combined attachment strip");
+      expect(host.querySelector(".composer-attachment-strip")?.textContent).toContain("ui.png");
+      expect(host.querySelector(".composer-pill--recipient")?.textContent).toContain("给 Muse");
+      expect(host.querySelector(".composer-pill--reply")?.textContent).toContain("回复 林溪：请附上最新截图");
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+
+  it("closes an open @ menu via Escape and resets aria-expanded on the capsule", () => {
+    const { host, root, input } = render188();
+    try {
+      const mentionBtn = host.querySelector<HTMLButtonElement>(".wb-mention-trigger");
+      act(() => mentionBtn?.click());
+      expect(mentionBtn?.getAttribute("aria-expanded")).toBe("true");
+      act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })));
+      expect(mentionBtn?.getAttribute("aria-expanded")).toBe("false");
+      expect(mentionBtn?.dataset.active).toBeUndefined();
+    } finally { act(() => root.unmount()); host.remove(); }
+  });
+});
