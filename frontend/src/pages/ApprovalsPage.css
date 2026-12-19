@@ -1,4 +1,6 @@
 .approvals-page {
+  --inbox-hairline: var(--border-2);
+  --inbox-hairline-hover: var(--border-3);
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
@@ -86,8 +88,73 @@
 
 .approvals-filter-row {
   display: flex;
-  justify-content: flex-start;
-  margin-bottom: 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.approvals-room-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.approvals-room-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--inbox-hairline);
+  color: var(--text-2);
+  font: var(--fw-medium) var(--fs-caption)/1 var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+}
+
+.approvals-room-chip:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--inbox-hairline-hover);
+}
+
+.approvals-room-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.approvals-room-chip strong {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  border-radius: var(--r-full);
+  background: var(--bg-muted);
+  color: var(--text-2);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.approvals-room-chip--selected,
+.approvals-room-chip[aria-pressed="true"] {
+  color: var(--text-1);
+  background: var(--chip-on-bg);
+  box-shadow: inset 0 0 0 1.5px var(--key-bg);
+}
+
+.approvals-room-chip--selected strong,
+.approvals-room-chip[aria-pressed="true"] strong {
+  color: var(--accent-fg);
+  background: var(--key-bg);
 }
 
 .approvals-filter-row .lg-segmented {
@@ -338,7 +405,7 @@
   border-radius: var(--r-xl);
   color: var(--text-1);
   background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card);
+  box-shadow: inset 0 0 0 1px var(--inbox-hairline), var(--sh-card);
   overflow: clip;
   transition: background-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
 }
@@ -835,9 +902,32 @@
   justify-items: center;
   max-width: 620px;
   margin: var(--s-5) auto 0;
-  padding: 72px 32px;
+  padding: 64px 32px;
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--inbox-hairline);
   overflow: hidden;
   text-align: center;
+}
+
+.approvals-empty__check {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border-radius: var(--r-full);
+  background: var(--jade-bg);
+  color: var(--jade);
+  box-shadow: inset 0 0 0 1px var(--jade-border);
+}
+
+.approvals-empty__desc {
+  max-width: 400px;
+  margin: 8px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .approvals-empty h2,
@@ -1020,6 +1110,7 @@
 
   .approval-item__actions .ui-button,
   .approvals-filter-row .lg-segmented,
+  .approvals-room-chip,
   .approval-item__details summary,
   .approval-item__room-link {
     min-height: 44px;
@@ -1063,9 +1154,27 @@
   }
 
   .approvals-filter-row {
+    align-items: flex-start;
+    flex-direction: column;
     margin-inline: -2px;
-    overflow-x: auto;
     padding-bottom: 2px;
+  }
+
+  .approvals-room-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .approvals-room-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .approvals-room-chip {
+    flex: none;
+    min-height: 44px;
   }
 
   .approvals-filter-row .lg-segmented {
