@@ -12,6 +12,7 @@ import {
   sendEmailCode,
 } from "../lib/api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { countFilledOtpSlots, formatOtpProgressHint } from "../lib/domain/onboardingFlow";
 import "../components/ui/glisseCompat";
 import { fieldErrorId, fieldErrorProps } from "../components/ui/formErrors";
 import { useAuthStore } from "../stores/authStore";
@@ -184,6 +185,7 @@ function OtpCodeInput({
             refs.current[index] = el;
           }}
           className="wb-otp-cell"
+          data-filled={digit ? "true" : undefined}
           inputMode="numeric"
           autoComplete={index === 0 ? "one-time-code" : "off"}
           maxLength={OTP_LENGTH}
@@ -684,6 +686,11 @@ export function LoginPage() {
         </button>
       </div>
       <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} inputId={inputId} error={fieldErrors.code} />
+      {countFilledOtpSlots(code) > 0 && !fieldErrors.code && (
+        <p className="wb-auth-otp-hint" aria-live="polite">
+          {formatOtpProgressHint(code)}
+        </p>
+      )}
       <AuthFieldError inputId={inputId} message={fieldErrors.code} />
     </div>
   );
@@ -941,8 +948,13 @@ export function LoginPage() {
                 </button>
               </div>
 
-              <p className="wb-auth-foot">
+              <div className="wb-auth-trust" role="note" aria-label="隐私与加密说明">
+                <span className="wb-auth-trust__dot" aria-hidden="true" />
                 <Lock size={12} strokeWidth={2} aria-hidden="true" />
+                <span>端到端加密 · 密钥仅存于你的设备</span>
+              </div>
+
+              <p className="wb-auth-foot">
                 <span>收到邀请链接？登录后会自动跳回对应房间。</span>
               </p>
             </div>

@@ -705,4 +705,114 @@ describe("LoginPage", () => {
     }
   });
 
+  it("displays the Signal-style end-to-end encryption trust bar in login and register modes", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const trust = host.querySelector(".wb-auth-trust");
+      expect(trust?.textContent).toContain("端到端加密");
+      expect(trust?.textContent).toContain("密钥仅存于你的设备");
+
+      const [, register] = [...host.querySelectorAll<HTMLInputElement>('input[name="auth-mode"]')];
+      await act(async () => register!.click());
+      expect(host.querySelector(".wb-auth-trust")?.textContent).toContain("端到端加密");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("marks filled OTP cells and shows a live progress hint while typing", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const cells = [...host.querySelectorAll<HTMLInputElement>(".wb-otp-cell")];
+      expect(host.querySelector(".wb-auth-otp-hint")).toBeNull();
+      await act(async () => setInputValue(cells[0]!, "4"));
+      await act(async () => setInputValue(cells[1]!, "2"));
+      expect(cells[0]!.getAttribute("data-filled")).toBe("true");
+      expect(cells[1]!.getAttribute("data-filled")).toBe("true");
+      expect(cells[2]!.getAttribute("data-filled")).toBeNull();
+      expect(host.querySelector(".wb-auth-otp-hint")?.textContent).toBe("已输入 2/6 位");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("clears the OTP progress hint when switching between login and register", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const firstCell = host.querySelector<HTMLInputElement>(".wb-otp-cell");
+      await act(async () => setInputValue(firstCell!, "7"));
+      expect(host.querySelector(".wb-auth-otp-hint")?.textContent).toBe("已输入 1/6 位");
+
+      const [, register] = [...host.querySelectorAll<HTMLInputElement>('input[name="auth-mode"]')];
+      await act(async () => register!.click());
+      expect(host.querySelector(".wb-auth-otp-hint")).toBeNull();
+    } finally {
+      unmount();
+    }
+  });
+
+  it("shows 已填满 6 位 when all six OTP slots contain digits", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const firstCell = host.querySelector<HTMLInputElement>(".wb-otp-cell");
+      await act(async () => setInputValue(firstCell!, "123456"));
+      expect(host.querySelector(".wb-auth-otp-hint")?.textContent).toBe("已填满 6 位");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("keeps Google sign-in fallback visible when switching to register mode", async () => {
+    fetcher.mockImplementation(async () => Response.json({
+      email_enabled: true,
+      google_enabled: true,
+      google_client_id: "google-cid-1",
+    }));
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      expect(host.textContent).toContain("使用 Google 继续");
+      const [, register] = [...host.querySelectorAll<HTMLInputElement>('input[name="auth-mode"]')];
+      await act(async () => register!.click());
+      expect(host.textContent).toContain("使用 Google 继续");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("keeps LoginPage.css free of dirty gradients and preserves high-contrast trust bar tokens", async () => {
+    const css = await readLoginSource("./LoginPage.css");
+    expect(css).not.toContain("radial-gradient");
+    expect(css).not.toContain("linear-gradient");
+    expectCssRuleDeclarations(css, ".wb-auth-trust", [
+      "background: var(--jade-bg)",
+      "color: var(--jade)",
+    ]);
+    expectCssRuleDeclarations(css, ".wb-auth-link-btn:disabled", [
+      "color: var(--text-3)",
+    ]);
+  });
+
+  it("keeps LoginPage copy free of banned engineering jargon", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      expect(host.textContent).not.toContain("XMTP");
+      expect(host.textContent).not.toContain("Webhook");
+      expect(host.textContent).not.toContain("MCP");
+      expect(host.textContent).not.toContain("智能助手");
+    } finally {
+      unmount();
+    }
+  });
+
 });
