@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
-from app.permissions.service import PermissionDenied, require_role
+from app.permissions.service import PermissionDenied, ensure_room_role, get_room_access, require_role
 from app.chat import service as chat_service
 from app.models.room import Room
 from app.models.user import User
@@ -32,11 +32,15 @@ async def list_messages(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Get paginated messages for a room (newest last)."""
-    room = await chat_service.resolve_room(db, room_id)
-    if room is None:
-        raise PermissionDenied("No access to this room")
+    room, permission = await get_room_access(room_id, current_user, db)
+    if room is not None:
+        ensure_room_role(room, permission, min_role="viewer")
+    else:
+        room = await chat_service.resolve_room(db, room_id)
+        if room is None:
+            raise PermissionDenied("No access to this room")
 
-    await require_role(room.id, current_user, db, min_role="viewer")
+        await require_role(room.id, current_user, db, min_role="viewer")
 
     if not room.is_active:
         raise HTTPException(status_code=404, detail="Room not found")

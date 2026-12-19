@@ -122,6 +122,11 @@ class SSEGlobalQuota:
     """Policy instance; configured TTL must be the same on every PG Hub."""
     def __init__(self, *, lease_seconds=LEASE_SECONDS, renew_seconds=RENEW_SECONDS,
                  db_timeout=3.0, sqlite_clock: Callable[[], datetime] | None = None):
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            for value in (lease_seconds, renew_seconds, db_timeout)
+        ):
+            raise ValueError("Invalid quota timing")
         if any(not math.isfinite(value) or value <= 0 for value in
                (lease_seconds, renew_seconds, db_timeout)) or renew_seconds >= lease_seconds or lease_seconds > 86400 or db_timeout > 30:
             raise ValueError("Invalid quota timing")
