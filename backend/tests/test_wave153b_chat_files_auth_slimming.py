@@ -577,4 +577,4 @@ async def test_successful_password_login_sql_count_is_exact_without_refresh(clie
         stmt for stmt in statements
         if stmt.lstrip().upper().startswith("UPDATE") and "users" in stmt
     ]
-    assert (len(user_selects), len(user_updates), len(statements)) == (2, 1, 3), statements
+    assert (len(user_selects), len(user_updates), len(statements)) == (1, 1, 2), statements

@@ -490,6 +490,23 @@ async def login_with_email_code(
     return _auth_response(user)
 
 
+async def _find_and_lock_username_user(db: AsyncSession, username: str) -> User | None:
+    lock_on_lookup = db.get_bind().dialect.name == "postgresql"
+    prev = db.info.get("mapr_lock_username_matches")
+    if lock_on_lookup:
+        db.info["mapr_lock_username_matches"] = True
+    try:
+        matches = await find_username_matches(db, username)
+    finally:
+        if lock_on_lookup:
+            if prev is None:
+                db.info.pop("mapr_lock_username_matches", None)
+            else:
+                db.info["mapr_lock_username_matches"] = prev
+    user = matches[0] if len(matches) == 1 else None
+    return user
+
+
 @router.post("/login")
 async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> dict:
     raw_identifier = payload.username.strip()
@@ -503,8 +520,7 @@ async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depe
         # Reserving the attempt here makes the check atomic with the count, so a
         # burst of concurrent guesses can no longer race past the threshold.
         reservation = await check_rate_limit(request, "login", identifier=rate_identifier)
-        matches = await find_username_matches(db, payload.username)
-        user = matches[0] if len(matches) == 1 else None
+        user = await _find_and_lock_username_user(db, payload.username)
 
     if user is not None:
         user = await _lock_user_credential_row(db, user)
