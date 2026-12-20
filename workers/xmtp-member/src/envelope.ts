@@ -227,6 +227,7 @@ function parseStrictUtcDate(value: string): number | null {
 export function isDateRange(value: any): value is DateRange {
   if (!value || typeof value !== "object") return false;
   if (typeof value.date_from !== "string" || typeof value.date_to !== "string") return false;
+  if (!isOwnDates(value)) return false;
   const from = parseStrictUtcDate(value.date_from);
   const to = parseStrictUtcDate(value.date_to);
   return from !== null && to !== null && from <= to;
@@ -368,6 +369,7 @@ export function buildActionRequestEnvelope(
 ): BuildActionRequestResult {
   const to = typeof input.to === "string" ? input.to.trim().toLowerCase() : "";
   if (!isAddress(to)) return { ok: false, reason: "bad_address" };
+  if (typeof selfAddress !== "string") return { ok: false, reason: "self_request" };
   if (to === selfAddress.toLowerCase()) return { ok: false, reason: "self_request" };
   const action = typeof input.action === "string" ? normalizeScope(input.action) : "";
   if (!ACTION_NAME_RE.test(action)) return { ok: false, reason: "bad_action" };
@@ -375,7 +377,7 @@ export function buildActionRequestEnvelope(
     return { ok: false, reason: "bad_params" };
   }
   const wireParams = wireJsonParams(input.params);
-  if (!wireParams) return { ok: false, reason: "bad_params" };
+  if (!wireParams || hasProtoPollutionKey(wireParams)) return { ok: false, reason: "bad_params" };
   const untrustedPurpose = input.purpose;
   input = { to, action, params: wireParams, purpose: untrustedPurpose };
   const paramBytes = jsonUtf8Bytes(input.params);
@@ -410,15 +412,17 @@ export function decodeEnvelope(text: string): Envelope | null {
   } catch {
     return null;
   }
-  if (!raw || typeof raw !== "object") return null;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  if (hasMagicOwnKey(raw)) return null;
   const toOk = isAddress(raw.to) || ((raw.kind === "member_revoked" || raw.kind === "pointer_beacon") && raw.to === "*");
   if (!isShortString(raw.request_id, 64) || !toOk) return null;
 
   switch (raw.kind) {
-    case "request":
+    case "request": {
       if (!isShortString(raw.scope, 64)) return null;
       if (!isBoundedText(raw.purpose, 280)) return null;
       if (!isDateRange(raw.constraints)) return null;
+      if (!normalizeScope(raw.scope)) return null;
       return {
         kind: "request",
         request_id: raw.request_id,
@@ -430,6 +434,7 @@ export function decodeEnvelope(text: string): Envelope | null {
           date_to: raw.constraints.date_to,
         },
       };
+    }
     case "consent_pending":
       return { kind: "consent_pending", request_id: raw.request_id, to: raw.to };
     case "denial":
@@ -494,6 +499,7 @@ export function decodeEnvelope(text: string): Envelope | null {
         if (typeof raw.challenge !== "string" || raw.challenge !== "") return null;
       } else {
         if (!isShortString(raw.challenge, 500)) return null;
+        if (raw.challenge.trim().length === 0) return null;
       }
       return {
         kind: "verdict",
@@ -506,11 +512,13 @@ export function decodeEnvelope(text: string): Envelope | null {
     }
     case "action_request": {
       if (!isShortString(raw.action, 64)) return null;
+      if (!normalizeScope(raw.action)) return null;
       if (!isBoundedText(raw.purpose, 280)) return null;
       if (!raw.params || typeof raw.params !== "object" || Array.isArray(raw.params)) return null;
       const paramBytes = jsonUtf8Bytes(raw.params);
       if (paramBytes === null || paramBytes > MAX_PARAM_BYTES) return null;
       if (!paramsShapeOk(raw.params)) return null;
+      if (hasProtoPollutionKey(raw.params)) return null;
       return {
         kind: "action_request",
         request_id: raw.request_id,
@@ -580,5 +588,31 @@ export function decodeEnvelope(text: string): Envelope | null {
     }
     default:
       return null;
+  }
+}
+
+const PROTO_POLLUTION_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function hasMagicOwnKey(raw: object): boolean {
+  return Object.hasOwn(raw, "__proto__") || Object.hasOwn(raw, "constructor") || Object.hasOwn(raw, "prototype");
+}
+
+function isOwnDates(v: object): boolean { return !Array.isArray(v) && Object.hasOwn(v, "date_from") && Object.hasOwn(v, "date_to"); }
+
+function hasProtoPollutionKey(value: unknown, depth = 0, seen = new Set<object>()): boolean {
+  if (!value || typeof value !== "object" || depth > 8) return false;
+  if (seen.has(value)) return true;
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) {
+      return value.some((item) => hasProtoPollutionKey(item, depth + 1, seen));
+    }
+    for (const key of Object.keys(value)) {
+      if (PROTO_POLLUTION_KEYS.has(key)) return true;
+      if (hasProtoPollutionKey(Reflect.get(value, key), depth + 1, seen)) return true;
+    }
+    return false;
+  } finally {
+    seen.delete(value);
   }
 }

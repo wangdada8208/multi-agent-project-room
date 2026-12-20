@@ -125,14 +125,40 @@ async function settleResponse(
   }
 }
 
+const inFlightResultClaims = new WeakMap<TaskStore, Set<string>>();
+
+function hasInheritedAccount(params: Record<string, unknown>): boolean {
+  return params.account !== undefined && !Object.hasOwn(params, "account");
+}
+
+async function denyInheritedAccount(deps: HandleEnvelopeDeps, cid: string, rid: string, to: string): Promise<"denied"> {
+  await deps.send(cid, encodeEnvelope({ kind: "denial", request_id: rid, to, reason: "out_of_scope" }));
+  return "denied";
+}
+
+function claimInFlightResult(store: TaskStore, requestId: string, round: number): (() => void) | null {
+  let claims = inFlightResultClaims.get(store);
+  if (!claims) {
+    claims = new Set<string>();
+    inFlightResultClaims.set(store, claims);
+  }
+  const key = `${JSON.stringify([requestId, round])}`;
+  if (claims.has(key)) return null;
+  claims.add(key);
+  return () => {
+    claims.delete(key);
+  };
+}
+
 export async function handleEnvelope(
   input: { envelope: Envelope; sender: string; conversationId: string; source?: MessageSource; verifiedOwner?: string },
   deps: HandleEnvelopeDeps
 ): Promise<HandleOutcome> {
+  const env = input.envelope;
+  // "*" 只可能是 member_revoked 或 pointer_beacon 的群广播；非广播类型即便绕过解码层传入也一律忽略。
+  if (env.to === "*" && env.kind !== "member_revoked" && env.kind !== "pointer_beacon") return "ignored";
   const self = deps.selfAddress.toLowerCase();
   const sender = input.sender.toLowerCase();
-  const env = input.envelope;
-  // "*" 只可能是 member_revoked 的群广播（解码层只允许这一个 kind 带 "*"）。
   if (env.to !== self && env.to !== "*") return "ignored";
   const now = deps.now();
 
@@ -246,15 +272,11 @@ export async function handleEnvelope(
     // 入队前过动作参数 schema：畸形/超界/头部注入一律拒，排队的东西必须本身合法。
     const paramCheck = validateActionParams(env.action, env.params);
     if (!paramCheck.ok) {
-      await deps.send(
-        input.conversationId,
-        encodeEnvelope({ kind: "denial", request_id: env.request_id, to: sender, reason: "out_of_scope" })
-      );
-      await deps.appendLedger(
-        buildLedgerEntry({ now, kind: "request_denied", requestId: env.request_id, peer: sender, scope: env.action, reason: `invalid_params:${paramCheck.reason}` })
-      );
+      await deps.send(input.conversationId, encodeEnvelope({ kind: "denial", request_id: env.request_id, to: sender, reason: "out_of_scope" }));
+      await deps.appendLedger(buildLedgerEntry({ now, kind: "request_denied", requestId: env.request_id, peer: sender, scope: env.action, reason: `invalid_params:${paramCheck.reason}` }));
       return "denied";
     }
+    if (hasInheritedAccount(env.params)) return denyInheritedAccount(deps, input.conversationId, env.request_id, sender);
     const added = await deps.queue.add({
       request_id: env.request_id,
       requester: sender,
@@ -506,74 +528,81 @@ export async function handleEnvelope(
       if (!record || record.task.to !== sender ||
           !["pending", "retrying"].includes(record.status) ||
           env.round !== record.task.round + record.results.length) return "ignored";
-      await deps.taskStore.recordResult(env.request_id, env);
+      const releaseClaim = claimInFlightResult(deps.taskStore, env.request_id, env.round);
+      if (!releaseClaim) return "duplicate";
+      try {
+        await deps.taskStore.recordResult(env.request_id, env);
 
-      const settings = deps.hubRoomSettings?.() ?? null;
-      const prompt = buildVerdictPrompt(record.task, env, {
-        teamConfigMarkdown: settings?.teamConfigMarkdown,
-        source: input.source,
-      });
-      const modelText = await deps.completeModel(prompt);
-      let outcome = parseVerdict(modelText);
-      if (!outcome) {
-        outcome = { accepted: false, challenge: "解析模型验收结果失败" };
-      }
+        const settings = deps.hubRoomSettings?.() ?? null;
+        const prompt = buildVerdictPrompt(record.task, env, {
+          teamConfigMarkdown: settings?.teamConfigMarkdown,
+          source: input.source,
+        });
+        const modelText = await deps.completeModel(prompt);
+        let outcome = parseVerdict(modelText);
+        const parsedOk = outcome !== null;
+        if (!outcome) {
+          outcome = { accepted: false, challenge: "解析模型验收结果失败" };
+        }
 
-      const step = parseVerdict(modelText)
-        ? nextStep({ ...record.task, round: env.round }, outcome, settings?.defaultMaxRounds)
-        : "escalate";
-      const verdict: VerdictEnvelope = {
-        kind: "verdict",
-        request_id: env.request_id,
-        to: sender,
-        round: env.round,
-        accepted: outcome.accepted,
-        challenge: outcome.challenge,
-      };
-
-      await deps.send(input.conversationId, encodeEnvelope(verdict));
-      await deps.appendLedger(
-        buildLedgerEntry({
-          now,
-          kind: "verdict_sent",
-          requestId: env.request_id,
-          peer: sender,
-          scope: "task.run",
-          reason: outcome.accepted ? "accepted" : "rejected",
-        })
-      );
-
-      if (step === "done") {
-        await deps.taskStore.recordVerdict(env.request_id, verdict, "completed");
-      } else if (step === "retry") {
-        await deps.taskStore.recordVerdict(env.request_id, verdict, "retrying");
-        const nextTask: TaskEnvelope = {
-          ...record.task,
-          round: env.round + 1,
+        const step = parsedOk
+          ? nextStep({ ...record.task, round: env.round }, outcome, settings?.defaultMaxRounds)
+          : "escalate";
+        const verdict: VerdictEnvelope = {
+          kind: "verdict",
+          request_id: env.request_id,
+          to: sender,
+          round: env.round,
+          accepted: outcome.accepted,
+          challenge: outcome.challenge,
         };
-        await deps.send(input.conversationId, encodeEnvelope(nextTask));
+
+        await deps.send(input.conversationId, encodeEnvelope(verdict));
         await deps.appendLedger(
           buildLedgerEntry({
             now,
-            kind: "task_sent",
+            kind: "verdict_sent",
             requestId: env.request_id,
             peer: sender,
             scope: "task.run",
+            reason: outcome.accepted ? "accepted" : "rejected",
           })
         );
-      } else if (step === "escalate") {
-        await deps.taskStore.recordVerdict(env.request_id, verdict, "escalated");
-        await deps.appendLedger(
-          buildLedgerEntry({
-            now,
-            kind: "task_escalated",
-            requestId: env.request_id,
-            peer: sender,
-            scope: "task.run",
-          })
-        );
+
+        if (step === "done") {
+          await deps.taskStore.recordVerdict(env.request_id, verdict, "completed");
+        } else if (step === "retry") {
+          await deps.taskStore.recordVerdict(env.request_id, verdict, "retrying");
+          const nextTask: TaskEnvelope = {
+            ...record.task,
+            round: env.round + 1,
+          };
+          await deps.send(input.conversationId, encodeEnvelope(nextTask));
+          await deps.appendLedger(
+            buildLedgerEntry({
+              now,
+              kind: "task_sent",
+              requestId: env.request_id,
+              peer: sender,
+              scope: "task.run",
+            })
+          );
+        } else if (step === "escalate") {
+          await deps.taskStore.recordVerdict(env.request_id, verdict, "escalated");
+          await deps.appendLedger(
+            buildLedgerEntry({
+              now,
+              kind: "task_escalated",
+              requestId: env.request_id,
+              peer: sender,
+              scope: "task.run",
+            })
+          );
+        }
+        return "verdict_processed";
+      } finally {
+        releaseClaim();
       }
-      return "verdict_processed";
     }
     return "noted";
   }
