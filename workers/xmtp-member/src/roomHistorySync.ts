@@ -182,7 +182,7 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
     let pageMaxNs:bigint|null=null,pageMaxId="",prevIn:bigint|null=null;
     for(const rawItem of batch){let ns:bigint;
       const {item,validMessageId}=historyCursorItem(rawItem);
-      try{ns=sentAtNs(item,nowMs);}catch(e){if(!isPoisonTs(e))throw e;({pageMaxNs,pageMaxId}=notePoison(item,seenIds,pageMaxNs,pageMaxId,nowMs));skipped+=1;continue;}
+      try{ns=chkTs(item,nowMs);}catch(e){if(!isPoisonTs(e))throw e;({pageMaxNs,pageMaxId}=notePoison(item,seenIds,pageMaxNs,pageMaxId,nowMs));skipped+=1;continue;}
       prevIn=checkHistoryPageOrder(prevIn,ns);
       if (pageMaxNs === null || ns >= pageMaxNs) {
         pageMaxNs = ns;
@@ -214,4 +214,9 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
     if (afterNs < previousAfterNs) afterNs = previousAfterNs;
   }
   return { scanned, captured, skippedMalformed: skipped };
+}
+
+function chkTs(item: HistoryMessageLike, nowMs: number): bigint {
+  if (!(item.sentAt instanceof Date)) throw new Error("invalid_history_message_timestamp");
+  return sentAtNs(item, nowMs);
 }

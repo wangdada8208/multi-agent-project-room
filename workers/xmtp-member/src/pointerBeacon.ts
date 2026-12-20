@@ -57,6 +57,7 @@ export function buildPointerBeacon(
   input: { kind: PointerBeaconKind; messageId: string; glyph?: string; convSeq: number },
   addr: { requestId: string; to: string },
 ): PointerBeaconEnvelope {
+  assertBeaconAddr(addr);
   if (!isPointerBeaconKind(input.kind)) throw new Error("pointer_beacon_bad_kind");
   if (typeof input.messageId !== "string") throw new Error("pointer_beacon_bad_message_id");
   if (!MESSAGE_ID_RE.test(input.messageId)) throw new Error("pointer_beacon_bad_message_id");
@@ -83,6 +84,11 @@ export function buildPointerBeacon(
     conv_seq: input.convSeq,
     beacon_kind: input.kind,
   };
+}
+
+function assertBeaconAddr(addr: { requestId: string; to: string }): void {
+  if (!addr || typeof addr !== "object" || typeof addr.to !== "string") throw new Error("pointer_beacon_bad_recipient");
+  if (typeof addr.requestId !== "string") throw new Error("pointer_beacon_bad_request_id");
 }
 
 function isPointerBeaconKind(value: unknown): value is PointerBeaconKind {
@@ -167,6 +173,18 @@ export class PointerBeaconReducer {
     const sender = senderInput.toLowerCase();
     const beacon = beaconInput as PointerBeacon;
     if (!isPointerBeaconKind(beacon.kind)) return "invalid";
+    const allowedKeys = beacon.kind === "reaction"
+      ? ["kind", "message_id", "glyph", "conv_seq"]
+      : ["kind", "message_id", "conv_seq"];
+    const ownKeys = Object.keys(beaconInput);
+    if (
+      ownKeys.some((key) => !allowedKeys.includes(key)) ||
+      !Object.hasOwn(beaconInput, "kind") ||
+      !Object.hasOwn(beaconInput, "message_id") ||
+      !Object.hasOwn(beaconInput, "conv_seq")
+    ) {
+      return "invalid";
+    }
     if (beacon.kind !== "reaction" && beacon.glyph !== undefined) return "invalid";
     if (!/^0x[0-9a-f]{40}$/.test(sender)) return "invalid";
     if (typeof beacon.message_id !== "string") return "invalid";
