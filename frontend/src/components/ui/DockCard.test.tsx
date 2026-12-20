@@ -19,3 +19,24 @@ it("renders eyebrow, title, body and actions in caller order", () => {
   expect(reject).toBeLessThan(always);
   expect(always).toBeLessThan(approve);
 });
+
+it("defaults to neutral tone with beam disabled when optional props are omitted", () => {
+  const rendered = renderToStaticMarkup(<DockCard title="房间状态" />);
+  expect(rendered).toContain("pd-dock--neutral");
+  expect(rendered).toContain('data-beam="false"');
+  expect(rendered).toContain("房间状态");
+});
+
+it("omits body and footer wrappers when children and actions are absent", () => {
+  const rendered = renderToStaticMarkup(<DockCard title="极简卡片" eyebrow="提示" />);
+  expect(rendered).not.toContain("pd-dock__body");
+  expect(rendered).not.toContain("pd-dock__foot");
+});
+
+it("renders custom className and icon slot with aria-hidden protection", () => {
+  const rendered = renderToStaticMarkup(
+    <DockCard title="标题" className="custom-dock" icon={<span>!</span>}>正文</DockCard>,
+  );
+  expect(rendered).toContain("custom-dock");
+  expect(rendered).toContain('class="pd-dock__icon" aria-hidden="true"');
+});
