@@ -15,6 +15,7 @@ export function hashPayload(payload: unknown): string {
 const MAX_DATE_UNIX_MS = 8.64e15;
 
 function grantExpiry(now: Date): string {
+  if (!(now instanceof Date)) throw new Error("invalid_grant_clock");
   const start = now.getTime();
   if (!Number.isFinite(start)) throw new Error("invalid_grant_clock");
   const expiry = start + GRANT_TTL_MS;
@@ -44,6 +45,7 @@ export function buildGrant(input: {
     !isAddress(owner) ||
     !isValidAudience(audience) ||
     !isBoundedGrantText(input.requestId, 64) ||
+    input.requestId.trim().length === 0 ||
     !isBoundedGrantText(scope, 64) ||
     !(isDateRange(input.constraints) || isEmptyRange(input.constraints))
   ) {
@@ -132,6 +134,13 @@ export async function signActionResult(
   return account.signMessage({ message: actionResultMessage(input) });
 }
 
+function validResultSigInput(input: { owner: string; status: string; signature?: string }): boolean {
+  return isAddress(input.owner) &&
+    (input.status === "executed" || input.status === "failed" || input.status === "uncertain") &&
+    typeof input.signature === "string" &&
+    /^0x[0-9a-fA-F]{130,}$/.test(input.signature);
+}
+
 /** 验证 action_result 的结果签名确实是 grant.owner 对「收到的这组值」签的。 */
 export async function verifyActionResultSignature(input: {
   owner: string;
@@ -143,6 +152,7 @@ export async function verifyActionResultSignature(input: {
   summary?: string;
   signature?: string;
 }): Promise<boolean> {
+  if (!validResultSigInput(input)) return false;
   if (typeof input.signature !== "string" || input.signature.length === 0) return false;
   try {
     return await verifyMessage({
@@ -165,6 +175,8 @@ export function isValidGrantAudience(value: unknown): value is string {
 
 function isEmptyRange(value: any): boolean {
   // 写动作的批准没有时间范围语义，统一用空对占位；数据披露仍是真实 DateRange。
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (Object.keys(value).length !== 2 || !Object.hasOwn(value, "date_from") || !Object.hasOwn(value, "date_to")) return false;
   return !!value && typeof value === "object" && value.date_from === "" && value.date_to === "";
 }
 
@@ -238,16 +250,28 @@ export async function verifyGrant(input: {
 }): Promise<VerifyResult> {
   if (!isGrant(input.grant)) return { ok: false, reason: "malformed" };
   const grant = input.grant;
+  if (typeof input.expectedOwner !== "string") return { ok: false, reason: "wrong_owner" };
   if (grant.owner !== input.expectedOwner.toLowerCase()) return { ok: false, reason: "wrong_owner" };
+  if (typeof input.expectedAudience !== "string") return { ok: false, reason: "wrong_audience" };
   if (grant.audience !== input.expectedAudience.toLowerCase()) {
     return { ok: false, reason: "wrong_audience" };
   }
+  if (!(input.now instanceof Date)) return { ok: false, reason: "expired" };
   const nowMs = input.now.getTime();
   if (!Number.isFinite(nowMs) || Date.parse(grant.expires_at) <= nowMs) return { ok: false, reason: "expired" };
-  const expectedHash = input.expectedPayloadHash
-    ?? (input.payload === undefined ? undefined : hashPayload(input.payload));
+  let expectedHash = input.expectedPayloadHash;
+  if (expectedHash === undefined && input.payload !== undefined) {
+    try {
+      expectedHash = hashPayload(input.payload);
+    } catch {
+      return { ok: false, reason: "payload_mismatch" };
+    }
+  }
   if (expectedHash === undefined || grant.payload_hash !== expectedHash) {
     return { ok: false, reason: "payload_mismatch" };
+  }
+  if (typeof input.signature !== "string" || input.signature.length === 0) {
+    return { ok: false, reason: "bad_signature" };
   }
   let valid = false;
   try {

@@ -70,6 +70,11 @@ export async function syncSeatActivityToHub(
   for (const cursors of [progress.checkpointSeq, progress.activitySeq]) {
     for (const seatId of cursors.keys()) if (!liveSeatIds.has(seatId)) cursors.delete(seatId);
   }
+  for (const cursors of [progress.checkpointSeq, progress.activitySeq]) {
+    for (const [seatId, seq] of cursors.entries()) {
+      if (typeof seq !== "number" || !Number.isInteger(seq) || seq < 0) cursors.delete(seatId);
+    }
+  }
   for (const rec of seats) {
     if (!rec.roomId || rec.roomId.length > 36 || /\s/u.test(rec.roomId) || hasUnicodeControlText(rec.roomId) || !SEAT_ID_RE.test(rec.seatId)) continue;
     if (rec.roomId === "." || rec.roomId === ".." || HIDDEN_IDENTIFIER_RE.test(rec.roomId)) continue;

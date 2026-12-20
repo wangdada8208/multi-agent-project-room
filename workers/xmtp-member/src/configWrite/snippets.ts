@@ -1,5 +1,6 @@
 import type { ConfigFormat, ConfigTarget, PersonalAgentSpec, PersonalAgentCliRegistration } from "../personalAgents/types.ts";
 import { targetPathFor } from "../personalAgents/types.ts";
+import { hasConfigControlChars } from "./controlChars.ts";
 import { jsonEntry, tomlFields, yamlFields } from "./mcpTargets.ts";
 import { upsertTomlServer } from "./tomlConfig.ts";
 import type { McpConnection } from "./types.ts";
@@ -27,7 +28,12 @@ function placeholderConnection(): McpConnection {
   };
 }
 
+const UNSAFE_JSON_CONFIG_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 function nestedJson(serverPath: readonly string[], serverName: string, entry: unknown): unknown {
+  if (UNSAFE_JSON_CONFIG_KEYS.has(serverName) || serverPath.some((segment) => UNSAFE_JSON_CONFIG_KEYS.has(segment))) {
+    throw new Error("unsafe_config_key");
+  }
   if (serverPath.length === 0) return { [serverName]: entry };
   return { [serverPath[0]]: nestedJson(serverPath.slice(1), serverName, entry) };
 }
@@ -56,6 +62,7 @@ function shellQuote(arg: string): string {
 function cliSnippet(spec: PersonalAgentCliRegistration, connection: McpConnection): string {
   const argv = spec.argv({ serverName: connection.serverName, url: connection.url });
   if (argv.length === 0 || argv.some((arg) => !arg || /[\x00-\x1f\x7f]/.test(arg))) throw new Error("unsafe_cli_snippet");
+  if (argv.some(hasConfigControlChars)) throw new Error("unsafe_cli_snippet");
   return argv.map(shellQuote).join(" ") + "\n";
 }
 

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import ensure_room_role, get_room_access, require_role, roles_at_least
+from app.permissions.service import _is_storable_id, ensure_room_role, get_room_access, require_role, roles_at_least
 from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
@@ -59,6 +59,7 @@ async def search_messages(
         raise HTTPException(status_code=422, detail="Invalid pagination")
     room, permission = await get_room_access(room_id, current_user, db)
     if room is None:
+        if not _is_storable_id(room_id): ensure_room_role(None, None)
         room = await chat_service.resolve_room(db, room_id)
         if room is None:
             await require_role(room_id, current_user, db, min_role="viewer")

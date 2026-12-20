@@ -2,15 +2,29 @@ import type { JsonConfigTarget, TomlConfigTarget, YamlConfigTarget } from "../pe
 import type { McpConnection } from "./types.ts";
 import { ConfigWriteError } from "./types.ts";
 
+const UNSAFE_TARGET_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const INVISIBLE_ESCAPE_RE = /[\u007f-\u009f\p{Cf}\p{Zl}\p{Zp}]/gu;
+
+function escapeConfigString(value: string): string {
+  return JSON.stringify(value).replace(INVISIBLE_ESCAPE_RE, (ch) =>
+    Array.from({ length: ch.length }, (_, i) => `\\u${ch.charCodeAt(i).toString(16).padStart(4, "0")}`).join("")
+  );
+}
+
 export function serverNameForSeat(seatId: string): string {
+  if (UNSAFE_TARGET_KEYS.has(seatId)) throw new ConfigWriteError("invalid_seat_id");
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(seatId)) throw new ConfigWriteError("invalid_seat_id");
   return `parlor-${seatId}`;
 }
 function auth(connection: McpConnection): string { return `Bearer ${connection.token}`; }
-const q = JSON.stringify;
+const q = escapeConfigString;
 
 export function jsonEntry(target: JsonConfigTarget, connection: McpConnection): unknown {
+  if (UNSAFE_TARGET_KEYS.has(target.entry.urlField) || (target.entry.typeField && UNSAFE_TARGET_KEYS.has(target.entry.typeField))) {
+    throw new ConfigWriteError("invalid_mcp_target");
+  }
   const out: Record<string, unknown> = { ...(target.entry.extra ?? {}) };
+  for (const key of UNSAFE_TARGET_KEYS) if (Object.hasOwn(out, key)) delete out[key];
   if (target.entry.typeField && target.entry.typeValue) out[target.entry.typeField] = target.entry.typeValue;
   out[target.entry.urlField] = connection.url;
   out.headers = { Authorization: auth(connection) };
