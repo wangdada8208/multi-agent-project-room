@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a import task_manager as tm
-from app.permissions.service import PermissionDenied, ensure_room_role, get_room_access, require_role
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role, get_room_access, require_role
 from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.pagination import MAX_PAGE_AT_LIMIT_200
@@ -36,6 +36,8 @@ async def _get_accessible_task(
     db: AsyncSession,
     current_user: User,
 ) -> tuple[dict, object]:
+    if not _is_storable_id(task_id):
+        raise HTTPException(status_code=403, detail="No access to task room")
     task = await tm.get_task(task_id, expire=False)
     task_room_id = task.get("room_id") if task else None
     room, perm = await _direct_room_access(task_room_id, current_user, db)

@@ -40,6 +40,8 @@ class MultipartUploadStream:
         self._max_scan_bytes = max_file_bytes + _MULTIPART_OVERHEAD_BYTES
         content_length = request.headers.get("content-length")
         if content_length:
+            if not (content_length.isascii() and content_length.isdigit()):
+                raise HTTPException(status_code=400, detail="Invalid content length")
             try:
                 declared_length = int(content_length)
             except ValueError:
@@ -53,11 +55,11 @@ class MultipartUploadStream:
         boundary = options.get(b"boundary")
         if media_type != b"multipart/form-data" or not boundary:
             raise HTTPException(status_code=422, detail="No file provided")
+        if len(boundary) > 200 or any(b in boundary for b in b"\r\n\0"): raise HTTPException(422, "No file provided")
 
         self.filename: str | None = None
         self._pending: deque[bytes] = deque()
-        self._partial_header_name = bytearray()
-        self._partial_header_value = bytearray()
+        self._partial_header_name, self._partial_header_value = bytearray(), bytearray()
         self._content_disposition: bytes | None = None
         self._part_count = 0
         self._non_file_bytes = 0
@@ -102,6 +104,8 @@ class MultipartUploadStream:
         self._partial_header_value.clear()
 
     def _on_headers_finished(self) -> None:
+        if self._content_disposition is None:
+            raise HTTPException(status_code=400, detail="Multipart part is missing a name")
         _, options = parse_options_header(self._content_disposition)
         raw_name = options.get(b"name")
         if raw_name is None:

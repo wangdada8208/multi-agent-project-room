@@ -21,7 +21,12 @@ def internal_work_state(state: PublicWorkState) -> work_state_store.WorkState:
 
 
 def _iso_ns(value_ns: int) -> str:
-    return datetime.fromtimestamp(value_ns / 1_000_000_000, timezone.utc).isoformat()
+    if isinstance(value_ns, bool) or not isinstance(value_ns, int) or value_ns < 0:
+        raise ValueError("Invalid timestamp nanoseconds")
+    try:
+        return datetime.fromtimestamp(value_ns / 1_000_000_000, timezone.utc).isoformat()
+    except (OverflowError, OSError, ValueError) as exc:
+        raise ValueError("Timestamp nanoseconds out of range") from exc
 
 
 def _datetime_ns(value: datetime) -> int:
@@ -92,7 +97,10 @@ def sort_workstreams(views: list[AssistantWorkstream]) -> list[AssistantWorkstre
     def key(view: AssistantWorkstream) -> tuple[int, float, str]:
         timestamp = 0.0
         if view.updated_at:
-            timestamp = as_utc(datetime.fromisoformat(view.updated_at.replace("Z", "+00:00"))).timestamp()
+            try:
+                timestamp = as_utc(datetime.fromisoformat(view.updated_at.replace("Z", "+00:00"))).timestamp()
+            except (ValueError, OverflowError, OSError):
+                timestamp = 0.0
         return (_WORK_STATE_PRIORITY[view.work_state], -timestamp, view.seat_id)
 
     return sorted(views, key=key)
