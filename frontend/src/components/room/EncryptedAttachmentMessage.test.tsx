@@ -246,3 +246,80 @@ it("shows the encrypted empty state with only ordinary chat messages", () => {
   expect(host.textContent).toContain("还没有收到附件");
   expect(host.querySelector("button")).toBeNull();
 });
+
+it("shows chunked transfer reassurance hint for attachments at or above 2 MiB", () => {
+  const envelope = parseXmtpAttachmentEnvelope({
+    version: 1,
+    ciphertextSizeBucket: 4096,
+    ciphertextSha256: "b".repeat(64),
+    encryptedMetadata: { iv: "A".repeat(16), ciphertext: "A".repeat(5462) },
+  });
+  const key = parseXmtpAttachmentKey("A".repeat(43));
+  const encoded = serializeEncryptedAttachmentMessage({
+    text: "",
+    attachment: {
+      id: "large-att",
+      fileName: "design-pack.zip",
+      mimeType: "application/zip",
+      byteSize: 3 * 1024 * 1024,
+      createdAt: "2026-12-01T00:00:00.000Z",
+      envelope,
+      key,
+    },
+  });
+  act(() => root.render(<EncryptedAttachmentMessage message={message(encoded)} senderLabel="助手" />));
+  expect(host.textContent).toContain("3 MB");
+  expect(host.textContent).toContain("大文件自动分块加密");
+  expect(host.querySelector(".encrypted-attachment-message__icon--file")).not.toBeNull();
+});
+
+it("applies semantic icon well classes for patch, image, and pdf attachments", () => {
+  const envelope = parseXmtpAttachmentEnvelope({
+    version: 1,
+    ciphertextSizeBucket: 4096,
+    ciphertextSha256: "c".repeat(64),
+    encryptedMetadata: { iv: "A".repeat(16), ciphertext: "A".repeat(5462) },
+  });
+  const key = parseXmtpAttachmentKey("A".repeat(43));
+  const cases = [
+    ["patch.diff", "text/plain", "encrypted-attachment-message__icon--code_patch", "代码变更"],
+    ["photo.png", "image/png", "encrypted-attachment-message__icon--image", "图片"],
+    ["doc.pdf", "application/pdf", "encrypted-attachment-message__icon--pdf", "PDF 文档"],
+  ] as const;
+  for (const [fileName, mimeType, iconClass, label] of cases) {
+    const encoded = serializeEncryptedAttachmentMessage({
+      text: "",
+      attachment: {
+        id: `att-${fileName}`,
+        fileName,
+        mimeType,
+        byteSize: 2048,
+        createdAt: "2026-12-01T00:00:00.000Z",
+        envelope,
+        key,
+      },
+    });
+    act(() => root.render(<EncryptedAttachmentMessage message={message(encoded)} senderLabel="助手" />));
+    expect(host.querySelector(`.${iconClass}`)).not.toBeNull();
+    expect(host.textContent).toContain(label);
+  }
+});
+
+it("omits chunked transfer hint for small attachments", () => {
+  act(() => root.render(<EncryptedAttachmentMessage message={message(fixedAttachmentContent("small.pdf"))} senderLabel="助手" />));
+  expect(host.querySelector(".encrypted-attachment-message__chunk-hint")).toBeNull();
+  expect(host.textContent).toContain("128 B");
+});
+
+it("keeps EncryptedAttachmentMessage CSS free of raw hex and gradients", async () => {
+  const css = await attachmentCssSource();
+  expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+  expect(css).not.toMatch(/linear-gradient|radial-gradient/u);
+  expect(css).toContain("var(--jade-bg)");
+  expect(css).toContain("var(--jade-border)");
+});
+
+it("renders nothing when a message contains no attachment payload", () => {
+  act(() => root.render(<EncryptedAttachmentMessage message={message("普通聊天消息")} senderLabel="助手" />));
+  expect(host.querySelector(".encrypted-attachment-message")).toBeNull();
+});

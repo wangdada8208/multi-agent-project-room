@@ -169,4 +169,44 @@ describe("MobileCommandDeck", () => {
     render([]);
     expect(host.querySelector(".wb-mobile-command-deck")).toBeNull();
   });
+
+  it("deduplicates repeated command IDs in the queue count", () => {
+    render([action("dup", "重复事项"), action("dup", "重复事项副本"), action("other", "另一件事")]);
+    expect(host.textContent).toContain("重复事项");
+    expect(host.textContent).toContain("还有 1 件");
+  });
+
+  it("sets semantic data-action attribute for unlock, blocked, and review states", () => {
+    for (const kind of ["unlock", "blocked", "review"] as const) {
+      render([action(`k-${kind}`, `动作-${kind}`, { kind })]);
+      expect(host.querySelector(".wb-mobile-command-deck")?.getAttribute("data-action")).toBe(kind);
+    }
+  });
+
+  it("hides a completed item immediately via completeMobileCommandDeckAction", () => {
+    render([action("done-1", "待完成"), action("next-1", "下一项")]);
+    expect(host.textContent).toContain("待完成");
+    act(() => completeMobileCommandDeckAction("done-1"));
+    expect(host.textContent).toContain("下一项");
+    expect(host.textContent).not.toContain("待完成");
+  });
+
+  it("ignores blank or empty IDs passed to completeMobileCommandDeckAction", () => {
+    render([action("keep-1", "保留事项")]);
+    act(() => completeMobileCommandDeckAction(""));
+    expect(host.textContent).toContain("保留事项");
+  });
+
+  it("keeps MobileCommandDeck CSS free of raw hex, gradients, and preserves reduced-motion guard", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/MobileCommandDeck.css`, "utf8");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/u);
+    expect(css).toContain("prefers-reduced-motion: reduce");
+    expect(css).toContain("var(--jade)");
+    expect(css).toContain("var(--attn)");
+  });
 });

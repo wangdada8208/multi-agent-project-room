@@ -1,4 +1,5 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Clock3 } from "lucide-react";
+import { formatReassuranceSummary } from "../../lib/domain/messageStreamPresence";
 import { Avatar } from "../ui/Avatar";
 import "./ReassuranceCard.css";
 
@@ -18,16 +19,22 @@ export function ReassuranceCard({ ready, members, checkedAtLabel, groupIdPreview
   checkedAtLabel?: string | null;
   groupIdPreview?: string | null;
 }) {
-  const count = members.length;
+  const summary = formatReassuranceSummary(ready, members.length);
   return (
-    <section className="wb-reassurance" aria-labelledby="reassurance-title">
+    <section
+      className={`wb-reassurance${ready ? " wb-reassurance--ready" : " wb-reassurance--pending"}`}
+      aria-labelledby="reassurance-title"
+    >
       <div className="wb-reassurance__head">
         <span className={`wb-reassurance__mark${ready ? "" : " wb-reassurance__mark--pending"}`} aria-hidden="true">
-          <CheckCircle2 size={20} />
+          {ready ? <CheckCircle2 size={20} /> : <Clock3 size={20} />}
         </span>
-        <div>
-          <h3 id="reassurance-title">{ready ? "已加密核对通过" : "还没核对完"}</h3>
-          <p>这间房只有 {count} {count === 1 ? "个人" : "个人/助手"}能解开。</p>
+        <div className="wb-reassurance__head-copy">
+          <div className="wb-reassurance__title-row">
+            <h3 id="reassurance-title">{summary.title}</h3>
+            <span className="wb-reassurance__badge">{summary.badgeLabel}</span>
+          </div>
+          <p>{summary.countLabel}</p>
           {checkedAtLabel ? <p className="wb-reassurance__checked">核对时间：{checkedAtLabel}（只记在这台设备上）</p> : null}
         </div>
       </div>
