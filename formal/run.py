@@ -374,6 +374,8 @@ import model141_backend187b_auth_activity_workstream_bounds as m141_backend187b 
 import model141_frontend_composer_xmtp_domain_bounds as m141_frontend  # noqa: E402
 import model142_member191d_hardening_bounds as m142_member191d  # noqa: E402
 import model142_frontend194c_195c_header_presence_bounds as m142_frontend  # noqa: E402
+import model143_backend188b_189b_sql_hardening_bounds as m143_backend  # noqa: E402
+import model143_member192d_frontend196c_bounds as m143_member_frontend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -753,6 +755,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m141_frontend.run_checks(mutate=mutate))
     checks.extend(m142_member191d.run_checks(mutate=mutate))
     checks.extend(m142_frontend.run_checks(mutate=mutate))
+    checks.extend(m143_backend.run_checks(mutate=mutate))
+    checks.extend(m143_member_frontend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
