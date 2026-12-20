@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Copy, FileText, Plus } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { isRecord } from "../../lib/api/io";
 import { apiJson } from "../../lib/apiError";
+import { summarizeRoomKnowledge } from "../../lib/domain/roomPermissionsMembers";
 import { roomPersonLabel } from "./roomPanelText";
 import "./RoomPanel.css";
 
@@ -167,6 +168,7 @@ export function KnowledgePanel({ roomId, userId, knowledge, encrypted, canCreate
   const formId = useId();
   const submitting = useRef(false);
   const documents = [...new Map(knowledge.data?.pages.flatMap((page) => page.docs).map((doc) => [doc.id, doc])).values()];
+  const summary = summarizeRoomKnowledge(documents.length, encrypted, Boolean(knowledge.hasNextPage));
   const create = useMutation({
     mutationFn: (draft: NonNullable<ReturnType<typeof knowledgeDraft>>) =>
       apiJson<{ doc: RoomDocument }>(documentsPath(roomId), { method: "POST", body: JSON.stringify(draft) }),
@@ -201,18 +203,22 @@ export function KnowledgePanel({ roomId, userId, knowledge, encrypted, canCreate
   if (encrypted) return <div className="room-panel">
     <section className="room-panel__empty">
       <BookOpen size={22} aria-hidden="true" />
-      <h3>加密房间的资料</h3>
-      <p>要共享背景或规范，可以写在加密对话里。</p>
+      <h3>{summary.emptyTitle}</h3>
+      <p>{summary.emptyBody}</p>
     </section>
   </div>;
 
-  const intro = "把常用背景、要求或规范写在这里，需要时可以引用给房间里的助手。";
+  const intro = summary.emptyBody;
   return <div className="room-panel">
+    {documents.length > 0 && <div className="room-panel__summary-bar">
+      <span>房间资料</span>
+      <span>{summary.headline}</span>
+    </div>}
     {documents.length > 0 && <p className="room-panel__intro">{intro}</p>}
     {!knowledge.isPending && !knowledge.isError && documents.length === 0 && <section className="room-panel__empty">
       <BookOpen size={22} aria-hidden="true" />
-      <h3>还没有资料</h3>
-      <p>{intro}</p>
+      <h3>{summary.emptyTitle}</h3>
+      <p>{summary.emptyBody}</p>
     </section>}
     {knowledge.isPending && <p role="status" className="room-panel__intro">正在查看资料…</p>}
     {knowledge.isError && <div className="room-panel__actions">

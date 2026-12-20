@@ -726,11 +726,20 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                             or type(limit) is not int or not 1 <= limit <= 100):
                         raise ds.DeliveryDenied()
                     async with async_session() as db:
-                        task = await db.get(A2ATask, str(raw.get("task_id", "")))
-                        room = await db.get(Room, room_id)
-                        permission = (await db.execute(select(RoomPermission).where(
-                            RoomPermission.room_id == room_id,
-                            RoomPermission.user_id == authenticated_user_id))).scalar_one_or_none()
+                        requested_task_id = str(raw.get("task_id", ""))
+                        access_row = (await db.execute(
+                            select(Room, RoomPermission, A2ATask)
+                            .select_from(Room)
+                            .outerjoin(
+                                RoomPermission,
+                                (RoomPermission.room_id == Room.id)
+                                & (RoomPermission.user_id == authenticated_user_id),
+                            )
+                            .outerjoin(A2ATask, A2ATask.id == requested_task_id)
+                            .where(Room.id == room_id)
+                            .execution_options(populate_existing=True)
+                        )).first()
+                        room, permission, task = access_row if access_row is not None else (None, None, None)
                         if not (task and task.room_id == room_id and room and room.is_active
                                 and permission and permission.role in {"viewer", "member", "owner"}):
                             raise ds.DeliveryDenied()
@@ -855,16 +864,16 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                         continue
                     target_room = str(requested_target)
                     async with async_session() as db:
-                        task = await db.get(A2ATask, str(task_id))
-                        target = await chat_service.resolve_room(db, target_room)
-                        source_message = await db.get(Message, task.source_message_id) if task and task.source_message_id else None
-                        source_permission = None
-                        if source_message is not None:
-                            perm_result = await db.execute(select(RoomPermission).where(
-                                RoomPermission.room_id == source_message.room_id,
-                                RoomPermission.user_id == source_message.sender_id,
-                            ))
-                            source_permission = perm_result.scalar_one_or_none()
+                        row = (await db.execute(
+                            select(A2ATask, Room, Message, RoomPermission).select_from(A2ATask)
+                            .outerjoin(Room, Room.id == target_room)
+                            .outerjoin(Message, Message.id == A2ATask.source_message_id)
+                            .outerjoin(RoomPermission, (RoomPermission.room_id == Message.room_id) & (RoomPermission.user_id == Message.sender_id))
+                            .where(A2ATask.id == str(task_id)).execution_options(populate_existing=True)
+                        )).first()
+                        task, target, source_message, source_permission = row if row else (None, None, None, None)
+                        if task is not None and target is None:
+                            target = await chat_service.resolve_room(db, target_room)
                         valid_task = bool(
                             task
                             and task.status in tm.ACTIVE_TASK_STATUSES

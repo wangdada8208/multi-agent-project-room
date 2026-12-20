@@ -22,7 +22,10 @@ export interface AccountEntry {
   cred_path: string;
 }
 
+const MAGIC_ACCOUNT_IDS = new Set([".", "..", "__proto__", "constructor", "prototype"]);
+
 export function isAccountId(value: unknown): value is string {
+  if (typeof value === "string" && MAGIC_ACCOUNT_IDS.has(value)) return false;
   return typeof value === "string" && ACCOUNT_ID_RE.test(value);
 }
 

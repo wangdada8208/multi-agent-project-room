@@ -27,6 +27,13 @@ def _reject_noncanonical_log_limit(request: Request, limit: int) -> None:
 
 
 def _service(room_id: str) -> GitService:
+    if (
+        not room_id
+        or room_id in {".", ".."}
+        or any(ch in room_id for ch in ("\x00", "/", "\\"))
+        or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)
+    ):
+        raise HTTPException(status_code=404, detail="No repository attached to this room")
     root = Path(get_settings().repository_root).resolve()
     raw_target = root / room_id
     # The repository must be a direct child of the configured root. This

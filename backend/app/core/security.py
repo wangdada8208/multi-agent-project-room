@@ -439,7 +439,10 @@ def revoke_session(sid: str, expires_at: int | float) -> bool:
     """
     if not sid:
         return False
-    ttl = max(1, int(float(expires_at) - time.time()))
+    expiry = _finite_number(expires_at)
+    if expiry is None:
+        return False
+    ttl = max(1, int(expiry - time.time()))
     if _memory_fallback_allowed():
         _prune_memory()
         with _memory_lock:
@@ -524,7 +527,13 @@ def _valid_ws_ticket_payload(payload: dict[str, Any]) -> dict[str, Any] | None:
 
 def consume_ws_ticket(ticket: str) -> dict[str, Any] | None:
     """Atomically consume a ticket; a consumed ticket can never be reused."""
+    if not isinstance(ticket, str):
+        return None
     if not ticket or len(ticket) > 256:
+        return None
+    try:
+        ticket.encode("utf-8")
+    except UnicodeEncodeError:
         return None
     key = _ticket_key(ticket)
     raw: str | bytes | None = None
@@ -603,6 +612,8 @@ def decode_access_token(token: str, *, validate_session: bool = True) -> dict[st
         if not payload.get("typ"):
             raise ValueError("missing token type")
         validate_session_claims(payload, validate_session=validate_session)
+        if not isinstance(payload["sub"], str) or not isinstance(payload["typ"], str):
+            raise ValueError("invalid claim type")
         return payload
     except Exception as exc:
         raise HTTPException(status_code=401, detail="Invalid token") from exc

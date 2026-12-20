@@ -228,7 +228,7 @@ export class ConsentQueue {
 
   pendingCount(requester?: string): number {
     return this.items.filter(
-      (i) => i.status === "pending" && (!requester || i.requester === requester)
+      (i) => i.status === "pending" && (requester === undefined || i.requester === requester)
     ).length;
   }
 
@@ -527,6 +527,7 @@ function boundedConsentIdentifier(value: unknown, maxChars: number): value is st
   return (
     typeof value === "string" &&
     value.length > 0 &&
+    value.trim().length > 0 &&
     value.length <= maxChars &&
     !hasUnicodeControlText(value)
   );

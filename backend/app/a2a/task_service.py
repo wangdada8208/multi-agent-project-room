@@ -166,6 +166,7 @@ def sanitize_payload(payload: Any, _depth: int = 0) -> Any:
             if _is_sensitive_key(k):
                 sanitized[str(k)] = "[REDACTED]"
             else:
+                k = _scrub_text(str(k))
                 sanitized[str(k)] = sanitize_payload(v, _depth + 1)
         return sanitized
     if isinstance(payload, (list, tuple)):
@@ -176,7 +177,7 @@ def sanitize_payload(payload: Any, _depth: int = 0) -> Any:
         return _scrub_text(payload)
     if isinstance(payload, (int, float, bool)) or payload is None:
         return payload
-    return str(payload)
+    return _scrub_text(str(payload))
 
 
 def _peek_room_id(session, task_id: str) -> str | None:

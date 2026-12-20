@@ -1,6 +1,7 @@
 """Bounded database reconciliation; NOTIFY is only an optional wakeup hint."""
 import asyncio
 import logging
+import math
 import random
 from collections import OrderedDict
 from datetime import timedelta
@@ -19,6 +20,11 @@ logger = logging.getLogger(__name__)
 
 class TaskReconciler:
     def __init__(self, sessions, manager, database_url, interval=1.0, batch=50, room_sync=None):
+        if (
+            isinstance(interval, bool) or not isinstance(interval, (int, float))
+            or not math.isfinite(interval) or type(batch) is not int
+        ):
+            raise ValueError("Invalid reconciliation bounds")
         if interval <= 0 or not 1 <= batch <= 50:
             raise ValueError("Invalid reconciliation bounds")
         self.room_sync = room_sync

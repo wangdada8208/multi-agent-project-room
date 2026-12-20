@@ -130,13 +130,22 @@ export async function appendJsonLineBounded(
   value: unknown,
   options: BoundedJsonlOptions = {},
 ): Promise<void> {
-  const maxLines = options.maxLines ?? DEFAULT_MAX_LINES;
-  const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
+  if (typeof filePath !== "string" || filePath.trim().length === 0 || filePath.includes("\0")) {
+    throw new Error("invalid_bounded_jsonl_path");
+  }
+  const opts = options ?? {};
+  const maxLines = opts.maxLines ?? DEFAULT_MAX_LINES;
+  const maxBytes = opts.maxBytes ?? DEFAULT_MAX_BYTES;
   positiveInt(maxLines, "max_lines");
   positiveInt(maxBytes, "max_bytes");
   if (maxBytes > DEFAULT_STATE_FILE_MAX_BYTES) throw new Error("invalid_bounded_jsonl_max_bytes");
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid_bounded_jsonl_value");
-  const serialized = JSON.stringify(value);
+  let serialized: string | undefined;
+  try {
+    serialized = JSON.stringify(value);
+  } catch {
+    throw new Error("invalid_bounded_jsonl_value");
+  }
   if (typeof serialized !== "string") throw new Error("invalid_bounded_jsonl_value");
   if (!isValidJsonLine(serialized)) throw new Error("invalid_bounded_jsonl_value");
   const record = `${serialized}\n`;

@@ -88,3 +88,150 @@ it.each([
   const save = doc.querySelector<HTMLButtonElement>(".wb-routines__actions button");
   expect(Boolean(save && !save.disabled)).toBe(canSave);
 });
+
+it("shows the quota pill and Apple Shortcuts cadence pills on preset cards", () => {
+  const doc = new DOMParser().parseFromString(
+    renderToStaticMarkup(<RoutinesPanel enabled roomId="room-1" isOwner assistants={assistants} />),
+    "text/html",
+  );
+  expect(doc.querySelector(".wb-routines__quota")?.textContent).toBe("已设 0/4 条 · 还能加 4 条");
+  const cadences = [...doc.querySelectorAll(".wb-routines__cadence")].map((el) => el.textContent);
+  expect(cadences).toEqual([
+    "每天早上 9 点",
+    "工作日早上 10 点",
+    "每周五下午 5 点",
+    "每 2 小时看看有没有新动静",
+  ]);
+});
+
+it("renders mode cards with plain descriptions for execute and monitor choices", () => {
+  const doc = new DOMParser().parseFromString(
+    renderToStaticMarkup(<RoutinesPanel enabled roomId="room-1" isOwner assistants={assistants} />),
+    "text/html",
+  );
+  const cards = [...doc.querySelectorAll(".wb-routines__mode-card")].map((el) => el.textContent);
+  expect(cards[0]).toContain("到点就做");
+  expect(cards[0]).toContain("按安排直接汇总结果放到房间里");
+  expect(cards[1]).toContain("有变化才提醒");
+  expect(cards[1]).toContain("安静巡查，只在出现新动静时叫你");
+});
+
+it("sorts active routines ahead of paused routines and updates the quota badge to full at 4/4", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const items = [
+    { id: "r-paused", name: "周五复盘", seat_ref: "seat-1", cadence: { kind: "weekly", weekday: 5, hour: 17 }, mode: "execute", enabled: false, max_runs_per_day: 1, output_kind: "conclusion", last_run_at: null, last_status: null, next_run_at: null, runs_today: 0 },
+    { id: "r-a", name: "每日晨间摘要", seat_ref: "seat-1", cadence: { kind: "daily", hour: 9 }, mode: "execute", enabled: true, max_runs_per_day: 1, output_kind: "conclusion", last_run_at: null, last_status: null, next_run_at: null, runs_today: 1 },
+    { id: "r-b", name: "停滞清单提醒", seat_ref: "seat-1", cadence: { kind: "weekdays", hour: 10 }, mode: "execute", enabled: true, max_runs_per_day: 1, output_kind: "conclusion", last_run_at: null, last_status: null, next_run_at: null, runs_today: 0 },
+    { id: "r-c", name: "关键词触发", seat_ref: "seat-1", cadence: { kind: "interval_hours", interval_hours: 2 }, mode: "monitor", enabled: true, max_runs_per_day: 3, output_kind: "conclusion", last_run_at: null, last_status: null, next_run_at: null, runs_today: 0 },
+  ];
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ room_id: "room-1", routines: items }), { status: 200, headers: { "Content-Type": "application/json" } })));
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => {
+      root.render(<RoutinesPanel enabled roomId="room-1" isOwner assistants={assistants} />);
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+    expect(host.querySelector(".wb-routines__quota")?.textContent).toBe("已设满 4/4 条");
+    expect(host.querySelector(".wb-routines__quota")?.getAttribute("data-full")).toBe("true");
+    const renderedNames = [...host.querySelectorAll(".wb-routines__item-title strong")].map((el) => el.textContent);
+    expect(renderedNames.at(-1)).toBe("周五复盘");
+    expect(host.querySelectorAll(".wb-routines__item")[3].getAttribute("data-paused")).toBe("true");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+  }
+});
+
+it("asks for confirmation before deleting a routine and lets the owner cancel", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const stateItem = {
+    id: "routine-morning-brief", name: "每日晨间摘要", seat_ref: "seat-1", preset_id: "morning_digest",
+    cadence: { kind: "daily", hour: 9 }, mode: "execute", enabled: true,
+    max_runs_per_day: 1, output_kind: "conclusion",
+    last_run_at: null, last_status: null, next_run_at: null, runs_today: 0,
+  };
+  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ room_id: "room-1", routines: [stateItem] }), { status: 200, headers: { "Content-Type": "application/json" } }));
+  vi.stubGlobal("fetch", fetchMock);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => {
+      root.render(<RoutinesPanel enabled roomId="room-1" isOwner assistants={assistants} />);
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+    const deleteBtn = [...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === "删除")!;
+    await act(async () => deleteBtn.click());
+    expect(host.textContent).toContain("确认删除");
+    const keepBtn = [...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === "留着")!;
+    await act(async () => keepBtn.click());
+    expect(host.textContent).not.toContain("确认删除");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+  }
+});
+
+it("shows a readable error when loading routine state fails", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 500 })));
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => {
+      root.render(<RoutinesPanel enabled roomId="room-1" isOwner assistants={assistants} />);
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("暂时读不到定时帮忙");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+  }
+});
+
+it("pauses an active routine through the merged settings patch endpoint", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const stateItem = {
+    id: "routine-morning-brief", name: "每日晨间摘要", seat_ref: "seat-1", preset_id: "morning_digest",
+    cadence: { kind: "daily", hour: 9 }, mode: "execute", enabled: true,
+    max_runs_per_day: 1, output_kind: "conclusion",
+    last_run_at: null, last_status: null, next_run_at: null, runs_today: 0,
+  };
+  let patchBody: Record<string, unknown> | null = null;
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === "PATCH") {
+      patchBody = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({ settings_json: patchBody?.settings_json ?? {} }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response(JSON.stringify({ room_id: "room-1", routines: [stateItem] }), { status: 200, headers: { "Content-Type": "application/json" } });
+  }));
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => {
+      root.render(<RoutinesPanel enabled roomId="room-1" isOwner assistants={assistants} settings={{ keep_me: true }} />);
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+    const pauseBtn = [...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === "暂停")!;
+    await act(async () => {
+      pauseBtn.click();
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    });
+    expect(host.textContent).toContain("已暂停自动运行");
+    expect(patchBody).toMatchObject({
+      settings: {
+        keep_me: true,
+        routines: [expect.objectContaining({ id: "routine-morning-brief", enabled: false })],
+      },
+    });
+    expect(JSON.stringify(patchBody)).not.toContain("last_run_at");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+  }
+});

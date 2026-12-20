@@ -197,6 +197,9 @@ export function startCloudSeatPolling(
     onRemoved?: (confirmed: boolean) => void | Promise<void>;
   }
 ): CloudSeatPoller {
+  if (!SEAT_ID_RE.test(options.seatId) || !validAgentTokenText(options.agentToken)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
   let stopped = false;
   let lastPaused: boolean | undefined;
   let agentToken = options.agentToken;

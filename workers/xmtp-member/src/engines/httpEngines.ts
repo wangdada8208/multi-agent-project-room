@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { closeResponseBody, HubResponseTooLargeError, readJsonResponseBounded } from "../hubHttp.ts";
 import { completeWithFetch } from "../modelComplete.ts";
+import { isPrintableAsciiText } from "../textBoundary.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "./httpUrlPolicy.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 import { truncateUtf8Bytes } from "./types.ts";
@@ -9,6 +10,7 @@ type HttpConfig<K extends "openai-compatible" | "webhook" | "http-model"> = Extr
 
 /** 校验 OpenAI 兼容接口的基础地址。 */
 export function isAllowedOpenAiBaseUrl(rawUrl: string): boolean {
+  if (typeof rawUrl !== "string") return false;
   const trimmed = rawUrl.trim();
   if (trimmed.includes("?") || trimmed.includes("#")) return false;
   return isAllowedHttpsOrLoopbackHttpUrl(trimmed);
@@ -19,13 +21,44 @@ export function isAllowedOpenAiBaseUrl(rawUrl: string): boolean {
  * POST {baseUrl}/chat/completions，messages=[{role:"user",content:prompt}]，取 choices[0].message.content。
  * 出站地址必须是 https 或本机回环 http；错误信息里不得带上 apiKey 或响应原文。
  */
-export function openAiCompatibleEngine(
-  config: HttpConfig<"openai-compatible">,
-  fetchImpl: typeof fetch = fetch
-): ReplyEngine {
+function hasOwnOpenAiContent(data: unknown): boolean {
+  if (!data || typeof data !== "object" || Array.isArray(data) || !Object.hasOwn(data, "choices")) return false;
+  const choices = Reflect.get(data, "choices");
+  if (!Array.isArray(choices) || !Object.hasOwn(choices, 0)) return false;
+  const first = choices[0];
+  if (!first || typeof first !== "object" || Array.isArray(first) || !Object.hasOwn(first, "message")) return false;
+  const message = Reflect.get(first, "message");
+  return Boolean(message && typeof message === "object" && !Array.isArray(message) && Object.hasOwn(message, "content"));
+}
+
+function hasOwnWebhookText(data: unknown): boolean {
+  return Boolean(data && typeof data === "object" && !Array.isArray(data) && Object.hasOwn(data, "text"));
+}
+
+function validOpenAiApiKey(apiKey: unknown): boolean {
+  return typeof apiKey === "string" && (apiKey.length === 0 || isPrintableAsciiText(apiKey, 4096));
+}
+
+function openAiBaseOrThrow(config: HttpConfig<"openai-compatible">): string {
+  if (typeof config.baseUrl !== "string") throw new Error("openai-compatible baseUrl must be https or loopback http");
+  if (!validOpenAiApiKey(config.apiKey)) throw new Error("invalid_openai_api_key");
+  return config.baseUrl;
+}
+
+function assertWebhookStrings(config: HttpConfig<"webhook">): void {
+  if (typeof config.url !== "string") throw new Error("webhook url must be https or loopback http");
+  if (typeof config.secret !== "string") throw new Error("invalid_webhook_secret");
+}
+
+function checkOpenAiContent(data: any, status: number): void {
+  if (!hasOwnOpenAiContent(data)) throw new Error(`openai-compatible response missing choices[0].message.content with status ${status}`);
+}
+
+export function openAiCompatibleEngine(config: HttpConfig<"openai-compatible">, fetchImpl: typeof fetch = fetch): ReplyEngine {
   return {
     kind: "openai-compatible",
     async reply(req: ReplyRequest): Promise<string> {
+      openAiBaseOrThrow(config);
       const base = config.baseUrl.trim().replace(/\/+$/, "");
       if (!isAllowedOpenAiBaseUrl(base)) {
         throw new Error("openai-compatible baseUrl must be https or loopback http");
@@ -38,23 +71,16 @@ export function openAiCompatibleEngine(
           "Content-Type": "application/json",
           Authorization: `Bearer ${config.apiKey}`,
         },
-        body: JSON.stringify({
-          model: config.model,
-          messages: [{ role: "user", content: req.prompt }],
-        }),
+        body: JSON.stringify({ model: config.model, messages: [{ role: "user", content: req.prompt }] }),
         signal: req.signal,
       });
-      if (!res.ok) {
-        await closeResponseBody(res);
-        throw new Error(`openai-compatible request failed with status ${res.status}`);
-      }
+      if (!res.ok) { await closeResponseBody(res); throw new Error(`openai-compatible request failed with status ${res.status}`); }
       let data: any;
-      try {
-        data = await readJsonResponseBounded(res);
-      } catch (err) {
+      try { data = await readJsonResponseBounded(res); } catch (err) {
         if (err instanceof HubResponseTooLargeError) throw err;
         throw new Error(`openai-compatible response parse failed with status ${res.status}`);
       }
+      checkOpenAiContent(data, res.status);
       const content = data?.choices?.[0]?.message?.content;
       if (typeof content !== "string") {
         throw new Error(`openai-compatible response missing choices[0].message.content with status ${res.status}`);
@@ -64,18 +90,11 @@ export function openAiCompatibleEngine(
   };
 }
 
-/**
- * 通用同步问答接口。
- * POST url，头部 X-MAPR-Signature = hex(HMAC-SHA256(secret, body))，body = {"prompt": "..."}；
- * 期望 200 {"text": "..."}。
- */
-export function webhookEngine(
-  config: HttpConfig<"webhook">,
-  fetchImpl: typeof fetch = fetch
-): ReplyEngine {
+export function webhookEngine(config: HttpConfig<"webhook">, fetchImpl: typeof fetch = fetch): ReplyEngine {
   return {
     kind: "webhook",
     async reply(req: ReplyRequest): Promise<string> {
+      assertWebhookStrings(config);
       if (!isAllowedHttpsOrLoopbackHttpUrl(config.url)) {
         throw new Error("webhook url must be https or loopback http");
       }
@@ -91,18 +110,13 @@ export function webhookEngine(
         body,
         signal: req.signal,
       });
-      if (!res.ok) {
-        await closeResponseBody(res);
-        throw new Error(`webhook request failed with status ${res.status}`);
-      }
+      if (!res.ok) { await closeResponseBody(res); throw new Error(`webhook request failed with status ${res.status}`); }
       let data: any;
-      try {
-        data = await readJsonResponseBounded(res);
-      } catch (err) {
+      try { data = await readJsonResponseBounded(res); } catch (err) {
         if (err instanceof HubResponseTooLargeError) throw err;
         throw new Error(`webhook response parse failed with status ${res.status}`);
       }
-      if (!data || typeof data.text !== "string") {
+      if (!hasOwnWebhookText(data) || !data || typeof data.text !== "string") {
         throw new Error(`webhook response missing text field with status ${res.status}`);
       }
       return truncateUtf8Bytes(data.text);

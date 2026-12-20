@@ -49,7 +49,19 @@ def stored_name_from_temp(name: str) -> str | None:
     if len(name) <= token_end or name[token_end] != "-":
         return None
     suffix = name[token_end + 1:]
+    if not _is_safe_temp_suffix(suffix): return None
     return suffix or None
+
+
+def _is_safe_temp_suffix(suffix: str) -> bool:
+    return (
+        bool(suffix)
+        and suffix not in (".", "..")
+        and "/" not in suffix
+        and "\\" not in suffix
+        and "\0" not in suffix
+        and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in suffix)
+    )
 
 
 def _fsync_directory(path: Path) -> None:

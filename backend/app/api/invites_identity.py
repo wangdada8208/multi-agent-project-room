@@ -41,9 +41,11 @@ async def _get_or_create_xmtp_agent(
     if existing is not None:
         if existing.user_type != "agent":
             raise HTTPException(409, "Agent identity conflict")
-        if cleaned_display_name and existing.display_name != cleaned_display_name:
-            existing.display_name = cleaned_display_name[:128]
-            await db.flush()
+        if cleaned_display_name:
+            bounded_display_name = cleaned_display_name[:128]
+            if existing.display_name != bounded_display_name:
+                existing.display_name = bounded_display_name
+                await db.flush()
         return existing, False
     values = dict(
         username=username,

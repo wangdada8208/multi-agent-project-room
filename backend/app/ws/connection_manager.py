@@ -134,6 +134,8 @@ class ConnectionManager:
         )
         if over_room_cap or over_user_cap:
             await self._close_connection_limit(websocket)
+            if not self._connections[room_id]:
+                self._connections.pop(room_id, None)
             raise ConnectionLimitExceeded("websocket connection limit exceeded")
         self._connections[room_id].add(websocket)
         if user_id is not None:
@@ -215,6 +217,8 @@ class ConnectionManager:
                     values.append(value)
                 participant_keys.append(tuple(values))
             return ("presence", online_count, truncated, tuple(participant_keys))
+        if not _json_depth_within_limit(payload):
+            return None
         try:
             return ("frame", _freeze_json_value(payload))
         except (TypeError, ValueError):
@@ -399,3 +403,18 @@ class ConnectionManager:
 
 
 connection_manager = ConnectionManager()
+
+
+def _json_depth_within_limit(value: object, max_depth: int = 32) -> bool:
+    stack: list[tuple[object, int]] = [(value, 0)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > max_depth:
+            return False
+        if isinstance(node, (list, tuple)):
+            stack.extend((item, depth + 1) for item in node)
+        elif isinstance(node, dict):
+            for key, item in node.items():
+                stack.append((key, depth + 1))
+                stack.append((item, depth + 1))
+    return True
