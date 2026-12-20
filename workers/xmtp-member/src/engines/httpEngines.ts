@@ -98,9 +98,10 @@ export function webhookEngine(config: HttpConfig<"webhook">, fetchImpl: typeof f
       if (!isAllowedHttpsOrLoopbackHttpUrl(config.url)) {
         throw new Error("webhook url must be https or loopback http");
       }
+      const url = config.url.trim();
       const body = JSON.stringify({ prompt: req.prompt });
       const signature = createHmac("sha256", config.secret).update(body).digest("hex");
-      const res = await fetchImpl(config.url, {
+      const res = await fetchImpl(url, {
         redirect: "error",
         method: "POST",
         headers: {

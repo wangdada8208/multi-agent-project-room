@@ -134,4 +134,21 @@ describe("AssistantActionCard", () => {
     act(() => root.render(<AssistantActionCard card={{ ...sampleCard, rawDetail: "ok" }} defaultOpen />));
     expect(host.querySelectorAll("[style]")).toHaveLength(0);
   });
+
+  it("applies semantic status modifier classes for running, done, attention and pending cards", () => {
+    for (const status of ["running", "done", "attention", "pending"] as const) {
+      act(() => root.render(<AssistantActionCard card={{ ...sampleCard, status }} />));
+      const section = host.querySelector<HTMLElement>('[data-stream-kind="action-card"]');
+      expect(section?.classList.contains(`wb-action-card--${status}`)).toBe(true);
+      expect(host.querySelectorAll("[style]")).toHaveLength(0);
+    }
+  });
+
+  it("includes plain Chinese status and count summary in the accessible region label", () => {
+    act(() => root.render(<AssistantActionCard card={sampleCard} />));
+    const label = host.querySelector('[data-stream-kind="action-card"]')?.getAttribute("aria-label") ?? "";
+    expect(label).toContain("整理发布前核对");
+    expect(label).toContain("进行中");
+    expect(label).toContain("第 2/3 步");
+  });
 });

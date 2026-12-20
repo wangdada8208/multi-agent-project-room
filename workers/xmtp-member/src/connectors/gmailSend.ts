@@ -54,6 +54,9 @@ function encodeBodyBase64(body: string): string {
 }
 
 function assertSafeHeaderAddress(address: string): string {
+  if (typeof address !== "string" || /[;<>]/.test(address) || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(address)) {
+    throw new Error("unsafe_email_header");
+  }
   if (/[\x00-\x1f\x7f,]/.test(address) || address.length === 0) {
     throw new Error("unsafe_email_header");
   }
@@ -98,6 +101,7 @@ export class GmailSendConnector implements Connector {
     if (options.accountId !== undefined && options.accountId.trim().length === 0) {
       throw new Error("invalid_account_id");
     }
+    assertValidGmailAccountId(options.accountId);
     this.id = options.accountId ? `gmail-send:${options.accountId}` : "gmail-send";
     this.credentialPath = options.credentialPath;
     this.fetchImpl = options.fetchImpl ?? fetch;
@@ -259,5 +263,18 @@ export class GmailSendConnector implements Connector {
       return failed(res.status === 401 ? "auth_required" : `gmail_rejected_${res.status}`);
     }
     return uncertain(`gmail_status_${res.status}`);
+  }
+}
+
+function assertValidGmailAccountId(accountId: string | undefined): void {
+  if (accountId === undefined) return;
+  if (
+    typeof accountId !== "string" ||
+    accountId !== accountId.trim() ||
+    accountId === "." ||
+    accountId === ".." ||
+    /[/\\\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(accountId)
+  ) {
+    throw new Error("invalid_account_id");
   }
 }
