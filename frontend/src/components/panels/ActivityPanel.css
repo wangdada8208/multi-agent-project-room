@@ -80,10 +80,14 @@
   background: var(--bg-muted);
 }
 
-.room-activity__filters :focus-visible,
 .room-activity__header button:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.room-activity__filters :is(input, select):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-field);
 }
 
 .room-activity__filters input::placeholder {
@@ -149,11 +153,13 @@
 
 .room-activity__groups {
   display: grid;
+  min-width: 0;
   gap: 12px;
 }
 
 .room-activity__day-group {
   display: grid;
+  min-width: 0;
   gap: 6px;
 }
 
@@ -182,8 +188,9 @@
 
 .room-activity__timeline {
   list-style: none;
+  min-width: 0;
   padding: 4px 14px;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
   box-shadow: var(--sh-card);
@@ -257,9 +264,10 @@
 /* ---- Refined Files & Encrypted Files Panels (Direction C) ---- */
 .wb-files {
   display: grid;
+  min-width: 0;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
   box-shadow: var(--sh-card);
@@ -338,6 +346,7 @@
 
 .wb-files__entries {
   display: grid;
+  min-width: 0;
   gap: 8px;
 }
 
@@ -365,9 +374,10 @@
 .wb-files .file-row {
   border-radius: var(--r-lg);
   background: var(--bg-canvas);
-  border-color: var(--border-2);
+  border-color: var(--border-1);
   padding: 10px 12px;
   gap: 10px;
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
 
 .wb-files .file-row:hover {
@@ -405,5 +415,21 @@
 
   .wb-files {
     padding: 14px;
+  }
+
+  .wb-files .file-row {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .room-activity__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-files .file-row {
+    transition: none;
   }
 }
