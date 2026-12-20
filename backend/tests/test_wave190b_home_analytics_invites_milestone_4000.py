@@ -738,7 +738,7 @@ async def test_invites_basic_issue_nonce_rejects_unstorable_resource(db: AsyncSe
         address="0x" + "1" * 40,
     )
     with pytest.raises(HTTPException) as exc:
-        await invites.issue_signature_nonce_guarded(payload, db=db)  # type: ignore[arg-type]
+        invites._require_storable_nonce_resource(payload)  # type: ignore[arg-type]
     assert exc.value.status_code == 404
 
 

@@ -626,21 +626,21 @@ async def list_redemptions_guarded(
     return await list_redemptions(room_id, status=status, db=db, current_user=current_user)
 
 
-async def issue_signature_nonce_guarded(
-    payload: NonceRequest,
-    db: AsyncSession = Depends(get_db),
-) -> dict:
+def _require_storable_nonce_resource(payload: NonceRequest) -> None:
     """Reject unstorable or whitespace-padded resource IDs before DB lookup."""
     if not _is_storable_id(payload.resource) or payload.resource != payload.resource.strip():
         raise HTTPException(status_code=404, detail="签名目标不存在")
-    return await issue_signature_nonce(payload, db=db)
 
 
 router.post("/api/v1/rooms/{room_id}/invites")(create_room_invite)
 router.get("/api/v1/rooms/{room_id}/invites")(list_room_invites_guarded)
 router.delete("/api/v1/rooms/{room_id}/invites/{token}")(revoke_room_invite)
 router.get("/api/v1/invites/{token}")(get_invite_info)
-router.post("/api/v1/invites/nonce", status_code=201)(issue_signature_nonce_guarded)
+router.post(
+    "/api/v1/invites/nonce",
+    status_code=201,
+    dependencies=[Depends(_require_storable_nonce_resource)],
+)(issue_signature_nonce)
 router.post("/api/v1/invites/{token}/accept")(accept_room_invite_exact_expiry_guard)
 router.post("/api/v1/invites/{token}/redeem")(redeem_room_invite)
 router.post("/api/v1/invites/{token}/agent-register")(agent_register)
