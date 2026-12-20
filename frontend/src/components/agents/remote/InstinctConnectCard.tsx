@@ -1,4 +1,5 @@
 import { KeyRound } from "lucide-react";
+import { deriveInstinctConnectSteps, formatLatestConnectionLabel } from "../../../lib/domain/quickCommandConnect";
 import { Button } from "../../ui/Button";
 import { CopyButton } from "../../CopyButton";
 import type { CreatedRemoteMcpToken, RemoteMcpTokenView } from "../../../lib/remoteMcp";
@@ -19,9 +20,7 @@ export interface RemoteMcpTokenControl {
 function latestConnection(tokens: readonly RemoteMcpTokenView[]): string {
   const used = tokens.filter((token) => token.last_used_at)
     .sort((left, right) => (right.last_used_at ?? "").localeCompare(left.last_used_at ?? ""))[0];
-  if (!used?.last_used_at) return "尚未连接";
-  const when = new Date(used.last_used_at).toLocaleString("zh-CN", { hour12: false });
-  return `最近连接：${when}${used.last_client_name ? ` · ${used.last_client_name}` : ""}`;
+  return formatLatestConnectionLabel(used?.last_used_at, used?.last_client_name);
 }
 
 export function InstinctConnectCard({ roomSelected, roomName, encrypted, mcpUrl, control, tokens }: {
@@ -35,10 +34,16 @@ export function InstinctConnectCard({ roomSelected, roomName, encrypted, mcpUrl,
   const issued = control.issuedToken;
   const secret = issued?.token ?? null;
   const instructions = buildRemoteMcpInstructions("Instinct", mcpUrl);
+  const steps = deriveInstinctConnectSteps({
+    roomSelected,
+    hasIssuedToken: Boolean(issued),
+    hasLastUsed: tokens.some((token) => Boolean(token.last_used_at)),
+    encrypted,
+  });
   const step2 = {
-    title: "打开 Instinct 的 Connected Apps / Vault",
-    description: "新增一个 Remote MCP，把 Parlor 当成远程服务。",
-    state: issued ? "current" as const : "upcoming" as const,
+    title: steps[1].title,
+    description: steps[1].description,
+    state: steps[1].state === "error" ? "upcoming" as const : steps[1].state,
     content: <div className="remote-mcp-inline-actions">
       <CopyButton text={instructions} label="复制 Instinct 接入说明" disabled={!mcpUrl} />
     </div>,
@@ -60,8 +65,8 @@ export function InstinctConnectCard({ roomSelected, roomName, encrypted, mcpUrl,
       step2,
       {
         title: "粘贴两项内容，再回来看连接状态",
-        description: "远程网址和 Bearer token 分字段粘贴，不拼 query string。",
-        state: issued ? "current" : "upcoming",
+        description: "远程网址和访问密钥分开填写，不要拼进网址参数里。",
+        state: steps[2].state === "error" ? "upcoming" as const : steps[2].state,
         content: <>
           {issued ? <div className="remote-mcp-issued" data-testid="remote-mcp-issued-secret">
             <strong>接入密钥只显示这一次</strong>

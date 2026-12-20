@@ -58,11 +58,12 @@
 
 .wb-decision-card .wb-decision-card__details {
   display: grid;
-  gap: 7px;
-  margin: 2px 0 0;
-  padding: 9px 10px;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-1);
   border-left: 2px solid var(--border-2);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
   background: var(--bg-subtle);
 }
 
@@ -70,6 +71,7 @@
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr);
   gap: 8px;
+  align-items: baseline;
 }
 
 .wb-decision-card .wb-decision-card__fact-term {
@@ -107,18 +109,19 @@
   }
 }
 
-/* Wave 162C / 186C 方案 C：暖白结构化拍板卡，内联在对话里；每个待审批只出现一次。 */
+/* Wave 162C / 186C / 198C 方案 C：暖白结构化拍板卡，内联在对话里；每个待审批只出现一次。 */
 .wb-paper-room .wb-decision-card--timeline.strip {
   margin: 6px 0 10px;
   max-width: none;
   width: auto;
-  padding: 14px 14px 14px 18px;
+  padding: 14px 16px 14px 18px;
   gap: 10px 14px;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--attn-border);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
   box-shadow: inset 3px 0 0 var(--attn-dot), var(--sh-card);
   overflow: hidden;
+  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
 }
 
 .wb-paper-room .strip .wb-decision-card__main { align-items: center; gap: 12px; }
@@ -242,10 +245,20 @@
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button::after { display: none; }
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button { background-image: none; }
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button.ui-button--primary { background-color: var(--key-bg); box-shadow: none; color: var(--accent-fg); }
+.wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button.ui-button--primary:hover:not(:disabled) { background-color: var(--key-bg-hover); }
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button:is(.ui-button--secondary, .ui-button--ghost) {
   background-color: var(--bg-surface);
   box-shadow: inset 0 0 0 1px var(--border-2);
   color: var(--text-1);
 }
+.wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button:is(.ui-button--secondary, .ui-button--ghost):hover:not(:disabled) {
+  background-color: var(--bg-hover);
+}
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button:focus-visible { box-shadow: var(--focus-ring); }
 .wb-paper-room .strip .wb-decision-card__main > .ui-avatar { align-self: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-paper-room .wb-decision-card--timeline.strip {
+    transition: none;
+  }
+}
