@@ -853,6 +853,92 @@ async def batched_activity_summaries(
     return grouped
 
 
+_MERGED_FEED_COLUMNS = union_column_types(
+    ("feed_section", String()),
+    ("room_id", String()),
+    ("item_id", String()),
+    ("actor_kind", String()),
+    ("actor_id", String()),
+    ("kind", String()),
+    ("app", String()),
+    ("status", String()),
+    ("subject_id", String()),
+    ("stream_seq", Integer()),
+    ("reported_by", String()),
+    ("title", String()),
+    ("created_at", DateTime(timezone=True)),
+    ("cp_id", ActivityCheckpoint.id.type),
+    ("cp_stream_id", ActivityCheckpoint.stream_id.type),
+    ("cp_signer_address", ActivityCheckpoint.signer_address.type),
+    ("cp_head_seq", ActivityCheckpoint.head_seq.type),
+    ("cp_head_hash", ActivityCheckpoint.head_hash.type),
+    ("cp_entry_count", ActivityCheckpoint.entry_count.type),
+    ("cp_signature", ActivityCheckpoint.signature.type),
+    ("cp_reported_by", ActivityCheckpoint.reported_by.type),
+    ("cp_checkpoint_at", ActivityCheckpoint.checkpoint_at.type),
+    ("cp_created_at", ActivityCheckpoint.created_at.type),
+)
+
+
+def _merged_feed_statement(limited_activity, ranked_checkpoints, cp_filter=None):
+    activity_part = tagged_select(_MERGED_FEED_COLUMNS, "activity_item", {
+        "feed_section": limited_activity.c.section,
+        "room_id": limited_activity.c.room_id,
+        "item_id": limited_activity.c.item_id,
+        "actor_kind": limited_activity.c.actor_kind,
+        "actor_id": limited_activity.c.actor_id,
+        "kind": limited_activity.c.kind,
+        "app": limited_activity.c.app,
+        "status": limited_activity.c.status,
+        "subject_id": limited_activity.c.subject_id,
+        "stream_seq": limited_activity.c.stream_seq,
+        "reported_by": limited_activity.c.reported_by,
+        "title": limited_activity.c.title,
+        "created_at": limited_activity.c.created_at,
+    }).select_from(limited_activity)
+    checkpoint_part = tagged_select(_MERGED_FEED_COLUMNS, "checkpoint", {
+        "cp_id": ranked_checkpoints.c.id,
+        "cp_stream_id": ranked_checkpoints.c.stream_id,
+        "cp_signer_address": ranked_checkpoints.c.signer_address,
+        "cp_head_seq": ranked_checkpoints.c.head_seq,
+        "cp_head_hash": ranked_checkpoints.c.head_hash,
+        "cp_entry_count": ranked_checkpoints.c.entry_count,
+        "cp_signature": ranked_checkpoints.c.signature,
+        "cp_reported_by": ranked_checkpoints.c.reported_by,
+        "cp_checkpoint_at": ranked_checkpoints.c.checkpoint_at,
+        "cp_created_at": ranked_checkpoints.c.created_at,
+    }).select_from(ranked_checkpoints).where(
+        cp_filter if cp_filter is not None else ranked_checkpoints.c.stream_rank == 1
+    )
+    return union_all(activity_part, checkpoint_part)
+
+
+def _activity_common_from_row(row) -> dict:
+    prefix = {"activity": "evt:", "task_event": "task_event:", "approval": "approval:"}[row.feed_section]
+    return {
+        "id": prefix + row.item_id, "source": row.feed_section,
+        "actor_kind": row.actor_kind or "agent", "actor_id": row.actor_id,
+        "kind": row.kind, "app": row.app, "status": row.status,
+        "subject_id": row.subject_id, "stream_seq": row.stream_seq,
+        "reported_by": row.reported_by, "created_at": _iso(row.created_at),
+    }
+
+
+def _checkpoint_view_from_row(row) -> CheckpointView:
+    return CheckpointView(
+        id=row.cp_id,
+        stream_id=row.cp_stream_id,
+        signer_address=row.cp_signer_address,
+        head_seq=row.cp_head_seq,
+        head_hash=row.cp_head_hash,
+        entry_count=row.cp_entry_count,
+        signature=row.cp_signature,
+        reported_by=row.cp_reported_by,
+        checkpoint_at=_iso(row.cp_checkpoint_at) or "",
+        created_at=_iso(row.cp_created_at) or "",
+    )
+
+
 async def merged_activity_feed(
     db: AsyncSession,
     user: User,
@@ -940,37 +1026,21 @@ async def merged_activity_feed(
     include_approvals = not app and (kinds is None or "approval" in kinds)
     if include_approvals:
         approval_expressions = {
-            "room_id": Approval.room_id,
-            "item_id": Approval.id,
-            "actor_kind": User.user_type,
-            "actor_id": Approval.requestor_id,
-            "kind": literal("approval"),
-            "status": Approval.status,
-            "subject_id": Approval.id,
-            "reported_by": Approval.decided_by,
-            "created_at": Approval.created_at,
+            "room_id": Approval.room_id, "item_id": Approval.id, "actor_kind": User.user_type,
+            "actor_id": Approval.requestor_id, "kind": literal("approval"), "status": Approval.status,
+            "subject_id": Approval.id, "reported_by": Approval.decided_by, "created_at": Approval.created_at,
         }
         if plaintext_room:
             approval_expressions["title"] = Approval.title
         approval_q = tagged_select(
             _BATCHED_ACTIVITY_COLUMNS, "approval", approval_expressions
-        ).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id).where(
-            Approval.room_id == room_id
-        )
-        if since is not None:
-            approval_q = approval_q.where(Approval.created_at >= since)
-        if until is not None:
-            approval_q = approval_q.where(Approval.created_at <= until)
+        ).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id).where(Approval.room_id == room_id)
+        if since is not None: approval_q = approval_q.where(Approval.created_at >= since)
+        if until is not None: approval_q = approval_q.where(Approval.created_at <= until)
         if actor:
             lowered = actor.lower()
-            approval_q = approval_q.where(
-                or_(
-                    func.lower(Approval.requestor_id) == lowered,
-                    func.lower(Approval.decided_by) == lowered,
-                )
-            )
-        if statuses:
-            approval_q = approval_q.where(Approval.status.in_(statuses))
+            approval_q = approval_q.where(or_(func.lower(Approval.requestor_id) == lowered, func.lower(Approval.decided_by) == lowered))
+        if statuses: approval_q = approval_q.where(Approval.status.in_(statuses))
         branches.append(approval_q)
 
     merged = branches[0] if len(branches) == 1 else union_all(*branches)
@@ -980,75 +1050,28 @@ async def merged_activity_feed(
         (combined.c.section == "task_event", literal("task_event:") + combined.c.item_id),
         else_=literal("approval:") + combined.c.item_id,
     )
-    activity_rows = (await db.execute(
-        select(combined)
-        .order_by(combined.c.created_at.desc(), sort_id.desc())
-        .limit(limit)
-    )).all()
-
-    id_prefix = {"activity": "evt:", "task_event": "task_event:", "approval": "approval:"}
-    items: list[ActivityItem] = []
-    for row in activity_rows:
-        common = {
-            "id": id_prefix[row.section] + row.item_id,
-            "source": row.section,
-            "actor_kind": row.actor_kind or "agent",
-            "actor_id": row.actor_id,
-            "kind": row.kind,
-            "app": row.app,
-            "status": row.status,
-            "subject_id": row.subject_id,
-            "stream_seq": row.stream_seq,
-            "reported_by": row.reported_by,
-            "created_at": _iso(row.created_at),
-        }
-        if row.section == "approval":
-            approval = row
-            items.append(ActivityItem(
-                **common,
-                title=approval.title if plaintext_room else None,
-            ))
-        else:
-            items.append(ActivityItem(**common))
-
-    items.sort(key=lambda i: (i.created_at or "", i.id), reverse=True)
-
-    # Latest verified checkpoint per stream in this room (all streams).
+    limited_activity = select(combined).order_by(combined.c.created_at.desc(), sort_id.desc()).limit(limit).subquery()
     ranked_checkpoints = select(
         ActivityCheckpoint,
         func.row_number().over(
             partition_by=ActivityCheckpoint.stream_id,
-            order_by=(
-                ActivityCheckpoint.head_seq.desc(),
-                ActivityCheckpoint.created_at.desc(),
-                ActivityCheckpoint.id.desc(),
-            ),
+            order_by=(ActivityCheckpoint.head_seq.desc(), ActivityCheckpoint.created_at.desc(), ActivityCheckpoint.id.desc()),
         ).label("stream_rank"),
     ).where(ActivityCheckpoint.room_id == room_id).subquery()
-    checkpoint_entity = aliased(ActivityCheckpoint, ranked_checkpoints)
-    cp_rows = (
-        await db.execute(
-            select(checkpoint_entity).where(ranked_checkpoints.c.stream_rank == 1)
-        )
-    ).scalars().all()
-    heads: dict[str, ActivityCheckpoint] = {row.stream_id: row for row in cp_rows}
-    checkpoints = [
-        CheckpointView(
-            id=row.id,
-            stream_id=row.stream_id,
-            signer_address=row.signer_address,
-            head_seq=row.head_seq,
-            head_hash=row.head_hash,
-            entry_count=row.entry_count,
-            signature=row.signature,
-            reported_by=row.reported_by,
-            checkpoint_at=_iso(row.checkpoint_at) or "",
-            created_at=_iso(row.created_at) or "",
-        )
-        for row in heads.values()
-    ]
+    cp_latest = ranked_checkpoints.c.stream_rank == 1
+    feed_rows = (await db.execute(_merged_feed_statement(limited_activity, ranked_checkpoints, cp_latest))).all()
+    items: list[ActivityItem] = []
+    checkpoints: list[CheckpointView] = []
+    for row in feed_rows:
+        if row.section == "checkpoint":
+            checkpoints.append(_checkpoint_view_from_row(row))
+            continue
+        common = _activity_common_from_row(row)
+        if row.feed_section == "approval":
+            approval = row
+            items.append(ActivityItem(**common, title=approval.title if plaintext_room else None,))
+        else:
+            items.append(ActivityItem(**common))
+    items.sort(key=lambda i: (i.created_at or "", i.id), reverse=True)
     checkpoints.sort(key=lambda c: c.stream_id)
-
-    return ActivityFeed(
-        room_id=room_id, items=items, checkpoints=checkpoints, count=len(items)
-    )
+    return ActivityFeed(room_id=room_id, items=items, checkpoints=checkpoints, count=len(items))

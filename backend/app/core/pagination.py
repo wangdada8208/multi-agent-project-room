@@ -22,6 +22,8 @@ def canonical_integer_boundary(value: object) -> int:
 
 def canonical_integer_query_value(raw_values: list[str], value: int) -> bool:
     """Whether one raw query value is the canonical spelling of ``value``."""
+    if type(value) is not int:
+        return False
     if not raw_values:
         return True
     if len(raw_values) != 1:
