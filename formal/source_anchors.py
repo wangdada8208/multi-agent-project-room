@@ -72,6 +72,8 @@ import model135_frontend189c_settings_helper_unlock_bounds as m135_frontend189c
 import model135_backend182b_approvals_seats_bootstrap_bounds as m135_backend182b
 import model136_frontend190c_191c_onboarding_home_bounds as m136_frontend190c
 import model136_member186d_config_connectors_redact_bounds as m136_member186d
+import model137_backend184b_member187d_security_bounds as m137_backend_member
+import model137_frontend192c_creation_routines_files_bounds as m137_frontend192c
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15545,6 +15547,8 @@ for prefix, module in (
     ("m135.backend182b", m135_backend182b),
     ("m136.frontend190c", m136_frontend190c),
     ("m136.member186d", m136_member186d),
+    ("m137.backend184b_member187d", m137_backend_member),
+    ("m137.frontend192c", m137_frontend192c),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
