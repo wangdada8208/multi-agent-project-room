@@ -1,4 +1,6 @@
+import { LockKeyhole } from "lucide-react";
 import type { RoomPermissionMember as RoomMember } from "../../hooks/room/useRoomData";
+import { ENCRYPTION_TRUST_COPY } from "../../lib/domain/roomPermissionsMembers";
 import type { RoomRevocationView } from "../../lib/seatGroupSync";
 import {
   apiFetchWithTimeout,
@@ -103,6 +105,20 @@ export function PermissionsPanel(props: PermissionsPanelProps) {
 
   return (
     <div className="panel-section permissions-panel">
+      {/* ── 加密保护白话信任条（Signal 级直白安心提示） ── */}
+      {isEncrypted && (!section || section === "invite" || section === "members") && (
+        <aside className="permissions-trust-banner" aria-label={ENCRYPTION_TRUST_COPY.title}>
+          <LockKeyhole className="permissions-trust-banner__icon" size={16} strokeWidth={1.9} aria-hidden="true" />
+          <div className="permissions-trust-banner__copy">
+            <div className="permissions-trust-banner__title-row">
+              <strong className="permissions-trust-banner__title">{ENCRYPTION_TRUST_COPY.title}</strong>
+              <span className="permissions-trust-banner__badge">{ENCRYPTION_TRUST_COPY.badge}</span>
+            </div>
+            <p className="permissions-trust-banner__body">{ENCRYPTION_TRUST_COPY.body}</p>
+          </div>
+        </aside>
+      )}
+
       {/* ── 可复用加密入群邀请（加密房间房主首选） ── */}
       {(!section || section === "invite") && isEncrypted && effectiveIsOwner && (
         <PermissionsInviteSection {...controller} />

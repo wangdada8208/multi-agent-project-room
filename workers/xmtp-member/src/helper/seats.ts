@@ -57,6 +57,8 @@ function isSeatRecordShape(value: unknown): value is SeatRecord {
   if (!Number.isInteger(record.consolePort) || (record.consolePort as number) < 1 || (record.consolePort as number) > 65_535) return false;
   if (!validIsoDate(record.createdAt)) return false;
   if (record.pausedAt !== undefined && record.pausedAt !== null && !validIsoDate(record.pausedAt)) return false;
+  if (record.agentKey === "." || record.agentKey === ".." || record.agentKey.includes("/") || record.agentKey.includes("\\")) return false;
+  if (record.roomId === "." || record.roomId === ".." || record.roomId.includes("/") || record.roomId.includes("\\")) return false;
   if (HIDDEN_IDENTIFIER_RE.test(record.agentKey) || HIDDEN_IDENTIFIER_RE.test(record.roomId) ||
       (record.xmtpGroupId !== null && HIDDEN_IDENTIFIER_RE.test(record.xmtpGroupId))) return false;
   if (record.pausedSource !== undefined && record.pausedSource !== null && record.pausedSource !== "hub" && record.pausedSource !== "local") return false;
@@ -718,7 +720,7 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
         state.lastError = structuredErrorInfo("member_restart_failed");
         reportSeatIdWorkState(seatId, "blocked");
       });
-    }, delay);
+    }, Number.isFinite(delay) && delay >= 0 ? delay : 2000);
     state.restartTimer.unref();
   };
 

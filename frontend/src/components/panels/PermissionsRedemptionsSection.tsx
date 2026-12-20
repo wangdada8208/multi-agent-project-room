@@ -3,6 +3,13 @@ import type { PermissionsPanelController } from "./usePermissionsPanelController
 
 type PermissionsRedemptionsSectionProps = PermissionsPanelController;
 
+function formatRequestTime(value: string | null | undefined): string {
+  if (!value) return "";
+  const ts = Date.parse(value);
+  if (!Number.isFinite(ts)) return "";
+  return new Date(ts).toLocaleString();
+}
+
 export function PermissionsRedemptionsSection({
   redemptions,
   redemptionBusyId,
@@ -10,18 +17,10 @@ export function PermissionsRedemptionsSection({
   handleDecideRedemption,
 }: PermissionsRedemptionsSectionProps) {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        padding: "12px",
-        borderRadius: 12,
-        background: "var(--warn-bg)",
-        border: "1px solid var(--border-1)",
-      }}
-    >
-      <strong style={{ fontSize: 13, color: "var(--text-1)" }}>待审批的入群申请 ({redemptions.length})</strong>
+    <section className="permissions-redemptions" aria-labelledby="permissions-redemptions-heading">
+      <strong id="permissions-redemptions-heading" className="permissions-redemptions__title">
+        待审批的入群申请（{redemptions.length}）
+      </strong>
       {redemptions.map((red) => {
         const applicant = red.kind === "human" ? applicantIdentityFrom(red) : null;
         const applicantName =
@@ -30,42 +29,33 @@ export function PermissionsRedemptionsSection({
             : red.kind === "agent"
               ? "云端助手"
               : (applicant?.name ?? "协作者");
+        const formattedTime = formatRequestTime(red.created_at);
         return (
-          <div
-            key={red.id}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 12,
-              color: "var(--text-1)",
-              flexWrap: "wrap",
-            }}
-          >
-            <span className="trust-badge" style={{ marginLeft: 0, border: "1px solid var(--border-2)" }}>
+          <div key={red.id} className="permissions-redemptions__row">
+            <span className="permissions-pill permissions-pill--warn">
               {red.kind === "agent" ? "云端助手" : "真人"}
             </span>
-            <span style={{ fontSize: 12, fontWeight: 600 }}>{applicantName}</span>
-            {applicant?.username && <span style={{ color: "var(--text-2)", fontSize: 11 }}>@{applicant.username}</span>}
-            <span style={{ color: "var(--text-2)", fontSize: 11 }}>
-              {red.created_at ? new Date(red.created_at).toLocaleString() : ""}
-            </span>
-            <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
+            <span className="permissions-redemptions__name">{applicantName}</span>
+            {applicant?.username && (
+              <span className="permissions-redemptions__meta">@{applicant.username}</span>
+            )}
+            {formattedTime && (
+              <span className="permissions-redemptions__meta">{formattedTime}</span>
+            )}
+            <div className="permissions-redemptions__actions">
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm permissions-redemptions__btn"
                 disabled={redemptionBusyId === red.id}
                 onClick={() => void handleDecideRedemption(red, "approve")}
-                style={{ fontSize: 11, padding: "2px 10px" }}
               >
                 批准
               </button>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost btn-sm permissions-redemptions__btn"
                 disabled={redemptionBusyId === red.id}
                 onClick={() => void handleDecideRedemption(red, "deny")}
-                style={{ fontSize: 11, padding: "2px 10px" }}
               >
                 拒绝
               </button>
@@ -73,7 +63,7 @@ export function PermissionsRedemptionsSection({
           </div>
         );
       })}
-      {redemptionError && <p className="panel-error">{redemptionError}</p>}
-    </div>
+      {redemptionError && <p className="panel-error permissions-feedback-text">{redemptionError}</p>}
+    </section>
   );
 }

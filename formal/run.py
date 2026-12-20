@@ -364,6 +364,10 @@ import model136_frontend190c_191c_onboarding_home_bounds as m136_frontend190c  #
 import model136_member186d_config_connectors_redact_bounds as m136_member186d  # noqa: E402
 import model137_backend184b_member187d_security_bounds as m137_backend_member  # noqa: E402
 import model137_frontend192c_creation_routines_files_bounds as m137_frontend192c  # noqa: E402
+import model138_backend185b_files_knowledge_routines_workstream_bounds as m138_backend185b  # noqa: E402
+import model138_backend186b_a2a_chat_core_templates_bounds as m138_backend186b  # noqa: E402
+import model139_member188d_server_seats_consent_bounds as m139_member188d  # noqa: E402
+import model139_frontend_command_decision_hub_bounds as m139_frontend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -733,6 +737,10 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m136_member186d.run_checks(mutate=mutate))
     checks.extend(m137_backend_member.run_checks(mutate=mutate))
     checks.extend(m137_frontend192c.run_checks(mutate=mutate))
+    checks.extend(m138_backend185b.run_checks(mutate=mutate))
+    checks.extend(m138_backend186b.run_checks(mutate=mutate))
+    checks.extend(m139_member188d.run_checks(mutate=mutate))
+    checks.extend(m139_frontend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:

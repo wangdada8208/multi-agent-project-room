@@ -45,6 +45,7 @@ type CompleteInput = ComposeReplyInput & { complete: NonNullable<ComposeReplyInp
  */
 
 export async function composeReply(originalInput: ComposeReplyInput): Promise<string | null> {
+  if (!originalInput || typeof originalInput !== "object") return null;
   const complete = originalInput.complete;
   const input: ComposeReplyInput = {
     ...originalInput,
