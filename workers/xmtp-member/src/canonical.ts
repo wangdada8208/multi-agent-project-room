@@ -89,24 +89,25 @@ const MAX_PARAM_ARRAY = 200;
 export const MAX_PARAM_BYTES = 8192;
 export const MAX_TASK_ROUNDS = 64;
 
-/** 参数形状上限：嵌套深度、总键数（共享预算）、单数组长度。 */
+/** 参数形状上限：嵌套深度、总键数（共享预算）、单数组长度与容器节点上限。 */
 export function paramsShapeOk(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   return checkShape(value, 0, { keys: MAX_PARAM_KEYS });
 }
 
-function checkShape(value: unknown, depth: number, budget: { keys: number }): boolean {
+function checkShape(value: unknown, depth: number, budget: { keys: number }, nodes = { left: 1024 }): boolean {
   if (depth > MAX_PARAM_DEPTH) return false;
   if (value === null || typeof value !== "object") return true;
+  if (--nodes.left < 0) return false;
   if (Array.isArray(value)) {
     if (value.length > MAX_PARAM_ARRAY) return false;
-    return value.every((v) => checkShape(v, depth + 1, budget));
+    return value.every((v) => checkShape(v, depth + 1, budget, nodes));
   }
   const keys = Object.keys(value as Record<string, unknown>);
   budget.keys -= keys.length;
   if (budget.keys < 0) return false;
   for (const k of keys) {
-    if (!checkShape((value as Record<string, unknown>)[k], depth + 1, budget)) return false;
+    if (!checkShape((value as Record<string, unknown>)[k], depth + 1, budget, nodes)) return false;
   }
   return true;
 }

@@ -1,6 +1,7 @@
 import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 
 export function isHttpOrigin(value: string): boolean {
+  if (typeof value !== "string") return false;
   if (value.length > 2048 || HIDDEN_IDENTIFIER_RE.test(value) || !/^https?:\/\/[^\/\\@?#%\s]+\/?$/i.test(value)) return false;
   try {
     return new URL(value).pathname === "/";
