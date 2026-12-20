@@ -16,11 +16,12 @@ export function probeChildEnv(
   hostEnv: NodeJS.ProcessEnv,
   platform: NodeJS.Platform
 ): NodeJS.ProcessEnv {
+  if (typeof searchPath !== "string" || searchPath.includes("\0")) throw new Error("invalid_probe_search_path");
   const childEnv: NodeJS.ProcessEnv = { PATH: searchPath };
   const keys = platform === "win32" ? WINDOWS_PROBE_ENV_KEYS : POSIX_PROBE_ENV_KEYS;
   for (const key of keys) {
     const value = hostEnv[key];
-    if (typeof value === "string" && value) childEnv[key] = value;
+    if (typeof value === "string" && value && !value.includes("\0")) childEnv[key] = value;
   }
   return childEnv;
 }

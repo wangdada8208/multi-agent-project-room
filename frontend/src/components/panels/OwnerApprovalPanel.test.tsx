@@ -84,6 +84,44 @@ describe("ConsentCard", () => {
     expect(html).toContain(">拒绝<");
     expect(html).not.toContain(">批准<");
   });
+
+  it("uses plain-language title and tucks raw scope and rule_hit inside collapsed technical details", () => {
+    const html = render(baseConsent);
+    expect(html).toContain("owner-approval-card__title\">发邮件<");
+    expect(html).toContain("房规：发邮件（需我确认）");
+    expect(html).toContain("permissions-tech-details");
+    expect(html).toContain("技术详情");
+  });
+
+  it("renders ConsentCard with zero inline style attributes for CSP compliance", () => {
+    const html = render(baseConsent);
+    expect(html).not.toContain("style=");
+  });
+
+  it("marks pending actionable cards with data-beam and pending border class", () => {
+    const html = render(baseConsent);
+    expect(html).toContain("owner-approval-card--pending");
+    expect(html).toContain('data-beam="true"');
+  });
+
+  it("omits pending class for completed cards and shows green status pill", () => {
+    const html = render({ ...baseConsent, status: "completed", result_status: "executed" });
+    expect(html).not.toContain("owner-approval-card--pending");
+    expect(html).toContain("permissions-pill--ok");
+    expect(html).toContain("已完成");
+    expect(html).toContain("已执行");
+  });
+
+  it("shows loading and error states cleanly inside detail view", () => {
+    expect(render(baseConsent, "loading")).toContain("读取动作详情…");
+    expect(render(baseConsent, { error: "无法连接本机控制台" })).toContain("无法连接本机控制台");
+  });
+
+  it("suppresses invalid expires_at strings instead of rendering Invalid Date", () => {
+    const html = render({ ...baseConsent, expires_at: "not-a-timestamp" });
+    expect(html).not.toContain("not-a-timestamp");
+    expect(html).not.toContain("Invalid Date");
+  });
 });
 
 describe("OwnerApprovalPanel", () => {
@@ -93,5 +131,13 @@ describe("OwnerApprovalPanel", () => {
     );
     expect(html).toContain("审批只在你本机助手的控制台完成");
     expect(html).toContain("不经过 Hub");
+    expect(html).not.toContain("style=");
+  });
+
+  it("renders plain-language empty state when no local seats exist", () => {
+    const html = renderToStaticMarkup(
+      <OwnerApprovalPanel roomId="room-1" fetchImpl={fetch} listSeats={async () => []} pollMs={0} />,
+    );
+    expect(html).toContain("这台电脑上还没有运行中的助手，暂无待拍板事项。");
   });
 });

@@ -27,44 +27,26 @@ function isResultRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function boundedModelText(value: string, maxLength: number): string {
-  return truncateUtf16PreserveSurrogate(
-    stripInvisibleUnicodeControlText(value, { allowJoiners: true }),
-    maxLength
-  );
+  value = typeof value === "string" ? value : "";
+  return truncateUtf16PreserveSurrogate(stripInvisibleUnicodeControlText(value, { allowJoiners: true }), maxLength);
 }
-
-export function buildResult(
-  task: TaskEnvelope,
-  modelText: string,
-  toAddress: string
-): ResultEnvelope {
+export function buildResult(task: TaskEnvelope, modelText: string, toAddress: string): ResultEnvelope {
   assertRecipientString(toAddress);
-  let summary = modelText;
-  let evidence: string[] = [];
-
+  let summary = modelText, evidence: string[] = [];
   try {
     const parsed = JSON.parse(modelText);
     if (isResultRecord(parsed)) {
-      if (typeof parsed.summary === "string") {
-        summary = parsed.summary;
-      }
-      if (Array.isArray(parsed.evidence)) {
-        evidence = parsed.evidence.filter((item: any): item is string => typeof item === "string");
-      }
+      if (typeof parsed.summary === "string") { summary = parsed.summary; }
+      if (Array.isArray(parsed.evidence)) { evidence = parsed.evidence.filter((item: any): item is string => typeof item === "string"); }
+      ({ s: summary, e: evidence } = ownSE(parsed, modelText, summary, evidence));
     }
-  } catch {
-    summary = modelText;
-    evidence = [];
-  }
-
-  const result: ResultEnvelope = {
-    kind: "result",
-    request_id: task.request_id,
-    to: toAddress.toLowerCase(),
-    round: task.round,
-    summary: boundedModelText(summary, 2000),
+  } catch { summary = modelText; evidence = []; }
+  const result: ResultEnvelope = { kind: "result", request_id: task.request_id, to: toAddress.toLowerCase(), round: task.round, summary: boundedModelText(summary, 2000),
     evidence: evidence.slice(0, 10).map((e) => boundedModelText(e, 500)),
   };
   if (!/^0x[0-9a-f]{40}$/.test(toAddress.toLowerCase())) throw new Error("invalid_result_recipient");
   return result;
+}
+function ownSE(p: Record<string, unknown>, raw: string, s: string, e: string[]) {
+  return { s: Object.hasOwn(p, "summary") ? s : typeof raw === "string" ? raw : "", e: Object.hasOwn(p, "evidence") ? e : [] };
 }
