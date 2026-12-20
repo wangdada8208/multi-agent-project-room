@@ -2,7 +2,12 @@
   display: grid;
   gap: var(--s-4);
   min-width: 0;
-  padding: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+  color: var(--text-1);
 }
 
 .remote-mcp__head,
@@ -37,10 +42,11 @@
 
 .remote-mcp-e2ee {
   display: flex;
+  align-items: flex-start;
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
-  box-shadow: 0 0 0 0.5px var(--warn-border);
-  border-radius: var(--r-xl);
+  border: 1px solid var(--warn-border);
+  border-radius: var(--r-lg);
   background: var(--warn-bg);
   color: var(--warn);
 }
@@ -53,10 +59,12 @@
 
 .remote-mcp-status {
   padding: var(--s-3) var(--s-4);
-  box-shadow: 0 0 0 0.5px var(--info-border);
+  border: 1px solid var(--info-border);
   border-radius: var(--r-lg);
   background: var(--info-bg);
   color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .remote-mcp-error {
@@ -68,9 +76,10 @@
 .remote-mcp-agent-card,
 .remote-mcp-tokens {
   min-width: 0;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: var(--elev-raised);
+  box-shadow: var(--sh-card);
   color: var(--text-1);
 }
 
@@ -80,7 +89,7 @@
 
 .remote-mcp-card__head {
   padding-bottom: var(--s-3);
-  box-shadow: inset 0 -0.5px 0 var(--border-1);
+  border-bottom: 1px solid var(--border-1);
 }
 
 .remote-mcp-card__head h3,
@@ -117,7 +126,7 @@
 }
 
 .remote-mcp-checklist > li + li {
-  box-shadow: inset 0 0.5px 0 var(--border-1);
+  border-top: 1px solid var(--border-1);
 }
 
 .remote-mcp-checklist__number {
@@ -165,6 +174,7 @@
 .remote-mcp-issuer {
   width: 100%;
   padding: var(--s-3);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   background: var(--bg-canvas);
 }
@@ -202,10 +212,20 @@
   align-items: flex-start;
   gap: var(--s-2);
   min-height: 40px;
-  padding: var(--s-2);
-  box-shadow: var(--ring-hair);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-md);
   background: var(--bg-surface);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.remote-mcp-scope:hover {
+  border-color: var(--border-3);
+  background: var(--bg-hover);
+}
+
+.remote-mcp-scope:has(input:checked) {
+  border-color: var(--border-3);
 }
 
 .remote-mcp-scope input {
@@ -353,6 +373,9 @@
 }
 
 .remote-mcp-agent-card header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   color: var(--text-link);
   font-size: var(--fs-caption);
   white-space: nowrap;
@@ -388,7 +411,7 @@
   align-items: center;
   gap: var(--s-3);
   padding-block: var(--s-3);
-  box-shadow: inset 0 0.5px 0 var(--border-1);
+  border-top: 1px solid var(--border-1);
 }
 
 .remote-mcp-token__main,
@@ -410,7 +433,26 @@
   font-size: var(--fs-caption);
 }
 
+@media (max-width: 1023px) {
+  .remote-mcp-scope,
+  .remote-mcp-agent-card header a,
+  .remote-mcp .ui-button,
+  .remote-mcp .copy-btn {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 767px) {
+  .remote-mcp {
+    padding: var(--s-3);
+  }
+
+  .remote-mcp-card,
+  .remote-mcp-agent-card,
+  .remote-mcp-tokens {
+    padding: var(--s-3);
+  }
+
   .remote-mcp-issuer__grid,
   .remote-mcp-scopes,
   .remote-mcp-agent-grid,
@@ -423,5 +465,11 @@
   .remote-mcp-agent-card header {
     align-items: stretch;
     flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remote-mcp-scope {
+    transition: none;
   }
 }

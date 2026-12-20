@@ -118,4 +118,55 @@ describe("HelperIntroDemo", () => {
       unmountDemo();
     }
   });
+
+  it("wraps back to discover step after completing collaborate timer", async () => {
+    vi.useFakeTimers();
+    mountDemo();
+    try {
+      await act(async () => vi.advanceTimersByTimeAsync(4200));
+      expect(activeStepLabel()).toContain("配对");
+      await act(async () => vi.advanceTimersByTimeAsync(3600));
+      expect(activeStepLabel()).toContain("协作");
+      await act(async () => vi.advanceTimersByTimeAsync(5200));
+      expect(activeStepLabel()).toContain("发现");
+    } finally {
+      unmountDemo();
+    }
+  });
+
+  it("updates member count from 2 to 5 when entering collaborate step", () => {
+    mountDemo();
+    try {
+      expect(container.textContent).toContain("加密房间 · 2 位成员");
+      act(() => buttonByText("协作").click());
+      expect(container.textContent).toContain("加密房间 · 5 位成员");
+      expect(container.textContent).toContain("3 位助手已加入");
+    } finally {
+      unmountDemo();
+    }
+  });
+
+  it("renders discover and pair scene states with crisp data-step attributes", () => {
+    mountDemo();
+    try {
+      expect(container.querySelector('.helper-intro__scene[data-step="discover"]')).not.toBeNull();
+      act(() => buttonByText("配对").click());
+      expect(container.querySelector('.helper-intro__scene[data-step="pair"]')).not.toBeNull();
+      expect(container.textContent).toContain("正在配对");
+    } finally {
+      unmountDemo();
+    }
+  });
+
+  it("keeps HelperIntroDemo.css token-pure with Direction C semantic status colors", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const css: unknown = fs.readFileSync("src/components/HelperIntroDemo.css", "utf8");
+    if (typeof css !== "string") throw new Error("could not read HelperIntroDemo.css");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/i);
+    expect(css).toContain('data-step="pair"] .helper-intro__assistant-status { color: var(--attn); }');
+    expect(css).toContain('data-step="collaborate"] .helper-intro__assistant-status { color: var(--jade); }');
+    expect(css).toContain("min-height: 44px;");
+  });
 });

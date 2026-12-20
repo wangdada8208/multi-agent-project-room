@@ -188,4 +188,80 @@ describe("ShortcutHelpModal", () => {
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(source).not.toMatch(/linear-gradient|radial-gradient/i);
   });
+
+  it("clears the search input via the inline clear button and restores the total count", () => {
+    render();
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索快捷键"]');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "发送消息");
+      input?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(host.querySelector(".shortcut-help__count")?.textContent).toContain("1 /");
+    const clearBtn = host.querySelector<HTMLButtonElement>('button[aria-label="清空搜索"]');
+    expect(clearBtn).not.toBeNull();
+    act(() => clearBtn?.click());
+    expect(host.querySelector(".shortcut-help__count")?.textContent).toContain("共 ");
+    expect(host.querySelectorAll(".shortcut-help__item").length).toBeGreaterThan(15);
+  });
+
+  it("filters shortcuts by group title in plain Chinese", () => {
+    render();
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索快捷键"]');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "处理审批");
+      input?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const sections = host.querySelectorAll("section");
+    expect(sections).toHaveLength(1);
+    expect(sections[0]?.querySelector("h3")?.textContent).toBe("处理审批");
+  });
+
+  it("updates aria-pressed on platform toggles and switches back to dual mode", () => {
+    render();
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>(".shortcut-help__platform-btn")];
+    const [bothBtn, macBtn, winBtn] = buttons;
+    expect(bothBtn?.getAttribute("aria-pressed")).toBe("true");
+    act(() => macBtn?.click());
+    expect(macBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(bothBtn?.getAttribute("aria-pressed")).toBe("false");
+    expect(host.textContent).toContain("⌥ + ↓");
+    act(() => winBtn?.click());
+    expect(winBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(host.textContent).toContain("Alt + ↓");
+    act(() => bothBtn?.click());
+    expect(host.textContent).toContain("⌘ / Ctrl + K");
+  });
+
+  it("renders tactile keycap spans while preserving screen-reader text", () => {
+    render();
+    const cap = host.querySelector(".shortcut-help__cap");
+    expect(cap).not.toBeNull();
+    const kbd = [...host.querySelectorAll("kbd")].find((el) => el.textContent === "Shift + Enter");
+    expect(kbd).toBeDefined();
+    expect(kbd?.querySelectorAll(".shortcut-help__cap")).toHaveLength(2);
+  });
+
+  it("resets the filter query automatically after closing and reopening", () => {
+    const onClose = vi.fn();
+    act(() => root.render(<ShortcutHelpModal open onClose={onClose} />));
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索快捷键"]');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "发送消息");
+      input?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(host.querySelectorAll(".shortcut-help__item")).toHaveLength(1);
+    act(() => root.render(<ShortcutHelpModal open={false} onClose={onClose} />));
+    act(() => root.render(<ShortcutHelpModal open onClose={onClose} />));
+    expect(host.querySelectorAll(".shortcut-help__item").length).toBeGreaterThan(15);
+  });
+
+  it("uses crisp 1px Direction C borders and 2px keycap bottoms in CSS", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const css: unknown = fs.readFileSync("src/components/ShortcutHelpModal.css", "utf8");
+    if (typeof css !== "string") throw new Error("could not read ShortcutHelpModal.css");
+    expect(css).toMatch(/\.shortcut-help__group\s*\{[^}]*border:\s*1px solid var\(--border-1\)/u);
+    expect(css).toMatch(/\.shortcut-help__cap\s*\{[^}]*border-bottom-width:\s*2px/u);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/u);
+  });
 });
