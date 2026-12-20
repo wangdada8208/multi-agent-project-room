@@ -48,16 +48,17 @@ from app.ws.connection_manager import connection_manager
 settings = get_settings()
 router = APIRouter(prefix="/a2a", tags=["a2a-dialogue"])
 def _validate_rpc_method(v: str) -> str:
-    if (
-        any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in v)
-        or v != v.strip()
-    ):
+    if "\0" in v or any(0xD800 <= ord(c) <= 0xDFFF for c in v) or v != v.strip():
+        raise ValueError("Invalid JSON-RPC method")
+    if any(ord(c) < 32 or ord(c) == 127 for c in v):
         raise ValueError("Invalid JSON-RPC method")
     return v
 
 
 def _reject_bool_rpc_id(v):
-    if isinstance(v, (bool, float)):
+    if isinstance(v, bool):
+        raise ValueError("Invalid JSON-RPC id")
+    if isinstance(v, float):
         raise ValueError("Invalid JSON-RPC id")
     if isinstance(v, str) and ("\0" in v or any(0xD800 <= ord(c) <= 0xDFFF for c in v)):
         raise ValueError("Invalid JSON-RPC id")

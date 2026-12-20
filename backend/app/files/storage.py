@@ -125,14 +125,14 @@ def scan_upload_tree(upload_dir: Path = UPLOAD_DIR) -> UploadDiskScan:
     return UploadDiskScan(tuple(temporary), tuple(regular))
 
 
-def _ck(name: str) -> None:
-    if not isinstance(name, str) or not _is_safe_temp_suffix(name):
-        raise ValueError("invalid stored filename")
-
-
 def _check_upload_max_bytes(max_bytes: int) -> None:
     if type(max_bytes) is not int or max_bytes < 0:
         raise ValueError("max_bytes must be a non-negative integer")
+
+
+def _ck(name: str) -> None:
+    if not isinstance(name, str) or not _is_safe_temp_suffix(name):
+        raise ValueError("invalid stored filename")
 
 
 def safe_child_path(root: Path, *parts: str) -> Path | None:

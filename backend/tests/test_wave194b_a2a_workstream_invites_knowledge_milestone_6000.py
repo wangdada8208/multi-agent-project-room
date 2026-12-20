@@ -81,10 +81,19 @@ HYP = dict(
 
 
 class _SQLCounter:
-    """Count SELECT statements executed on the shared SQLAlchemy sync engine."""
+    """Count SELECT statements executed on the live SQLAlchemy sync engine."""
 
-    def __init__(self) -> None:
+    def __init__(self, target_engine=None) -> None:
         self.selects: list[str] = []
+        self._explicit_engine = target_engine
+        self._bound_engine = None
+
+    def _resolve_sync_engine(self):
+        if self._explicit_engine is not None:
+            return getattr(self._explicit_engine, "sync_engine", self._explicit_engine)
+        import conftest as _conftest
+        live_engine = getattr(_conftest, "engine", engine)
+        return live_engine.sync_engine
 
     def _before(self, conn, cursor, statement, parameters, context, executemany) -> None:
         stripped = (statement or "").lstrip().upper()
@@ -92,11 +101,15 @@ class _SQLCounter:
             self.selects.append(statement)
 
     def __enter__(self) -> "_SQLCounter":
-        event.listen(engine.sync_engine, "before_cursor_execute", self._before)
+        self.selects.clear()
+        self._bound_engine = self._resolve_sync_engine()
+        event.listen(self._bound_engine, "before_cursor_execute", self._before)
         return self
 
     def __exit__(self, *args) -> None:
-        event.remove(engine.sync_engine, "before_cursor_execute", self._before)
+        if self._bound_engine is not None:
+            event.remove(self._bound_engine, "before_cursor_execute", self._before)
+            self._bound_engine = None
 
 
 def _make_user(uid: str, username: str, *, user_type: str = "human", is_active: bool = True) -> User:
@@ -344,10 +357,11 @@ async def test_pg17_discovery_register_owned_new_preserves_recheck_anchor():
         db.add(_make_user(uid, name, user_type="agent", is_active=True))
         await db.commit()
     with (
+        patch.object(discovery, "async_session", sessions),
         patch.object(discovery, "validate_agent_card_url", return_value=SimpleNamespace(url=url)),
         patch.object(discovery, "safe_probe_agent_url", new=AsyncMock(side_effect=RuntimeError("offline"))),
     ):
-        with _SQLCounter() as sql:
+        with _SQLCounter(discovery.async_session.kw.get("bind")) as sql:
             res = await discovery.AgentDiscovery.register(name, url, ["chat"], agent_user_id=uid)
     assert res["status"] == "registered"
     assert len(sql.selects) == 5, f"expected 5 SELECTs, got {len(sql.selects)}: {sql.selects}"
@@ -365,12 +379,13 @@ async def test_pg17_discovery_register_owned_update_preserves_recheck_anchor():
         db.add(_make_user(uid, name, user_type="agent", is_active=True))
         await db.commit()
     with (
+        patch.object(discovery, "async_session", sessions),
         patch.object(discovery, "validate_agent_card_url", return_value=SimpleNamespace(url=url)),
         patch.object(discovery, "safe_probe_agent_url", new=AsyncMock(side_effect=RuntimeError("offline"))),
     ):
         first = await discovery.AgentDiscovery.register(name, url, ["chat"], agent_user_id=uid)
         assert first["status"] == "registered"
-        with _SQLCounter() as sql:
+        with _SQLCounter(discovery.async_session.kw.get("bind")) as sql:
             second = await discovery.AgentDiscovery.register(name, url, ["tasks"], agent_user_id=uid)
     assert second["status"] == "updated"
     assert len(sql.selects) == 4, f"expected 4 SELECTs, got {len(sql.selects)}: {sql.selects}"
@@ -384,12 +399,13 @@ async def test_pg17_discovery_register_unowned_ratchets_intact():
     name = f"w194un{tag}"
     url = f"https://example.com/{name}"
     with (
+        patch.object(discovery, "async_session", sessions),
         patch.object(discovery, "validate_agent_card_url", return_value=SimpleNamespace(url=url)),
         patch.object(discovery, "safe_probe_agent_url", new=AsyncMock(side_effect=RuntimeError("offline"))),
     ):
-        with _SQLCounter() as sql_new:
+        with _SQLCounter(discovery.async_session.kw.get("bind")) as sql_new:
             r1 = await discovery.AgentDiscovery.register(name, url, ["chat"])
-        with _SQLCounter() as sql_upd:
+        with _SQLCounter(discovery.async_session.kw.get("bind")) as sql_upd:
             r2 = await discovery.AgentDiscovery.register(name, url, ["tasks"])
     assert r1["status"] == "registered" and r2["status"] == "updated"
     assert len(sql_new.selects) == 2
@@ -607,6 +623,7 @@ async def test_discovery_register_nonstorable_agent_user_id_401(bad_uid):
     tag = uuid.uuid4().hex[:8]
     url = f"https://example.com/w194-{tag}"
     with (
+        patch.object(discovery, "async_session", sessions),
         patch.object(discovery, "validate_agent_card_url", return_value=SimpleNamespace(url=url)),
         patch.object(discovery, "safe_probe_agent_url", new=AsyncMock(side_effect=RuntimeError("offline"))),
     ):
