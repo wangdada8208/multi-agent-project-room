@@ -106,6 +106,7 @@
 
 .room-panel__badge,
 .room-panel__count {
+  border: 1px solid var(--border-1);
   background: var(--bg-muted);
   color: var(--text-2);
   width: fit-content;
@@ -114,6 +115,7 @@
   font-size: var(--fs-micro);
   font-weight: var(--fw-medium);
   line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .room-panel__dot {
@@ -139,6 +141,7 @@
 
 .room-panel__decision {
   display: grid;
+  min-width: 0;
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--attn-border);
@@ -195,9 +198,15 @@
 .room-panel__primary:active { background: var(--accent); }
 .room-panel button:is(:disabled, [aria-disabled="true"]) { cursor: wait; }
 
-.room-panel :is(button, input, textarea):focus-visible {
+.room-panel button:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.room-panel :is(input, textarea):focus-visible,
+.dialogue-panel .input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-field);
 }
 
 .room-panel__form label,
@@ -249,6 +258,7 @@
 .dialogue-panel__status-row {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 6px;
   flex-wrap: wrap;
 }
@@ -265,12 +275,14 @@
 .dialogue-panel__controls {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 8px;
   flex-wrap: wrap;
 }
 
 .dialogue-panel__inject {
   display: grid;
+  min-width: 0;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
@@ -296,6 +308,13 @@
   }
 }
 
+@media (max-width: 767px) {
+  .room-panel__form :is(input, textarea),
+  .dialogue-panel .input {
+    font-size: 16px;
+  }
+}
+
 @media (max-width: 640px) {
   .room-panel__card,
   .room-panel__empty,
@@ -313,5 +332,13 @@
 
   .dialogue-panel__inject .btn {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-panel__actions > button,
+  .room-panel__primary,
+  .room-panel__doc-title {
+    transition: none;
   }
 }
