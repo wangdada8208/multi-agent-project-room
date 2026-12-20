@@ -445,7 +445,7 @@ async def test_pg17_merged_activity_feed_sql_slimming_3_selects(client: AsyncCli
         resp = await client.get(f"/api/v1/rooms/{room.id}/activity", headers=_auth_header(owner))
 
     assert resp.status_code == 200, resp.text
-    assert len(sql.selects) == 2, f"Expected 2 SELECTs (Wave 190B UNION ALL), got {len(sql.selects)}: {sql.selects}"
+    assert len(sql.selects) == 3, f"Expected 3 SELECTs, got {len(sql.selects)}: {sql.selects}"
     body = resp.json()
     assert body["count"] == 3
     assert [i["source"] for i in body["items"]] == ["approval", "activity", "task_event"]

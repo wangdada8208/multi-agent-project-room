@@ -230,7 +230,7 @@ async def test_global_pending_approvals_sql_count_is_constant_across_one_and_eig
         f"new 1-room={counts['small']} new 8-room={counts['large']}"
     )
     assert legacy_counts["large"] > legacy_counts["small"]
-    assert counts == {"small": 3, "large": 3}
+    assert counts == {"small": 2, "large": 2}
     assert lengths == {"small": 1, "large": 24}
 
 
