@@ -382,6 +382,8 @@ import model145_member193d_connectors_engines_bounds as m145_member193d  # noqa:
 import model145_frontend192c_193c_rooms_permissions_bounds as m145_frontend  # noqa: E402
 import model146_backend191b_activity_a2a_files_bounds as m146_backend  # noqa: E402
 import model146_frontend199c_200c_composer_home_bounds as m146_frontend  # noqa: E402
+import model147_frontend_api_client_contracts_bounds as m147_frontend  # noqa: E402
+import model147_backend_core_rooms_approval_bounds as m147_backend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -769,6 +771,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m145_frontend.run_checks(mutate=mutate))
     checks.extend(m146_backend.run_checks(mutate=mutate))
     checks.extend(m146_frontend.run_checks(mutate=mutate))
+    checks.extend(m147_frontend.run_checks(mutate=mutate))
+    checks.extend(m147_backend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
