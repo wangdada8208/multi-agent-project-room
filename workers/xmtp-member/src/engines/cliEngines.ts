@@ -302,12 +302,26 @@ export async function readUtf8BoundedLoop(
   const buffer = Buffer.alloc(maxBytes + 1);
   let offset = 0;
   for (;;) {
-    const bytesRead = await readChunk(buffer, offset, buffer.length - offset, offset);
+    const bytesRead = await checkedRead(readChunk, buffer, offset);
     if (bytesRead === 0) break;
     offset += bytesRead;
     if (offset > maxBytes) throw new Error("cli_output_too_large");
   }
   return buffer.subarray(0, offset).toString("utf8");
+}
+
+async function checkedRead(
+  readChunk: (buffer: Buffer, offset: number, length: number, position: number) => Promise<number>,
+  buffer: Buffer,
+  offset: number,
+): Promise<number> {
+  const bytesRead = await readChunk(buffer, offset, buffer.length - offset, offset);
+  assertNonNegSafeRead(bytesRead);
+  return bytesRead;
+}
+
+function assertNonNegSafeRead(bytesRead: number): void {
+  if (!Number.isSafeInteger(bytesRead) || bytesRead < 0) throw new Error("invalid_cli_output_read");
 }
 
 async function readUtf8FileBounded(file: string, maxBytes: number): Promise<string> {
@@ -425,7 +439,10 @@ function isSystemDir(dir: string): boolean {
 /** dir 是家目录本身、或是家目录的上级（挂了它等于挂了整个家）。 */
 function coversHome(dir: string, homeDir: string | null): boolean {
   if (!homeDir) return false;
-  return dir === homeDir || homeDir.startsWith(dir + path.sep);
+  const normDir = path.posix.normalize(dir).replace(/\/+$/, "") || "/";
+  const normHome = path.posix.normalize(homeDir).replace(/\/+$/, "") || "/";
+  if (normDir === "/") return true;
+  return normDir === normHome || normHome.startsWith(normDir + path.sep);
 }
 
 const EXEC_TARGET_RE = /exec\s+['"]?(\/[^\s'"`]+)/g;

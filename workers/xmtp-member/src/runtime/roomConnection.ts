@@ -74,6 +74,7 @@ export function buildSeatPeerRoster(
   peers: readonly { xmtp_address: unknown; agent_display_name: unknown }[],
   selfAddress: string,
 ): SeatPeerRoster {
+  checkValidPeerArray(peers);
   if (typeof selfAddress !== "string") throw new Error("invalid_seat_peer_entry");
   const self = selfAddress.toLowerCase();
   const addresses = new Set<string>();
@@ -102,6 +103,11 @@ export function buildSeatPeerRoster(
     if (trimmed) displayNames.push(trimmed);
   }
   return { addresses, namesByAddress, displayNames };
+}
+
+function checkValidPeerArray(peers: readonly unknown[]): void {
+  if (!Array.isArray(peers)) throw new Error("invalid_seat_peer_entry");
+  for (const peer of peers) if (!peer || typeof peer !== "object") throw new Error("invalid_seat_peer_entry");
 }
 
 /**

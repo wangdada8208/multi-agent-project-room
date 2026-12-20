@@ -6,6 +6,11 @@ import {
   workstreamOverviewText,
   type AssistantWorkstream as AssistantWorkstreamRow,
 } from "../../lib/domain/assistantWorkstream";
+import {
+  formatElapsedDurationMs,
+  normalizeWorkstreamStepStage,
+  workstreamStageMeta,
+} from "../../lib/domain/workstreamOnboardingFlow";
 import "./AssistantWorkstream.css";
 import { StalledRecoveryCard } from "./StalledRecoveryCard";
 
@@ -40,11 +45,16 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
       <div className="wb-assistant-workstream__lanes">
         {visible.map((lane) => {
           const view = assistantWorkstreamLaneView(lane, nowMs);
+          const stage = normalizeWorkstreamStepStage({ workState: lane.workState, phaseCode: lane.phaseCode });
+          const stageMeta = workstreamStageMeta(stage);
+          const elapsedMs = lane.updatedAt && nowMs !== undefined ? nowMs - Date.parse(lane.updatedAt) : Number.NaN;
+          const elapsedLabel = Number.isFinite(elapsedMs) && elapsedMs >= 0 ? formatElapsedDurationMs(elapsedMs) : null;
           const directive = view.blockedHelpText ?? `下一步：${view.nextStepText}`;
           const canAsk = lane.workState === "blocked" || lane.workState === "working";
           const ctaLabel = canAsk && onAskLane ? "去问一句" : view.ctaLabel;
           const ariaLabel = [
             `${view.seatName}，${view.stateLabel}`,
+            stageMeta.label !== view.stateLabel && stageMeta.label,
             view.phaseLabel !== view.stateLabel && view.phaseLabel,
             `正在做：${view.currentActionText}`,
             directive,
@@ -54,7 +64,7 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
           ].filter(Boolean).join("，");
           return <button key={lane.seatId} type="button"
             className={`pd-logrow wb-assistant-workstream__lane wb-assistant-workstream__lane--${lane.workState}`}
-            data-state={lane.workState} data-importance={view.importance} data-assistant-seat-id={lane.seatId}
+            data-state={lane.workState} data-stage={stage} data-importance={view.importance} data-assistant-seat-id={lane.seatId}
             aria-label={ariaLabel}
             onClick={() => canAsk && onAskLane ? onAskLane(lane) : onOpenLane(lane)}>
             <span className="wb-assistant-workstream__topline">
@@ -70,6 +80,7 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
             <span className="wb-assistant-workstream__footer">
               <span className="wb-assistant-workstream__time">
                 {view.phaseLabel !== view.stateLabel && `${view.phaseLabel} · `}{view.relativeUpdatedAt}
+                {elapsedLabel ? ` · 已 ${elapsedLabel}` : ""}
               </span>
               <span className="wb-assistant-workstream__cta">{ctaLabel}<ChevronRight size={14} aria-hidden /></span>
             </span>

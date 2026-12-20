@@ -64,14 +64,15 @@ def _mint(prefix: str, row_id: str) -> tuple[str, str, str]:
 
 
 def _row_id_from(presented: str, prefix: str) -> str | None:
+    if not isinstance(presented, str): return None
     if not presented.startswith(prefix) or len(presented) > _MAX_SECRET_LENGTH:
         return None
     row_id = presented[len(prefix):].partition(".")[0]
-    return row_id or None
+    return _clean_row_id(row_id)
 
 
 def _limit_attempt(user_id: str, action: str, limit: int, window: int):
-    """In-memory sliding window, same shape as app/api/agent_bindings._limit_attempt."""
+    _check_limit_bounds(limit, window)
     now = time.monotonic()
     key = (user_id, action)
     attempts = _attempts[key]
@@ -216,3 +217,16 @@ async def _release_membership(db: AsyncSession, agent_user_id: str, room_id: str
         return
     await db.execute(delete(RoomPermission).where(
         RoomPermission.room_id == room_id, RoomPermission.user_id == agent_user_id))
+
+
+def _clean_row_id(row_id: str) -> str | None:
+    if not row_id or any(c.isspace() or c == "\0" or 0xD800 <= ord(c) <= 0xDFFF for c in row_id):
+        return None
+    return row_id
+
+
+def _check_limit_bounds(limit: int, window: int) -> None:
+    if type(limit) is not int or limit < 1:
+        raise ValueError("limit must be a positive integer")
+    if isinstance(window, bool) or not isinstance(window, (int, float)) or window <= 0:
+        raise ValueError("window must be positive")

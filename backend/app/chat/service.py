@@ -113,6 +113,10 @@ async def list_messages(
     Page 1 returns the newest retained messages, ordered oldest → newest for
     chat display. Older pages walk backward through history.
     """
+    if not isinstance(page, int) or isinstance(page, bool) or page < 1:
+        raise ValueError("Invalid page")
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        raise ValueError("Invalid limit")
     stmt = (
         select(Message)
         .where(
@@ -130,6 +134,8 @@ async def list_messages(
 
 async def resolve_room(db: AsyncSession, identifier: str) -> Room | None:
     """Resolve a room by exact ID first, or fallback to exact name match."""
+    if not isinstance(identifier, str):
+        return None
     if not identifier or "\0" in identifier or any(0xD800 <= ord(ch) <= 0xDFFF for ch in identifier):
         return None
     room = await db.get(Room, identifier)

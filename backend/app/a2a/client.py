@@ -35,6 +35,8 @@ class A2AClient:
             message = value["message"]
             if not isinstance(message, dict):
                 return None
+            if not isinstance(message.get("parts", []), list):
+                return None
             return {"id": message.get("taskId") or fallback_id,
                     "status":"completed", "artifacts":[{"parts":message.get("parts", [])}]}
         task = dict(value.get("task", value))
@@ -64,6 +66,8 @@ class A2AClient:
             result = resp.json()
             if json_tree_has_nonfinite_number(result):
                 return {"id": tid, "status": "failed", "error": "Agent endpoint returned invalid JSON numbers"}
+            if not isinstance(result, dict):
+                return {"id": tid, "status": "failed", "error": "Agent endpoint returned an invalid task"}
             value = result.get("result", {"id": tid, "status": "failed"})
             task = self._legacy_task(value, tid)
             if task and task.get("status") in REMOTE_TASK_STATUSES:
@@ -84,7 +88,8 @@ class A2AClientPool:
     """Small LRU pool of stateless A2A clients, cached by agent name."""
 
     def __init__(self, max_entries: int = MAX_POOLED_AGENTS):
-        max_entries = int(max_entries)
+        if isinstance(max_entries, bool) or not isinstance(max_entries, int):
+            raise ValueError("max_entries must be between 1 and 1024")
         if max_entries < 1 or max_entries > 1024:
             raise ValueError("max_entries must be between 1 and 1024")
         self._max_entries = max_entries

@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 
 class RoomSynchronizer:
     def __init__(self, sessions, manager, *, interval=1.0, batch=50, ttl=30, connection_batch=16):
+        if any(isinstance(v, bool) for v in (interval, batch, ttl, connection_batch)):
+            raise ValueError("Invalid room synchronization bounds")
         if not 0 < interval <= 10 or not 1 <= batch <= 100 or ttl < 2 or not 1 <= connection_batch <= 32:
             raise ValueError("Invalid room synchronization bounds")
         self.sessions, self.manager = sessions, manager
@@ -195,7 +197,8 @@ class RoomSynchronizer:
                         frames, snapshot = [], None
                     else:
                         if time.monotonic() >= state["heartbeat"]:
-                            stamp = aware((await db.execute(select(func.current_timestamp()))).scalar_one())
+                            # Reuse the tick timestamp captured above and keep
+                            # expiry atomic in SQL to avoid one extra SELECT per WS.
                             if cid not in self.leases:
                                 db.add(Presence(connection_id=cid, room_id=room_id, user_id=user_id,
                                     hub_id=self.hub_id, joined_at=stamp, last_seen_at=stamp,
@@ -205,7 +208,8 @@ class RoomSynchronizer:
                                 changed = await db.execute(update(Presence).where(
                                     Presence.connection_id == cid, Presence.hub_id == self.hub_id,
                                     Presence.room_id == room_id, Presence.user_id == user_id,
-                                    Presence.lease_until > stamp).values(last_seen_at=stamp,
+                                    Presence.lease_until > stamp,
+                                    Presence.lease_until > func.current_timestamp()).values(last_seen_at=stamp,
                                         lease_until=stamp + timedelta(seconds=self.ttl)))
                                 expired = changed.rowcount != 1
                             if not expired:

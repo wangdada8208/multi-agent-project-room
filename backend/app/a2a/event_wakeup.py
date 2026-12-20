@@ -121,6 +121,9 @@ async def task_wakeup_subscription(database_url, room_id):
     if bus is None:
         bus = A2ASSEWakeupBus(url)
         buses[key] = bus
+    if not _is_valid_wakeup_room_id(room_id):
+        yield NullWakeupSubscription()
+        return
     subscription = await bus.subscribe(room_id)
     try:
         yield subscription
@@ -130,3 +133,7 @@ async def task_wakeup_subscription(database_url, room_id):
                 await bus.unsubscribe(room_id, subscription)
         except Exception:
             logger.warning("A2A SSE wakeup unsubscribe failed")
+
+
+def _is_valid_wakeup_room_id(room_id) -> bool:
+    return isinstance(room_id, str) and bool(room_id) and "\0" not in room_id and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)

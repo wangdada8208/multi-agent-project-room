@@ -176,11 +176,22 @@ export class RevocationStore {
 
   async add(entry: RevokedEntry): Promise<void> {
     return this.enqueue(async () => {
+      if (
+        !entry ||
+        typeof entry !== "object" ||
+        !revocationAddressText(entry.address) ||
+        !revocationAddressText(entry.sender) ||
+        !boundedRevocationIdText(entry.conversation_id) ||
+        typeof entry.at !== "string"
+      ) {
+        throw new Error("invalid_revocation_entry");
+      }
       const previous = this.snapshotState();
       const normalized: RevokedEntry = {
-        ...entry,
         address: entry.address.toLowerCase(),
+        at: entry.at,
         sender: entry.sender.toLowerCase(),
+        conversation_id: entry.conversation_id,
       };
       const key = this.key(normalized.address, normalized.conversation_id);
       if (!this.entries.has(key)) this.evictExactEntries();
@@ -272,16 +283,20 @@ export class RevocationDedup {
 
   verifyAllowed(address: string, now: number, skipAddressWindow = false): boolean {
     requireRevocationClock(now);
+    address = typeof address === "string" ? address.toLowerCase() : "";
+    if (this.lastGlobalVerifyAt !== null && now < this.lastGlobalVerifyAt) this.lastGlobalVerifyAt = null;
     if (this.lastGlobalVerifyAt !== null && now - this.lastGlobalVerifyAt < this.globalVerifyIntervalMs) {
       return false;
     }
     if (skipAddressWindow) return true;
     const last = this.lastVerifyAt.get(address);
+    if (last !== undefined && now < last) return true;
     return last === undefined || now - last >= this.verifyIntervalMs;
   }
 
   markVerify(address: string, now: number): void {
     requireRevocationClock(now);
+    address = typeof address === "string" ? address.toLowerCase() : "";
     if (this.lastVerifyAt.has(address)) this.lastVerifyAt.delete(address);
     while (this.lastVerifyAt.size >= this.maxVerifyAddresses) {
       this.lastVerifyAt.delete(this.lastVerifyAt.keys().next().value as string);
@@ -370,32 +385,38 @@ export class RevocationRetries {
 
   async load(): Promise<void> {
     if (!this.file) return;
-    const text = await readStateFileNoFollow(this.file, "Pending revocation store");
-    if (text === null) return;
-    let raw: unknown;
-    try {
-      raw = JSON.parse(text);
-    } catch {
-      throw new Error("Pending revocation store is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw) || raw.length > this.maxPending) {
-      throw new Error("Pending revocation store is corrupt; refusing to load");
-    }
-    const restored = new Map<string, PendingRevocation>();
-    let migratedCase = false;
-    for (const value of raw) {
-      // wave132d P1-2：旧文件可能存校验和大写地址；先归一大小写再走 isPending
-      // 小写校验，两份规约（RevocationStore / RevocationRetries）自此同键。
-      if (!value || typeof value !== "object" || typeof value.address !== "string") throw new Error("Pending revocation store corrupt");
-      const entry = { ...value, address: value.address.toLowerCase(), sender: lowerIfString(value.sender) };
-      const key = this.key(entry.address, entry.conversationId);
-      if (restored.has(key)) throw new Error("Pending revocation store is corrupt; refusing to load");
-      if (!this.isPending(entry)) throw new Error("Pending revocation store corrupt");
-      restored.set(key, entry);
-      if (entry.address !== value.address || entry.sender !== value.sender) migratedCase = true;
-    }
-    this.pending = restored;
-    if (migratedCase) await this.save();
+    return this.enqueue(async () => {
+      if (!this.file) return;
+      const text = await readStateFileNoFollow(this.file, "Pending revocation store");
+      if (text === null) return;
+      let raw: unknown;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error("Pending revocation store is corrupt; refusing to load");
+      }
+      if (!Array.isArray(raw) || raw.length > this.maxPending) {
+        throw new Error("Pending revocation store is corrupt; refusing to load");
+      }
+      const restored = new Map<string, PendingRevocation>();
+      let migratedCase = false;
+      for (const value of raw) {
+        // wave132d P1-2：旧文件可能存校验和大写地址；先归一大小写再走 isPending
+        // 小写校验，两份规约（RevocationStore / RevocationRetries）自此同键。
+        if (!value || typeof value !== "object" || Array.isArray(value) || typeof value.address !== "string") throw new Error("Pending revocation store corrupt");
+        if (Object.hasOwn(value, "__proto__") || Object.hasOwn(value, "constructor") || Object.hasOwn(value, "prototype")) {
+          throw new Error("Pending revocation store corrupt");
+        }
+        const entry = { ...value, address: value.address.toLowerCase(), sender: lowerIfString(value.sender) };
+        const key = this.key(entry.address, entry.conversationId);
+        if (restored.has(key)) throw new Error("Pending revocation store is corrupt; refusing to load");
+        if (!this.isPending(entry)) throw new Error("Pending revocation store corrupt");
+        restored.set(key, entry);
+        if (entry.address !== value.address || entry.sender !== value.sender) migratedCase = true;
+      }
+      this.pending = restored;
+      if (migratedCase) await this.save();
+    });
   }
 
   private isPending(value: unknown): value is PendingRevocation {

@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type ReactNode } from "react";
+import { Fragment, useId, useMemo, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { summarizeCodeBlock } from "../../lib/domain/codeBlockSummary";
@@ -95,7 +95,7 @@ function readMention(chunk: string, mentionNames: readonly string[]) {
 }
 
 function readAutolink(chunk: string) {
-  const match = /^https?:\/\/[^\s<>"'`\[\]]+/iu.exec(chunk);
+  const match = /^https?:\/\/[^\s<>"'`\[\]，。；：！？、]+/iu.exec(chunk);
   if (!match) return null;
   const raw = match[0];
   const trailingMatch = /^(.*?)([.,;:!?，。；：！？、)\]}'"”’]+)$/u.exec(raw);
@@ -554,13 +554,13 @@ export function MarkdownLite({ text, candidates = [], checklist = false, highlig
   highlightQuery?: string;
 }) {
   const envelope = describeEnvelope(text);
+  const blocks = useMemo(() => (envelope ? [] : parseBlocks(text.split(/\r?\n/u))), [envelope, text]);
   if (envelope) return <p>{envelope}</p>;
 
   const mentions = new Map(candidates.map(({ name, actor }) => [name, actor]));
   const mentionNames = [...mentions.keys()].filter(Boolean).sort((left, right) => right.length - left.length);
   const format = (value: string) => renderInline(parseInline(value, mentionNames).nodes, mentions, highlightQuery);
-  const blocks = parseBlocks(text.split(/\r?\n/u));
-  return <div className="wb-markdown">{renderBlocks(blocks, format, checklist)}</div>;
+  return <div className="wb-markdown" data-safe-links="whitelist">{renderBlocks(blocks, format, checklist)}</div>;
 }
 
 export { CodeBlock, safeLinkUrl };
