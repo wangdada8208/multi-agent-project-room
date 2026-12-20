@@ -8,8 +8,14 @@ MAX_JSON_DEPTH = 32
 MAX_HTTP_JSON_BODY_BYTES = 1024 * 1024
 
 
+def _check_max_depth(max_depth: int) -> None:
+    if isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth < 0:
+        raise ValueError("max_depth must be a non-negative integer")
+
+
 def json_depth_exceeded(source: str | bytes | bytearray, max_depth: int = MAX_JSON_DEPTH) -> bool:
     """Lexically bound nested arrays/objects without allocating the parsed value."""
+    _check_max_depth(max_depth)
     if isinstance(source, str):
         data = source.encode("utf-8", "surrogatepass")
     else:
@@ -90,6 +96,7 @@ def json_text_has_forbidden_escape(source: str | bytes | bytearray) -> bool:
 
 
 _JSON_NONDECIMAL_CONSTANT_RE = re.compile(rb"NaN|-?Infinity")
+_JSON_SIGNED_NONDECIMAL_RE = re.compile(rb"[+-]NaN|\+Infinity")
 _JSON_NUMBER_RE = re.compile(rb"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 
 
@@ -119,11 +126,16 @@ def json_text_has_nonfinite_number(source: str | bytes | bytearray) -> bool:
     outside = _json_outside_strings(data)
     if _JSON_NONDECIMAL_CONSTANT_RE.search(outside):
         return True
+    if _JSON_SIGNED_NONDECIMAL_RE.search(outside):
+        return True
     for match in _JSON_NUMBER_RE.finditer(outside):
         token = match.group(0)
         if b"." not in token and b"e" not in token.lower():
             continue
-        if not math.isfinite(float(token)):
+        try:
+            if not math.isfinite(float(token)):
+                return True
+        except (OverflowError, ValueError):
             return True
     return False
 

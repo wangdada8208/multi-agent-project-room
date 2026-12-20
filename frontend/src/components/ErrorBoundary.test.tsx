@@ -114,4 +114,36 @@ describe("ErrorBoundary", () => {
     expect(host.textContent).toContain("正常内容");
     expect(host.textContent).not.toContain("这个页面刚刚遇到了一点小问题");
   });
+
+  it("normalizes non-alphanumeric error names to plain Error in the report", async () => {
+    function WeirdError(): never {
+      const err = new Error("hidden");
+      err.name = "Secret=Token!";
+      throw err;
+    }
+    await act(async () => {
+      root.render(<ErrorBoundary><WeirdError /></ErrorBoundary>);
+      await Promise.resolve();
+    });
+    const pre = host.querySelector("pre")?.textContent ?? "";
+    expect(pre).toContain("错误类型：Error");
+    expect(pre).not.toContain("Secret=Token");
+  });
+
+  it("reloads the page when clicking the reload recovery action", async () => {
+    const reload = vi.fn();
+    const originalLocation = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, pathname: "/rooms/r1", reload },
+    });
+    try {
+      await renderBroken();
+      const btn = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("重新加载当前页面"));
+      act(() => btn?.click());
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: originalLocation });
+    }
+  });
 });

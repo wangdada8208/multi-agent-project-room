@@ -74,4 +74,40 @@ describe("PeekDrawer", () => {
     expect(document.body.textContent).toContain("先解锁这把房间锁");
     expect(document.body.textContent).not.toContain("同意后能看到");
   });
+
+  it("returns null when item is null and omits risk row when riskLabel is absent", () => {
+    act(() => root.render(<PeekDrawer open item={null} onClose={vi.fn()} />));
+    expect(document.querySelector(".wb-peek-drawer")).toBeNull();
+    act(() => root.render(<PeekDrawer open item={ITEM} onClose={vi.fn()} />));
+    expect(document.body.textContent).not.toContain("风险提示");
+  });
+
+  it("renders risk label and routes reject/later actions", () => {
+    const onReject = vi.fn();
+    const onLater = vi.fn();
+    const risky: PeekItem = { ...ITEM, riskLabel: "需房主确认" };
+    act(() => root.render(<PeekDrawer open item={risky} onClose={vi.fn()} onReject={onReject} onLater={onLater} />));
+    expect(document.body.textContent).toContain("风险提示");
+    expect(document.body.textContent).toContain("需房主确认");
+    const buttons = [...document.querySelectorAll("button")];
+    act(() => {
+      buttons.find((b) => b.textContent === "拒绝")?.click();
+      buttons.find((b) => b.textContent === "稍后")?.click();
+    });
+    expect(onReject).toHaveBeenCalledWith(risky);
+    expect(onLater).toHaveBeenCalledWith(risky);
+  });
+
+  it("ignores Space key inside contenteditable or links", () => {
+    const editable = document.createElement("div");
+    editable.setAttribute("contenteditable", "true");
+    document.body.append(editable);
+    const link = document.createElement("a");
+    link.href = "#";
+    document.body.append(link);
+    expect(isSpacePeekKey(keyDown(editable), editable)).toBe(false);
+    expect(isSpacePeekKey(keyDown(link), link)).toBe(false);
+    editable.remove();
+    link.remove();
+  });
 });

@@ -460,10 +460,10 @@
   display: grid;
   gap: var(--s-2);
   min-width: 0;
-  padding: var(--s-4);
-  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: var(--elev-raised);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline), var(--sh-card);
 }
 
 .agent-path-guide__cards strong {
@@ -480,12 +480,12 @@
 
 .agent-fleet {
   display: grid;
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
-  padding: 22px;
+  padding: 24px;
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--fleet-hairline);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline), var(--sh-card);
 }
 
 .agent-fleet__head {
@@ -520,12 +520,14 @@
   display: inline-flex;
   align-items: center;
   min-height: 26px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: var(--r-full);
   color: var(--text-2);
   background: var(--bg-muted);
-  font-size: 12px;
+  box-shadow: inset 0 0 0 1px var(--border-1);
+  font-size: var(--fs-caption);
   line-height: 17px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -533,11 +535,13 @@
 .agent-fleet__count--needs_review {
   color: var(--attn);
   background: var(--attn-bg);
+  box-shadow: inset 0 0 0 1px var(--attn-border);
 }
 
 .agent-fleet__count--working {
   color: var(--jade);
   background: var(--ok-bg);
+  box-shadow: inset 0 0 0 1px var(--ok-border);
 }
 
 .agent-fleet__controls {
@@ -556,8 +560,9 @@
   padding-inline: var(--s-3);
   border: 1px solid var(--border-2);
   border-radius: var(--r-md);
-  background: var(--bg-subtle);
+  background: var(--bg-surface);
   color: var(--text-2);
+  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
 }
 
 .agent-fleet__search:focus-within {
@@ -594,12 +599,12 @@
   justify-content: center;
   gap: 6px;
   min-height: 40px;
-  padding: 3px 8px 3px 10px;
+  padding: 3px 8px 3px 11px;
   border: 0;
   border-radius: var(--r-full);
   color: var(--text-2);
-  background: var(--bg-search);
-  box-shadow: var(--search-edge);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline);
   font: inherit;
   font-size: var(--fs-caption);
   line-height: 17px;
@@ -610,6 +615,7 @@
 .agent-fleet__filter:hover {
   color: var(--text-1);
   background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline-hover);
 }
 
 .agent-fleet__filter:focus-visible {
@@ -625,7 +631,7 @@
   padding-inline: 5px;
   border-radius: var(--r-full);
   color: var(--text-2);
-  background: var(--bg-surface);
+  background: var(--bg-muted);
   font-size: var(--fs-micro);
   font-variant-numeric: tabular-nums;
 }
@@ -722,14 +728,14 @@
   min-width: 0;
   border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--fleet-hairline);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline), var(--sh-card);
   overflow: clip;
   transition: box-shadow var(--dur-1) var(--ease-standard);
 }
 
 .agent-fleet-card-shell:hover,
 .agent-fleet-card-shell:focus-within {
-  box-shadow: inset 0 0 0 1px var(--fleet-hairline-hover);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline-hover), var(--sh-lift);
 }
 
 .agent-fleet-card {
@@ -829,18 +835,19 @@
 .agent-fleet-card--needs_review .agent-fleet-card__state strong {
   color: var(--attn);
   background: var(--attn-bg);
-  box-shadow: inset 0 0 0 0.5px var(--attn-border);
+  box-shadow: inset 0 0 0 1px var(--attn-border);
 }
 
 .agent-fleet-card--working .agent-fleet-card__state strong {
   color: var(--jade);
   background: var(--ok-bg);
-  box-shadow: inset 0 0 0 0.5px var(--ok-border);
+  box-shadow: inset 0 0 0 1px var(--ok-border);
 }
 
 .agent-fleet-card--paused .agent-fleet-card__state strong,
 .agent-fleet-card--idle .agent-fleet-card__state strong {
   color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--border-1);
 }
 
 .agent-fleet-card__action {
@@ -911,9 +918,9 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px 10px;
-  padding: 5px 12px 6px 16px;
+  padding: 6px 12px 6px 16px;
   border-top: 1px solid var(--border-1);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
 }
 
 .agent-fleet-card__footer-hint {
@@ -996,7 +1003,7 @@
   padding: 16px;
   border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: inset 0 0 0 1px var(--fleet-hairline);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline), var(--sh-card);
 }
 
 .agent-onboarding__step[data-state="current"] {
@@ -1181,9 +1188,9 @@
 .wb-remote-advanced,
 .wb-developer-advanced {
   grid-column: 1 / -1;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: var(--elev-raised);
+  box-shadow: inset 0 0 0 1px var(--fleet-hairline), var(--sh-card);
 }
 
 .wb-remote-advanced > summary,

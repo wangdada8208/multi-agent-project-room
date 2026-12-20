@@ -18,13 +18,13 @@ from app.helper.service import active_revocation_for_seat
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.user import User
+from app.permissions.service import _is_storable_id
 
 from app.api.invites_support import _ensure_member_permission
 
 def _agent_username_for_address(address: str) -> str:
-    # 11 + 42 = 53 chars, inside users.username's 64 and the account-name
-    # charset ([\w.-]); comparison_identity folds '-' and '.' together, which
-    # is safe here because the tail is pure hex.
+    if not _is_storable_id(address) or address != address.strip() or any(ch.isspace() for ch in address):
+        raise ValueError("invalid agent address")
     return f"agent-xmtp-{address}"
 
 async def _get_or_create_xmtp_agent(
@@ -32,6 +32,8 @@ async def _get_or_create_xmtp_agent(
 ) -> tuple[User, bool]:
     """One cloud-agent account per verified XMTP address; invite.created_by is
     recorded as its owner_user_id so seat management has a human principal."""
+    if not _is_storable_id(owner_id):
+        raise HTTPException(409, "Agent identity conflict")
     username = _agent_username_for_address(address)
     # Boundary cleanup for user-visible cloud-agent names: blank/control-only
     # input is not a name at all, so the fallback below applies instead of
