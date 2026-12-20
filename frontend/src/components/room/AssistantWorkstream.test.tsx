@@ -218,4 +218,75 @@ describe("AssistantWorkstream", () => {
     expect(css).toContain("var(--attn-bg)");
     expect(css).toContain("var(--jade-bg)");
   });
+
+  it("exposes normalized data-stage attributes across all four plain-language stages", () => {
+    render([
+      lane("s1", "甲", "blocked", { blockerHint: "等你拍板" }),
+      lane("s2", "乙", "review"),
+      lane("s3", "丙", "working", { phaseCode: "editing" }),
+      lane("s4", "丁", "working", { phaseCode: "analyzing" }),
+    ]);
+    const stages = [...host.querySelectorAll<HTMLElement>(".wb-assistant-workstream__lane")].map((el) => el.dataset.stage);
+    // Only 3 visible lanes are rendered (blocked, review, working-analyzing or working-editing sorted by name)
+    expect(stages).toHaveLength(3);
+    expect(stages[0]).toBe("needs_decision");
+    expect(stages[1]).toBe("done");
+    expect(["working", "understanding"]).toContain(stages[2]);
+  });
+
+  it("maps analyzing phase directly to data-stage='understanding'", () => {
+    render([lane("s-plan", "小思", "working", { phaseCode: "analyzing" })]);
+    expect(host.querySelector<HTMLElement>(".wb-assistant-workstream__lane")?.dataset.stage).toBe("understanding");
+  });
+
+  it("displays safe monospace-friendly elapsed duration when updatedAt precedes nowMs", () => {
+    render([lane("s-time", "阿澈", "working", { updatedAt: "2026-12-01T11:57:30.000Z" })]);
+    const timeText = host.querySelector(".wb-assistant-workstream__time")?.textContent ?? "";
+    expect(timeText).toContain("已 2 分 30 秒");
+  });
+
+  it("omits negative elapsed suffix when updatedAt is in the future", () => {
+    render([lane("s-future", "阿澈", "working", { updatedAt: "2026-12-01T12:05:00.000Z" })]);
+    const timeText = host.querySelector(".wb-assistant-workstream__time")?.textContent ?? "";
+    expect(timeText).not.toContain("已 -");
+    expect(timeText).not.toContain("已 ");
+  });
+
+  it("omits elapsed suffix cleanly when updatedAt is null", () => {
+    render([lane("s-null", "阿澈", "working", { updatedAt: null })]);
+    const timeText = host.querySelector(".wb-assistant-workstream__time")?.textContent ?? "";
+    expect(timeText).toContain("时间待同步");
+    expect(timeText).not.toContain("已 ");
+  });
+
+  it("keeps rendered workstream cards free of banned engineering jargon", () => {
+    render([
+      lane("s1", "小北", "blocked", { blockerHint: "等你定个方向" }),
+      lane("s2", "小南", "review"),
+      lane("s3", "小东", "working", { phaseCode: "testing" }),
+    ]);
+    const text = host.textContent ?? "";
+    expect(text).not.toMatch(/XMTP|MCP|Webhook|Hub API|vault|PBKDF2|WASM|MLS|智能助手/iu);
+  });
+
+  it("uses tabular-nums, footer divider, and 44px mobile touch floors in AssistantWorkstream.css", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/AssistantWorkstream.css`, "utf8");
+    expect(css).toContain("font-variant-numeric: tabular-nums");
+    expect(css).toContain("border-block-start: 1px solid var(--border-1)");
+    expect(css).toContain("min-height: 44px");
+    expect(css).toContain("var(--info-bg)");
+  });
+
+  it("does not leak pulse or flash animations in AssistantWorkstream.css", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/AssistantWorkstream.css`, "utf8");
+    expect(css).not.toMatch(/@keyframes|animation\s*:/iu);
+  });
 });
