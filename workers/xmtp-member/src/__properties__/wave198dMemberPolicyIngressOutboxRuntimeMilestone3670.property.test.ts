@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chmod, link, lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import * as fc from "fast-check";
 import { privateKeyToAccount } from "viem/accounts";
@@ -91,7 +92,7 @@ const hexAddrArb = fc
   .map((b) => "0x" + Array.from(b, (x) => x.toString(16).padStart(2, "0")).join(""));
 
 async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
-  const dir = await mkdtemp(path.join("/var/tmp/agent-work/tmp/wave198d", "w198d-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "w198d-"));
   await chmod(dir, 0o700);
   try {
     await fn(dir);
