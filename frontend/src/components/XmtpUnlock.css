@@ -401,8 +401,10 @@ body.parlor-room-locking .wb-assistant-strip {
   margin-top: 10px;
   padding: 5px 10px;
   border-radius: var(--r-full);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-2);
+  background: var(--jade-bg);
+  border: 1px solid var(--jade-border);
+  color: var(--jade);
+  font-weight: var(--fw-medium);
 }
 
 .unlock-progress {
@@ -473,6 +475,7 @@ body.parlor-room-locking .wb-assistant-strip {
   body.parlor-room-locking .wb-checklist-card,
   body.parlor-room-locking .wb-assistant-strip,
   .unlock-wrap > .pd-atmo,
+  .unlock-card .unlock-submit,
   .unlock-progress-meter > span {
     transition: none;
   }
@@ -502,8 +505,11 @@ body.parlor-room-locking .wb-assistant-strip {
   border: 0; border-radius: var(--r-md); box-shadow: var(--ring-hair-strong);
 }
 .unlock-card .unlock-submit {
-  border-radius: var(--r-md); font-weight: var(--fw-semibold);
+  border-radius: var(--r-full);
+  font-weight: var(--fw-semibold);
+  transition: background-color var(--dur-1) var(--ease-standard), opacity var(--dur-1) var(--ease-standard);
 }
+.unlock-card .unlock-submit:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .unlock-card .unlock-submit:disabled { opacity: 0.7; cursor: wait; }
 .unlock-card .unlock-field .input::placeholder { color: var(--text-2); opacity: 1; }
 .unlock-card .unlock-field .input,

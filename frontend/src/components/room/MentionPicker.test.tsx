@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { Composer } from "./Composer";
-import { mentionBusyHint } from "./MentionPicker";
+import { groupMentionCandidates, mentionBusyHint, mentionOptionId, recipientRefFromMentionCandidate } from "./MentionPicker";
 
 it("groups mentions, skips paused seats, and leaves composition to the input method", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -142,4 +142,46 @@ it("renders a plain empty state and skips busy hints for humans, shortcuts, or p
     host.remove();
     vi.unstubAllGlobals();
   }
+});
+
+it("groups shortcut, assistant, and human mention candidates in stable order", () => {
+  const candidates: MentionCandidate[] = [
+    { id: "h1", name: "林溪", actor: "human", disabled: false },
+    { id: "c1", name: "Claude", actor: "cloud", disabled: false },
+    { id: "s1", name: "全体", actor: "shortcut", disabled: false },
+    { id: "l1", name: "Codex", actor: "local", disabled: false },
+  ];
+  const grouped = groupMentionCandidates(candidates);
+  expect(grouped.map((g) => [g.label, g.items.map((i) => i.id)])).toEqual([
+    ["快捷", ["s1"]],
+    ["助手", ["c1", "l1"]],
+    ["成员", ["h1"]],
+  ]);
+});
+
+it("maps human and assistant candidates to the right recipient kind", () => {
+  expect(recipientRefFromMentionCandidate({ id: "h1", name: "小王", actor: "human", disabled: false }))
+    .toEqual({ key: "h1", label: "小王", kind: "human" });
+  expect(recipientRefFromMentionCandidate({ id: "c1", name: "Muse", actor: "cloud", disabled: false }))
+    .toEqual({ key: "c1", label: "Muse", kind: "assistant" });
+});
+
+it("encodes mention option ids safely for special characters", () => {
+  expect(mentionOptionId("picker", "agent:a/b c")).toBe("picker-agent%3Aa%2Fb%20c");
+});
+
+it("skips disabled assistants when selecting a substitute for a busy seat", () => {
+  const items: MentionCandidate[] = [
+    { id: "a", name: "Alpha", actor: "cloud", disabled: false },
+    { id: "b", name: "Beta", actor: "local", disabled: true },
+    { id: "c", name: "Gamma", actor: "cloud", disabled: false },
+  ];
+  const hint = mentionBusyHint(items[0], items, new Map([["a", "working"], ["b", "idle"], ["c", "idle"]]));
+  expect(hint?.substitute?.id).toBe("c");
+});
+
+it("returns null busy hint when candidate is missing or disabled", () => {
+  const disabled: MentionCandidate = { id: "d", name: "已停用", actor: "local", disabled: true };
+  expect(mentionBusyHint(undefined, [disabled], new Map([["d", "working"]]))).toBeNull();
+  expect(mentionBusyHint(disabled, [disabled], new Map([["d", "working"]]))).toBeNull();
 });

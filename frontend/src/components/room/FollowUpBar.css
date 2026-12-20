@@ -2,35 +2,44 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-2);
+  gap: 6px var(--s-2);
   margin-top: var(--s-2);
-  padding: 6px 10px;
+  padding: 6px 8px 6px 12px;
   border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-  background: var(--bg-subtle);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
 }
 
 .wb-followup__label {
+  flex: none;
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
-  color: var(--text-2);
-  padding-inline-start: 2px;
+  color: var(--text-3);
+  white-space: nowrap;
 }
 
 .wb-followup .wb-followup__chip {
-  min-height: 44px;
+  min-height: 40px;
   padding-inline: 14px;
   border: 1px solid var(--border-2);
   border-radius: var(--r-full);
-  background: var(--bg-surface);
+  background: var(--bg-canvas);
   color: var(--text-1);
-  box-shadow: var(--sh-card);
-  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  box-shadow: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
 .wb-followup .wb-followup__chip:hover {
   border-color: var(--border-3);
   background: var(--bg-hover);
+}
+
+.wb-followup .wb-followup__chip:active {
+  background: var(--bg-pressed);
 }
 
 .wb-followup .wb-followup__chip:focus-visible,
@@ -40,18 +49,31 @@
 }
 
 .wb-followup .wb-followup__dismiss {
-  min-height: 44px;
+  min-height: 40px;
   margin-inline-start: auto;
   padding-inline: 10px;
   border-color: transparent;
+  border-radius: var(--r-full);
   background: transparent;
   box-shadow: none;
-  color: var(--text-2);
+  color: var(--text-3);
+  white-space: nowrap;
 }
 
 .wb-followup .wb-followup__dismiss:hover {
   color: var(--text-1);
   background: var(--bg-hover);
+}
+
+@media (max-width: 767px) {
+  .wb-followup {
+    padding: 6px 8px;
+  }
+
+  .wb-followup .wb-followup__chip,
+  .wb-followup .wb-followup__dismiss {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
