@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import threading
 import time
 import weakref
@@ -237,8 +238,16 @@ async def _trip_breaker_async(client: Any) -> None:
     _trip_breaker()
 
 
+def _fin(now: float) -> bool:
+    return math.isfinite(now)
+
+
+def _need_fin(now: float) -> None:
+    if not _fin(now): raise HTTPException(503)
+
+
 def _breaker_allows_attempt(now: float) -> bool:
-    """False while the breaker is open; flips to half-open once cooled down."""
+    if not _fin(now): return False
     if _redis_state == _STATE_OPEN:
         if now - _redis_opened_at < _REDIS_DISABLE_COOLOFF_SECONDS:
             return False
@@ -309,6 +318,7 @@ def _inflight_reservation(keys: list[str]):
 
 
 def _fallback_prepare_window_locked(keys: list[str], now: float) -> None:
+    _need_fin(now)
     for key in keys:
         if now < _blocked_until.get(key, 0.0):
             raise HTTPException(status_code=429, detail="尝试次数太多，请稍后再试。")

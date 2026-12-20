@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.invite_schemas import RoomInviteView
-from app.permissions.service import PermissionDenied, ensure_room_role
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role
 from app.core.database import get_db
 from app.core.eip191 import (
     ACTION_AGENT_REGISTER,
@@ -32,6 +32,11 @@ from app.api.invites_support import (
     validate_scope_list,
 )
 
+def _g(room_id: str) -> None:
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
+
+
 async def create_room_invite(
     room_id: str,
     payload: CreateInviteRequest,
@@ -39,6 +44,7 @@ async def create_room_invite(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Generate an invite token for an agent to join the room. Owner only."""
+    _g(room_id)
     await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     scopes = validate_scope_list(payload.proposed_scopes)

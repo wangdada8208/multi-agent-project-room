@@ -76,6 +76,35 @@ describe("ToastContainer", () => {
     expect(styles).not.toMatch(/#[0-9a-f]{3,8}\b/iu);
     expect(styles).toContain("width: 40px;");
     expect(styles).toContain("width: 44px;");
+    expect(styles).toContain("background: var(--info);");
+    expect(styles).not.toContain("background: var(--warn);");
+    expect(styles).toContain("box-shadow: var(--elev-overlay);");
+  });
+
+  it("keeps DockCard/Drawer/NavDrawer/EmptyState/PeekDrawer/HelperIntroDemo/Approvals CSS free of hex, gradients, blur, and color-mix", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const cssFiles = [
+      "src/pages/ApprovalsPage.css",
+      "src/pages/AgentsPage.css",
+      "src/components/PeekDrawer.css",
+      "src/components/AgentPromptSetupPicker.css",
+      "src/components/HelperIntroDemo.css",
+      "src/components/ErrorBoundary.css",
+      "src/components/ui/EmptyState.css",
+      "src/components/ui/Toast.css",
+      "src/components/ui/Drawer.css",
+      "src/components/ui/NavDrawer.css",
+      "src/components/ui/DockCard.css",
+    ];
+    for (const file of cssFiles) {
+      const css: unknown = fs.readFileSync(file, "utf8");
+      if (typeof css !== "string") throw new Error(`could not read ${file}`);
+      expect(css, `${file} hex`).not.toMatch(/#[0-9a-f]{3,8}\b/iu);
+      expect(css, `${file} gradient`).not.toMatch(/(linear|radial|conic)-gradient\(/u);
+      expect(css, `${file} blur`).not.toMatch(/backdrop-filter:\s*blur/u);
+      expect(css, `${file} color-mix`).not.toMatch(/color-mix\(/u);
+    }
   });
 
   it.each([0, 1, 2])("closes only toast %i from a queue with identical text", async (index) => {
