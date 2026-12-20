@@ -1,13 +1,18 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Search, X } from "lucide-react";
 import type { useMessageSearch } from "../../hooks/room/useMessageSearch";
-import { excerptAroundMatch, splitTextMatches } from "../../lib/textHighlight";
+import {
+  LOCAL_SEARCH_PRIVACY_NOTE,
+  roomSearchEmptyHint,
+  safeSearchExcerpt,
+  safeSearchHighlightSegments,
+} from "../../lib/domain/roomHeaderTrust";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { COMMAND_PALETTE_PRIVACY_NOTE } from "../../lib/domain/commandPaletteSearch";
 
 function HighlightedText({ text, query }: { text: string; query: string }) {
-  return <>{splitTextMatches(text, query).map((part, index) => part.match
+  return <>{safeSearchHighlightSegments(text, query).map((part, index) => part.match
     ? <mark key={index} className="wb-search-mark">{part.text}</mark>
     : <Fragment key={index}>{part.text}</Fragment>)}</>;
 }
@@ -73,6 +78,7 @@ export function RoomSearch({ search, encrypted, onSelectMessage, onClose }: {
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       closeSearch();
@@ -93,6 +99,7 @@ export function RoomSearch({ search, encrypted, onSelectMessage, onClose }: {
   }
 
   function onResultKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       closeSearch();
@@ -121,11 +128,9 @@ export function RoomSearch({ search, encrypted, onSelectMessage, onClose }: {
     }
   }
 
-  const emptyText = encrypted
-    ? `这台设备已解开的消息里没有找到「${currentQuery}」。试试更少的字，或去掉发送者筛选。`
-    : `没有找到包含「${currentQuery}」的消息。试试更少的字，或换个说法。`;
+  const emptyText = roomSearchEmptyHint(currentQuery, encrypted, Boolean(search.searchSender));
 
-  return <section className="wb-search" aria-label="消息搜索">
+  return <section className="wb-search" aria-label="消息搜索" data-search-scope={encrypted ? "local-only" : "room"}>
     <form className="search-bar" onSubmit={(event) => {
       event.preventDefault();
       setSubmittedQuery(currentQuery);
@@ -153,6 +158,7 @@ export function RoomSearch({ search, encrypted, onSelectMessage, onClose }: {
     {encrypted && <p className="search-coverage">
       {range ? `搜索这间房间已加载的 ${range.count} 条消息（${dates}）。${COMMAND_PALETTE_PRIVACY_NOTE}` : `这间房间暂时没有已加载的消息。${COMMAND_PALETTE_PRIVACY_NOTE}`}
     </p>}
+    {encrypted && <span className="sr-only">{LOCAL_SEARCH_PRIVACY_NOTE}</span>}
     {search.searchError && <p className="wb-error" role="alert">{search.searchError}</p>}
     {showEmpty && <p className="search-empty" role="status">{emptyText}</p>}
     {search.searchResults.length > 0 && <div className="search-results">
@@ -167,7 +173,7 @@ export function RoomSearch({ search, encrypted, onSelectMessage, onClose }: {
       {search.searchResults.map((message, index) => {
         const sender = message.sender_name || message.sender_id;
         const active = index === activeResultIndex;
-        const excerpt = excerptAroundMatch(message.content, currentQuery);
+        const excerpt = safeSearchExcerpt(message.content, currentQuery);
         return <button key={message.id} type="button" className={`search-result${active ? " search-result--active" : ""}`}
           aria-label={`定位到第 ${index + 1} 条结果，${sender} 的消息`} aria-current={active ? "location" : undefined}
           onKeyDown={(event) => onResultKeyDown(event, index)}

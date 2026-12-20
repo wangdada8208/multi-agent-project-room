@@ -109,12 +109,29 @@ async def find_username_matches(db: AsyncSession, username: str) -> list[User]:
             User.username.in_(prefilter),
         )
     )
+    lock_for_update = (
+        bool(db.info.get("mapr_lock_username_matches"))
+        and db.get_bind().dialect.name == "postgresql"
+    )
+    if lock_for_update:
+        # Canonical ascending ID ordering prevents lock-order deadlocks if
+        # multiple legacy rows ever collide on the same comparison key.
+        stmt = (
+            stmt.order_by(User.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
     result = await db.execute(stmt)
-    return [
+    matched = [
         user
         for user in result.scalars().all()
         if comparison_identity(user.username) == key
     ]
+    if lock_for_update and len(matched) == 1:
+        tx = db.sync_session.get_transaction()
+        if tx is not None:
+            db.info.setdefault("mapr_user_cred_locks", {})[matched[0].id] = tx
+    return matched
 
 
 async def authorize_agent_registration(db: AsyncSession, user: User, name: str) -> str:
