@@ -1,6 +1,7 @@
 import { XCircle } from "lucide-react";
 import type { AssistantWorkstream as WorkstreamLane } from "../../lib/domain/assistantWorkstream";
 import { assistantWorkstreamLaneView } from "../../lib/domain/assistantWorkstream";
+import { classifyStallRecovery } from "../../lib/domain/messageStreamPresence";
 import { Button } from "../ui/Button";
 import "./StalledRecoveryCard.css";
 
@@ -10,9 +11,10 @@ export type StalledAction = "continue" | "retry" | "switch" | "answer" | "later"
  * 停滞恢复卡（P0-6 · Devin/Codex）：最后动作 · 停在哪 · 五动作就地完成。
  * 五钮均只预填/就地（继续/重试=预填并聚焦、换助手=@预填、在这回答=内嵌跟进卡、先放一放=snooze 回调），绝不自动发送。
  */
-export function StalledRecoveryCard({ lane, error, onContinue, onRetry, onSwitch, onAnswer, onLater }: {
+export function StalledRecoveryCard({ lane, error, elapsedMs, onContinue, onRetry, onSwitch, onAnswer, onLater }: {
   lane: WorkstreamLane;
   error?: string;
+  elapsedMs?: number;
   onContinue?: (lane: WorkstreamLane) => void;
   onRetry?: (lane: WorkstreamLane) => void;
   onSwitch?: (lane: WorkstreamLane) => void;
@@ -22,8 +24,13 @@ export function StalledRecoveryCard({ lane, error, onContinue, onRetry, onSwitch
   const view = assistantWorkstreamLaneView(lane);
   const lastAction = view.currentActionText || "刚有了进展";
   const stuckAt = lane.blockerHint ?? view.nextStepText ?? "等你给个说法";
+  const advice = classifyStallRecovery(elapsedMs ?? 0, lane.blockerHint);
   return (
-    <section className="wb-stalled" aria-label={`${view.seatName}停滞恢复`}>
+    <section className={`wb-stalled wb-stalled--${advice.severity}`} aria-label={`${view.seatName}停滞恢复`}>
+      <p className="wb-stalled__headline" data-tone={advice.tone}>
+        <strong>{advice.headline}</strong>
+        <span>{advice.suggestion}</span>
+      </p>
       <dl className="wb-stalled__facts">
         <div>
           <dt>最后动作</dt>
@@ -41,9 +48,9 @@ export function StalledRecoveryCard({ lane, error, onContinue, onRetry, onSwitch
         </p>
       ) : null}
       <div className="wb-stalled__actions">
-        <Button variant="primary" size="sm" onClick={() => onContinue?.(lane)}>继续</Button>
-        <Button variant="secondary" size="sm" onClick={() => onRetry?.(lane)}>重试这一步</Button>
-        <Button variant="secondary" size="sm" onClick={() => onSwitch?.(lane)}>换一位助手</Button>
+        <Button variant={advice.primaryAction === "continue" ? "primary" : "secondary"} size="sm" onClick={() => onContinue?.(lane)}>继续</Button>
+        <Button variant={advice.primaryAction === "retry" ? "primary" : "secondary"} size="sm" onClick={() => onRetry?.(lane)}>重试这一步</Button>
+        <Button variant={advice.primaryAction === "switch" ? "primary" : "secondary"} size="sm" onClick={() => onSwitch?.(lane)}>换一位助手</Button>
         <Button variant="secondary" size="sm" onClick={() => onAnswer?.(lane)}>在这回答</Button>
         <Button variant="ghost" size="sm" onClick={() => onLater?.(lane)}>先放一放</Button>
       </div>

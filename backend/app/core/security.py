@@ -88,6 +88,8 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str | None) -> bool:
+    if not isinstance(password, str) or not isinstance(password_hash, str):
+        return False
     if not password_hash:
         return False
     try:
@@ -96,7 +98,7 @@ def verify_password(password: str, password_hash: str | None) -> bool:
             return False
         salt = base64.urlsafe_b64decode(salt_b64.encode())
         expected = base64.urlsafe_b64decode(digest_b64.encode())
-        actual = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, int(rounds))
+        actual = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, _require_pbkdf2_rounds(rounds))
         return hmac.compare_digest(actual, expected)
     except Exception:
         return False
@@ -426,7 +428,7 @@ def revoked_session_ids(sids: list[str] | set[str] | tuple[str, ...]) -> set[str
 
 
 def is_session_revoked(sid: str | None) -> bool:
-    if not sid:
+    if not isinstance(sid, str) or not sid or len(sid) > 128 or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in sid):
         return False
     return sid in revoked_session_ids({sid})
 
@@ -437,7 +439,7 @@ def revoke_session(sid: str, expires_at: int | float) -> bool:
     The memory copy is a development/test fallback and a same-process mirror.
     Production returns False when the shared revoke write is uncertain.
     """
-    if not sid:
+    if not isinstance(sid, str) or not sid or len(sid) > 128 or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in sid):
         return False
     expiry = _finite_number(expires_at)
     if expiry is None:
@@ -531,6 +533,8 @@ def consume_ws_ticket(ticket: str) -> dict[str, Any] | None:
         return None
     if not ticket or len(ticket) > 256:
         return None
+    if any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in ticket):
+        return None
     try:
         ticket.encode("utf-8")
     except UnicodeEncodeError:
@@ -575,6 +579,10 @@ def _agent_token_ttl_minutes(settings: Any) -> int:
 
 
 def create_access_token(subject: str, user_type: str = "human", *, session_id: str | None = None) -> str:
+    if not isinstance(subject, str) or not subject or "\0" in subject or any(0xD800 <= ord(ch) <= 0xDFFF for ch in subject):
+        raise ValueError("Invalid token subject")
+    if not isinstance(user_type, str) or not user_type or "\0" in user_type:
+        raise ValueError("Invalid token user_type")
     settings = get_settings()
     ttl_minutes = settings.auth_token_ttl_minutes
     if user_type == "agent":
@@ -597,14 +605,35 @@ def create_access_token(subject: str, user_type: str = "human", *, session_id: s
     return token
 
 
+def _valid_pbkdf2_rounds(rounds: str) -> int | None:
+    if not rounds.isascii() or not rounds.isdigit():
+        return None
+    count = int(rounds)
+    return count if 1 <= count <= 1_000_000 else None
+
+
+def _check_token_str(token: str) -> None:
+    if not isinstance(token, str) or not token or any(ord(ch) <= 32 or ord(ch) == 127 for ch in token):
+        raise ValueError("invalid token")
+
+
+def _check_payload_times(payload: Any) -> None:
+    if not isinstance(payload, dict) or _finite_number(payload.get("exp")) is None:
+        raise ValueError("invalid payload")
+    if "iat" in payload and _finite_number(payload.get("iat")) is None:
+        raise ValueError("invalid iat")
+
+
 def decode_access_token(token: str, *, validate_session: bool = True) -> dict[str, Any]:
     settings = get_settings()
     try:
+        _check_token_str(token)
         body, sig = token.split(".", 1)
         expected = hmac.new(settings.auth_secret_key.encode(), body.encode(), hashlib.sha256)
         if not hmac.compare_digest(_b64(expected.digest()), sig):
             raise ValueError("bad signature")
         payload = json.loads(_unb64(body))
+        _check_payload_times(payload)
         if int(payload.get("exp", 0)) <= int(time.time()):
             raise ValueError("expired token")
         if not payload.get("sub"):
@@ -635,3 +664,12 @@ async def get_current_user(
     if not getattr(user, "is_active", True):
         raise HTTPException(status_code=401, detail="Inactive account")
     return user
+
+
+def _require_pbkdf2_rounds(rounds: str) -> int:
+    if not rounds.isascii() or not rounds.isdigit():
+        raise ValueError("invalid rounds")
+    count = int(rounds)
+    if not 1 <= count <= 1_000_000:
+        raise ValueError("rounds out of range")
+    return count

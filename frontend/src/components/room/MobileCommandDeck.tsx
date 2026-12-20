@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { CheckCircle2, ChevronRight, Gavel, LockKeyhole, MessageCircle, TriangleAlert } from "lucide-react";
+import { selectVisibleMobileCommands } from "../../lib/domain/messageStreamPresence";
 import "./MobileCommandDeck.css";
 
 export type MobileCommandKind = "unlock" | "decide" | "review" | "blocked" | "reply";
@@ -64,6 +65,7 @@ export function MobileCommandDeck({ actions }: { actions: readonly MobileCommand
     };
   }, []);
 
+  const uniqueActions = selectVisibleMobileCommands(actions, [], []).visible;
   const visibleActions = actions.filter((action) => !completedIds.includes(action.id));
   const actionIds = new Set(visibleActions.map((action) => action.id));
   const deferred = new Set(deferredIds.filter((id) => actionIds.has(id)));
@@ -77,7 +79,8 @@ export function MobileCommandDeck({ actions }: { actions: readonly MobileCommand
   if (visibleActions.length === 0) return null;
 
   const active = firstOpen ?? visibleActions[0];
-  const total = visibleActions.length;
+  const uniqueVisible = uniqueActions.filter((action) => !completedIds.includes(action.id));
+  const total = uniqueVisible.length;
   const queued = total > 1;
   const remaining = total - 1;
   const hasFooter = Boolean(active.secondary) || queued;

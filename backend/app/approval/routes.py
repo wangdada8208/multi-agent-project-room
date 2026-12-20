@@ -143,6 +143,15 @@ def _approval_response_dict(approval: Approval, room: Room) -> dict:
     return payload
 
 
+def _is_bad_route_id(value: str) -> bool:
+    return (
+        not value
+        or len(value) > 128
+        or "\0" in value
+        or any(unicodedata.category(c) in _SINGLE_LINE_FORBIDDEN for c in value)
+    )
+
+
 @router.post("/rooms/{room_id}/approvals")
 async def create_approval(
     room_id: str,
@@ -152,6 +161,8 @@ async def create_approval(
 ) -> dict:
     """Create a new approval request."""
     if not room_id or "\0" in room_id or any(unicodedata.category(c) == "Cs" for c in room_id):
+        raise HTTPException(status_code=403, detail="No access to this room")
+    if _is_bad_route_id(room_id):
         raise HTTPException(status_code=403, detail="No access to this room")
     room, permission = await get_room_access(room_id, current_user, db)
     ensure_room_role(room, permission, min_role="member")
@@ -204,6 +215,8 @@ async def list_approvals(
     """List approvals with optional status filter."""
     if not room_id or "\0" in room_id or any(unicodedata.category(c) == "Cs" for c in room_id):
         raise HTTPException(status_code=403, detail="No access to this room")
+    if _is_bad_route_id(room_id):
+        raise HTTPException(status_code=403, detail="No access to this room")
     room, permission = await get_room_access(room_id, current_user, db)
     ensure_room_role(room, permission)
     approvals = await approval_service.list_approvals(
@@ -255,6 +268,8 @@ async def approve_approval(
 ) -> dict:
     """Approve or reject an approval request."""
     if not approval_id or "\0" in approval_id or any(unicodedata.category(c) == "Cs" for c in approval_id):
+        raise HTTPException(status_code=404, detail="Approval not found")
+    if _is_bad_route_id(approval_id):
         raise HTTPException(status_code=404, detail="Approval not found")
     try:
         result = await approval_service.decide_approval(

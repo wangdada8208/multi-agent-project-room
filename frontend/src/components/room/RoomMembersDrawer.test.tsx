@@ -503,4 +503,52 @@ describe("RoomMembersDrawer", () => {
       { seed: propertySeed(18404), numRuns: PROPERTY_RUNS },
     );
   });
+
+  it("renders role and attention summary pills when relevant counts are non-zero", () => {
+    render({
+      assistants: [
+        assistant("a1", { workState: "blocked" }),
+        assistant("a2", { pending: true }),
+        assistant("a3", { paused: true }),
+      ],
+    });
+    const pills = host.querySelector(".wb-members-drawer__pills")?.textContent ?? "";
+    expect(pills).toContain("2 人在线");
+    expect(pills).toContain("1 件待处理");
+    expect(pills).toContain("1 位待入房");
+    expect(pills).toContain("1 位已暂停");
+  });
+
+  it("hides summary pills completely when no humans or assistants exist", () => {
+    render({ humans: [], assistants: [] });
+    expect(host.querySelector(".wb-members-drawer__pills")).toBeNull();
+  });
+
+  it("orders owner first and needs-attention assistants ahead of idle or paused", () => {
+    render({
+      humans: [HUMAN_OFFLINE, HUMAN_ONLINE, HUMAN_ME],
+      assistants: [
+        assistant("paused", { name: "暂停甲", paused: true }),
+        assistant("idle", { name: "空闲乙", workState: "idle" }),
+        assistant("blocked", { name: "拍板丙", workState: "blocked" }),
+      ],
+    });
+    const assistantRows = [...host.querySelectorAll<HTMLElement>(".wb-members-drawer__row--assistant")];
+    expect(assistantRows.map((row) => row.getAttribute("data-work-state"))).toEqual(["blocked", "idle", "idle"]);
+    expect(assistantRows[2]?.getAttribute("data-paused")).toBe("true");
+    const firstHuman = host.querySelector(".wb-members-drawer__row strong")?.textContent ?? "";
+    expect(firstHuman).toContain("房主");
+  });
+
+  it("uses no bare hex colors in RoomMembersDrawer.css", async () => {
+    const fsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(fsSpecifier);
+    const proc = (globalThis as { process?: { cwd(): string } }).process;
+    if (!proc) throw new Error("missing node process");
+    const css: unknown = fs.readFileSync(`${proc.cwd()}/src/components/room/RoomMembersDrawer.css`, "utf8");
+    if (typeof css !== "string") throw new Error("could not read drawer css");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/i);
+    expect(css).toMatch(/\.wb-members-drawer__overlay\s*\{[^}]*pointer-events:\s*auto/);
+  });
 });

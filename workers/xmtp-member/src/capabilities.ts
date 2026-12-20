@@ -9,6 +9,7 @@ export type MemberAccess = {
 
 export function memberAccess(raw = "", mode = "active"): MemberAccess {
   if (typeof raw !== "string") throw new Error("unknown_capability");
+  if (raw.length > 256) throw new Error("unknown_capability");
   if (HIDDEN_IDENTIFIER_RE.test(raw)) throw new Error("unknown_capability");
   const caps = new Set<Capability>();
   for (const value of raw ? raw.split(",") : []) {

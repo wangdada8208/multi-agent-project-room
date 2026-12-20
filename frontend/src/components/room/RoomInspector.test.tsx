@@ -582,3 +582,117 @@ it("uses local attachments in a ready encrypted room and takes the panel down wh
     vi.unstubAllGlobals();
   }
 });
+
+it("shows a quiet health summary in peek when nothing requires attention", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={emptyPeek}
+      onTab={() => {}} onClose={() => {}}><p>内容</p></RoomInspector>));
+    const health = host.querySelector<HTMLElement>(".wb-inspector__health");
+    expect(health?.dataset.tone).toBe("quiet");
+    expect(health?.textContent).toContain("目前没有待处理事项");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("shows a working health summary when assistants are actively progressing", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const peek: InspectorPeekModel = {
+    ...emptyPeek,
+    assistantRows: [{ seatId: "seat-1", label: "小林", workState: "working", updatedAt: null }],
+  };
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={0} peek={peek}
+      onTab={() => {}} onClose={() => {}}><p>内容</p></RoomInspector>));
+    const health = host.querySelector<HTMLElement>(".wb-inspector__health");
+    expect(health?.dataset.tone).toBe("working");
+    expect(health?.textContent).toContain("1 位助手正在推进中");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("shows an attn health summary when join requests are pending", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const peek: InspectorPeekModel = {
+    ...emptyPeek,
+    pendingCount: 3,
+    pendingNames: ["林溪"],
+  };
+  try {
+    act(() => root.render(<RoomInspector level="peek" tab="members" pending={3} peek={peek}
+      onTab={() => {}} onClose={() => {}}><p>内容</p></RoomInspector>));
+    const health = host.querySelector<HTMLElement>(".wb-inspector__health");
+    expect(health?.dataset.tone).toBe("attn");
+    expect(health?.textContent).toContain("3 件入房申请等你拍板");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("normalizes inspector tab badges by hiding zero/negative values and capping over 99", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    act(() => root.render(<RoomInspector level="focus" tab="members" pending={0} peek={emptyPeek}
+      counts={{ members: 0, rules: -2, tasks: 120, activity: 7 }}
+      onTab={() => {}} onClose={() => {}}><p>内容</p></RoomInspector>));
+    expect(host.querySelector("#wb-inspector-tab-members .wb-inspector__count")).toBeNull();
+    expect(host.querySelector("#wb-inspector-tab-rules .wb-inspector__count")).toBeNull();
+    expect(host.querySelector("#wb-inspector-tab-tasks .wb-inspector__count")?.textContent).toBe("99+");
+    expect(host.querySelector("#wb-inspector-tab-activity .wb-inspector__count")?.textContent).toBe("7");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("moves focus to the last tab on End and first tab on Home", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const width = renderWidth(1440);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const onTab = vi.fn();
+  try {
+    act(() => root.render(<RoomInspector level="focus" tab="rules" pending={0} peek={emptyPeek}
+      onTab={onTab} onClose={() => {}}><p>内容</p></RoomInspector>));
+    const rules = host.querySelector<HTMLButtonElement>("#wb-inspector-tab-rules");
+    act(() => rules?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true })));
+    expect(onTab).toHaveBeenCalledWith("knowledge");
+    act(() => rules?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true })));
+    expect(onTab).toHaveBeenCalledWith("members");
+  } finally {
+    act(() => root.unmount());
+    host.remove();
+    width.mockRestore();
+    vi.unstubAllGlobals();
+  }
+});

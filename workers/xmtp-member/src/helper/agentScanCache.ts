@@ -43,7 +43,15 @@ function cloneAgents(agents: readonly LocalAgent[]): LocalAgent[] {
 export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanCache {
   const ttlMs = options.ttlMs ?? DEFAULT_AGENT_SCAN_TTL_MS;
   if (!Number.isFinite(ttlMs) || ttlMs < 0) throw new Error("invalid_agent_scan_ttl");
-  const now = options.now ?? (() => performance.now());
+  const rawNow = options.now ?? (() => performance.now());
+  let lastNow = Number.NEGATIVE_INFINITY;
+  const now = (): number => {
+    const t = rawNow();
+    if (!Number.isFinite(t)) return Number.NaN;
+    if (t < lastNow && snapshot) snapshot.completedAt = Number.NEGATIVE_INFINITY;
+    lastNow = t;
+    return t;
+  };
   let generation = 0;
   let snapshot: Snapshot | null = null;
   let inFlight: InFlightScan | null = null;
@@ -75,7 +83,7 @@ export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanC
         }
         emit({
           generation: scanGeneration,
-          durationMs: Math.max(0, now() - startedAt),
+          durationMs: safeDuration(startedAt, now()),
           status: "ok",
           agentCount: agents.length,
         });
@@ -83,7 +91,7 @@ export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanC
       } catch (err) {
         emit({
           generation: scanGeneration,
-          durationMs: Math.max(0, now() - startedAt),
+          durationMs: safeDuration(startedAt, now()),
           status: "error",
         });
         throw err;
@@ -118,4 +126,9 @@ export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanC
       void startScan().catch(() => {});
     },
   };
+}
+
+function safeDuration(startedAt: number, finishedAt: number): number {
+  const elapsed = finishedAt - startedAt;
+  return Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : 0;
 }
