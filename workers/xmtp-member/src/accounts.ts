@@ -47,7 +47,7 @@ function readStateFileNoFollow(file: string, label: string): Promise<string | nu
 }
 
 function normalizeEntry(raw: any): AccountEntry | null {
-  if (!raw || typeof raw !== "object") return null;
+  if (!okAcct(raw)) return null;
   if (!isAccountId(raw.id) || !isAccountService(raw.service)) return null;
   if (
     typeof raw.label !== "string" ||
@@ -299,4 +299,18 @@ export async function removeCredentialFile(credDir: string, credPath: string): P
   } catch {
     // 凭据清理是尽力而为：accounts.json 已去掉引用，残留文件由主人手工清。
   }
+}
+
+function isPlainAccountRecord(raw: unknown): raw is Record<string, unknown> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const proto = Object.getPrototypeOf(raw);
+  return proto === Object.prototype || proto === null;
+}
+
+function okAcct(raw: unknown): raw is Record<string, unknown> {
+  return isPlainAccountRecord(raw) && hasOwnAccountFields(raw) && (typeof raw.label !== "string" || raw.label.trim().length > 0);
+}
+
+function hasOwnAccountFields(raw: Record<string, unknown>): boolean {
+  return Object.hasOwn(raw, "id") && Object.hasOwn(raw, "service") && Object.hasOwn(raw, "label") && Object.hasOwn(raw, "cred_path");
 }

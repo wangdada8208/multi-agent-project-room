@@ -96,9 +96,12 @@ export async function checkCloudSeat(
   if (!SEAT_ID_RE.test(options.seatId) || !validAgentTokenText(options.agentToken)) {
     throw new Error("invalid_cloud_seat_input");
   }
+  if (!validHubOrigin(options.hubOrigin)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
   const base = options.hubOrigin.replace(/\/+$/, "");
   const fetchImpl = options.fetchImpl ?? fetch;
-  const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
+  const timeoutMs = validTimeoutMs(options.timeoutMs);
   const seatPath = `/api/v1/agent-seats/${encodeURIComponent(options.seatId)}`;
   const fail = (state: "removed" | "unknown" | "paused", httpStatus: number): CloudSeatCheck => ({
     state,
@@ -110,7 +113,7 @@ export async function checkCloudSeat(
   });
 
   const res = await callSeatApi(base, "GET", seatPath, options.agentToken, fetchImpl, timeoutMs, options.signal);
-  const detail = res.body && typeof res.body === "object" && "detail" in res.body ? res.body.detail : null;
+  const detail = ownDetail(res.body);
   if (explicitRevocation(res.status, res.body) ||
       (res.status === 403 && detail === "Agent account required") ||
       (res.status === 404 && detail === "Seat not found")) {
@@ -146,6 +149,7 @@ export async function checkCloudSeat(
   let tokenRenewed = false;
   if (options.renewToken) {
     const renew = await callSeatApi(base, "POST", `${seatPath}/token`, options.agentToken, fetchImpl, timeoutMs, options.signal);
+    if (noDetail(renew)) return okNoRenew(agentToken, res.status);
     if (explicitRevocation(renew.status, renew.body) ||
         (renew.status === 409 && renew.body && typeof renew.body === "object" &&
           "detail" in renew.body && renew.body.detail === "Seat removed")) {
@@ -271,4 +275,40 @@ export function startCloudSeatPolling(
       if (timer) clearInterval(timer);
     },
   };
+}
+
+const MAX_REQUEST_TIMEOUT_MS = 60_000;
+
+function validHubOrigin(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > 2048 || value !== value.trim()) return false;
+  if (/[\s\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username && !url.password && !url.search && !url.hash && url.pathname === "/";
+  } catch {
+    return false;
+  }
+}
+
+function validTimeoutMs(value: number | undefined): number {
+  const timeout = value ?? REQUEST_TIMEOUT_MS;
+  if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > MAX_REQUEST_TIMEOUT_MS) {
+    throw new Error("invalid_cloud_seat_input");
+  }
+  return timeout;
+}
+
+function ownDetail(body: unknown): unknown {
+  return body && typeof body === "object" && Object.hasOwn(body, "detail")
+    ? (body as Record<string, unknown>).detail
+    : null;
+}
+
+function noDetail(res: ApiResult): boolean {
+  return res.status === 409 && res.body !== null && typeof res.body === "object" && !Object.hasOwn(res.body, "detail");
+}
+
+function okNoRenew(agentToken: string, httpStatus: number): CloudSeatCheck {
+  return { state: "active", pausedAt: null, removedAt: null, agentToken, tokenRenewed: false, httpStatus };
 }
