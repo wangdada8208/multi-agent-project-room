@@ -70,6 +70,12 @@ import model134_member185d_connectors_reporters_bounds as m134_member185d
 import model134_backend183b_auth_invites_bounds as m134_backend183b
 import model135_frontend189c_settings_helper_unlock_bounds as m135_frontend189c
 import model135_backend182b_approvals_seats_bootstrap_bounds as m135_backend182b
+import model136_frontend190c_191c_onboarding_home_bounds as m136_frontend190c
+import model136_member186d_config_connectors_redact_bounds as m136_member186d
+import model137_backend184b_member187d_security_bounds as m137_backend_member
+import model137_frontend192c_creation_routines_files_bounds as m137_frontend192c
+import model138_backend185b_files_knowledge_routines_workstream_bounds as m138_backend185b
+import model138_backend186b_a2a_chat_core_templates_bounds as m138_backend186b
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15541,6 +15547,12 @@ for prefix, module in (
     ("m134.backend183b", m134_backend183b),
     ("m135.frontend189c", m135_frontend189c),
     ("m135.backend182b", m135_backend182b),
+    ("m136.frontend190c", m136_frontend190c),
+    ("m136.member186d", m136_member186d),
+    ("m137.backend184b_member187d", m137_backend_member),
+    ("m137.frontend192c", m137_frontend192c),
+    ("m138.backend185b", m138_backend185b),
+    ("m138.backend186b", m138_backend186b),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

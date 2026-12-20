@@ -11,6 +11,7 @@ function normalizePeerAddress(value: unknown): string {
 }
 
 export function missingMembers(present: string[], wanted: string[]): string[] {
+  if (!Array.isArray(present) || !Array.isArray(wanted)) throw new Error("invalid_xmtp_peer_address");
   for (const peer of [...present, ...wanted]) normalizePeerAddress(peer);
   const have = new Set(present.map((a) => a.toLowerCase()));
   const out: string[] = [];

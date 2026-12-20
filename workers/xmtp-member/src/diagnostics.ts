@@ -13,12 +13,13 @@ function secretValues(env: NodeJS.ProcessEnv): string[] {
   return values.sort((a, b) => b.length - a.length);
 }
 
-/** 脱敏常见令牌、私钥、JWT、环境变量值与主目录路径。返回值可写入本机 0600 诊断日志。 */
 export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = process.env): string {
+  if (typeof input !== "string") return "";
   let out = input;
   out = out.replace(/-----BEGIN [A-Z0-9_ -]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9_ -]*PRIVATE KEY-----|$)/gi, "[redacted-private-key-pem]");
   out = out.replace(URL_TEXT_RE, (url) => url.replace(/([?&][^&#=]+=)[^&#]*/g, "$1[redacted-query]").replace(URL_USERINFO_RE, "$1[redacted-userinfo]@"));
   for (const secret of secretValues(env)) out = out.split(secret).join("[redacted-env]");
+  out = redactDbUrls(out);
   out = out.replace(/Bearer\s+[A-Za-z0-9._~+/=-]{6,}/gi, "Bearer [redacted]");
   out = out.replace(/\b(?:sk|pk|api|key|token|secret)-[A-Za-z0-9_-]{6,}\b/gi, "[redacted-token]");
   out = out.replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[redacted-jwt]");
@@ -39,6 +40,8 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   if (home && home.length > 1) out = out.split(home).join("~");
   // 带引号键名的 JSON/类 JSON 片段（{"api_key":"..."}）此前整段漏出：引号在键名与冒号之间，
   // 上面的赋值正则不覆盖这类形态。只匹配双/单引号敏感键，值整体替换为定值。
+  out = out.replace(/("(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)"\s*:\s*")(?:\\.|[^"\\])*(")/gi, "$1[redacted]$2");
+  out = out.replace(/('(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)'\s*:\s*')(?:\\.|[^'\\])*(')/gi, "$1[redacted]$2");
   out = out.replace(/("(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)"\s*:\s*")[^"]*(")/gi, "$1[redacted]$2");
   out = out.replace(/('(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)'\s*:\s*')[^']*(')/gi, "$1[redacted]$2");
   // Cookie/Set-Cookie 整行头：首个键值对之后的每个 cookie 都曾原样漏出（多 cookie 串只洗第一对）。
@@ -58,13 +61,15 @@ function cleanDiagnosticControlText(value: string): string {
 
 const MAX_FIELD_CHARS = 1200;
 
+function emptyDict(): Record<string, unknown> { return Object.create(null); }
+
 function redactValue(value: unknown, env: NodeJS.ProcessEnv, depth = 0): unknown {
   if (typeof value === "string") return redactSensitiveText(value, env).slice(-MAX_FIELD_CHARS);
   if (typeof value === "number" || typeof value === "boolean" || value === null) return value;
   if (Array.isArray(value)) return depth >= 3 ? "[truncated]" : value.slice(0, 20).map((item) => redactValue(item, env, depth + 1));
   if (value && typeof value === "object" && !(value instanceof Error)) {
     if (depth >= 3) return "[truncated]";
-    const out: Record<string, unknown> = {};
+    const out = emptyDict();
     for (const [key, item] of Object.entries(value).slice(0, 40)) {
       if (PRIVATE_FIELD_RE.test(key)) {
         out[key] = "[redacted]";
@@ -110,4 +115,8 @@ export function diagnosticLogPath(env: NodeJS.ProcessEnv = process.env): string 
   // 只有调用方明确给出状态目录时才落诊断文件，避免测试或一次性命令误写真实 HOME。
   const explicit = (env.MAPR_DIAGNOSTIC_LOG || "").trim();
   return explicit || null;
+}
+
+function redactDbUrls(text: string): string {
+  return text.replace(/\b(?:postgres(?:ql)?|mysql|mariadb|rediss?|mongodb(?:\+srv)?|amqps?|ftps?|sftp|ssh):\/\/[^\s"'<>]+/gi, (url) => url.replace(/([?&][^&#=]+=)[^&#]*/g, "$1[redacted-query]").replace(/^([a-z0-9+]+:\/\/)[^\s/@]+@/i, "$1[redacted-userinfo]@"));
 }

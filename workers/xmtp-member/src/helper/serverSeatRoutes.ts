@@ -21,6 +21,22 @@ function boundedWireText(value: string, maxChars: number): boolean {
   return value.length <= maxChars && !CONTROL_CHARS.test(value);
 }
 
+function isSafePathToken(value: string): boolean {
+  return value !== "." && value !== ".." && !value.includes("/") && !value.includes("\\");
+}
+
+function assertValidSeatId(seatId: string): void {
+  if (
+    typeof seatId !== "string" ||
+    seatId.length === 0 ||
+    seatId.length > 64 ||
+    !isSafePathToken(seatId) ||
+    CONTROL_CHARS.test(seatId)
+  ) {
+    httpError(400, "invalid_seat_id");
+  }
+}
+
 function responseModeOf(deps: HelperServerDeps, rec: SeatRecord): SeatResponseMode {
   return rec.responseMode ?? deps.defaultResponseMode ?? "active";
 }
@@ -75,6 +91,7 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
   const agentKey = typeof b.agent_key === "string" ? b.agent_key.trim() : "";
   if (!agentKey) httpError(400, "agent_key_required");
   if (!boundedWireText(agentKey, 256)) httpError(400, "invalid_agent_key");
+  if (!isSafePathToken(agentKey)) httpError(400, "invalid_agent_key");
   const hub = deps.hub();
   if (!hub) httpError(409, "not_paired");
   const agent = (await deps.agents()).find((a) => a.key === agentKey);
@@ -84,6 +101,7 @@ async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): 
   if (via === "local") {
     if (!roomId) httpError(400, "room_id_required");
     if (!boundedWireText(roomId, 128)) httpError(400, "invalid_room_id");
+    if (!isSafePathToken(roomId)) httpError(400, "invalid_room_id");
     const existing = (await deps.store.list()).find((s) => s.agentKey === agentKey && s.roomId === roomId);
     if (existing) {
       let gone = false;
@@ -194,6 +212,7 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
 }
 
 async function handleSetSeatResponseModeUnlocked(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+  assertValidSeatId(seatId);
   const b = (body ?? {}) as Record<string, unknown>;
   const mode = b.mode;
   if (mode !== "active" && mode !== "watch") throw new HelperHttpError(400, "invalid_response_mode");
@@ -222,6 +241,7 @@ export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: 
 }
 
 async function pauseSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  assertValidSeatId(seatId);
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   if (!rec.pausedAt) {
@@ -238,6 +258,7 @@ export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise
 }
 
 async function resumeSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  assertValidSeatId(seatId);
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   if (rec.pausedAt || rec.pausedSource) {
@@ -258,6 +279,7 @@ export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promis
 }
 
 async function deleteSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<void> {
+  assertValidSeatId(seatId);
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   await deps.supervisor.stop(seatId);
