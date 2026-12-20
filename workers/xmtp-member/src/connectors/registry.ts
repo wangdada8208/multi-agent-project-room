@@ -11,6 +11,8 @@ export function findConnector(
   scope: string,
   accountId?: string
 ): Connector | null {
+  if (!Array.isArray(connectors) || typeof scope !== "string") return null;
+  if (accountId !== undefined && typeof accountId !== "string") return null;
   if (!scope.trim()) return null;
   if (accountId !== undefined && !accountId.trim()) return null;
   for (const c of connectors) {

@@ -82,6 +82,12 @@ import model140_member189d_190d_protocol_cli_bounds as m140_member
 import model140_frontend193c_permissions_invites_rules_bounds as m140_frontend
 import model141_backend187b_auth_activity_workstream_bounds as m141_backend187b
 import model141_frontend_composer_xmtp_domain_bounds as m141_frontend
+import model142_member191d_hardening_bounds as m142_member191d
+import model142_frontend194c_195c_header_presence_bounds as m142_frontend
+import model143_backend188b_189b_sql_hardening_bounds as m143_backend
+import model143_member192d_frontend196c_bounds as m143_member_frontend
+import model144_backend190b_home_invites_a2a_bounds as m144_backend
+import model144_frontend197c_198c_overlays_connect_bounds as m144_frontend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -538,8 +544,8 @@ ANCHORS = [
       r"ensure_room_role\(room, permission, min_role=\"member\"\)",
       "workstreams deny access below an active member role"),
     A("m13.scale.approvals-constant-sql", "aggregate-read-query-shape-bound", "backend/tests/test_wave46b_global_approvals_sql.py",
-      r"assert counts == \{\"small\": 3, \"large\": 3\}",
-      "the global approvals ratchet locks constant three-SQL behavior at one and eight owned rooms"),
+      r"assert counts == \{\"small\": 2, \"large\": 2\}",
+      "the global approvals ratchet locks constant two-SQL behavior at one and eight owned rooms"),
     A("m13.scale.home-constant-sql", "aggregate-read-query-shape-bound", "backend/tests/test_home_summary_work_states_properties.py",
       r"assert query_counts\[\"N=1,M=2\"\] == query_counts\[\"N=8,M=3\"\][\s\S]{0,80}?assert query_counts\[\"N=8,M=3\"\] <= 4",
       "the home-summary ratchet locks constant bounded SQL from one to eight rooms"),
@@ -15565,6 +15571,12 @@ for prefix, module in (
     ("m140.frontend", m140_frontend),
     ("m141.backend187b", m141_backend187b),
     ("m141.frontend", m141_frontend),
+    ("m142.member191d", m142_member191d),
+    ("m142.frontend", m142_frontend),
+    ("m143.backend", m143_backend),
+    ("m143.member_frontend", m143_member_frontend),
+    ("m144.backend", m144_backend),
+    ("m144.frontend", m144_frontend),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

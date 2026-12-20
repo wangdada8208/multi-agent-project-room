@@ -26,6 +26,7 @@ from app.core.text import (
 from app.models.agent_card import AgentCardRecord
 from app.models.user import User
 from app.a2a.url_policy import validate_agent_card_url
+from app.permissions.service import _is_storable_id
 
 logger = logging.getLogger(__name__)
 
@@ -167,6 +168,13 @@ async def authorize_agent_registration(db: AsyncSession, user: User, name: str) 
 
 def validate_registration_url(name: str, url: str) -> None:
     """Allow only the caller's local marker or a policy-verified HTTP(S) URL."""
+    if (
+        not isinstance(url, str)
+        or not url
+        or url != url.strip()
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in url)
+    ):
+        raise HTTPException(status_code=400, detail="Invalid or disallowed agent URL")
     if url == f"local://{name}":
         return
     try:
@@ -319,6 +327,10 @@ async def list_agents(
     full historical registry into Python. Ordering inside each name partition
     is the previous public ordering, so the surviving row is unchanged.
     """
+    if type(offset) is not int or offset < 0:
+        raise ValueError("offset must be a non-negative integer")
+    if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError("limit must be a positive integer")
     ordering = (
         AgentCardRecord.is_active.desc(),
         AgentCardRecord.last_seen_at.desc().nullslast(),
@@ -341,6 +353,8 @@ async def list_agents(
 
 
 async def get_agent(db: AsyncSession, agent_id: str) -> dict | None:
+    if not _is_storable_id(agent_id):
+        return None
     record = (await db.execute(select(AgentCardRecord).where(
         AgentCardRecord.id == agent_id,
         agent_card_account_is_live(),

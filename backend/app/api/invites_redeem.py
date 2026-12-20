@@ -14,6 +14,7 @@ from app.permissions.service import get_room_permission
 from app.core.database import get_db
 from app.core.eip191 import (
     ACTION_INVITE_REDEEM,
+    nonce_identifier_is_canonical,
     normalize_address,
     require_signed_nonce,
 )
@@ -174,6 +175,8 @@ async def accept_room_invite(
     pending human redemption so the approval gate cannot be bypassed through
     /accept. Approval grants the invite's role (member|viewer).
     """
+    if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
     invite = await _get_invite_or_404(db, token)
     return await accept_room_invite_with_invite(
         token, invite, db=db, current_user=current_user
@@ -231,6 +234,8 @@ async def redeem_room_invite(
     redemptions on a requires_approval invite consume nothing until the owner
     approves.
     """
+    if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
     normalized_address = normalize_address(payload.xmtp_address)
     await require_signed_nonce(
         db,

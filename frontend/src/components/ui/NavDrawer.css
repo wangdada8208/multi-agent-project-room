@@ -1,4 +1,4 @@
 .pd-navdrawer__overlay { position: fixed; inset: 0; background: var(--bg-overlay); }
 .pd-navdrawer__content { position: fixed; inset-block: 0; inset-inline-start: 0; box-sizing: border-box; width: min(320px, 86vw); max-width: 86vw; }
 .pd-navdrawer__surface { display: block; height: 100dvh; padding-top: var(--safe-top); border-right: 1px solid var(--border-2); border-radius: 0 var(--r-xl) var(--r-xl) 0; overflow-y: auto; background: var(--bg-surface); color: var(--text-1); box-shadow: var(--sh-pop); }
-.pd-navdrawer__title { margin: 0; padding: var(--s-4); font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); color: var(--text-1); }
+.pd-navdrawer__title { margin: 0; padding: var(--s-4); box-shadow: inset 0 -1px 0 var(--border-1); font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); color: var(--text-1); }

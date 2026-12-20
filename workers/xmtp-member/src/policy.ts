@@ -66,6 +66,7 @@ export function checkScopeConstraints(
   request: { scope: string; constraints?: any }
 ): { ok: true } | { ok: false; reason: "out_of_scope" } {
   const denied = { ok: false as const, reason: "out_of_scope" as const };
+  if (typeof request?.scope !== "string") return denied;
   const scope = normalizeScope(request.scope);
   const known = (KNOWN_SCOPES as readonly string[]).includes(scope);
   if (!known) return denied;
@@ -78,6 +79,7 @@ export function checkScopeConstraints(
   if (scope === "email.receipt") {
     if (
       typeof request.constraints.query !== "string" ||
+      request.constraints.query.trim().length === 0 ||
       request.constraints.query.length === 0 ||
       request.constraints.query.length > 200 ||
       hasUnicodeControlText(request.constraints.query)

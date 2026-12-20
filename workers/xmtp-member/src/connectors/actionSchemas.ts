@@ -96,6 +96,9 @@ const SCHEMAS: Record<string, ActionParamValidator> = {
  * action 预期已规范化；这里再 normalize 一次防大小写绕过。
  */
 export function validateActionParams(action: string, params: unknown): ParamCheck {
+  if (typeof action !== "string") return fail("no_schema");
+  const normalizedAction = normalizeScope(action);
+  if (!Object.hasOwn(SCHEMAS, normalizedAction)) return fail("no_schema");
   const validator = SCHEMAS[normalizeScope(action)];
   if (!validator) return fail("no_schema");
   return validator(params);

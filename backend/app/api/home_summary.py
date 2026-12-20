@@ -35,6 +35,14 @@ from app.models.user import User
 
 router = APIRouter(tags=["home-summary"])
 
+def _validate_home_cursor(request: Request) -> None:
+    cursors = request.query_params.getlist("cursor")
+    if len(cursors) > 1:
+        raise HTTPException(422, "Invalid room cursor")
+    if cursors and (not cursors[0] or cursors[0] != cursors[0].strip() or "\0" in cursors[0] or any(0xD800 <= ord(c) <= 0xDFFF for c in cursors[0])):
+        raise HTTPException(422, "Invalid room cursor")
+
+
 _ACTIVITY_LIMIT = 5
 _HOME_SEATS_PER_ROOM_LIMIT = 20
 _HOME_REDEMPTIONS_PER_ROOM_LIMIT = 20
@@ -190,6 +198,7 @@ async def home_summary(
     """One bounded, constant-query summary of a page of rooms this user may read."""
     if len(request.query_params.getlist("cursor")) > 1:
         raise HTTPException(422, "Invalid room cursor")
+    _validate_home_cursor(request)
     accessible_room_candidates = (
         select(
             Room.id.label("room_id"),
@@ -446,7 +455,7 @@ async def home_summary(
             ).where(
                 ranked_redemptions.c.room_rank <= _HOME_REDEMPTIONS_PER_ROOM_LIMIT
             ).order_by(ranked_redemptions.c.room_rank)
-        )).all()
+        )).all() if owned_room_ids else ()
         for redemption, display_name, username, invite_room_id, room_total in redemption_rows:
             redemption_totals_by_room[invite_room_id] = int(room_total or 0)
             item = redemption.to_dict()

@@ -214,7 +214,7 @@ async def test_pg17_global_pending_approvals_sql_slimming_2_selects(client: Asyn
         resp = await client.get("/api/v1/approvals", headers=_auth_header(owner))
 
     assert resp.status_code == 200, resp.text
-    assert len(sql.selects) == 3, f"Expected 3 SELECTs, got {len(sql.selects)}: {sql.selects}"
+    assert len(sql.selects) == 2, f"Expected 2 SELECTs (Wave 190B UNION ALL), got {len(sql.selects)}: {sql.selects}"
     data = resp.json()
     assert [r["id"] for r in data["rooms"]] == [r_owned_active.id, r_member.id, r_viewer.id]
     assert data["count"] == 1
@@ -229,7 +229,7 @@ async def test_pg17_global_pending_approvals_sql_slimming_2_selects(client: Asyn
 @PG_ONLY
 @pytest.mark.asyncio
 async def test_pg17_global_pending_approvals_empty_user_2_selects(client: AsyncClient):
-    """User with zero rooms gets empty payload in 3 SELECTs."""
+    """User with zero rooms gets empty payload in 2 SELECTs (Wave 190B UNION ALL)."""
     lonely = _make_user(username=_uname("lon"))
     async with sessions() as db:
         db.add(lonely)
@@ -239,7 +239,7 @@ async def test_pg17_global_pending_approvals_empty_user_2_selects(client: AsyncC
         resp = await client.get("/api/v1/approvals", headers=_auth_header(lonely))
 
     assert resp.status_code == 200
-    assert len(sql.selects) == 3
+    assert len(sql.selects) == 2
     assert resp.json() == {"rooms": [], "redemptions": [], "count": 0}
 
 

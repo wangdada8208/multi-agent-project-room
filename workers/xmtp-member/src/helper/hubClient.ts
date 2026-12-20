@@ -58,10 +58,11 @@ export function createSeatLease({
       const current = now();
       if (!Number.isFinite(verifiedAt) || !Number.isFinite(current)) return;
       if (state === "revoked" || verifiedAt > current || verifiedAt + SEAT_LEASE_MS <= current) return;
+      if (state !== "online" && verifiedAt + SEAT_LEASE_MS <= deadline) deadline = verifiedAt - 1;
       if (verifiedAt + SEAT_LEASE_MS <= deadline) return;
       deadline = verifiedAt + SEAT_LEASE_MS;
       clearTimeout(expiry);
-      expiry = setTimeout(expire, Math.ceil(deadline - now()));
+      expiry = setTimeout(expire, Math.max(0, Math.ceil(deadline - now())));
       expiry.unref();
       if (state === "online") return;
       controller = new AbortController();
@@ -252,6 +253,9 @@ export function createHubClient(
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (authed) {
       if (!helperToken) throw new HubError(401, `hub request failed: ${method} ${apiPath} not paired`);
+      if (typeof helperToken !== "string" || /[\x00-\x1f\x7f]/.test(helperToken)) {
+        throw new HubError(401, `hub request failed: ${method} ${apiPath} not paired`);
+      }
       headers.Authorization = `Bearer ${helperToken}`;
     }
     let res: Response;

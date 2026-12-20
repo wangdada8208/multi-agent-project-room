@@ -22,17 +22,7 @@
 }
 
 .wb-peek-drawer .lg-dialog-scrim {
-  background: color-mix(in srgb, var(--gray-950) 16%, transparent);
-}
-
-[data-theme="dark"] .wb-peek-drawer .lg-dialog-scrim {
-  background: color-mix(in srgb, var(--bg-window) 16%, transparent);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .wb-peek-drawer .lg-dialog-scrim {
-    background: color-mix(in srgb, var(--bg-window) 16%, transparent);
-  }
+  background: var(--bg-overlay);
 }
 
 .wb-peek-drawer .lg-modal-card.lg-dialog-card.lg-glass {
@@ -45,7 +35,7 @@
   border-radius: 0;
   color: var(--text-1);
   background: var(--bg-raised);
-  box-shadow: var(--elev-overlay), var(--ring-hair);
+  box-shadow: var(--elev-overlay), inset 1px 0 0 var(--border-2);
 }
 
 .wb-peek-drawer .lg-modal-card::before,
@@ -67,7 +57,7 @@
   margin: 0;
   padding: 0 10px 0 18px;
   background: var(--bg-raised);
-  box-shadow: inset 0 -0.5px 0 var(--border-1);
+  box-shadow: inset 0 -1px 0 var(--border-1);
 }
 
 .wb-peek-drawer .lg-sheet-title {
@@ -113,7 +103,7 @@
   border-radius: var(--r-lg);
   color: var(--warn);
   background: var(--warn-bg);
-  box-shadow: inset 0 0 0 0.5px var(--warn-border);
+  box-shadow: inset 0 0 0 1px var(--warn-border);
   font-size: var(--fs-body);
   line-height: var(--lh-body);
 }
@@ -187,7 +177,7 @@
   justify-content: flex-end;
   gap: 8px;
   padding-top: 12px;
-  box-shadow: 0 -0.5px 0 var(--border-1);
+  box-shadow: 0 -1px 0 var(--border-1);
 }
 
 .wb-peek__actions .ui-button {

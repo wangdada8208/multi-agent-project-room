@@ -29,13 +29,13 @@ def validate_client_timestamp(
     field: str = "timestamp",
     now: datetime | None = None,
 ) -> datetime:
-    """Validate a client-supplied aware timestamp before it reaches SQL.
-
-    Extreme timezone offsets can overflow Python's datetime range during UTC
-    conversion, and unbounded future timestamps can poison ordering.  Clients
-    may have small clock skew, but never need to write timestamps further in
-    the future than ``CLIENT_TIMESTAMP_FUTURE_SKEW``.
-    """
+    """Validate a client-supplied aware timestamp before it reaches SQL."""
+    if not isinstance(value, datetime):
+        raise ValueError(f"{field} must be a datetime")
+    try:
+        value.utcoffset()
+    except (OverflowError, ValueError):
+        raise ValueError(f"{field} is outside the supported datetime range") from None
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{field} must include a timezone")
     try:

@@ -69,4 +69,17 @@ describe("NavDrawer", () => {
     });
     expect(document.body.querySelector(".pd-navdrawer__surface")).not.toBeNull();
   });
+
+  it("does not render drawer content while closed", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => root?.render(
+      <NavDrawer open={false} onOpenChange={() => {}} title="隐藏菜单">
+        <p>不可见</p>
+      </NavDrawer>,
+    ));
+    expect(document.body.querySelector(".pd-navdrawer__surface")).toBeNull();
+  });
 });
