@@ -166,4 +166,56 @@ describe("AssistantWorkstream", () => {
     expect(onOpenLane).toHaveBeenCalledExactlyOnceWith(completed);
     expect(onAskLane).not.toHaveBeenCalled();
   });
+
+  it("renders inline StalledRecoveryCard for blocked lanes when onStalledAction is provided", () => {
+    const onStalledAction = vi.fn();
+    const blocked = lane("seat-b", "小林", "blocked", { blockerHint: "等你确认发布范围" });
+    act(() => root.render(
+      <AssistantWorkstream lanes={[blocked]} onOpenLane={vi.fn()} onStalledAction={onStalledAction} nowMs={NOW} />,
+    ));
+    const stalled = host.querySelector(".wb-stalled");
+    expect(stalled).not.toBeNull();
+    const retryBtn = [...host.querySelectorAll<HTMLButtonElement>(".wb-stalled button")]
+      .find((b) => b.textContent?.includes("重试这一步"));
+    act(() => retryBtn?.click());
+    expect(onStalledAction).toHaveBeenCalledWith(blocked, "retry");
+  });
+
+  it("does not render StalledRecoveryCard for working or review lanes", () => {
+    act(() => root.render(
+      <AssistantWorkstream
+        lanes={[lane("w", "阿澈", "working"), lane("r", "Muse", "review")]}
+        onOpenLane={vi.fn()}
+        onStalledAction={vi.fn()}
+        nowMs={NOW}
+      />,
+    ));
+    expect(host.querySelector(".wb-stalled")).toBeNull();
+  });
+
+  it("shows overflow count accurately when 6 active lanes exist", () => {
+    const rows = ["a", "b", "c", "d", "e", "f"].map((id) => lane(id, `助手-${id}`, "working"));
+    render(rows);
+    expect(host.querySelectorAll(".wb-assistant-workstream__lane")).toHaveLength(3);
+    expect(host.querySelector(".wb-assistant-workstream__more")?.textContent).toContain("还有 3 位");
+  });
+
+  it("marks blocked and review lanes with matching data-state attributes", () => {
+    render([lane("b", "甲", "blocked", { blockerHint: "需要拍板" }), lane("r", "乙", "review")]);
+    const states = [...host.querySelectorAll<HTMLElement>(".wb-assistant-workstream__lane")].map((el) => el.dataset.state);
+    expect(states).toEqual(["blocked", "review"]);
+  });
+
+  it("keeps AssistantWorkstream CSS free of raw hex colors and gradients with reduced-motion guard", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/AssistantWorkstream.css`, "utf8");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/u);
+    expect(css).toContain("prefers-reduced-motion: reduce");
+    expect(css).toContain("var(--attn-bg)");
+    expect(css).toContain("var(--jade-bg)");
+  });
 });

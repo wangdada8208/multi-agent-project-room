@@ -53,4 +53,59 @@ describe("ConclusionCard artifacts", () => {
     act(() => close?.click());
     expect(container.querySelector(".wb-conclusion__preview")).toBeNull();
   });
+
+  it("shows 已做好，等你验收 alongside 待你确认 for default review conclusions", () => {
+    act(() => root.render(
+      <ConclusionCard content={"[CONSENSUS]\n# 改动总结\n\n已经整理好了。"} author="小蓝" />,
+    ));
+    expect(container.querySelector(".wb-conclusion")?.getAttribute("data-conclusion-status")).toBe("needs_review");
+    expect(container.textContent).toContain("已做好，等你验收");
+    expect(container.textContent).toContain("待你确认");
+    expect(container.textContent).not.toContain("[CONSENSUS]");
+  });
+
+  it("shows 需要你拍板 when decision cues are present", () => {
+    act(() => root.render(
+      <ConclusionCard content={"方案 A 与 B 已列明，需要你拍板。"} author="阿澈" />,
+    ));
+    expect(container.querySelector(".wb-conclusion--needs_decision")).not.toBeNull();
+    expect(container.textContent).toContain("需要你拍板");
+    expect(container.querySelector(".wb-conclusion__badges")?.textContent).toContain("需要你拍板");
+  });
+
+  it("shows 已按计划完成 with ok tone when completed", () => {
+    act(() => root.render(
+      <ConclusionCard content={"所有检查已按计划完成。"} author="Muse" />,
+    ));
+    expect(container.querySelector(".wb-conclusion--completed")).not.toBeNull();
+    expect(container.textContent).toContain("已按计划完成");
+    expect(container.querySelector(".wb-conclusion__badges")?.textContent).toContain("已按计划完成");
+  });
+
+  it("honors explicit status override regardless of body wording", () => {
+    act(() => root.render(
+      <ConclusionCard content={"普通总结内容。"} author="Muse" status="completed" />,
+    ));
+    expect(container.querySelector(".wb-conclusion")?.getAttribute("data-conclusion-status")).toBe("completed");
+    expect(container.textContent).toContain("已按计划完成");
+  });
+
+  it("badges table-bearing conclusions correctly", () => {
+    act(() => root.render(
+      <ConclusionCard content={"| 项 | 状态 |\n| --- | --- |\n| UI | 完成 |"} author="小蓝" />,
+    ));
+    expect(container.textContent).toContain("成果物 · 带表格的总结");
+  });
+
+  it("invokes onPrefill for continue discussion and adopt conclusion actions", () => {
+    const onPrefill = vi.fn();
+    act(() => root.render(
+      <ConclusionCard content={"# 总结\n\n内容。"} author="小蓝" onPrefill={onPrefill} />,
+    ));
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>("button")];
+    act(() => buttons.find((button) => button.textContent?.trim() === "继续讨论")?.click());
+    act(() => buttons.find((button) => button.textContent?.trim() === "采纳结论")?.click());
+    expect(onPrefill).toHaveBeenNthCalledWith(1, "@小蓝 请继续讨论这条结论。");
+    expect(onPrefill).toHaveBeenNthCalledWith(2, "@小蓝 我采纳这条结论。");
+  });
 });

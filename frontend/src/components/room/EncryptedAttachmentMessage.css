@@ -109,10 +109,32 @@
 }
 
 .encrypted-attachment-message__icon {
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
   background: var(--bg-subtle);
   color: var(--text-1);
+}
+
+.encrypted-attachment-message__icon--code_patch,
+.encrypted-attachment-message__icon--image,
+.encrypted-attachment-message__icon--pdf {
+  border-color: var(--jade-border);
+  background: var(--jade-bg);
+  color: var(--jade);
+}
+
+.encrypted-attachment-message__card {
+  box-shadow: var(--sh-card);
+}
+
+.encrypted-attachment-message__card:active {
+  background: var(--bg-pressed);
+}
+
+.encrypted-attachment-message__chunk-hint {
+  color: var(--text-3);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
 }
 
 .encrypted-attachment-message__meta {

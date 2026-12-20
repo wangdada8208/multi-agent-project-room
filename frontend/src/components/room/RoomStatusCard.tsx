@@ -4,6 +4,7 @@ import type { RoomStatusView } from "../../lib/domain/roomStatusView";
 import { CopyButton } from "../CopyButton";
 import { XmtpUnlock } from "../XmtpUnlock";
 import { Button } from "../ui/Button";
+import "./MessageStream.css";
 
 const labels = {
   awaitingApproval: ["入房申请已提交，等待房主批准", "批准后，房主这里会自动让你看到加密聊天。"],
@@ -27,24 +28,20 @@ function RelaySteps({ relay }: { relay: InviteRelayProgress }) {
     { label: "设备钥匙已登记", done: relay.deviceKeyRegistered },
     { label: "等待加密群确认", done: relay.groupConfirmed },
   ];
-  return <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-    <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+  return <div className="wb-relay-steps">
+    <ol className="wb-relay-steps__list">
       {steps.map((step, index) => {
         const current = !step.done && steps.slice(0, index).every((item) => item.done);
-        return <li key={step.label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: step.done ? "var(--ok)" : current ? "var(--text-1)" : "var(--text-2)" }}>
-          <span aria-hidden="true" style={{
-            width: 20, height: 20, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center",
-            border: `1px solid ${step.done ? "var(--ok-border)" : current ? "var(--warn-border)" : "var(--border-1)"}`,
-            background: step.done ? "var(--ok-bg)" : current ? "var(--warn-bg)" : "var(--bg-canvas)",
-            fontSize: 11, flex: "0 0 auto",
-          }}>{step.done ? "✓" : index + 1}</span>
+        const stateClass = step.done ? " wb-relay-step--done" : current ? " wb-relay-step--current" : "";
+        return <li key={step.label} className={`wb-relay-step${stateClass}`}>
+          <span className="wb-relay-step__badge" aria-hidden="true">{step.done ? "✓" : index + 1}</span>
           <span>{step.label}{current && relay.checking ? "：正在检查" : current ? "：等待中" : step.done ? "：已完成" : ""}</span>
         </li>;
       })}
     </ol>
-    {relay.lastError && <p role="alert" style={{ margin: 0, fontSize: 12, color: "var(--warn)" }}>上次检查没有成功：{relay.lastError}</p>}
+    {relay.lastError && <p role="alert" className="wb-relay-steps__error">上次检查没有成功：{relay.lastError}</p>}
     {relay.onCheckNow && <div className="wb-actions">
-      <Button size="sm" variant="secondary" loading={relay.checking} onClick={relay.onCheckNow} style={{ minHeight: 44 }}>立即检查</Button>
+      <Button className="wb-relay-steps__check" size="sm" variant="secondary" loading={relay.checking} onClick={relay.onCheckNow} style={{ minHeight: 44 }}>立即检查</Button>
     </div>}
   </div>;
 }
