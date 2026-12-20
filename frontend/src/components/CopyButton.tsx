@@ -1,35 +1,80 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { copyTextWithFallback, type ClipboardCopyState } from "../lib/domain/workstreamOnboardingFlow";
 
-/** 复制按钮：写剪贴板成功后在按钮上短暂显示「已复制」。剪贴板不可用时静默。 */
+function execCommandCopy(text: string): boolean {
+  if (typeof document === "undefined" || typeof document.execCommand !== "function") {
+    return false;
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.className = "sr-only";
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    return document.execCommand("copy");
+  } finally {
+    textarea.remove();
+  }
+}
+
+/** 复制按钮：优先使用剪贴板接口，不可用时自动回退；成功后短暂显示「已复制」。 */
 export function CopyButton({ text, label = "复制", onCopied, onError, disabled = false }: { text: string; label?: string; onCopied?: () => void; onError?: () => void; disabled?: boolean }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<ClipboardCopyState>("idle");
+  const timerRef = useRef<number | undefined>(undefined);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const copied = copyState === "copied" || copyState === "fallback_copied";
+  const failed = copyState === "failed";
+
   return (
     <button
       type="button"
       className={`copy-btn ${copied ? "copied" : ""}`}
+      data-copy-state={copyState}
       disabled={disabled}
       onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
+        const clipboardWrite = typeof navigator !== "undefined" && navigator.clipboard?.writeText
+          ? (value: string) => navigator.clipboard.writeText(value)
+          : undefined;
+        const result = await copyTextWithFallback(text, {
+          clipboardWrite,
+          execCopy: execCommandCopy,
+        });
+        if (!mountedRef.current) return;
+        window.clearTimeout(timerRef.current);
+        setCopyState(result.state);
+        if (result.ok) {
           onCopied?.();
-          setTimeout(() => setCopied(false), 1600);
-        } catch {
-          /* 剪贴板不可用时静默 */
+          timerRef.current = window.setTimeout(() => {
+            if (mountedRef.current) setCopyState("idle");
+          }, 1600);
+        } else {
           onError?.();
+          timerRef.current = window.setTimeout(() => {
+            if (mountedRef.current) setCopyState("idle");
+          }, 2200);
         }
       }}
     >
       {copied ? (
         <>
-          <Check size={13} strokeWidth={2.2} />
+          <Check size={13} strokeWidth={2.2} aria-hidden="true" />
           <span>已复制</span>
         </>
       ) : (
         <>
-          <Copy size={13} strokeWidth={1.9} />
-          <span>{label}</span>
+          <Copy size={13} strokeWidth={1.9} aria-hidden="true" />
+          <span>{failed ? "重试复制" : label}</span>
         </>
       )}
     </button>
