@@ -191,6 +191,7 @@ export async function runCli(
 ): Promise<number> {
   // Node 22.8+ 的编译缓存只是安静加速：不可用时继续按原路径逐文件解析。
   nodeModule.enableCompileCache?.();
+  if (!okArgv(args)) return badArgv(io);
   const { args: cliArgs, mode } = splitJsonMode(args);
   if (cliArgs[0] === "bridge") {
     const { runBridgeCommand } = await import("./bot-bridge.ts");
@@ -244,4 +245,13 @@ if (process.argv[1] && process.argv[1].endsWith("cli.ts")) {
   runCli(process.argv.slice(2)).then((code) => {
     if (code !== 0) process.exit(code);
   });
+}
+
+function okArgv(args: unknown): args is string[] {
+  return Array.isArray(args) && args.every((arg) => typeof arg === "string") &&
+    !args.some((arg, i) => i === 0 ? arg.includes("\0") : arg.startsWith("--") && (arg.includes("=") ? arg.slice(0, arg.indexOf("=")) : arg).includes("\0"));
+}
+function badArgv(io: CliIO): number {
+  io.stderr(JSON.stringify({ ok: false, reason: "invalid_cli_argument" }));
+  return 1;
 }
