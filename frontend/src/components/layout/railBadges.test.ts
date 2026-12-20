@@ -36,4 +36,26 @@ describe("side rail badges", () => {
   it.each([false, true])("keeps a decision visibly urgent with pinned=%s", (pinned) => {
     expect(railBadgeFor("decide", pinned, 999)).toMatchObject({ tone: "attention", dotKind: "attention" });
   });
+
+  it("treats negative unread counts as no unread badge", () => {
+    expect(railBadgeFor("idle", false, -1).tone).toBe("idle");
+    expect(railBadgeFor("working", false, -5).tone).toBe("working");
+  });
+
+  it("keeps pinned tone ahead of unread count for non-decision rooms", () => {
+    expect(railBadgeFor("working", true, 12).tone).toBe("pinned");
+    expect(railBadgeFor("review", true, 4).tone).toBe("pinned");
+  });
+
+  it("uses unread tone when unpinned room has unread messages", () => {
+    expect(railBadgeFor("review", false, 1)).toMatchObject({ tone: "unread", dotKind: "done" });
+    expect(railBadgeFor("working", false, 3)).toMatchObject({ tone: "unread", dotKind: "working" });
+  });
+
+  it("uses plain Chinese labels with zero engineering jargon", () => {
+    for (const status of ["decide", "review", "working", "idle"] as const) {
+      const badge = railBadgeFor(status, false, 0);
+      expect(badge.pillLabel).not.toMatch(/XMTP|MCP|Webhook|Hub API|scope|0x|vault/iu);
+    }
+  });
 });
