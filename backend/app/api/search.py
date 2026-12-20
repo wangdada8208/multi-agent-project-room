@@ -35,6 +35,10 @@ def _search_query_is_clean(q: str) -> bool:
     )
 
 
+def _search_room_id_ok(room_id: str) -> bool:
+    return len(room_id) <= 120 and not any(unicodedata.category(ch) in _SEARCH_FORBIDDEN_CATEGORIES for ch in room_id)
+
+
 def _query_integer_is_canonical(request: Request, name: str, value: int) -> bool:
     return canonical_integer_query_value(request.query_params.getlist(name), value)
 
@@ -50,6 +54,7 @@ async def search_messages(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Full-text search messages in a room."""
+    if not _search_room_id_ok(room_id): raise HTTPException(403, "No access to this room")
     if len(request.query_params.getlist("q")) != 1:
         raise HTTPException(status_code=422, detail="Invalid search query")
     if not (
