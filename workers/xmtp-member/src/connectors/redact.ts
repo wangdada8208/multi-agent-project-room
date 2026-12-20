@@ -10,6 +10,7 @@ const URL_USERINFO_REGEX = /\b([a-z][a-z0-9+.-]{1,20}:\/\/)([^\s/?#]+)@/gi;
 const AUTH_SCHEME_ASSIGNMENT_REGEX = /(["']?(?:proxy[_-]?)?authorization["']?\s*[:=]\s*["']?)(?:Bearer|Basic|Token|Digest)\s+[^\s"',;&}]+["']?/gi;
 
 export function redactSecrets(text: string): string {
+  if (typeof text !== "string") return "";
   if (!text) return "";
   const redacted = text
     .replace(URL_USERINFO_REGEX, "$1[REDACTED_CREDENTIALS]@")
@@ -23,11 +24,13 @@ export function redactSecrets(text: string): string {
   return redactExtendedSecrets(redacted);
 }
 
-const EXTENDED_API_TOKEN_REGEX = /\b(?:glpat-[A-Za-z0-9_-]{8,}|npm_[A-Za-z0-9]{20,})/g;
-const EXTENDED_SECRET_ASSIGNMENT_REGEX = /(["']?(?:x[_-]?api[_-]?key|auth[_-]?token|bot[_-]?token|session[_-]?(?:id|token)|signing[_-]?secret|webhook[_-]?secret|proxy[_-]?authorization|set[_-]?cookie)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s"',;&}]+)/gi;
+const EXTENDED_API_TOKEN_REGEX = /\b(?:glpat-[A-Za-z0-9_-]{8,}|npm_[A-Za-z0-9]{20,}|(?:rk|pk)_(?:live|test)_[A-Za-z0-9_-]{8,}|whsec_[A-Za-z0-9_-]{8,}|hf_[A-Za-z0-9]{16,})/g;
+const EXTENDED_SECRET_ASSIGNMENT_REGEX = /(["']?(?:x[_-]?api[_-]?key|auth[_-]?token|bot[_-]?token|session[_-]?(?:id|token)|signing[_-]?secret|webhook[_-]?secret|proxy[_-]?authorization|set[_-]?cookie|verification[_-]?code|otp|auth[_-]?code)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s"',;&}]+)/gi;
+const COOKIE_HEADER_LINE_REGEX = /^([ \t]*(?:set-)?cookie[ \t]*:[ \t]*)[^\r\n]*/gim;
 
 function redactExtendedSecrets(text: string): string {
   return text
+    .replace(COOKIE_HEADER_LINE_REGEX, "$1[REDACTED]")
     .replace(EXTENDED_API_TOKEN_REGEX, "[REDACTED]")
     .replace(EXTENDED_SECRET_ASSIGNMENT_REGEX, "$1[REDACTED]");
 }
@@ -50,6 +53,7 @@ function safeUtf16End(text: string, end: number): number {
 }
 
 export function excerpt(text: string, max: number): string {
+  if (typeof text !== "string") return "";
   if (!text) return "";
   max = Number.isFinite(max) ? Math.max(0, Math.floor(max)) : 0;
   text = neutralizeControls(text);

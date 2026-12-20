@@ -111,9 +111,33 @@ function isXmtpEnv(value: unknown): value is XmtpEnv {
   return value === "dev" || value === "production" || value === "local";
 }
 
+const BLOCKED_BRIDGE_HOSTS = new Set([
+  "metadata.google.internal",
+  "metadata.goog",
+  "metadata.azure.com",
+  "metadata.aws.internal",
+]);
+
+function isBlockedBridgeHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.+$/, "");
+  if (BLOCKED_BRIDGE_HOSTS.has(host)) return true;
+  if (host === "0.0.0.0" || host === "100.100.100.200" || /^169\.254\./.test(host)) return true;
+  const ipv6 = host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+  if (ipv6 === "::" || ipv6 === "::0" || ipv6 === "0:0:0:0:0:0:0:0") return true;
+  if (ipv6 === "fd00:ec2::254" || /^fe[89ab][0-9a-f]?:/i.test(ipv6)) return true;
+  if (ipv6.startsWith("::ffff:")) {
+    const mapped = ipv6.slice("::ffff:".length);
+    if (mapped === "0.0.0.0" || mapped === "0:0" || mapped === "100.100.100.200" || mapped === "6464:64c8") return true;
+    if (/^169\.254\./.test(mapped) || /^a9fe:[0-9a-f]{1,4}$/.test(mapped)) return true;
+  }
+  return false;
+}
+
 function hubOrigin(value: string): string {
   try {
+    if (/[\x00-\x1f\x7f]/.test(value)) throw new Error("control");
     const url = new URL(value);
+    if (url.port === "0" || isBlockedBridgeHost(url.hostname)) throw new Error("blocked");
     if ((url.protocol === "https:" || url.protocol === "http:") &&
         url.pathname === "/" && !url.username && !url.password && !url.search && !url.hash) {
       return url.origin;
@@ -124,7 +148,9 @@ function hubOrigin(value: string): string {
 
 function wakeUrl(value: string): string {
   try {
+    if (/[\x00-\x1f\x7f]/.test(value)) throw new Error("control");
     const url = new URL(value);
+    if (url.port === "0" || isBlockedBridgeHost(url.hostname)) throw new Error("blocked");
     const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
     if (!url.username && !url.password &&
         (url.protocol === "https:" || (url.protocol === "http:" && loopback))) {
@@ -154,10 +180,14 @@ export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process
   };
   for (let i = 0; i < argv.length; i++) {
     const displayName = argv[i] === "--name";
+    const execFlag = argv[i] === "--exec";
     const next = () => {
       const value = argv[++i];
       if (!value || value.startsWith("--")) throw new BridgeUsageError("参数缺少值");
       if (value.includes("\0") || (!displayName && HIDDEN_IDENTIFIER_RE.test(value))) {
+        throw new BridgeUsageError("参数包含无效字符");
+      }
+      if (!displayName && !execFlag && /[\x00-\x1f\x7f]/.test(value)) {
         throw new BridgeUsageError("参数包含无效字符");
       }
       return value;
@@ -208,6 +238,9 @@ export function parseBridgeArgs(argv: string[], env: NodeJS.ProcessEnv = process
       case "--wake-key-env": {
         const name = next();
         if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+          throw new BridgeUsageError("--wake-key-env 必须为环境变量名");
+        }
+        if (name.length > 128) {
           throw new BridgeUsageError("--wake-key-env 必须为环境变量名");
         }
         args.wakeKeyEnv = name;
@@ -380,6 +413,9 @@ export class InboundMessageDedupe {
 const MAX_OUTBOX_ARTIFACT_NAME_BYTES = 255;
 
 export function outboxArtifactName(file: string, options: { prefix?: string; suffix?: string } = {}): string {
+  if (typeof file !== "string" || !file || /[/\\\0]/.test(file)) {
+    throw new Error("invalid_outbox_artifact_name");
+  }
   const prefix = options.prefix ?? "";
   const suffix = options.suffix ?? "";
   const direct = `${prefix}${file}${suffix}`;
@@ -603,6 +639,7 @@ function terminateProcessTree(child: ChildProcess, signalName: NodeJS.Signals): 
   }
 }
 
+function execPassthroughRaw(p: NodeJS.ProcessEnv): string { return typeof p.MAPR_BRIDGE_EXEC_ENV_PASSTHROUGH === "string" ? p.MAPR_BRIDGE_EXEC_ENV_PASSTHROUGH : ""; }
 const BRIDGE_EXEC_BASE_ENV_KEYS = ["PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TERM", "TMPDIR"] as const;
 const BRIDGE_EXEC_DENIED_RE = /^(?:XMTP_|HUB_|MAPR_[A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE)[A-Z0-9_]*|.*(?:WALLET_KEY|DB_ENCRYPTION_KEY|PRIVATE_KEY))/i;
 const BRIDGE_EXEC_ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,127}$/;
@@ -615,15 +652,13 @@ function bridgeExecKeyDenied(name: string, wakeKeyEnv?: string): boolean {
 }
 
 export function bridgeExecEnv(parent: NodeJS.ProcessEnv, wakeKeyEnv?: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  if (!parent || typeof parent !== "object") return { ...extra };
   const out: NodeJS.ProcessEnv = {};
   for (const key of BRIDGE_EXEC_BASE_ENV_KEYS) {
     const value = parent[key];
     if (typeof value === "string" && value) out[key] = value;
   }
-  const requested = (parent.MAPR_BRIDGE_EXEC_ENV_PASSTHROUGH || "")
-    .split(/[,:;\s]+/)
-    .filter((name) => BRIDGE_EXEC_ENV_NAME_RE.test(name))
-    .slice(0, MAX_BRIDGE_EXEC_PASSTHROUGH);
+  const requested = execPassthroughRaw(parent).split(/[,:;\s]+/).filter((name) => BRIDGE_EXEC_ENV_NAME_RE.test(name)).slice(0, MAX_BRIDGE_EXEC_PASSTHROUGH);
   for (const key of requested) {
     const value = parent[key];
     if (!bridgeExecKeyDenied(key, wakeKeyEnv) && typeof value === "string" && value) out[key] = value;
@@ -757,7 +792,9 @@ export async function runBridge(args: BridgeArgs, io: BridgeIO = consoleIO, deps
   const agentStopTimeoutMs = deps.agentStopTimeoutMs ?? AGENT_STOP_TIMEOUT_MS;
   const maxPendingEvents = deps.maxPendingEvents ?? DEFAULT_MAX_PENDING_EVENTS;
   if (!Number.isFinite(xmtpCallTimeoutMs) || xmtpCallTimeoutMs <= 0) throw new BridgeUsageError("XMTP 调用超时必须为正数");
+  if (xmtpCallTimeoutMs > 2_147_483_647) throw new BridgeUsageError("XMTP 调用超时必须为正数");
   if (!Number.isFinite(agentStopTimeoutMs) || agentStopTimeoutMs <= 0) throw new BridgeUsageError("XMTP 停止超时必须为正数");
+  if (agentStopTimeoutMs > 2_147_483_647) throw new BridgeUsageError("XMTP 停止超时必须为正数");
   if (!Number.isInteger(maxPendingEvents) || maxPendingEvents < 1 || maxPendingEvents > 1024) {
     throw new BridgeUsageError("待处理群消息上限必须是 1 到 1024 的整数");
   }

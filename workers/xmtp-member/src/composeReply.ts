@@ -44,8 +44,19 @@ type CompleteInput = ComposeReplyInput & { complete: NonNullable<ComposeReplyInp
  * 输入被截进信任帧，异常/超时/非字符串输出都退回固定白话，不让一轮模型故障卡住房间。
  */
 
+function ownComposeInput(raw: ComposeReplyInput): ComposeReplyInput {
+  return {
+    shouldReply: Object.hasOwn(raw, "shouldReply") && raw.shouldReply === true,
+    selfName: Object.hasOwn(raw, "selfName") ? raw.selfName : "",
+    inbound: Object.hasOwn(raw, "inbound") && typeof raw.inbound === "string" ? raw.inbound : "",
+    timeoutMs: Object.hasOwn(raw, "timeoutMs") ? raw.timeoutMs : undefined,
+    complete: Object.hasOwn(raw, "complete") && typeof raw.complete === "function" ? raw.complete : undefined,
+  };
+}
+
 export async function composeReply(originalInput: ComposeReplyInput): Promise<string | null> {
   if (!originalInput || typeof originalInput !== "object") return null;
+  originalInput = ownComposeInput(originalInput);
   const complete = originalInput.complete;
   const input: ComposeReplyInput = {
     ...originalInput,

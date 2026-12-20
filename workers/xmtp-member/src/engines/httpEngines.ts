@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { closeResponseBody, HubResponseTooLargeError, readJsonResponseBounded } from "../hubHttp.ts";
 import { completeWithFetch } from "../modelComplete.ts";
-import { isPrintableAsciiText } from "../textBoundary.ts";
+import { hasUnicodeControlText, isPrintableAsciiText } from "../textBoundary.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "./httpUrlPolicy.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 import { truncateUtf8Bytes } from "./types.ts";
@@ -35,19 +35,34 @@ function hasOwnWebhookText(data: unknown): boolean {
   return Boolean(data && typeof data === "object" && !Array.isArray(data) && Object.hasOwn(data, "text"));
 }
 
+const MAX_MODEL_NAME_CHARS = 256;
+const MAX_WEBHOOK_SECRET_CHARS = 4096;
+
 function validOpenAiApiKey(apiKey: unknown): boolean {
   return typeof apiKey === "string" && (apiKey.length === 0 || isPrintableAsciiText(apiKey, 4096));
 }
 
+function validOpenAiModel(model: unknown): boolean {
+  return typeof model === "string" && model.trim().length > 0 && model.length <= MAX_MODEL_NAME_CHARS && !hasUnicodeControlText(model);
+}
+
+function assertPromptString(req: ReplyRequest): void {
+  if (!req || typeof req !== "object" || typeof req.prompt !== "string") throw new Error("invalid_engine_prompt");
+}
+
 function openAiBaseOrThrow(config: HttpConfig<"openai-compatible">): string {
-  if (typeof config.baseUrl !== "string") throw new Error("openai-compatible baseUrl must be https or loopback http");
+  if (!config || typeof config !== "object") throw new Error("openai-compatible baseUrl must be https or loopback http");
+  if (typeof config.baseUrl !== "string" || /[\x00-\x1F\x7F]/.test(config.baseUrl)) throw new Error("openai-compatible baseUrl must be https or loopback http");
   if (!validOpenAiApiKey(config.apiKey)) throw new Error("invalid_openai_api_key");
+  if (!validOpenAiModel(config.model)) throw new Error("invalid_openai_model");
   return config.baseUrl;
 }
 
 function assertWebhookStrings(config: HttpConfig<"webhook">): void {
-  if (typeof config.url !== "string") throw new Error("webhook url must be https or loopback http");
+  if (!config || typeof config !== "object") throw new Error("webhook url must be https or loopback http");
+  if (typeof config.url !== "string" || /[\x00-\x1F\x7F]/.test(config.url)) throw new Error("webhook url must be https or loopback http");
   if (typeof config.secret !== "string") throw new Error("invalid_webhook_secret");
+  if (config.secret.length > MAX_WEBHOOK_SECRET_CHARS || hasUnicodeControlText(config.secret)) throw new Error("invalid_webhook_secret");
 }
 
 function checkOpenAiContent(data: any, status: number): void {
@@ -58,6 +73,7 @@ export function openAiCompatibleEngine(config: HttpConfig<"openai-compatible">, 
   return {
     kind: "openai-compatible",
     async reply(req: ReplyRequest): Promise<string> {
+      assertPromptString(req);
       openAiBaseOrThrow(config);
       const base = config.baseUrl.trim().replace(/\/+$/, "");
       if (!isAllowedOpenAiBaseUrl(base)) {
@@ -94,6 +110,7 @@ export function webhookEngine(config: HttpConfig<"webhook">, fetchImpl: typeof f
   return {
     kind: "webhook",
     async reply(req: ReplyRequest): Promise<string> {
+      assertPromptString(req);
       assertWebhookStrings(config);
       if (!isAllowedHttpsOrLoopbackHttpUrl(config.url)) {
         throw new Error("webhook url must be https or loopback http");
@@ -125,6 +142,13 @@ export function webhookEngine(config: HttpConfig<"webhook">, fetchImpl: typeof f
   };
 }
 
+function assertHttpModelInput(config: HttpConfig<"http-model">, req: ReplyRequest): void {
+  assertPromptString(req);
+  if (!config || typeof config !== "object" || typeof config.url !== "string" || /[\x00-\x1F\x7F]/.test(config.url)) {
+    throw new Error("http-model url must be https or loopback http");
+  }
+}
+
 /** 旧通道，直接复用 modelComplete.ts 的 completeWithFetch，并把 signal 传给 fetch。 */
 export function httpModelEngine(
   config: HttpConfig<"http-model">,
@@ -133,6 +157,7 @@ export function httpModelEngine(
   return {
     kind: "http-model",
     async reply(req: ReplyRequest): Promise<string> {
+      assertHttpModelInput(config, req);
       return completeWithFetch({
         apiKey: config.apiKey,
         url: config.url,
