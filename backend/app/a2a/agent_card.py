@@ -16,11 +16,29 @@ def _validated_public_url(public_url: str) -> str:
         not isinstance(public_url, str)
         or not public_url
         or public_url != public_url.strip()
-        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in public_url)
+        or "\\" in public_url
+        or any(
+            ord(ch) < 32 or ord(ch) == 127 or 0x80 <= ord(ch) <= 0x9F or 0xD800 <= ord(ch) <= 0xDFFF
+            for ch in public_url
+        )
     ):
         raise ValueError("Invalid A2A public URL")
-    parsed = urlsplit(public_url)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+    try:
+        parsed = urlsplit(public_url)
+        port = parsed.port
+    except ValueError:
+        raise ValueError("Invalid A2A public URL") from None
+    if port == 0:
+        raise ValueError("Invalid A2A public URL")
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.netloc
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+    ):
         raise ValueError("Invalid A2A public URL")
     return public_url.rstrip("/")
 

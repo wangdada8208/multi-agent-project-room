@@ -73,6 +73,7 @@ TrackEventRequest = Annotated[
 
 
 def _meta_ok(metadata_json: str | None) -> None:
+    _check_meta_text(metadata_json)
     if metadata_json is not None and len(metadata_json.encode("utf-8")) > 4096:
         raise HTTPException(status_code=400, detail="metadata too large")
 
@@ -103,3 +104,8 @@ async def track_event(
     db.add(event)
     await db.commit()
     return {"ok": True}
+
+
+def _check_meta_text(m):
+    if m is not None and (not isinstance(m, str) or "\0" in m):
+        raise HTTPException(400, "metadata too large")

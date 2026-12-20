@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from app.agent.service import agent_card_account_is_live
 from app.core.database import async_session
-from app.core.json_boundary import json_tree_has_nonfinite_number as _nonfinite_json
+from app.core.json_boundary import json_tree_has_nonfinite_number as _raw_nonfinite_json
 from app.models.agent_card import AgentCardRecord
 from app.permissions.service import _is_storable_id
 from app.a2a.url_policy import (
@@ -17,6 +17,13 @@ from app.a2a.url_policy import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _nonfinite_json(value: object) -> bool:
+    try:
+        return _raw_nonfinite_json(value)
+    except RecursionError:
+        return True
 
 
 def _card_skills(card_data) -> list:
@@ -36,6 +43,8 @@ class AgentDiscovery:
         *, agent_user_id: str | None = None
     ) -> dict:
         """Register or update an agent. Upserts by agent_name + card_url."""
+        if not _is_storable_id(agent_name):
+            raise ValueError("Invalid agent name")
         # Verify and pin the agent card URL against SSRF policy before outbound request
         validated = validate_agent_card_url(card_url)
 

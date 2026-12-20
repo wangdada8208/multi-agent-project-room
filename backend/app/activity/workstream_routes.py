@@ -75,6 +75,13 @@ async def _workstream_actor(
     if credentials is None:
         raise HTTPException(401, "Authentication required")
     presented = credentials.credentials
+    if (
+        not isinstance(presented, str)
+        or not presented
+        or presented != presented.strip()
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in presented)
+    ):
+        raise HTTPException(401, "Authentication required")
     if presented.startswith(service.HELPER_TOKEN_PREFIX):
         helper = await service.authenticate_helper(db, presented)
         return helper, None
