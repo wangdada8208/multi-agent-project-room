@@ -7,6 +7,7 @@
   border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
   background: var(--bg-canvas);
+  box-shadow: var(--sh-card);
 }
 
 .wb-practice > * {
@@ -232,6 +233,7 @@
 
 .wb-practice__chip[data-recommended="true"] {
   border-color: var(--jade-border);
+  background: var(--jade-bg);
 }
 
 .wb-practice__chip-mention {

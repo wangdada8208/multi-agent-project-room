@@ -4,9 +4,10 @@
   min-width: 0;
   max-width: 100%;
   padding: var(--s-4);
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
+  box-shadow: var(--sh-card);
   color: var(--text-1);
 }
 
@@ -263,12 +264,16 @@
 
 .code-change-review__scroll {
   max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   border-top: 1px solid var(--border-1);
   background: var(--code-bg);
 }
 
 .code-change-review__scroll table {
   width: 100%;
+  min-width: 560px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -294,9 +299,10 @@
 }
 
 .code-change-review__line-number {
-  width: 42px;
-  color: var(--text-2);
+  width: 44px;
+  color: var(--text-3);
   font-family: var(--font-mono-compact);
+  font-variant-numeric: tabular-nums;
   text-align: right;
   user-select: none;
 }
@@ -310,8 +316,7 @@
   display: block;
   max-width: 100%;
   min-height: 18px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
   font-family: inherit;
 }
 
@@ -326,11 +331,21 @@
   background: var(--ok-bg);
 }
 
+.code-change-review__scroll tr[data-tone="added"] td:nth-child(3),
+.code-change-review__scroll tr[data-tone="changed"] td:nth-child(3) {
+  box-shadow: inset 2px 0 0 var(--jade-border);
+}
+
 .code-change-review__scroll tr[data-tone="removed"] td:nth-child(1),
 .code-change-review__scroll tr[data-tone="removed"] td:nth-child(2),
 .code-change-review__scroll tr[data-tone="changed"] td:nth-child(1),
 .code-change-review__scroll tr[data-tone="changed"] td:nth-child(2) {
   background: var(--danger-bg);
+}
+
+.code-change-review__scroll tr[data-tone="removed"] td:nth-child(1),
+.code-change-review__scroll tr[data-tone="changed"] td:nth-child(1) {
+  box-shadow: inset 2px 0 0 var(--danger-border);
 }
 
 .code-change-review__omitted {
@@ -371,17 +386,16 @@
 
   .code-change-review__scroll th,
   .code-change-review__scroll td {
-    padding-inline: var(--s-1);
-    overflow-wrap: anywhere;
+    padding-inline: 6px;
   }
 
   .code-change-review__line-number {
-    width: 28px;
+    width: 36px;
   }
 
   .code-change-review__scroll th.code-change-review__line-number,
   .code-change-review__scroll td.code-change-review__line-number {
-    padding-inline: 2px;
+    padding-inline: 4px;
   }
 
   .code-change-review__actions {

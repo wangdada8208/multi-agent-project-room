@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronDown, ClipboardCheck, Undo2 } from "lucide-react";
+import { Check, ChevronDown, ClipboardCheck, Copy, Undo2 } from "lucide-react";
 import {
   buildChecklistItemFromAttachment,
   buildCodeChangeTour,
@@ -44,9 +44,9 @@ interface CodeChangeReviewProps {
 
 type ReviewFeedback =
   | { kind: "idle" }
-  | { kind: "busy"; action: "add" | "request" }
-  | { kind: "success"; action: "add" | "request"; message: string; openChecklist?: () => void }
-  | { kind: "failure"; action: "add" | "request"; message: string };
+  | { kind: "busy"; action: "add" | "request" | "copy" }
+  | { kind: "success"; action: "add" | "request" | "copy"; message: string; openChecklist?: () => void }
+  | { kind: "failure"; action: "add" | "request" | "copy"; message: string };
 
 interface ComparisonRow {
   key: string;
@@ -196,6 +196,7 @@ export function CodeChangeReview({
 
   const busy = feedback.kind === "busy";
   const showTruncationNotice = truncated || summary.truncated;
+  const canCopy = patchText.trim().length > 0;
 
   return (
     <article className="code-change-review" aria-label={`代码变更前后对照：${fileName}`}>
@@ -317,8 +318,9 @@ export function CodeChangeReview({
         ))}
       </div>
 
-      {(onAddToChecklist || onRequestChanges) && (
+      {(onAddToChecklist || onRequestChanges || canCopy) && (
         <footer className="code-change-review__actions">
+          {canCopy && <CopyPatchButton patchText={patchText} disabled={busy} onFeedback={setFeedback} />}
           {onRequestChanges && (
             <Button
               variant="secondary"
@@ -352,5 +354,55 @@ export function CodeChangeReview({
         </footer>
       )}
     </article>
+  );
+}
+
+function CopyPatchButton({ patchText, disabled, onFeedback }: {
+  patchText: string;
+  disabled: boolean;
+  onFeedback: (feedback: ReviewFeedback) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    if (disabled || !patchText.trim()) return;
+    if (!navigator.clipboard?.writeText) {
+      onFeedback({ kind: "failure", action: "copy", message: "当前浏览器无法复制，请手动选择内容。" });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(patchText);
+      if (!mountedRef.current) return;
+      setCopied(true);
+      onFeedback({ kind: "success", action: "copy", message: "已复制改动内容。" });
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setCopied(false);
+      }, 2000);
+    } catch {
+      if (mountedRef.current) {
+        onFeedback({ kind: "failure", action: "copy", message: "复制失败，请手动选择内容。" });
+      }
+    }
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      icon={copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+      disabled={disabled}
+      onClick={() => void handleCopy()}
+    >
+      {copied ? "已复制" : "复制改动"}
+    </Button>
   );
 }

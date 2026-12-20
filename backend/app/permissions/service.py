@@ -66,6 +66,8 @@ def ensure_room_role(
     """
     if permission is None or permission.role not in _ROLE_HIERARCHY or not room or not room.is_active:
         raise PermissionDenied("No access to this room")
+    if min_role not in _ROLE_HIERARCHY:
+        raise PermissionDenied(f"Requires {min_role} role")
     if _ROLE_HIERARCHY[permission.role] < _ROLE_HIERARCHY.get(min_role, 0):
         raise PermissionDenied(f"Requires {min_role} role")
     permission._access_room = room
@@ -73,7 +75,9 @@ def ensure_room_role(
 
 
 def roles_at_least(min_role: str) -> tuple[str, ...]:
-    minimum = _ROLE_HIERARCHY.get(min_role, 0)
+    if min_role not in _ROLE_HIERARCHY:
+        return ()
+    minimum = _ROLE_HIERARCHY[min_role]
     return tuple(role for role, rank in _ROLE_HIERARCHY.items() if rank >= minimum)
 
 
