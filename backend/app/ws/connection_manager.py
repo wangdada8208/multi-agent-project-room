@@ -114,7 +114,7 @@ class ConnectionManager:
                 online and online[0] == room_id and online[1] == user_id
             ):
                 count += 1
-        return count
+        return count + self._oc(room_id, user_id, exclude)
 
     async def _close_connection_limit(self, websocket: WebSocket) -> None:
         try:
@@ -170,6 +170,7 @@ class ConnectionManager:
         self._batch_authorization_checks[room_id] = authorize
 
     def register(self, websocket, channel, user_id, connection_id):
+        if self._cc(channel, websocket) >= MAX_CONNECTIONS_PER_ROOM: raise ConnectionLimitExceeded("room cap")
         if self._user_connection_count(channel, user_id, exclude=websocket) >= MAX_CONNECTIONS_PER_USER_PER_ROOM:
             raise ConnectionLimitExceeded("websocket per-user connection limit exceeded")
         self.online[websocket] = (channel, user_id, connection_id)
@@ -400,6 +401,26 @@ class ConnectionManager:
         self._connection_identities.clear()
         self._batch_authorization_checks.clear()
         self._encoded_fanout_frames.clear()
+
+    def _online_only_user_count(self, room_id: str, user_id: str, exclude=None) -> int:
+        room_conns = self._connections.get(room_id, set())
+        return sum(
+            1
+            for ws, entry in self.online.items()
+            if ws is not exclude and ws not in room_conns and entry[0] == room_id and entry[1] == user_id
+        )
+
+    _oc = _online_only_user_count
+
+    def _channel_connection_count(self, channel: str, exclude=None) -> int:
+        room_sockets = set(self._connections.get(channel, set()))
+        for ws, entry in self.online.items():
+            if entry[0] == channel:
+                room_sockets.add(ws)
+        room_sockets.discard(exclude)
+        return len(room_sockets)
+
+    _cc = _channel_connection_count
 
 
 connection_manager = ConnectionManager()

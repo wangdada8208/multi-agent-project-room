@@ -39,7 +39,10 @@ def _effective_trusted_proxies() -> list[str]:
     configured = list(getattr(canonical.get_settings(), "trusted_proxies", []) or [])
     if not _is_production():
         return configured
-    if os.environ.get(_TRUSTED_PROXIES_ENV):
+    raw_trusted_env = os.environ.get(_TRUSTED_PROXIES_ENV)
+    if raw_trusted_env is not None and not raw_trusted_env.strip():
+        pass
+    elif os.environ.get(_TRUSTED_PROXIES_ENV):
         return configured
     if not canonical._production_proxy_warning_emitted:
         canonical._production_proxy_warning_emitted = True
@@ -80,6 +83,8 @@ def _unmapped_network(
 
 
 def _is_trusted_proxy(client_host: str) -> bool:
+    if not isinstance(client_host, str) or not client_host:
+        return False
     trusted = _effective_trusted_proxies()
     if client_host in trusted:
         return True
@@ -112,6 +117,8 @@ def _rate_limit_bucket_key(host: str) -> str:
     client-identity layer below performs the IPv4-mapped collapse so raw
     literal canonicalization keeps its established contract.
     """
+    if not isinstance(host, str) or not host:
+        host = "unknown"
     try:
         return _canonical_ip_literal(host)
     except ValueError:
@@ -136,6 +143,7 @@ def _client_ip(request: Request) -> str:
     prepend a forged address of its choosing.
     """
     client_host = _unmapped_ipv4_host(request.client.host if request.client else "unknown")
+    if not isinstance(client_host, str) or not client_host: client_host = "unknown"
     forwarded = _forwarded_for_header(request)
     if not forwarded or not _is_trusted_proxy(client_host):
         return _rate_limit_bucket_key(client_host)
