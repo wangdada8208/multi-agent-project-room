@@ -148,16 +148,16 @@ class RoomSynchronizer:
             # hubs per pass. Expiry predicate in DELETE protects concurrent renewal.
             async with self._session() as db:
                 stamp = aware((await db.execute(select(func.current_timestamp()))).scalar_one())
-                stale = list((await db.execute(select(Presence.connection_id).where(
-                    Presence.lease_until <= stamp).limit(100))).scalars())
+                stale_rows = (await db.execute(select(Presence.connection_id, Presence.room_id).where(
+                    Presence.lease_until <= stamp).limit(100))).all()
+                stale = [cid for cid, _rid in stale_rows]
                 departed = set(self.leases) - live_ids
                 rooms = {self.leases[cid] for cid in departed}
                 if departed:
                     await db.execute(delete(Presence).where(Presence.hub_id == self.hub_id,
                                                            Presence.connection_id.in_(departed)))
                 if stale:
-                    rooms.update((await db.execute(select(Presence.room_id).where(
-                        Presence.connection_id.in_(stale)))).scalars())
+                    rooms.update(rid for _cid, rid in stale_rows)
                     await db.execute(delete(Presence).where(Presence.connection_id.in_(stale), Presence.lease_until <= stamp))
                 for room in rooms:
                     await signal_in_transaction(db, "room", room)
@@ -179,7 +179,17 @@ class RoomSynchronizer:
                 generation = state["generation"]
                 expired = False
                 async with self._session() as db:
-                    room = await db.get(Room, room_id)
+                    access_row = (await db.execute(
+                        select(Room, Permission)
+                        .select_from(Room)
+                        .outerjoin(
+                            Permission,
+                            (Permission.room_id == Room.id) & (Permission.user_id == user_id),
+                        )
+                        .where(Room.id == room_id)
+                        .execution_options(populate_existing=True)
+                    )).first()
+                    room, permission = access_row if access_row is not None else (None, None)
                     if not room or not room.is_active:
                         expired = True
                         frames, snapshot = [], None
@@ -211,8 +221,6 @@ class RoomSynchronizer:
                                     Message.room_seq > state["cursor"], Message.created_at >= retention_cutoff())
                                 .order_by(Message.room_seq).limit(self.batch))).scalars()]
                         snapshot = await self.snapshot(db, room_id) if not expired else None
-                        permission = (await db.execute(select(Permission).where(
-                            Permission.room_id == room_id, Permission.user_id == user_id))).scalar_one_or_none()
                         metadata = {"type": "room_updated", "room": room.to_dict(),
                                     "role": permission.role if permission else None}
                 # Pool connection returned BEFORE WS I/O; each frame rechecks JWT/RBAC.

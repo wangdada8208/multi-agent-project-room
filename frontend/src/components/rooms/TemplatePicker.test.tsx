@@ -72,3 +72,41 @@ it("replaces internal terminology in both a template name and its description", 
   expect(radios()[0].textContent).toContain("加密聊天服务中心权限");
   expect(radios()[0].textContent).not.toMatch(/Agent|XMTP|Hub|scopes/i);
 });
+
+it("renders only the check wrap inside the selected template card", () => {
+  act(() => root.render(<Picker initial={templates[1].key} options={templates} />));
+  const checked = radios().filter((radio) => radio.querySelector(".wb-tpl-opt__check") !== null);
+  expect(checked).toEqual([radios()[1]]);
+});
+
+it("keeps blank room selectable and reachable even when templates list is empty", () => {
+  act(() => root.render(<Picker initial={null} options={[]} />));
+  expect(radios()).toHaveLength(1);
+  expect(radios()[0].textContent).toContain("空白房间");
+  expect(radios()[0].getAttribute("aria-checked")).toBe("true");
+  expect(radios()[0].tabIndex).toBe(0);
+});
+
+it("ignores non-navigation keys without moving selection or focus", () => {
+  act(() => root.render(<Picker initial={templates[1].key} options={templates} />));
+  radios()[1].focus();
+  act(() => {
+    radios()[1].dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true, cancelable: true }));
+  });
+  expect(document.activeElement).toBe(radios()[1]);
+  expect(radios()[1].getAttribute("aria-checked")).toBe("true");
+});
+
+it("maps known template keys to friendly one-line Chinese descriptions", () => {
+  const known: RoomTemplateInfo[] = [
+    { id: "1", key: "code_review", name: "代码评审", description: "raw", icon: "", team_config_markdown: null },
+    { id: "2", key: "brainstorm", name: "头脑风暴", description: "raw", icon: "", team_config_markdown: null },
+    { id: "3", key: "debate", name: "技术辩论", description: "raw", icon: "", team_config_markdown: null },
+    { id: "4", key: "dev_team", name: "开发团队", description: "raw", icon: "", team_config_markdown: null },
+  ];
+  act(() => root.render(<Picker initial="code_review" options={known} />));
+  expect(radios()[0].textContent).toContain("检查代码");
+  expect(radios()[1].textContent).toContain("打开思路");
+  expect(radios()[2].textContent).toContain("看清取舍");
+  expect(radios()[3].textContent).toContain("推进开发任务");
+});

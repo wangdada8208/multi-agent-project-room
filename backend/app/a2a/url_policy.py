@@ -257,13 +257,18 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
         raise SSRFValidationError("Userinfo (username/password) is not allowed in card URL")
 
+    # Reject backslashes in authority: WHATWG parsers rewrite '\' to '/', which
+    # can turn an apparently benign host into a different target downstream.
+    if "\\" in parsed.netloc:
+        raise SSRFValidationError("Invalid host in card URL")
+
     raw_host = parsed.hostname
     if not raw_host:
         raise SSRFValidationError("Invalid or missing host in card URL")
 
     # Strip IPv6 brackets
     host = raw_host.strip("[]").strip()
-    if not host or len(host) > 253:
+    if not host or len(host) > 253 or "\\" in host:
         raise SSRFValidationError("Invalid host in card URL")
 
     try:
@@ -296,8 +301,8 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
         parsed_ip = ipaddress.IPv6Address(host)
         is_ipv6 = True
     except ValueError:
-        # Try IPv4 / obfuscated IPv4
-        parsed_ip = _parse_obfuscated_ipv4(host)
+        # Try IPv4 / obfuscated IPv4 (check trailing-dot stripped form too)
+        parsed_ip = _parse_obfuscated_ipv4(host) or _parse_obfuscated_ipv4(policy_host)
 
     if parsed_ip is not None:
         # Host is an IP literal

@@ -83,9 +83,10 @@ export function joinForPlatform(platform: NodeJS.Platform, ...parts: string[]): 
 
 function normalizeDirKey(dir: string, platform: NodeJS.Platform): string {
   if (platform === "win32") {
+    dir = path.win32.normalize(dir);
     return dir.replace(/[\\/]+/g, "\\").replace(/\\+$/g, "").toLowerCase();
   }
-  return dir.replace(/\/+$/g, "") || "/";
+  return path.posix.normalize(dir).replace(/\/+$/g, "") || "/";
 }
 
 export const MAX_ASSISTANT_SEARCH_DIRS = 256;

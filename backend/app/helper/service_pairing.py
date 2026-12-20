@@ -43,7 +43,7 @@ from app.helper.service_common import (
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import require_role
+from app.permissions.service import _is_storable_id, require_role
 
 
 async def issue_pairing_code(db: AsyncSession, owner: User, hub_origin: str) -> PairingCodeResponse:
@@ -95,9 +95,13 @@ async def list_helpers(db: AsyncSession, owner: User) -> list[HelperDeviceView]:
 async def issue_local_helper_session(
     db: AsyncSession, owner: User, helper_id: str, req: LocalHelperSessionRequest
 ) -> str:
+    if not _is_storable_id(helper_id):
+        raise HTTPException(404, "Helper not found")
     device = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if device is None or device.owner_user_id != owner.id or device.revoked_at is not None:
         raise HTTPException(404, "Helper not found")
+    if not _is_storable_id(req.seat_id):
+        raise HTTPException(404, "Seat not found")
     seat = await db.get(AgentSeat, req.seat_id)
     if seat is None or seat.helper_id != device.id or seat.removed_at is not None:
         raise HTTPException(404, "Seat not found")
@@ -120,11 +124,15 @@ async def issue_local_helper_session(
 
 async def issue_join_ticket(db: AsyncSession, owner: User, helper_id: str, req: JoinTicketRequest) -> JoinTicketResponse:
     """Human only; helper must belong to owner and not be revoked; owner must be owner/member of the room."""
+    if not _is_storable_id(helper_id):
+        raise HTTPException(404, "Helper not found")
     helper = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if helper is None or helper.owner_user_id != owner.id:
         raise HTTPException(404, "Helper not found")
     if helper.revoked_at is not None:
         raise HTTPException(409, "Helper revoked")
+    if not _is_storable_id(req.room_id):
+        raise HTTPException(403, "Requires owner or member role")
     # Viewers cannot bring agents into a room (decision D4).
     await _require_owner_member_role_locked(db, req.room_id, owner.id)
     now = _now()

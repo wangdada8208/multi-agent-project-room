@@ -75,6 +75,10 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
   if (pending?.status === "pending" && deps.isRequesterRevoked?.(pending.requester, pending.conversation_id)) {
     return { ok: false, reason: "requester_revoked" };
   }
+  if (pending?.status === "pending" && !Number.isFinite(expiresAt(pending))) {
+    await denyConsent(requestId, "expired", deps);
+    return { ok: false, reason: "expired" };
+  }
   if (pending?.status === "pending" && expiresAt(pending) <= checkedAt.getTime()) {
     await denyConsent(requestId, "expired", deps);
     return { ok: false, reason: "expired" };

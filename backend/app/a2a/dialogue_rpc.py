@@ -16,6 +16,7 @@ from app.a2a.dialogue_common import (
     MAX_DIALOGUE_ROOM_ID_CHARS,
     MAX_DIALOGUE_SENDER_CHARS,
     DialogueError,
+    _aware_datetime,
     _bounded_int,
     _bounded_participants,
     _bounded_text,
@@ -124,6 +125,9 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
             raise HTTPException(status_code=403, detail="Impersonation of another user is prohibited")
         if not dialogue or dialogue["status"] != "active":
             raise DialogueError("Dialogue is not active")
+        expires_at = _aware_datetime(dialogue.get("expires_at"))
+        if expires_at is not None:
+            dialogue["expires_at"] = expires_at
         if _now() >= dialogue["expires_at"]:
             dialogue["status"] = "ended"
             dialogue["ended_at"] = _now()
@@ -227,7 +231,10 @@ async def rpc_dialogues_status(params: dict, user: User) -> dict:
 
 @rpc_method("agent/list")
 async def rpc_agent_list(params: dict) -> dict:
-    agents = await _server_module().AgentDiscovery.list_available(capability=params.get("capability"))
+    capability = params.get("capability")
+    if capability is not None and not isinstance(capability, str):
+        raise HTTPException(status_code=400, detail="capability must be a string")
+    agents = await _server_module().AgentDiscovery.list_available(capability=capability)
     return {"agents": agents}
 
 @rpc_method("agent/register")
@@ -236,7 +243,7 @@ async def rpc_agent_register(params: dict, user: User) -> dict:
 
     name = params.get("name", "")
     url = params.get("url", "")
-    if not name or not url:
+    if not isinstance(name, str) or not isinstance(url, str) or not name or not url:
         raise HTTPException(status_code=400, detail="name and url are required")
     async with _session() as db:
         name = await authorize_agent_registration(db, user, name)
