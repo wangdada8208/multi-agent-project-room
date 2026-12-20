@@ -62,6 +62,9 @@ def _metadata_tree_is_clean(metadata: dict) -> None:
         if isinstance(node, str):
             _reject_forbidden_text(node, multiline=True)
         elif isinstance(node, dict):
+            for key in node.keys():
+                if not isinstance(key, str):
+                    raise ValueError("metadata keys must be strings")
             stack.extend(node.keys())
             stack.extend(node.values())
         elif isinstance(node, (list, tuple, set, frozenset)):

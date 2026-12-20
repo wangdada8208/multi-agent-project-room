@@ -1,6 +1,7 @@
 """Projection helpers turning workstream metadata into API views."""
 from __future__ import annotations
 
+import math
 from datetime import datetime, timezone
 from typing import cast
 
@@ -30,7 +31,12 @@ def _iso_ns(value_ns: int) -> str:
 
 
 def _datetime_ns(value: datetime) -> int:
-    return int(as_utc(value).timestamp() * 1_000_000_000)
+    if not isinstance(value, datetime):
+        raise ValueError("Invalid datetime")
+    ts = as_utc(value).timestamp()
+    if not math.isfinite(ts) or ts < 0:
+        raise ValueError("Timestamp out of range")
+    return int(ts * 1_000_000_000)
 
 
 def _fallback_phase(state: PublicWorkState) -> PhaseCode | None:
@@ -70,6 +76,8 @@ def build_workstream_view(
         artifact_ref = None
         collapsed = 0
         updated_ns = base_state.updated_at or 0
+    if latest_activity_ns is not None and (isinstance(latest_activity_ns, bool) or not isinstance(latest_activity_ns, int) or latest_activity_ns < 0):
+        raise ValueError("Invalid latest_activity_ns")
     if latest_activity_ns is not None:
         updated_ns = max(updated_ns, latest_activity_ns)
     clean_seat_name = normalize_visible_name(seat_name) or "Assistant"

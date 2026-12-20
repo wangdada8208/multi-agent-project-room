@@ -195,6 +195,11 @@ async def create_approval(
         if task is None or task.get("room_id") != room_id: raise ValueError("task_id does not belong to this room")
     approval = Approval(room_id=room_id, requestor_id=requestor_id, title=title, description=description, risk_level=risk_level, status="pending", approval_meta=metadata)
     db.add(approval)
+    try:
+        _chk_create(room_id, requestor_id, title, description, risk_level)
+    except ValueError:
+        db.expunge(approval)
+        raise
     _require_storable_text(title, "title")
     _require_storable_text(description, "description")
     if transport is None:
@@ -221,6 +226,10 @@ async def list_approvals(
     limit: int = 50,
 ) -> list[Approval]:
     """List approvals for a room, with optional status filter."""
+    if not isinstance(room_id, str) or not room_id or "\0" in room_id or any(unicodedata.category(c) == "Cs" for c in room_id):
+        raise ValueError("room_id must be a valid string")
+    if status is not None and status not in ("pending", "approved", "rejected"):
+        raise ValueError("status must be 'pending', 'approved', or 'rejected'")
     if type(page) is not int or page < 1:
         raise ValueError("page must be a positive integer")
     if type(limit) is not int or not 1 <= limit <= 200:
@@ -237,12 +246,71 @@ async def list_approvals(
     return list(result.scalars().all())
 
 
+async def _load_decision_states_batch(
+    db: AsyncSession,
+    approval_ids: list[str],
+    decider_id: str,
+    room_by_id: dict[str, str],
+) -> dict[tuple[str, str], tuple[Approval | None, Room | None, RoomPermission | None, User | None]]:
+    """Batch-load and lock (PG17) approval/room/permission/decider rows in ascending room order."""
+    if not approval_ids:
+        return {}
+    if db.get_bind().dialect.name != "postgresql":
+        rows = (await db.execute(
+            select(Approval, Room, RoomPermission, User)
+            .select_from(Approval)
+            .outerjoin(Room, Room.id == Approval.room_id)
+            .outerjoin(
+                RoomPermission,
+                (RoomPermission.room_id == Room.id) & (RoomPermission.user_id == decider_id),
+            )
+            .outerjoin(User, User.id == decider_id)
+            .where(Approval.id.in_(approval_ids))
+            .execution_options(populate_existing=True)
+        )).all()
+        return {(row[0].id, decider_id): (row[0], row[1], row[2], row[3]) for row in rows}
+    room_ids = sorted({room_by_id[aid] for aid in approval_ids if aid in room_by_id})
+    if not room_ids:
+        return {}
+    room_cte = (
+        select(Room)
+        .where(Room.id.in_(room_ids))
+        .order_by(Room.id)
+        .with_for_update(of=Room)
+        .cte("locked_batch_decision_rooms")
+    )
+    LockedRoom = aliased(Room, room_cte)
+    permission_cte = (
+        select(RoomPermission)
+        .select_from(RoomPermission)
+        .join(room_cte, RoomPermission.room_id == room_cte.c.id)
+        .where(RoomPermission.user_id == decider_id)
+        .order_by(RoomPermission.room_id)
+        .with_for_update(of=RoomPermission)
+        .cte("locked_batch_decision_permissions")
+    )
+    LockedPermission = aliased(RoomPermission, permission_cte)
+    rows = (await db.execute(
+        select(Approval, LockedRoom, LockedPermission, User)
+        .select_from(Approval)
+        .join(room_cte, room_cte.c.id == Approval.room_id)
+        .outerjoin(permission_cte, permission_cte.c.room_id == room_cte.c.id)
+        .outerjoin(User, User.id == decider_id)
+        .where(Approval.id.in_(approval_ids))
+        .execution_options(populate_existing=True)
+    )).all()
+    return {(row[0].id, decider_id): (row[0], row[1], row[2], row[3]) for row in rows}
+
+
 async def _load_decision_state(
     db: AsyncSession,
     approval_id: str,
     decider_id: str,
 ) -> tuple[Approval | None, Room | None, RoomPermission | None, User | None]:
     """Load approval, room, permission and decider at the write serialization point."""
+    batch_states = db.info.get("approval.decide_batch_states")
+    if batch_states is not None:
+        return batch_states.get((approval_id, decider_id), (None, None, None, None))
     if db.get_bind().dialect.name != "postgresql":
         approval = await db.get(Approval, approval_id, populate_existing=True)
         if approval is None:
@@ -444,6 +512,8 @@ async def decide_batch(
     claimed_transports: dict[str, str | None] = {}
     side_effects: list[tuple[str, str, dict, str, str | None]] = []
     try:
+        batch_states = await _load_decision_states_batch(db, process_ids, decider_id, room_by_id)
+        db.info["approval.decide_batch_states"] = batch_states
         for approval_id in process_ids:
             result = await decide_approval(
                 db=db, approval=approval_id, decider_id=decider_id, decision=decision,
@@ -475,6 +545,8 @@ async def decide_batch(
     except Exception:
         await db.rollback()
         raise
+    finally:
+        db.info.pop("approval.decide_batch_states", None)
     for room_id_local, decided_id, payload, system_text, task_id in side_effects:
         logger.info("approval decided id=%s decision=%s decider=%s", decided_id, decision, decider_id)
         await _broadcast_approval_frames(room_id_local, payload, system_text)
@@ -592,3 +664,12 @@ async def verify_and_consume_grant(
     set_committed_value(grant, "consumed_at", now)
     logger.info("action grant consumed id=%s scope=%s", grant.id, scope)
     return grant
+
+
+def _chk_create(room_id: str, requestor_id: str, title: str, description: str, risk_level: str) -> None:
+    if not isinstance(room_id, str) or not room_id or not isinstance(requestor_id, str) or not requestor_id:
+        raise ValueError("room_id and requestor_id must be non-empty strings")
+    if risk_level not in ("low", "medium", "high"):
+        raise ValueError("risk_level must be 'low', 'medium', or 'high'")
+    if not isinstance(title, str) or not title.strip() or not isinstance(description, str):
+        raise ValueError("title must be a non-empty string and description must be a string")

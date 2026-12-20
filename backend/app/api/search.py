@@ -27,6 +27,7 @@ _SEARCH_ALLOWED_JOINERS = frozenset({"\u200c", "\u200d"})
 
 
 def _search_query_is_clean(q: str) -> bool:
+    if not isinstance(q, str) or len(q) > 256: return False
     if not q.strip():
         return False
     return has_visible_text(q) and not has_visually_blank_chars(q) and all(
@@ -36,6 +37,8 @@ def _search_query_is_clean(q: str) -> bool:
 
 
 def _search_room_id_ok(room_id: str) -> bool:
+    if not isinstance(room_id, str) or not room_id:
+        return False
     return len(room_id) <= 120 and not any(unicodedata.category(ch) in _SEARCH_FORBIDDEN_CATEGORIES for ch in room_id)
 
 

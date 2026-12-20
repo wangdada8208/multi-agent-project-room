@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from typing import Any, Literal, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Integer, and_, case, func, literal, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -100,7 +100,7 @@ class BootstrapRoom(_StrictOut):
     is_active: bool
     transport: str
     xmtp_group_id: Optional[str]
-    settings_version: int
+    settings_version: int = Field(ge=0)
     created_at: Optional[str]
 
 
@@ -149,7 +149,7 @@ class BootstrapTask(_StrictOut):
     room_id: Optional[str]
     source_message_id: Optional[str]
     approval_id: Optional[str]
-    event_seq: int
+    event_seq: int = Field(ge=0)
     created_at: Optional[str]
     completed_at: Optional[str]
 
