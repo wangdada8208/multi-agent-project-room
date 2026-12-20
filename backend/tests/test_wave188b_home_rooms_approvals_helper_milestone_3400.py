@@ -722,6 +722,12 @@ def test_h9_scrub_text_inline_prefixed_secrets(sample: str, secret_val: str):
     assert secret_val not in out
 
 
+def test_h9_scrub_text_preserves_bearer_marker_format():
+    out = scrub_text("Authorization: Bearer eyJhbGciOiJIUzI1NiI.secret_token_12345")
+    assert "secret_token_12345" not in out
+    assert "Bearer ***REDACTED***" in out
+
+
 @pytest.mark.parametrize("url,secret_val", [
     ("https://example.com/cb?code=oauthCode1234&ok=1", "oauthCode1234"),
     ("https://example.com/cb?client_secret=myClientSec9", "myClientSec9"),

@@ -63,7 +63,7 @@ _PRIVATE_KEY_RE = re.compile(
 _DSN_CREDENTIALS = re.compile(r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.\-]*://)[^/@\s]+@")
 # Bare key=value pairs that frequently carry secrets inside free-form strings.
 _INLINE_SECRET = re.compile(
-    '(?i)\\b((?:[a-z0-9]+[_-])*(?:token|secret|password|passwd|api[_-]?key|private[_-]?key|authorization|cookie))\\b\\s*[=:]\\s*(?:\\"[^\\"]*\\"|\'[^\']*\'|([^\\s,;]+))'
+    '(?i)\\b((?:[a-z0-9]+[_-])*(?:token|secret|password|passwd|api[_-]?key|private[_-]?key|authorization|cookie))\\b\\s*[=:]\\s*(?!bearer\\s)(?:\\"[^\\"]*\\"|\'[^\']*\'|([^\\s,;]+))'
 )
 _BEARER_AUTH = re.compile('(?i)\\b(bearer)\\s+([^\\s,;\\"\']+)')
 # Credentials that travel in the URL *path*. Anchored to the known routes, so
