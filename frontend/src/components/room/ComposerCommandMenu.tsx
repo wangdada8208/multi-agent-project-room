@@ -82,6 +82,7 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
           </div>
         ))}
       </div>
+      {items.length === 0 && <p className="composer-menu__empty" role="status" aria-live="polite">没有匹配的常用动作</p>}
       <footer>{composerMenuHint}</footer>
     </div>
   );

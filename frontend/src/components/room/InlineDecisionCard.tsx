@@ -49,6 +49,7 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
   }, [request, syncing]);
 
   const decide = (allow: boolean) => {
+    if (busy || syncing) return;
     if (allow) rememberApprovedDecisionKey(request);
     else clearApprovedDecisionKey(request);
     onDecide(request, allow);
@@ -106,6 +107,8 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
   return <section className={`wb-decision-card${syncing ? " wb-decision-card--syncing" : ""} ${dock ? "wb-decision-card--dock pd-dock pd-dock--attention" : "wb-decision-card--timeline strip"}`}
     role={dock ? "region" : undefined} data-beam={dock && canDecide && !syncing}
     data-glass-scope={dock ? "chrome" : undefined}
+    aria-busy={busy || syncing || undefined}
+    data-reduced-motion={reducedMotion ? "true" : undefined}
     aria-label={dock ? "等你拍板" : `${summary.applicantName}的加入申请`} data-stream-kind="decision" data-redemption-key={redemptionRequestKey(request)}>
     <div className="wb-decision-card__main">
       <Avatar actor={request.kind === "agent" ? "cloud" : "human"} name={summary.applicantName} />
