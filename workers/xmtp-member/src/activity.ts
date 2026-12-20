@@ -240,6 +240,7 @@ export function buildSafeActivityEvent(input: {
   id?: string;
   now?: Date;
 }): SafeActivityEvent {
+  assertNoExtraForbiddenKeys(input as unknown as Record<string, unknown>);
   for (const key of Object.keys(input)) {
     if (FORBIDDEN_ACTIVITY_KEYS.has(key)) {
       throw new Error(`activity event field "${key}" is forbidden by Hub metadata redlines`);
@@ -321,6 +322,7 @@ const STATUS_BY_KIND: Record<LedgerKind, ActivityStatus> = {
 };
 
 export function ledgerEntryStatus(entry: LedgerEntry): ActivityStatus {
+  if (!Object.hasOwn(STATUS_BY_KIND, entry.kind)) return "uncertain";
   return STATUS_BY_KIND[entry.kind];
 }
 
@@ -420,4 +422,12 @@ function activityFilterValuesOk(value: unknown, closed: Set<string>): boolean {
   if (value === undefined) return true;
   const values = Array.isArray(value) ? value : [value];
   return values.every((entry) => typeof entry === "string" && closed.has(entry));
+}
+
+function assertNoExtraForbiddenKeys(input: Record<string, unknown>): void {
+  for (const key of Object.keys(input)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype" || FORBIDDEN_ACTIVITY_KEYS.has(key.toLowerCase())) {
+      throw new Error(`activity event field "${key}" is forbidden by Hub metadata redlines`);
+    }
+  }
 }
