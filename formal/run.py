@@ -368,6 +368,8 @@ import model138_backend185b_files_knowledge_routines_workstream_bounds as m138_b
 import model138_backend186b_a2a_chat_core_templates_bounds as m138_backend186b  # noqa: E402
 import model139_member188d_server_seats_consent_bounds as m139_member188d  # noqa: E402
 import model139_frontend_command_decision_hub_bounds as m139_frontend  # noqa: E402
+import model140_member189d_190d_protocol_cli_bounds as m140_member  # noqa: E402
+import model140_frontend193c_permissions_invites_rules_bounds as m140_frontend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -741,6 +743,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m138_backend186b.run_checks(mutate=mutate))
     checks.extend(m139_member188d.run_checks(mutate=mutate))
     checks.extend(m139_frontend.run_checks(mutate=mutate))
+    checks.extend(m140_member.run_checks(mutate=mutate))
+    checks.extend(m140_frontend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
