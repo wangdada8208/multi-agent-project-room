@@ -25,6 +25,9 @@ def effective_redis_url(settings: Settings | None = None) -> str:
         return base_url
 
     test_db = os.environ.get("MAPR_TEST_REDIS_DB", "15")
+    if not (test_db.isascii() and test_db.isdigit()) or not 0 <= int(test_db) <= 15:
+        raise ValueError("MAPR_TEST_REDIS_DB must be an integer between 0 and 15")
+    test_db = str(int(test_db))
     parsed = urlsplit(base_url)
     return urlunsplit((parsed.scheme, parsed.netloc, f"/{test_db}", parsed.query, parsed.fragment))
 

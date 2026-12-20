@@ -2,7 +2,7 @@ import os from "node:os";
 import { appendJsonLineBounded } from "./boundedJsonl.ts";
 const SENSITIVE_KEY_RE = /(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE|COOKIE|SESSION)/i;
 const PRIVATE_FIELD_RE = /^(?:authorization|proxy[-_]?authorization|output[-_]?tail|(?:message|request|response)[-_]?body|body)$/i;
-const URL_USERINFO_RE = /^((?:https?|wss?):\/\/)[^\s/@]+@/i;
+const URL_USERINFO_RE = /^((?:https?|wss?):\/\/)[^\s/?#]+@/i;
 const URL_TEXT_RE = /\b(?:https?|wss?):\/\/[^\s"'<>]+/gi;
 function secretValues(env: NodeJS.ProcessEnv): string[] {
   const values: string[] = [];
@@ -44,6 +44,9 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
   out = out.replace(/('(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)'\s*:\s*')(?:\\.|[^'\\])*(')/gi, "$1[redacted]$2");
   out = out.replace(/("(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)"\s*:\s*")[^"]*(")/gi, "$1[redacted]$2");
   out = out.replace(/('(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|helper[_-]?token|agent[_-]?token|token|private[_-]?key|verification[_-]?code|otp|auth[_-]?code)'\s*:\s*')[^']*(')/gi, "$1[redacted]$2");
+  out = out.replace(/("(?:x[_-]?api[_-]?key|set[_-]?cookie|proxy[_-]?authorization)"\s*:\s*")(?:\\.|[^"\\])*(")/gi, "$1[redacted]$2");
+  out = out.replace(/('(?:x[_-]?api[_-]?key|set[_-]?cookie|proxy[_-]?authorization)'\s*:\s*')(?:\\.|[^'\\])*(')/gi, "$1[redacted]$2");
+  out = out.replace(/\b((?:x[_-]?api[_-]?key|set[_-]?cookie|proxy[_-]?authorization)\s*[:=]\s*)([^\s,;&]+)/gi, "$1[redacted]");
   // Cookie/Set-Cookie 整行头：首个键值对之后的每个 cookie 都曾原样漏出（多 cookie 串只洗第一对）。
   out = out.replace(/^([ \t]*(?:set-)?cookie[ \t]*:[ \t]*)[^\r\n]*/gim, "$1[redacted-cookie]");
   // Basic 认证：凭据是 base64(user:password) 整串，Bearer 规则不覆盖、键值规则只洗掉单词 Basic 本身。
@@ -118,5 +121,5 @@ export function diagnosticLogPath(env: NodeJS.ProcessEnv = process.env): string 
 }
 
 function redactDbUrls(text: string): string {
-  return text.replace(/\b(?:postgres(?:ql)?|mysql|mariadb|rediss?|mongodb(?:\+srv)?|amqps?|ftps?|sftp|ssh):\/\/[^\s"'<>]+/gi, (url) => url.replace(/([?&][^&#=]+=)[^&#]*/g, "$1[redacted-query]").replace(/^([a-z0-9+]+:\/\/)[^\s/@]+@/i, "$1[redacted-userinfo]@"));
+  return text.replace(/\b(?:postgres(?:ql)?|mysql|mariadb|rediss?|mongodb(?:\+srv)?|amqps?|ftps?|sftp|ssh)(?:[+-][a-z0-9.]+)?:\/\/[^\s"'<>]+/gi, (url) => url.replace(/([?&][^&#=]+=)[^&#]*/g, "$1[redacted-query]").replace(/^([a-z0-9+.-]+:\/\/)[^\s/?#]+@/i, "$1[redacted-userinfo]@"));
 }

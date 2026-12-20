@@ -303,6 +303,7 @@
 }
 
 .composer-menu__options [role="option"] {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -318,6 +319,17 @@
 .composer-menu__options [role="option"]:is(:hover, :focus-visible, [aria-selected="true"]):not(:disabled) {
   background: var(--bg-muted);
   box-shadow: inset 0 0 0 1px var(--border-2);
+}
+
+.composer-menu__options [role="option"][aria-selected="true"]:not(:disabled)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 10px;
+  bottom: 10px;
+  width: 2.5px;
+  border-radius: var(--r-full);
+  background: var(--accent);
 }
 
 .composer-menu__options [role="option"]:focus-visible {
@@ -452,17 +464,17 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  gap: 4px;
+  gap: 5px;
   width: auto;
   min-width: 40px;
   height: 40px;
-  padding: 0 11px;
+  padding: 0 12px;
   border: 0;
   border-radius: var(--r-full);
-  background: var(--bg-canvas);
+  background: transparent;
   box-shadow: inset 0 0 0 1px var(--border-2);
   color: var(--text-2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: var(--fw-medium);
   line-height: 18px;
   white-space: nowrap;
@@ -473,6 +485,11 @@
 .wb-composer .wb-composer-capsule:hover:not(:disabled) {
   background: var(--bg-hover);
   color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--border-3);
+}
+
+.wb-composer .wb-composer-capsule:active:not(:disabled) {
+  background: var(--bg-pressed);
 }
 
 .wb-composer .wb-composer-capsule--active,
@@ -715,6 +732,12 @@
   .composer-pill__remove {
     transition: none;
   }
+
+  .wb-chat .wb-composer,
+  .wb-composer .wb-composer-capsule,
+  .wb-composer .wb-send {
+    transition: none;
+  }
 }
 
 .composer-recovery {
@@ -833,10 +856,10 @@
   display: block;
   overflow: visible;
   border: 1px solid var(--border-2);
-  border-radius: var(--r-2xl);
+  border-radius: 28px;
   background: var(--bg-surface);
   box-shadow: none;
-  transition: box-shadow var(--dur-2) var(--ease-standard);
+  transition: border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
 }
 
 .wb-chat .wb-composer:focus-within {
@@ -845,11 +868,11 @@
 }
 
 .wb-composer .wb-composer__input {
-  padding: 14px 16px 6px;
-  min-height: 50px;
+  padding: 14px 18px 6px;
+  min-height: 52px;
   color: var(--text-1);
-  font-size: 14.5px;
-  line-height: 23px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
 }
 
 .wb-composer .wb-composer__input::placeholder {
@@ -859,7 +882,7 @@
 .wb-composer__bar {
   flex-wrap: wrap;
   gap: 6px;
-  padding: 6px 10px 9px;
+  padding: 6px 12px 10px;
 }
 
 .wb-composer__bar > span {
@@ -926,8 +949,12 @@
 }
 
 .wb-composer .wb-send {
-  border-radius: 999px;
+  width: auto;
+  min-width: 68px;
+  padding: 0 14px;
+  border-radius: var(--r-full);
   box-shadow: var(--sh-1);
+  transition: background-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard), opacity var(--dur-1) var(--ease-standard);
 }
 
 .wb-composer .wb-send--handoff {
@@ -936,7 +963,7 @@
 
 .wb-composer .wb-send--empty,
 .wb-composer .wb-send--empty:disabled {
-  background: var(--bg-subtle);
+  background: var(--bg-muted);
   color: var(--text-3);
   box-shadow: none;
 }
@@ -944,6 +971,14 @@
 .wb-composer .wb-send--ready {
   background: var(--accent);
   color: var(--accent-fg);
+}
+
+.wb-composer .wb-send--ready:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.wb-composer .wb-send--ready:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 @media (max-width: 767px) {

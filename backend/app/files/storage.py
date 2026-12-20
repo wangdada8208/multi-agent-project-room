@@ -23,23 +23,16 @@ _TEMP_TOKEN_LENGTH = 32
 
 class UploadTooLargeError(ValueError):
     """Raised when a stream crosses the configured upload size limit."""
-
-
 @dataclass(frozen=True)
 class UploadDiskScan:
     temporary_files: tuple[Path, ...]
     regular_files: tuple[Path, ...]
-
-
 def new_stored_name(clean_name: str) -> str:
     return f"{uuid.uuid4().hex}_{clean_name}"
-
-
 def temp_name_for(stored_name: str) -> str:
     return f"{TEMP_PREFIX}{uuid.uuid4().hex}-{stored_name}"
-
-
 def stored_name_from_temp(name: str) -> str | None:
+    if not isinstance(name, str): return None
     if not name.startswith(TEMP_PREFIX):
         return None
     token_end = len(TEMP_PREFIX) + _TEMP_TOKEN_LENGTH
@@ -55,11 +48,8 @@ def stored_name_from_temp(name: str) -> str | None:
 
 def _is_safe_temp_suffix(suffix: str) -> bool:
     return (
-        bool(suffix)
-        and suffix not in (".", "..")
-        and "/" not in suffix
-        and "\\" not in suffix
-        and "\0" not in suffix
+        bool(suffix) and suffix not in (".", "..")
+        and "/" not in suffix and "\\" not in suffix and "\0" not in suffix
         and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in suffix)
     )
 
@@ -79,12 +69,8 @@ async def write_upload_temp(
     *,
     max_bytes: int = MAX_FILE_SIZE,
 ) -> int:
-    """Write a complete temporary upload, fsync it, and return its size.
-
-    Controlled failures remove the temporary file.  A hard process crash may
-    leave it behind, which is intentional: the file is hidden, complete only up
-    to the last successful chunk, and is never visible under the final name.
-    """
+    """Write a complete temporary upload, fsync it, and return its size."""
+    _check_upload_max_bytes(max_bytes)
     fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     handle = os.fdopen(fd, "wb")
     total = 0
@@ -143,11 +129,23 @@ def scan_upload_tree(upload_dir: Path = UPLOAD_DIR) -> UploadDiskScan:
     return UploadDiskScan(tuple(temporary), tuple(regular))
 
 
+def _check_upload_max_bytes(max_bytes: int) -> None:
+    if type(max_bytes) is not int or max_bytes < 0:
+        raise ValueError("max_bytes must be a non-negative integer")
+
+
 def safe_child_path(root: Path, *parts: str) -> Path | None:
     """Join path parts only when the result stays inside root."""
+    if not parts or any(
+        not isinstance(part, str) or not part or "\0" in part or any(0xD800 <= ord(ch) <= 0xDFFF for ch in part)
+        for part in parts
+    ):
+        return None
     try:
         root_resolved = root.resolve()
         candidate = root.joinpath(*parts).resolve()
+        if candidate == root_resolved:
+            return None
         if os.path.commonpath((str(root_resolved), str(candidate))) != str(root_resolved):
             return None
         return candidate
