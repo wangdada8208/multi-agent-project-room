@@ -233,6 +233,11 @@ def _validate_work_state(work_state: str) -> WorkState:
 
 
 def _key(room_id: str, seat_id: str) -> str:
+    for part in (room_id, seat_id):
+        if not isinstance(part, str) or not part or any(
+            ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in part
+        ):
+            raise ValueError("invalid work_state key segment")
     return f"{_KEY_PREFIX}{room_id}:{seat_id}"
 
 
@@ -274,6 +279,8 @@ def _parse_stored(raw: object) -> _StoredRecord | None:
 
 
 def _is_live(record: _StoredRecord, now_ns: int) -> bool:
+    if type(now_ns) is not int or now_ns <= 0:
+        return False
     return record.updated_at + _WORK_STATE_TTL_NS >= now_ns
 
 
@@ -336,6 +343,8 @@ async def _trip_breaker_async(client: Any) -> None:
 
 
 def _breaker_allows_attempt(now: float) -> bool:
+    if isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now):
+        return False
     if _redis_state == _STATE_OPEN:
         if now - _redis_opened_at < _REDIS_DISABLE_COOLOFF_SECONDS:
             return False

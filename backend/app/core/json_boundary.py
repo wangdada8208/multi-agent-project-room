@@ -1,6 +1,7 @@
 """Shared bounded JSON shape checks for HTTP, WebSocket, and JSON-RPC inputs."""
 from __future__ import annotations
 
+from decimal import Decimal
 import math
 import re
 
@@ -140,6 +141,14 @@ def json_text_has_nonfinite_number(source: str | bytes | bytearray) -> bool:
     return False
 
 
+def _is_nonfinite_extra_number(node: object) -> bool:
+    if isinstance(node, Decimal):
+        return not node.is_finite()
+    if isinstance(node, complex):
+        return not (math.isfinite(node.real) and math.isfinite(node.imag))
+    return False
+
+
 def json_tree_has_nonfinite_number(value: object) -> bool:
     """Whether a parsed JSON tree contains NaN or an infinity."""
     stack: list[object] = [value]
@@ -162,4 +171,6 @@ def json_tree_has_nonfinite_number(value: object) -> bool:
                 continue
             seen_containers.add(identity)
             stack.extend(node)
+        elif _is_nonfinite_extra_number(node):
+            return True
     return False

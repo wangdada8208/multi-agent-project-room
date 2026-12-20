@@ -226,6 +226,13 @@ def _timing_dummy_hash() -> str:
 async def _find_user_by_email(
     db: AsyncSession, normalized_email: str, *, for_update: bool = True
 ) -> User | None:
+    if (
+        not isinstance(normalized_email, str)
+        or not normalized_email
+        or normalized_email != normalized_email.strip()
+        or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in normalized_email)
+    ):
+        return None
     has_google = exists(
         select(UserOAuthAccount.id).where(
             UserOAuthAccount.user_id == User.id,
@@ -257,6 +264,12 @@ async def _find_user_by_email(
 async def _find_oauth_account(
     db: AsyncSession, *, provider: str, provider_subject: str
 ) -> UserOAuthAccount | None:
+    if (
+        not isinstance(provider, str) or not provider.strip()
+        or not isinstance(provider_subject, str) or not provider_subject.strip()
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in provider + provider_subject)
+    ):
+        return None
     result = await db.execute(
         select(UserOAuthAccount, User)
         .outerjoin(User, User.id == UserOAuthAccount.user_id)
@@ -279,6 +292,12 @@ async def _find_oauth_account(
 
 
 async def _has_provider_binding(db: AsyncSession, *, user_id: str, provider: str) -> bool:
+    if (
+        not isinstance(user_id, str) or not user_id
+        or not isinstance(provider, str) or not provider
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in user_id + provider)
+    ):
+        return False
     if provider == "google" and db.get_bind().dialect.name == "postgresql":
         bindings = db.info.get("mapr_user_google_bindings")
         cached = bindings.pop(user_id, None) if bindings is not None else None
@@ -668,7 +687,17 @@ async def login_with_google(
 def _bearer_payload(credentials: HTTPAuthorizationCredentials | None) -> dict:
     if credentials is None:
         raise HTTPException(status_code=401, detail="Authentication required")
-    return decode_access_token(credentials.credentials)
+    payload = decode_access_token(credentials.credentials)
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=401, detail="Invalid token")
+    return payload
+
+
+def _has_valid_human_sid(payload: dict) -> bool:
+    sid = payload.get("sid")
+    return isinstance(sid, str) and bool(sid.strip()) and not any(
+        ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in sid
+    )
 
 
 @router.post("/change-password")
@@ -683,6 +712,8 @@ async def change_password(
     token_payload = _bearer_payload(credentials)
     sid = token_payload.get("sid")
     if current_user.user_type != "human" or token_payload.get("typ") != "human" or not sid:
+        raise HTTPException(status_code=400, detail="只有用户登录会话才能修改密码")
+    if not _has_valid_human_sid(token_payload):
         raise HTTPException(status_code=400, detail="只有用户登录会话才能修改密码")
     reservation = await check_rate_limit(request, "password_change", identifier=current_user.id)
     current_user = await _lock_user_credential_row(db, current_user)
@@ -704,6 +735,10 @@ async def change_password(
     return {"changed": True, "revoked_other_sessions": True}
 
 
+def _assert_human_sid(payload: dict, *, status_code: int, detail: str) -> None:
+    if not _has_valid_human_sid(payload): raise HTTPException(status_code, detail)
+
+
 @router.post("/logout")
 async def logout(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
@@ -714,6 +749,7 @@ async def logout(
     sid = payload.get("sid")
     if current_user.user_type != "human" or payload.get("typ") != "human" or not sid:
         raise HTTPException(status_code=400, detail="Session revocation is only available for human sessions")
+    _assert_human_sid(payload, status_code=400, detail="Session revocation is only available for human sessions")
     if not revoke_session(str(sid), int(payload.get("exp", 0))):
         raise HTTPException(status_code=503, detail="Session revocation store unavailable")
     return {"revoked": True}
@@ -729,6 +765,7 @@ async def revoke_other_browser_sessions(
     sid = payload.get("sid")
     if current_user.user_type != "human" or payload.get("typ") != "human" or not sid:
         raise HTTPException(status_code=400, detail="Session revocation is only available for human sessions")
+    _assert_human_sid(payload, status_code=400, detail="Session revocation is only available for human sessions")
     if not revoke_other_sessions(current_user.id, str(sid)):
         raise HTTPException(status_code=503, detail="Session revocation store unavailable")
     return {"revoked": True}
@@ -744,6 +781,7 @@ async def create_ws_ticket(
     sid = payload.get("sid")
     if current_user.user_type != "human" or payload.get("typ") != "human" or not sid:
         raise HTTPException(status_code=403, detail="WebSocket tickets are only available for human sessions")
+    _assert_human_sid(payload, status_code=403, detail="Invalid session")
     ticket = issue_ws_ticket(
         current_user.id,
         current_user.user_type,

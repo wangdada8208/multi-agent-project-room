@@ -44,6 +44,7 @@ _SAFE_ROOM_STORAGE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$")
 
 
 def _safe_room_upload_dir(room_id: str):
+    if not isinstance(room_id, str): room_id = ""
     if not _SAFE_ROOM_STORAGE_ID_RE.fullmatch(room_id):
         raise HTTPException(status_code=400, detail="Invalid room storage path")
     return UPLOAD_DIR / room_id
@@ -166,6 +167,8 @@ async def _recheck_upload_membership(
 
 
 def _ensure_safe_upload_target(room_upload_dir: Path, resolved: str) -> None:
+    if Path(resolved).is_symlink():
+        raise HTTPException(status_code=400, detail="Path traversal detected")
     if room_upload_dir.is_symlink() or Path(resolved).parent != room_upload_dir.resolve():
         raise HTTPException(status_code=400, detail="Path traversal detected")
 

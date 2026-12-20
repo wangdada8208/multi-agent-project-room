@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import shlex
 import time
+from urllib.parse import urlsplit
 import uuid
 from datetime import timedelta
 
@@ -50,8 +51,10 @@ async def issue_pairing_code(db: AsyncSession, owner: User, hub_origin: str) -> 
     """Human only. Rate limit 10 per 10 min. install_command embeds the code and hub_origin."""
     if (
         not isinstance(hub_origin, str)
+        or len(hub_origin) > 512
         or not hub_origin.startswith(("http://", "https://"))
         or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in hub_origin)
+        or not urlsplit(hub_origin).netloc
     ):
         raise HTTPException(422, "Invalid hub_origin")
     _limit_attempt(owner.id, "issue-pairing-code", 10, 600)
@@ -189,6 +192,7 @@ async def authenticate_helper(db: AsyncSession, bearer: str, *, allow_revoked: b
     if (
         not isinstance(bearer, str)
         or not bearer
+        or len(bearer) > 512
         or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in bearer)
     ):
         _reject_helper()

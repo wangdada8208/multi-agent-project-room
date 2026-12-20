@@ -36,9 +36,13 @@ async def _get_accessible_task(
     db: AsyncSession,
     current_user: User,
 ) -> tuple[dict, object]:
+    if not isinstance(task_id, str):
+        raise HTTPException(status_code=403, detail="No access to task room")
     if not _is_storable_id(task_id):
         raise HTTPException(status_code=403, detail="No access to task room")
     task = await tm.get_task(task_id, expire=False)
+    if task is not None and not isinstance(task, dict):
+        raise HTTPException(status_code=403, detail="No access to task room")
     task_room_id = task.get("room_id") if task else None
     room, perm = await _direct_room_access(task_room_id, current_user, db)
     if room is None:
@@ -71,6 +75,8 @@ async def list_room_tasks(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    if not isinstance(room_id, str) or not _is_storable_id(room_id):
+        raise HTTPException(status_code=403, detail="No access to room")
     room, permission = await get_room_access(room_id, current_user, db)
     if room is not None:
         ensure_room_role(room, permission, min_role="viewer")
@@ -108,6 +114,10 @@ async def get_task_events(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    if isinstance(after_seq, bool) or not isinstance(after_seq, int) or not (0 <= after_seq <= 2**31 - 1):
+        raise HTTPException(status_code=422, detail="Invalid after_seq")
+    if isinstance(limit, bool) or not isinstance(limit, int) or not (1 <= limit <= 100):
+        raise HTTPException(status_code=422, detail="Invalid limit")
     _, room = await _get_accessible_task(task_id, db, current_user)
     events = await tm.get_task_events(task_id, after_seq=after_seq, limit=limit)
     if room.transport == "xmtp":
