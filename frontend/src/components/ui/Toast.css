@@ -1,10 +1,11 @@
 .ui-toast-list .ui-toast.ui-toast {
   position: relative;
   min-height: 44px;
+  border-radius: var(--r-lg);
   color: var(--text-1);
   border-color: var(--border-2);
   background: var(--bg-surface);
-  box-shadow: 0 6px 20px var(--border-1);
+  box-shadow: var(--elev-overlay);
 }
 
 .ui-toast__mark {
@@ -12,7 +13,7 @@
   width: 8px;
   height: 8px;
   border-radius: var(--r-full);
-  background: var(--warn);
+  background: var(--info);
 }
 
 .ui-toast--ok .ui-toast__mark { background: var(--ok); }

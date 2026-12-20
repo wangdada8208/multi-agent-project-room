@@ -301,4 +301,87 @@ describe("MessageItem", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("renders invalid timestamps safely without emitting Invalid Date", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture("时间容错", { created_at: "not-a-timestamp" })} />));
+      expect(host.textContent).not.toContain("Invalid Date");
+      expect(host.querySelector("time")?.textContent).toBe("");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("renders compact continued message chrome with screen-reader sender name", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture("连续消息")} continued nextContinued />));
+      const article = host.querySelector("article");
+      expect(article?.className).toContain("wb-message--continued");
+      expect(article?.className).toContain("wb-message--group-next");
+      expect(host.querySelector(".wb-message__cont-time")).not.toBeNull();
+      expect(host.querySelector(".sr-only")?.textContent).toBe("助手");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("invokes reply, pin, and later reminder actions", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const onReply = vi.fn();
+    const onPin = vi.fn();
+    const onLater = vi.fn();
+    const message = fixture("可操作消息");
+
+    try {
+      act(() => root.render(<MessageItem message={message} onReply={onReply} onPin={onPin} onLater={onLater} />));
+      act(() => host.querySelector<HTMLButtonElement>('[aria-label="回复此消息"]')?.click());
+      act(() => host.querySelector<HTMLButtonElement>('[aria-label="钉到房顶（只对我）"]')?.click());
+      act(() => host.querySelector<HTMLButtonElement>('[aria-label="稍后再看"]')?.click());
+      const halfHour = [...host.querySelectorAll<HTMLButtonElement>(".wb-message-later__btn")]
+        .find((button) => button.textContent === "30 分钟后");
+      act(() => halfHour?.click());
+      expect(onReply).toHaveBeenCalledWith(message);
+      expect(onPin).toHaveBeenCalledWith(message);
+      expect(onLater).toHaveBeenCalledTimes(1);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("renders consensus messages as a ConclusionCard with plain-language status", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(<MessageItem message={fixture("[CONSENSUS]\n# 发布总结\n\n已按计划完成。", { msg_type: "consensus" })} />));
+      expect(host.querySelector(".wb-conclusion--completed")).not.toBeNull();
+      expect(host.textContent).toContain("发布总结");
+      expect(host.textContent).toContain("已按计划完成");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
 });

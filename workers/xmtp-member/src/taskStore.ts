@@ -20,7 +20,12 @@ export const MAX_TASK_STORE_BYTES = 8 * 1024 * 1024;
 
 function isTaskRecord(value: unknown): value is TaskRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!Object.hasOwn(value, "request_id") || !Object.hasOwn(value, "task") ||
+      !Object.hasOwn(value, "results") || !Object.hasOwn(value, "verdicts") ||
+      !Object.hasOwn(value, "status") || !Object.hasOwn(value, "created_at") ||
+      !Object.hasOwn(value, "updated_at")) return false;
   const record = value as Record<string, unknown>;
+  if (typeof record.status !== "string") return false;
   return typeof record.request_id === "string"
     && Boolean(record.task)
     && typeof record.task === "object"

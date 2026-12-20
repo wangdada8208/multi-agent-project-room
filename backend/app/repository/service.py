@@ -185,10 +185,13 @@ class GitService:
         return {"branch": self._git("branch", "--show-current") or "detached"}
 
     def log(self, limit: int = 10) -> list[dict]:
-        try:
-            bounded_limit = int(limit)
-        except (TypeError, ValueError):
+        if isinstance(limit, bool):
             bounded_limit = 10
+        else:
+            try:
+                bounded_limit = int(limit)
+            except (TypeError, ValueError):
+                bounded_limit = 10
         bounded_limit = max(1, min(50, bounded_limit))
         raw = self._git_output(
             "log",

@@ -929,7 +929,7 @@ describe("ApprovalsPage", () => {
     const css = await wave180cCssSource("./ApprovalsPage.css");
     expect(css).toContain(".approval-item:is(.approval-item--keyboard-active, :focus-visible)");
     expect(css).toContain("inset 3px 0 0 var(--attn-dot)");
-    expect(css).toContain("color-mix(in srgb, var(--attn-bg) 58%, var(--bg-surface))");
+    expect(css).toContain("inset 0 0 0 1px var(--attn-border)");
     expect(css).not.toContain("inset 2px 0 var(--text-2)");
   });
 

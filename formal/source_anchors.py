@@ -80,6 +80,10 @@ import model139_member188d_server_seats_consent_bounds as m139_member188d
 import model139_frontend_command_decision_hub_bounds as m139_frontend
 import model140_member189d_190d_protocol_cli_bounds as m140_member
 import model140_frontend193c_permissions_invites_rules_bounds as m140_frontend
+import model141_backend187b_auth_activity_workstream_bounds as m141_backend187b
+import model141_frontend_composer_xmtp_domain_bounds as m141_frontend
+import model142_member191d_hardening_bounds as m142_member191d
+import model142_frontend194c_195c_header_presence_bounds as m142_frontend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -536,8 +540,8 @@ ANCHORS = [
       r"ensure_room_role\(room, permission, min_role=\"member\"\)",
       "workstreams deny access below an active member role"),
     A("m13.scale.approvals-constant-sql", "aggregate-read-query-shape-bound", "backend/tests/test_wave46b_global_approvals_sql.py",
-      r"assert counts == \{\"small\": 3, \"large\": 3\}",
-      "the global approvals ratchet locks constant three-SQL behavior at one and eight owned rooms"),
+      r"assert counts == \{\"small\": 2, \"large\": 2\}",
+      "the global approvals ratchet locks constant two-SQL behavior at one and eight owned rooms"),
     A("m13.scale.home-constant-sql", "aggregate-read-query-shape-bound", "backend/tests/test_home_summary_work_states_properties.py",
       r"assert query_counts\[\"N=1,M=2\"\] == query_counts\[\"N=8,M=3\"\][\s\S]{0,80}?assert query_counts\[\"N=8,M=3\"\] <= 4",
       "the home-summary ratchet locks constant bounded SQL from one to eight rooms"),
@@ -15561,6 +15565,10 @@ for prefix, module in (
     ("m139.frontend", m139_frontend),
     ("m140.member", m140_member),
     ("m140.frontend", m140_frontend),
+    ("m141.backend187b", m141_backend187b),
+    ("m141.frontend", m141_frontend),
+    ("m142.member191d", m142_member191d),
+    ("m142.frontend", m142_frontend),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

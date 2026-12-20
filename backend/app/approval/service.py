@@ -2,6 +2,7 @@ from __future__ import annotations
 """Approval service — create, list, approve, reject."""
 
 import logging
+import math
 from datetime import datetime, timezone, timedelta
 import hashlib
 import json
@@ -88,7 +89,12 @@ def _validate_metadata_tree(metadata: dict) -> None:
 
 
 def _check_single_line_identifier(value: str, message: str) -> None:
-    if any(unicodedata.category(c) in _FORBIDDEN_TEXT_CATEGORIES for c in value):
+    if any(
+        unicodedata.category(c) in _FORBIDDEN_TEXT_CATEGORIES
+        or has_visually_blank_chars(c)
+        or is_invisible_unicode_modifier(c)
+        for c in value
+    ):
         raise ValueError(message)
 
 
@@ -155,6 +161,26 @@ async def _broadcast_approval_frames(room_id: str, approval_data: dict, system_t
     )
 
 
+def _validate_grant_id_chars(grant_id: str) -> None:
+    if len(grant_id) > 128 or any(
+        unicodedata.category(c) in _FORBIDDEN_TEXT_CATEGORIES
+        or has_visually_blank_chars(c)
+        or is_invisible_unicode_modifier(c)
+        for c in grant_id
+    ):
+        raise ValueError("Action grant not found")
+
+
+async def _task_rt(db: AsyncSession, room_id: str, task_id: str) -> tuple[str | None, str | None]:
+    row = (await db.execute(
+        select(A2ATask.room_id, Room.transport)
+        .select_from(A2ATask)
+        .outerjoin(Room, Room.id == room_id)
+        .where(A2ATask.id == task_id)
+    )).first()
+    return (row[0], row[1]) if row is not None else (None, None)
+
+
 async def create_approval(
     db: AsyncSession, room_id: str, requestor_id: str, title: str, description: str = "",
     risk_level: str = "low", metadata: dict|None = None, transport: str|None = None,
@@ -163,22 +189,11 @@ async def create_approval(
     validate_approval_metadata(metadata)
     task_id = (metadata or {}).get("task_id")
     if task_id:
-        task_room_id = await db.scalar(
-            select(A2ATask.room_id).where(A2ATask.id == str(task_id))
-        )
+        if transport is None: task_room_id, transport = await _task_rt(db, room_id, str(task_id))
+        else: task_room_id = await db.scalar(select(A2ATask.room_id).where(A2ATask.id == str(task_id)))
         task = {"room_id": task_room_id} if task_room_id is not None else None
-        if task is None or task.get("room_id") != room_id:
-            raise ValueError("task_id does not belong to this room")
-
-    approval = Approval(
-        room_id=room_id,
-        requestor_id=requestor_id,
-        title=title,
-        description=description,
-        risk_level=risk_level,
-        status="pending",
-        approval_meta=metadata,
-    )
+        if task is None or task.get("room_id") != room_id: raise ValueError("task_id does not belong to this room")
+    approval = Approval(room_id=room_id, requestor_id=requestor_id, title=title, description=description, risk_level=risk_level, status="pending", approval_meta=metadata)
     db.add(approval)
     _require_storable_text(title, "title")
     _require_storable_text(description, "description")
@@ -406,6 +421,9 @@ async def decide_batch(
         if not isinstance(raw_id, str) or not raw_id.strip():
             raise ValueError("approval_ids entries must be non-empty strings")
         _require_storable_text(raw_id, "approval_id")
+        if len(raw_id) > 128 or raw_id != raw_id.strip():
+            raise ValueError("approval_ids entries must be non-empty strings")
+        _check_single_line_identifier(raw_id, "approval_ids entries must be non-empty strings")
     ordered_ids = list(dict.fromkeys(str(a) for a in approval_ids))
     if not ordered_ids:
         raise ValueError("approval_ids must not be empty")
@@ -495,6 +513,13 @@ async def issue_action_grant(
     commit: bool = True,
 ) -> ActionGrant:
     """Issue a single-use ActionGrant cryptographically linked to an approved approval."""
+    if (
+        isinstance(expires_in_seconds, bool)
+        or not isinstance(expires_in_seconds, (int, float))
+        or not math.isfinite(expires_in_seconds)
+        or abs(expires_in_seconds) > 86400
+    ):
+        raise ValueError("expires_in_seconds must be finite and within [-86400, 86400]")
     p_hash = compute_params_hash(params)
     now = datetime.now(timezone.utc)
     grant = ActionGrant(
@@ -526,6 +551,7 @@ async def verify_and_consume_grant(
     if not isinstance(grant_id, str) or not grant_id:
         raise ValueError("Action grant not found")
     _require_storable_text(grant_id, "grant_id")
+    _validate_grant_id_chars(grant_id)
     grant = await db.get(ActionGrant, grant_id)
     if not grant:
         raise ValueError("Action grant not found")

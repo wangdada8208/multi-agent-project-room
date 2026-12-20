@@ -46,13 +46,24 @@ export function structuredErrorInfo(
   errorCode: StructuredErrorCode,
   options: { exitCode?: number | null; occurredAt?: Date; requestId?: string } = {}
 ): StructuredErrorInfo {
+  assertKnownErrorCode(errorCode);
   return {
     errorCode,
     exitCode: typeof options.exitCode === "number" && Number.isSafeInteger(options.exitCode) ? options.exitCode : null,
-    occurredAt: (options.occurredAt ?? new Date()).toISOString(),
+    occurredAt: safeOccurredIso(options.occurredAt),
     requestId: options.requestId ?? randomUUID(),
     message: SAFE_MESSAGES[errorCode],
   };
+}
+
+function safeOccurredIso(value: Date | undefined): string {
+  return (value instanceof Date && Number.isFinite(value.getTime()) ? value : new Date()).toISOString();
+}
+
+function assertKnownErrorCode(code: unknown): asserts code is StructuredErrorCode {
+  if (typeof code !== "string" || !Object.hasOwn(SAFE_MESSAGES, code)) {
+    throw new Error("unknown_structured_error_code");
+  }
 }
 
 export class StructuredOperationError extends Error {

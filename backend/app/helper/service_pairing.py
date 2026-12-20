@@ -48,6 +48,12 @@ from app.permissions.service import _is_storable_id, require_role
 
 async def issue_pairing_code(db: AsyncSession, owner: User, hub_origin: str) -> PairingCodeResponse:
     """Human only. Rate limit 10 per 10 min. install_command embeds the code and hub_origin."""
+    if (
+        not isinstance(hub_origin, str)
+        or not hub_origin.startswith(("http://", "https://"))
+        or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in hub_origin)
+    ):
+        raise HTTPException(422, "Invalid hub_origin")
     _limit_attempt(owner.id, "issue-pairing-code", 10, 600)
     now = _now()
     # PostgreSQL row locks serialize issuance counts across workers without
@@ -180,6 +186,12 @@ async def authenticate_helper(db: AsyncSession, bearer: str, *, allow_revoked: b
     """401 on unknown/revoked token; also 401 if the owner is inactive. Updates last_seen_at
     at most once a minute. allow_revoked exists only for heartbeat: a revoked helper must
     still learn it was revoked (revoked=true) instead of seeing a bare 401."""
+    if (
+        not isinstance(bearer, str)
+        or not bearer
+        or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in bearer)
+    ):
+        _reject_helper()
     helper = await _find_helper_by_token(db, bearer)
     if helper is None:
         _reject_helper()

@@ -31,6 +31,7 @@ def _service(room_id: str) -> GitService:
         not room_id
         or room_id in {".", ".."}
         or any(ch in room_id for ch in ("\x00", "/", "\\"))
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in room_id)
         or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)
     ):
         raise HTTPException(status_code=404, detail="No repository attached to this room")

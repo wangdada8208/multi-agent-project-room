@@ -19,7 +19,9 @@ def _url_text_has_invisible_or_whitespace_chars(value: str) -> bool:
 
 def _safe_public_url(raw_url: str) -> str:
     """Return public deployment metadata without credentials or query material."""
-    stripped = (raw_url or "").strip()
+    if not isinstance(raw_url, str):
+        return ""
+    stripped = raw_url.strip()
     if _url_text_has_invisible_or_whitespace_chars(stripped):
         return ""
     if "\\" in stripped:

@@ -33,7 +33,11 @@ function validCalendarEvent(event: unknown): event is CalendarEvent {
   if (!validCalendarText(record.title, CALENDAR_TITLE_MAX_CHARS) || !validCalendarText(record.notes, CALENDAR_NOTES_MAX_CHARS)) return false;
   if (record.attendees !== undefined) {
     if (!Array.isArray(record.attendees) || record.attendees.length > CALENDAR_ATTENDEES_MAX_COUNT) return false;
-    if (!record.attendees.every((attendee) => validCalendarText(attendee, CALENDAR_ATTENDEE_MAX_CHARS) && typeof attendee === "string" && attendee.length > 0)) return false;
+    for (let i = 0; i < record.attendees.length; i += 1) {
+      if (!Object.hasOwn(record.attendees, i)) return false;
+      const attendee = record.attendees[i];
+      if (!validCalendarText(attendee, CALENDAR_ATTENDEE_MAX_CHARS) || typeof attendee !== "string" || attendee.length === 0) return false;
+    }
   }
   return true;
 }
@@ -69,6 +73,7 @@ export function freeBusy(events: CalendarEvent[], range: DateRange): FreeBusyPay
     // Clamp to the approved window: the requester must not learn busy times
     // outside the range they were granted.
     .map((x) => ({ start: new Date(Math.max(x.s, from)).toISOString(), end: new Date(Math.min(x.e, to)).toISOString() }))
+    .sort((a, b) => a.end.localeCompare(b.end))
     .sort((a, b) => a.start.localeCompare(b.start));
   return {
     scope: "calendar.free_busy",

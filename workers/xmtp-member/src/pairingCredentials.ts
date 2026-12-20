@@ -249,7 +249,7 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
     try {
       const st = await lstat(ownership);
       if (st.isFile() && !(st.mode & 0o077)) recorded = JSON.parse(await readPairingOwnershipText(ownership));
-    } catch { /* older pairings did not record which keys they generated */ }
+    } catch {}
     const owned = recorded && typeof recorded === "object" && "seatId" in recorded && recorded.seatId === seatId &&
       "keys" in recorded && recorded.keys && typeof recorded.keys === "object" ? recorded.keys : {};
 
@@ -257,6 +257,7 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
     if (!stored) return;
     const lines = parseEnvLines(stored.contents);
     const values = envValues(lines);
+    if (!hasSingleSeatId(lines)) return;
     const valueOf = (key: string) => values.get(key);
     if (!seatId || !token || valueOf("MAPR_SEAT_ID") !== seatId ||
         (valueOf("MAPR_AGENT_TOKEN") !== token && valueOf("HUB_TOKEN") !== token)) return;
@@ -282,11 +283,17 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
 
 export function explicitRevocation(status: number, body: unknown): boolean {
   if ((status !== 401 && status !== 403) || !body || typeof body !== "object" || Array.isArray(body) || !("detail" in body)) return false;
+  if (!Object.hasOwn(body, "detail")) return false;
   const detail = body.detail;
   if (typeof detail === "string") {
     return ["Helper token invalid", "Invalid token", "Inactive account", "User not found", "Account type mismatch",
       "revoked", "invalidated"].includes(detail);
   }
+  if (!detail || typeof detail !== "object" || Array.isArray(detail) || !Object.hasOwn(detail, "code")) return false;
   return Boolean(detail && typeof detail === "object" && "code" in detail &&
     (detail.code === "revoked" || detail.code === "invalidated"));
+}
+
+function hasSingleSeatId(lines: EnvLine[]): boolean {
+  return lines.filter((l) => l.key === "MAPR_SEAT_ID" && l.value !== undefined).length === 1;
 }

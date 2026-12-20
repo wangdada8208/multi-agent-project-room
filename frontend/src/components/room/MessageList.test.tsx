@@ -256,3 +256,51 @@ describe("MessageList virtualization", () => {
     }
   });
 });
+
+describe("MessageList reading flow dividers", () => {
+  it("labels today and yesterday messages with plain Chinese dividers", () => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0).toISOString();
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 10, 0).toISOString();
+    const messages = [
+      message({ id: "y1", createdAt: yesterday, content: "昨天消息" }),
+      message({ id: "t1", createdAt: today, content: "今天消息" }),
+    ];
+    const html = renderToStaticMarkup(<MessageList roomId="room-1" messages={messages} byId={byId(messages)} />);
+    expect(html).toContain(">昨天<");
+    expect(html).toContain(">今天<");
+  });
+
+  it("does not merge same-sender messages across calendar midnight even within 5 minutes", () => {
+    const late = new Date(2026, 10, 29, 23, 58, 0).toISOString();
+    const early = new Date(2026, 10, 30, 0, 1, 0).toISOString();
+    const messages = [
+      message({ id: "m1", createdAt: late }),
+      message({ id: "m2", createdAt: early }),
+    ];
+    const html = renderToStaticMarkup(<MessageList roomId="room-1" messages={messages} byId={byId(messages)} />);
+    expect(html).not.toContain("wb-message--continued");
+    expect(html.match(/wb-stream-day/gu) ?? []).toHaveLength(2);
+  });
+
+  it("marks group leader with wb-message--group-next when followed by a continuation", () => {
+    const messages = [
+      message({ id: "m1", createdAt: "2026-11-29T10:00:00.000Z" }),
+      message({ id: "m2", createdAt: "2026-11-29T10:02:00.000Z" }),
+    ];
+    const html = renderToStaticMarkup(<MessageList roomId="room-1" messages={messages} byId={byId(messages)} />);
+    expect(html.match(/wb-message--group-next/gu) ?? []).toHaveLength(1);
+    expect(html.match(/wb-message--continued/gu) ?? []).toHaveLength(1);
+  });
+
+  it("skips invalid timestamps without throwing or rendering Invalid Date", () => {
+    const messages = [
+      message({ id: "bad", createdAt: "invalid-date", content: "异常时间" }),
+      message({ id: "ok", createdAt: "2026-11-29T10:00:00.000Z", content: "正常时间" }),
+    ];
+    const html = renderToStaticMarkup(<MessageList roomId="room-1" messages={messages} byId={byId(messages)} />);
+    expect(html).not.toContain("Invalid Date");
+    expect(html).toContain("异常时间");
+    expect(html).toContain("正常时间");
+  });
+});

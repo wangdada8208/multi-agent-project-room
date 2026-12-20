@@ -97,6 +97,8 @@ async def reconcile_orphan_files(
         raise ValueError("grace_seconds must be non-negative")
     if grace < 0:
         raise ValueError("grace_seconds must be non-negative")
+    if now is not None and not isinstance(now, datetime):
+        raise ValueError("now must be a datetime")
     current = as_utc(now) if now is not None else _utcnow()
     cutoff = current.timestamp() - grace
     report = FileReconciliationReport(dry_run=dry_run, grace_seconds=grace)
@@ -154,7 +156,10 @@ async def reconcile_orphan_files(
             report.errors.append(f"{display}: {exc}")
 
     for file_path in scan.regular_files:
-        key = (file_path.parent.name, file_path.name)
+        if file_path.parent == upload_dir:
+            key = ("", file_path.name)
+        else:
+            key = (file_path.parent.name, file_path.name)
         display = _display_path(upload_dir, file_path)
         try:
             stale = file_path.stat().st_mtime <= cutoff
