@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { roomSeatsKey } from "../../hooks/room/useRoomData";
 import type { useLocalAgents } from "../../hooks/agents/useLocalAgents";
 import { AGENT_PRESETS } from "../../lib/agentPresets";
+import { summarizeLocalAgentCatalog } from "../../lib/domain/panelShellAndCloudConnect";
 import { buildPersonalAgentCopyText, matchPersonalAgentIntegration, PERSONAL_AGENT_CATALOG, personalAgentSupport, type PersonalAgentCatalogEntry, type PersonalAgentIntegrationLike } from "../../lib/personalAgentCatalog";
 import { getAgentIntegrationSnippet, helperPackageUrl, listAgentIntegrations, listRoomSeats, type AgentIntegrationSnippet, type AgentIntegrationView } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
@@ -160,12 +161,13 @@ export function PersonalAgentCatalogSection({ local }: {
   const resultState = local.isMobile ? "mobile" : enabled ? result?.state ?? "probing" : probeState;
   const integrations: AgentIntegrationView[] = result?.state === "ready" ? result.integrations : [];
   const notice = integrationNotice(resultState);
+  const catalogSummary = summarizeLocalAgentCatalog(PERSONAL_AGENT_CATALOG.length, integrations);
 
   return <section className="agent-catalog" aria-labelledby="agent-catalog-title">
     <div className="agent-catalog__head">
       <div>
         <h2 id="agent-catalog-title">本机个人代理与开发者工具</h2>
-        <p>网页只读取状态；写入配置始终在本机管理入口完成。</p>
+        <p>网页只读取状态；写入配置始终在本机管理入口完成。{catalogSummary.headline}</p>
       </div>
       <HelperLink action="console" className="ui-button ui-button--secondary ui-button--sm">打开本机管理入口</HelperLink>
     </div>

@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { isRecord } from "../../lib/api/io";
 import { apiJson } from "../../lib/apiError";
+import { buildRoomFollowUpDraft, filterAndSortPanelTasks } from "../../lib/domain/panelShellAndCloudConnect";
 import { summarizeRoomTasks } from "../../lib/domain/roomPermissionsMembers";
 import type { RoomTask } from "../../types/chat";
 import { roomPanelText, roomPersonLabel } from "./roomPanelText";
@@ -127,6 +128,9 @@ export function TasksPanel({ tasks, names, roomId, userId, canApprove, onFollow,
     .map((approval) => [approval.id, approval]));
   const sections = groups.map((group) => ({ ...group, tasks: [] as RoomTask[] }));
   for (const task of tasks) sections[taskStatus(task.status).group].tasks.push(task);
+  for (const section of sections) {
+    if (section.tasks.length > 1) section.tasks = filterAndSortPanelTasks(section.tasks);
+  }
   const taskCounts = summarizeRoomTasks(tasks);
 
   async function copy(text: string) {
@@ -169,7 +173,8 @@ export function TasksPanel({ tasks, names, roomId, userId, canApprove, onFollow,
           {progress !== null && <progress aria-label="任务进度" max={100} value={progress} />}
           {approval?.taskId === task.id && <ApprovalAction key={approval.id} approval={approval} />}
           {onFollow || summary ? <div className="room-panel__actions">
-            {onFollow && <button type="button" onClick={() => onFollow(`${name ? `@${name} ` : ""}请跟进${summary ? `这项任务：${summary}` : "这项任务。"}`)}>
+            {onFollow && <button type="button" aria-label={`跟进任务：${summary || "助手任务"}`}
+              onClick={() => onFollow(buildRoomFollowUpDraft(name, summary))}>
               <ArrowUpRight size={15} aria-hidden="true" />跟进
             </button>}
             {summary && <button type="button" onClick={() => void copy(summary)}><Copy size={15} aria-hidden="true" />复制要点</button>}

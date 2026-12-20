@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react";
 import type { ReactNode, Ref } from "react";
+import { normalizeTopbarText } from "../../lib/domain/panelShellAndCloudConnect";
 
 export interface ShellTopbarProps {
   title: string;
@@ -22,13 +23,14 @@ export function ShellNavButton({ onClick, buttonRef, open }: {
 }
 
 export function ShellTopbar({ title, subtitle, actions, onOpenNav, navButton }: ShellTopbarProps & { navButton?: ReactNode }) {
+  const normalized = normalizeTopbarText(title, subtitle);
   return (
     <header className="pd-topbar">
       <div className="pd-topbar__body" data-glass-scope="chrome">
         {navButton ?? (onOpenNav && <ShellNavButton onClick={onOpenNav} />)}
         <div className="pd-topbar__titles">
-          <span className="pd-topbar__title">{title}</span>
-          {subtitle && <span className="pd-topbar__subtitle">{subtitle}</span>}
+          <span className="pd-topbar__title" title={normalized.title}>{normalized.title}</span>
+          {normalized.subtitle && <span className="pd-topbar__subtitle">{normalized.subtitle}</span>}
         </div>
         {actions && <div className="pd-topbar__actions">{actions}</div>}
       </div>
