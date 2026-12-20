@@ -1,4 +1,10 @@
+import { useMemo } from "react";
 import { KeyRound, Link2, Shield } from "lucide-react";
+import {
+  countActiveInvites,
+  plainScopeLabel,
+  summarizeInvite,
+} from "../../lib/domain/roomPermissionsMembers";
 import type { RoomInviteView } from "../../lib/localHelper";
 import { CopyButton } from "../CopyButton";
 import { inviteLinkSummary, KNOWN_SCOPE_OPTIONS } from "./permissionsPanelShared";
@@ -36,6 +42,8 @@ export function PermissionsInviteSection({
   handleRevokeInvite,
   handleDirectAdd,
 }: PermissionsInviteSectionProps) {
+  const inviteCounts = useMemo(() => countActiveInvites(invites), [invites]);
+
   function inviteStatusLabel(inv: RoomInviteView): string {
     if (inv.revoked_at) return "已吊销";
     const remaining = (inv.max_uses ?? 1) - (inv.use_count ?? 0);
@@ -46,11 +54,16 @@ export function PermissionsInviteSection({
 
   return (
     <section className="permissions-invite permissions-invite-card" aria-labelledby="permissions-invite-heading">
-      <div className="permissions-invite__heading-row">
-        <Shield className="permissions-invite__heading-icon" size={14} strokeWidth={1.9} aria-hidden="true" />
-        <strong id="permissions-invite-heading">创建邀请链接</strong>
+      <div className="permissions-invite__heading-row permissions-invite__heading-row--split">
+        <span className="permissions-invite__heading-left">
+          <Shield className="permissions-invite__heading-icon" size={15} strokeWidth={1.9} aria-hidden="true" />
+          <strong id="permissions-invite-heading">创建邀请链接</strong>
+        </span>
+        {invites.length > 0 && (
+          <span className="permissions-section-card__meta">{inviteCounts.headline}</span>
+        )}
       </div>
-      <p className="permissions-invite__intro">对方打开链接、登录后即可加入。</p>
+      <p className="permissions-invite__intro">对方打开链接、登录后即可加入，随时可以撤销。</p>
 
       <div role="radiogroup" aria-label="受邀人角色" className="permissions-invite__roles">
         <span className="permissions-invite__label">受邀人可以做什么</span>
@@ -96,11 +109,11 @@ export function PermissionsInviteSection({
         onClick={() => void handleGenerateInviteLink()}
         disabled={creatingLink}
       >
-        <Link2 size={14} strokeWidth={2} />
+        <Link2 size={14} strokeWidth={2} aria-hidden="true" />
         <span>{creatingLink ? "正在生成…" : "生成并复制邀请链接"}</span>
       </button>
 
-      {linkError && <p className="panel-error">{linkError}</p>}
+      {linkError && <p className="panel-error permissions-feedback-text">{linkError}</p>}
 
       {generatedInvite && (
         <div className={`permissions-generated permissions-invite__generated${generatedInvite.copyState === "copied" ? " permissions-invite__generated--copied" : ""}`}>
@@ -129,6 +142,47 @@ export function PermissionsInviteSection({
           {showGeneratedInviteUrl && (
             <code className="permissions-invite__full-link">{generatedInvite.url}</code>
           )}
+        </div>
+      )}
+
+      {invites.length > 0 && (
+        <div className="permissions-invite__existing">
+          <span className="permissions-invite__label">已有邀请</span>
+          <div className="permissions-invite__existing-list">
+            {invites.map((inv) => {
+              const summary = summarizeInvite(inv);
+              return (
+                <div key={inv.token} className="permissions-invite__existing-card">
+                  <div className="permissions-invite__existing-info">
+                    <div className="permissions-invite__existing-top">
+                      <span
+                        className={`permissions-pill permissions-pill--${summary.tone}`}
+                        title={inviteStatusLabel(inv)}
+                      >
+                        {summary.badgeLabel}
+                      </span>
+                      <span className="permissions-pill permissions-pill--neutral">{summary.roleLabel}</span>
+                      {summary.needsApprovalLabel && (
+                        <span className="permissions-pill permissions-pill--warn">{summary.needsApprovalLabel}</span>
+                      )}
+                      <span className="permissions-invite__existing-mask">{summary.tokenMask}</span>
+                    </div>
+                    <span className="permissions-invite__existing-detail">{summary.detailText}</span>
+                  </div>
+                  {summary.canRevoke && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm permissions-invite__revoke"
+                      disabled={revokingToken === inv.token}
+                      onClick={() => void handleRevokeInvite(inv.token)}
+                    >
+                      {revokingToken === inv.token ? "撤销中…" : "撤销"}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -163,6 +217,7 @@ export function PermissionsInviteSection({
                       )
                     }
                   />
+                  <span>{plainScopeLabel(scope)}</span>
                   <code>{scope}</code>
                 </label>
               ))}
@@ -171,36 +226,9 @@ export function PermissionsInviteSection({
               className="input permissions-invite__custom-scope"
               value={invCustomScope}
               onChange={(e) => setInvCustomScope(e.target.value)}
-              placeholder="自定义范围（空格或逗号分隔；支付/凭据类范围会被自动忽略）"
+              placeholder="自定义事项（空格或逗号分隔；支付/凭据类会被自动忽略）"
             />
           </div>
-
-          {invites.length > 0 && (
-            <div className="permissions-invite__existing">
-              <span className="permissions-invite__label">已有邀请</span>
-              {invites.map((inv) => {
-                const canRevoke = !inv.revoked_at && !inv.is_expired && (inv.use_count ?? 0) < (inv.max_uses ?? 1);
-                return (
-                  <div key={inv.token} className="permissions-invite__existing-row">
-                    <code>{inv.token.slice(0, 10)}…</code>
-                    <span>{inviteStatusLabel(inv)}</span>
-                    {inv.requires_approval && <span>· 需批准</span>}
-                    {inv.role === "viewer" && <span>· 观察者</span>}
-                    {canRevoke && (
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-sm permissions-invite__revoke"
-                        disabled={revokingToken === inv.token}
-                        onClick={() => void handleRevokeInvite(inv.token)}
-                      >
-                        {revokingToken === inv.token ? "吊销中…" : "吊销"}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
 
           <div className="permissions-invite__direct">
             <label className="permissions-invite__label permissions-invite__direct-label">

@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { isRecord } from "../../lib/api/io";
 import { apiJson } from "../../lib/apiError";
+import { summarizeRoomTasks } from "../../lib/domain/roomPermissionsMembers";
 import type { RoomTask } from "../../types/chat";
 import { roomPanelText, roomPersonLabel } from "./roomPanelText";
 import "./RoomPanel.css";
@@ -126,6 +127,7 @@ export function TasksPanel({ tasks, names, roomId, userId, canApprove, onFollow,
     .map((approval) => [approval.id, approval]));
   const sections = groups.map((group) => ({ ...group, tasks: [] as RoomTask[] }));
   for (const task of tasks) sections[taskStatus(task.status).group].tasks.push(task);
+  const taskCounts = summarizeRoomTasks(tasks);
 
   async function copy(text: string) {
     try {
@@ -137,10 +139,16 @@ export function TasksPanel({ tasks, names, roomId, userId, canApprove, onFollow,
   }
 
   return <div className="room-panel">
+    {tasks.length > 0 && (
+      <div className="room-panel__summary-bar" role="status">
+        <span>任务进度</span>
+        <span>{taskCounts.headline}</span>
+      </div>
+    )}
     {tasks.length === 0 ? <section className="room-panel__empty">
       <ClipboardList size={22} aria-hidden="true" />
-      <h3>还没有任务</h3>
-      <p>在对话中请助手做一件事，就能在这里跟进。</p>
+      <h3>{taskCounts.emptyTitle}</h3>
+      <p>{taskCounts.emptyBody}</p>
       {onStart && <button type="button" className="room-panel__primary" onClick={onStart}>去对话</button>}
     </section> : sections.map((group) => group.tasks.length > 0 && <section key={group.label} className="room-panel__group">
       <h3><span className={`room-panel__dot room-panel__dot--${group.tone}`} aria-hidden="true" />{group.label}
