@@ -1889,4 +1889,3 @@ def test_hyp_rooms_settings_rejects_nonfinite(val):
 def test_permissions_revocation_confirm_rejects_bad_group_id(ws_field, bad_gid):
     with pytest.raises(ValidationError):
         permissions_api.RevocationConfirmRequest(confirmed_absent=True, generation=1, **{ws_field: bad_gid})
-
