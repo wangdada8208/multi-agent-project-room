@@ -23,12 +23,14 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import and_, func, or_, select, true, update
+from sqlalchemy import Integer, and_, func, or_, select, true, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import PermissionDenied, ensure_room_role, require_role
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role, require_role
 from app.core.database import get_db
+from app.core.eip191 import nonce_identifier_is_canonical
 from app.core.security import get_current_user
+from app.core.tagged_union import tagged_select, union_column_types
 from app.core.timestamps import as_utc
 from app.models.room import Room
 from app.models.room_invite import RoomInvite
@@ -40,6 +42,7 @@ from app.api.invites_identity import _grant_agent_seat
 from app.api.invites_support import (
     ApproveRedemptionRequest,
     DenyRedemptionRequest,
+    NonceRequest,
     _ensure_member_permission,
     _expire_pending_redemption,
     _get_invite_or_404,
@@ -99,6 +102,11 @@ async def _consume_invite_use(
     )
     return result.rowcount == 1
 
+def _ck(room_id: str, token: str) -> None:
+    if not (_is_storable_id(room_id) and _is_storable_id(token)):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+
+
 async def revoke_room_invite(
     room_id: str,
     token: str,
@@ -112,6 +120,7 @@ async def revoke_room_invite(
     the same transaction. A single-use invite that was already consumed keeps
     its audit record and returns 409.
     """
+    _ck(room_id, token)
     await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     # Lock the invite row first (Room -> RoomPermission already held above;
@@ -151,24 +160,92 @@ async def revoke_room_invite(
     await db.commit()
     return {"ok": True, "revoked_at": now.isoformat()}
 
+_ALLOWED_REDEMPTION_STATUSES = frozenset({
+    "pending", "approved", "consumed", "denied", "revoked", "expired",
+})
+
+_GLOBAL_APPROVALS_COLUMNS = union_column_types(
+    ("sort_created_at", Room.created_at.type),
+    ("sort_id", Room.id.type),
+    ("room_id", Room.id.type),
+    ("room_message_seq", Room.message_seq.type),
+    ("room_name", Room.name.type),
+    ("room_description", Room.description.type),
+    ("room_created_by", Room.created_by.type),
+    ("room_is_active", Room.is_active.type),
+    ("room_transport", Room.transport.type),
+    ("room_xmtp_group_id", Room.xmtp_group_id.type),
+    ("room_settings_version", Room.settings_version.type),
+    ("room_created_at", Room.created_at.type),
+    ("redemption_id", RoomInviteRedemption.id.type),
+    ("redemption_token", RoomInviteRedemption.token.type),
+    ("redemption_kind", RoomInviteRedemption.kind.type),
+    ("redemption_status", RoomInviteRedemption.status.type),
+    ("redeemer_user_id", RoomInviteRedemption.redeemer_user_id.type),
+    ("redeemer_address", RoomInviteRedemption.redeemer_address.type),
+    ("agent_user_id", RoomInviteRedemption.agent_user_id.type),
+    ("seat_id", RoomInviteRedemption.seat_id.type),
+    ("approved_scopes", RoomInviteRedemption.approved_scopes.type),
+    ("decided_by", RoomInviteRedemption.decided_by.type),
+    ("decided_at", RoomInviteRedemption.decided_at.type),
+    ("deny_reason", RoomInviteRedemption.deny_reason.type),
+    ("expires_at", RoomInviteRedemption.expires_at.type),
+    ("redemption_created_at", RoomInviteRedemption.created_at.type),
+    ("redeemer_display_name", User.display_name.type),
+    ("redeemer_username", User.username.type),
+)
+
+
 async def list_global_pending_approvals(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    """List visible rooms and pending redemptions owned by the current user."""
-    visible_rooms = (await db.execute(
-        select(Room)
+    """List visible rooms and pending redemptions owned by the current user in one SQL SELECT."""
+    rooms_branch = (
+        tagged_select(_GLOBAL_APPROVALS_COLUMNS, "room", {
+            "sort_created_at": Room.created_at,
+            "sort_id": Room.id,
+            "room_id": Room.id,
+            "room_message_seq": Room.message_seq,
+            "room_name": Room.name,
+            "room_description": Room.description,
+            "room_created_by": Room.created_by,
+            "room_is_active": Room.is_active,
+            "room_transport": Room.transport,
+            "room_xmtp_group_id": Room.xmtp_group_id,
+            "room_settings_version": Room.settings_version,
+            "room_created_at": Room.created_at,
+        })
+        .select_from(Room)
         .join(RoomPermission, RoomPermission.room_id == Room.id)
         .where(
             RoomPermission.user_id == current_user.id,
             RoomPermission.role.in_(("viewer", "member", "owner")),
             Room.is_active == True,  # noqa: E712
         )
-        .order_by(Room.created_at.desc(), Room.id)
-    )).scalars().all()
-
-    rows = (await db.execute(
-        select(RoomInviteRedemption, Room, User.display_name, User.username)
+    )
+    redemptions_branch = (
+        tagged_select(_GLOBAL_APPROVALS_COLUMNS, "redemption", {
+            "sort_created_at": RoomInviteRedemption.created_at,
+            "sort_id": RoomInviteRedemption.id,
+            "room_id": Room.id,
+            "redemption_id": RoomInviteRedemption.id,
+            "redemption_token": RoomInviteRedemption.token,
+            "redemption_kind": RoomInviteRedemption.kind,
+            "redemption_status": RoomInviteRedemption.status,
+            "redeemer_user_id": RoomInviteRedemption.redeemer_user_id,
+            "redeemer_address": RoomInviteRedemption.redeemer_address,
+            "agent_user_id": RoomInviteRedemption.agent_user_id,
+            "seat_id": RoomInviteRedemption.seat_id,
+            "approved_scopes": RoomInviteRedemption.approved_scopes,
+            "decided_by": RoomInviteRedemption.decided_by,
+            "decided_at": RoomInviteRedemption.decided_at,
+            "deny_reason": RoomInviteRedemption.deny_reason,
+            "expires_at": RoomInviteRedemption.expires_at,
+            "redemption_created_at": RoomInviteRedemption.created_at,
+            "redeemer_display_name": User.display_name,
+            "redeemer_username": User.username,
+        })
         .select_from(RoomInviteRedemption)
         .join(RoomInvite, RoomInviteRedemption.token == RoomInvite.token)
         .join(Room, RoomInvite.room_id == Room.id)
@@ -185,18 +262,64 @@ async def list_global_pending_approvals(
             RoomInviteRedemption.status == "pending",
             Room.is_active == True,  # noqa: E712
         )
-        .order_by(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id)
-    )).all()
+    )
+    combined_rows = (await db.execute(
+        union_all(rooms_branch, redemptions_branch)
+    )).mappings().all()
 
+    room_rows = sorted(
+        (row for row in combined_rows if row["section"] == "room"),
+        key=lambda row: (
+            -(as_utc(row["sort_created_at"]).timestamp()) if row["sort_created_at"] else 0.0,
+            row["sort_id"] or "",
+        ),
+    )
+    redemption_rows = sorted(
+        (row for row in combined_rows if row["section"] == "redemption"),
+        key=lambda row: (
+            -(as_utc(row["sort_created_at"]).timestamp()) if row["sort_created_at"] else 0.0,
+            row["sort_id"] or "",
+        ),
+    )
+    visible_rooms = [
+        Room(
+            id=row["room_id"],
+            message_seq=row["room_message_seq"],
+            name=row["room_name"],
+            description=row["room_description"],
+            created_by=row["room_created_by"],
+            is_active=row["room_is_active"],
+            transport=row["room_transport"],
+            xmtp_group_id=row["room_xmtp_group_id"],
+            settings_version=row["room_settings_version"],
+            created_at=row["room_created_at"],
+        ).to_dict()
+        for row in room_rows
+    ]
     redemptions = []
-    for redemption, room, display_name, username in rows:
-        item = redemption.to_dict()
-        item["room_id"] = room.id
-        item["redeemer_display_name"] = display_name
-        item["redeemer_username"] = username
+    for row in redemption_rows:
+        item = RoomInviteRedemption(
+            id=row["redemption_id"],
+            token=row["redemption_token"],
+            kind=row["redemption_kind"],
+            status=row["redemption_status"],
+            redeemer_user_id=row["redeemer_user_id"],
+            redeemer_address=row["redeemer_address"],
+            agent_user_id=row["agent_user_id"],
+            seat_id=row["seat_id"],
+            approved_scopes=row["approved_scopes"],
+            decided_by=row["decided_by"],
+            decided_at=row["decided_at"],
+            deny_reason=row["deny_reason"],
+            expires_at=row["expires_at"],
+            created_at=row["redemption_created_at"],
+        ).to_dict()
+        item["room_id"] = row["room_id"]
+        item["redeemer_display_name"] = row["redeemer_display_name"]
+        item["redeemer_username"] = row["redeemer_username"]
         redemptions.append(item)
     return {
-        "rooms": [room.to_dict() for room in visible_rooms],
+        "rooms": visible_rooms,
         "redemptions": redemptions,
         "count": len(redemptions),
     }
@@ -239,12 +362,21 @@ async def list_redemptions(
         serialized.append(item)
     return {"redemptions": serialized}
 
+async def _check_decision_ids(db: AsyncSession, room_id: str, redemption_id: str, current_user: User) -> None:
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
+    if not _is_storable_id(redemption_id):
+        await require_role(room_id, current_user, db, min_role="owner")
+        raise HTTPException(status_code=404, detail="加入申请不存在")
+
+
 async def _load_pending_redemption_for_decision(
     db: AsyncSession,
     room_id: str,
     redemption_id: str,
     current_user: User,
 ) -> tuple[RoomInviteRedemption, RoomInvite, datetime, User | None]:
+    await _check_decision_ids(db, room_id, redemption_id, current_user)
     if db.get_bind().dialect.name == "postgresql":
         room_side, room_entity, permission_side, permission_entity = _locked_room_permission_source(
             room_id, current_user
@@ -449,12 +581,18 @@ from app.api.invites_redeem import (
 )
 
 
+def _check_canonical_tok(token: str) -> None:
+    if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+
+
 async def accept_room_invite_exact_expiry_guard(
     token: str,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Apply the invite expiry boundary before entering the accept redemption path."""
+    _check_canonical_tok(token)
     invite = await _get_invite_or_404(db, token)
     if as_utc(invite.expires_at) <= datetime.now(timezone.utc):
         raise HTTPException(status_code=410, detail="邀请链接已过期")
@@ -463,16 +601,51 @@ async def accept_room_invite_exact_expiry_guard(
     )
 
 
+async def list_room_invites_guarded(
+    room_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Validate room_id before querying invite rows."""
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
+    return await list_room_invites(room_id, db=db, current_user=current_user)
+
+
+async def list_redemptions_guarded(
+    room_id: str,
+    status: Optional[str] = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    """Validate room_id and closed status enum before querying redemption rows."""
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
+    if status is not None and (not isinstance(status, str) or status not in _ALLOWED_REDEMPTION_STATUSES):
+        raise HTTPException(status_code=422, detail="Invalid redemption status filter")
+    return await list_redemptions(room_id, status=status, db=db, current_user=current_user)
+
+
+async def issue_signature_nonce_guarded(
+    payload: NonceRequest,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Reject unstorable or whitespace-padded resource IDs before DB lookup."""
+    if not _is_storable_id(payload.resource) or payload.resource != payload.resource.strip():
+        raise HTTPException(status_code=404, detail="签名目标不存在")
+    return await issue_signature_nonce(payload, db=db)
+
+
 router.post("/api/v1/rooms/{room_id}/invites")(create_room_invite)
-router.get("/api/v1/rooms/{room_id}/invites")(list_room_invites)
+router.get("/api/v1/rooms/{room_id}/invites")(list_room_invites_guarded)
 router.delete("/api/v1/rooms/{room_id}/invites/{token}")(revoke_room_invite)
 router.get("/api/v1/invites/{token}")(get_invite_info)
-router.post("/api/v1/invites/nonce", status_code=201)(issue_signature_nonce)
+router.post("/api/v1/invites/nonce", status_code=201)(issue_signature_nonce_guarded)
 router.post("/api/v1/invites/{token}/accept")(accept_room_invite_exact_expiry_guard)
 router.post("/api/v1/invites/{token}/redeem")(redeem_room_invite)
 router.post("/api/v1/invites/{token}/agent-register")(agent_register)
 router.get("/api/v1/invites/{token}/agent-register")(agent_register_status)
 router.get("/api/v1/approvals")(list_global_pending_approvals)
-router.get("/api/v1/rooms/{room_id}/redemptions")(list_redemptions)
+router.get("/api/v1/rooms/{room_id}/redemptions")(list_redemptions_guarded)
 router.post("/api/v1/rooms/{room_id}/redemptions/{redemption_id}/approve")(approve_redemption)
 router.post("/api/v1/rooms/{room_id}/redemptions/{redemption_id}/deny")(deny_redemption)
