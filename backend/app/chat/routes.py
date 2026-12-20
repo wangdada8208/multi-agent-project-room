@@ -34,6 +34,8 @@ async def list_messages(
     """Get paginated messages for a room (newest last)."""
     if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
         raise PermissionDenied("No access to this room")
+    if len(room_id) > 128:
+        raise PermissionDenied("No access to this room")
     try:
         permission = await require_role(room_id, current_user, db, min_role="viewer")
         room = getattr(permission, "_access_room", None)

@@ -102,6 +102,8 @@ async def _fetch_google_jwks(settings: Settings) -> dict[str, dict]:
                 declared = int(content_length)
             except ValueError:
                 declared = _MAX_GOOGLE_JWKS_BYTES + 1
+            if declared < 0:
+                raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
             if declared > _MAX_GOOGLE_JWKS_BYTES:
                 raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
         try:
@@ -187,6 +189,8 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
 
     if header.get("alg") != "RS256":
         raise HTTPException(status_code=401, detail="不支持的 Google 令牌签名算法")
+    if "crit" in header:
+        raise HTTPException(status_code=401, detail="不支持的 Google 令牌扩展头")
     kid = header.get("kid")
     if not isinstance(kid, str) or not kid:
         raise HTTPException(status_code=401, detail="Google 登录凭证缺少密钥标识")

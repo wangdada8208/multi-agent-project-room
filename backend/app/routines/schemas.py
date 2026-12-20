@@ -13,7 +13,11 @@ import unicodedata
 
 from fastapi import HTTPException
 
-from app.core.text import has_invisible_metadata_chars, has_visually_blank_chars
+from app.core.text import (
+    has_invisible_metadata_chars,
+    has_visually_blank_chars,
+    is_invisible_unicode_modifier,
+)
 
 MAX_ROUTINES_PER_ROOM = 4
 MAX_ROUTINE_ID_CHARS = 36
@@ -145,6 +149,7 @@ def validate_routines(value) -> list:
             or not name.strip()
             or len(name) > MAX_ROUTINE_NAME_CHARS
             or _has_forbidden_control(name)
+            or all(ch.isspace() or is_invisible_unicode_modifier(ch) or ch in ("\u200c", "\u200d") for ch in name)
         ):
             raise _reject("routines[].name must be a bounded non-empty string")
         seat_ref = item.get("seat_ref")
@@ -161,6 +166,7 @@ def validate_routines(value) -> list:
                 or len(template) > MAX_PROMPT_TEMPLATE_CHARS
                 or "\0" in template
                 or _has_forbidden_control(template, allow_newline=True)
+                or all(ch.isspace() or is_invisible_unicode_modifier(ch) or ch in ("\u200c", "\u200d") for ch in template)
             ):
                 raise _reject("routines[].prompt_template must be a short bounded string")
         if preset_id is None and template is None:
