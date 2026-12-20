@@ -1,4 +1,4 @@
-import { streamRestartDelayMs, type StreamRestartOptions } from "./runtime/streamRestart.ts";
+import { MAX_STREAM_RESTART_FAILURES, streamRestartDelayMs, type StreamRestartOptions } from "./runtime/streamRestart.ts";
 
 export interface OutboxRetryPolicyDeps extends StreamRestartOptions {
   now?: () => number;
@@ -35,9 +35,11 @@ export class OutboxRetryPolicy {
   }
 
   failure(): void {
+    const previous = Number.isFinite(this.retryAt) ? this.retryAt : 0;
     this.failures += 1;
-    const previous = this.retryAt;
+    this.failures = Math.min(this.failures, MAX_STREAM_RESTART_FAILURES);
     this.retryAt = this.now() + streamRestartDelayMs(this.failures, this.random, this.options);
+    if (!Number.isFinite(this.retryAt)) this.retryAt = this.now() + 1;
     this.retryAt = Math.max(previous, this.retryAt);
   }
 

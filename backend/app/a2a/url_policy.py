@@ -45,6 +45,9 @@ CLOUD_METADATA_HOSTNAMES = {
 
 MAX_AGENT_RESPONSE_BYTES = 1024 * 1024
 MAX_AGENT_REQUEST_TOTAL_SECONDS = 65.0
+NAT64_WELL_KNOWN_PREFIX = ipaddress.IPv6Network("64:ff9b::/96")
+NAT64_LOCAL_USE_PREFIX = ipaddress.IPv6Network("64:ff9b:1::/48")
+IPV4_COMPATIBLE_IPV6_PREFIX = ipaddress.IPv6Network("::/96")
 
 FORBIDDEN_HOST_SUFFIXES = (
     ".local",
@@ -101,6 +104,23 @@ def is_disallowed_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple
     if not ip.is_global:
         return True, "non-global address"
 
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip in NAT64_LOCAL_USE_PREFIX:
+            return True, "local-use NAT64 IPv6 network"
+        if ip in NAT64_WELL_KNOWN_PREFIX:
+            embedded = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+            disallowed, reason = is_disallowed_ip(embedded)
+            if disallowed:
+                return True, f"nat64_embedded: {reason}"
+        if ip in IPV4_COMPATIBLE_IPV6_PREFIX and ip not in (
+            ipaddress.IPv6Address("::"),
+            ipaddress.IPv6Address("::1"),
+        ):
+            embedded = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+            disallowed, reason = is_disallowed_ip(embedded)
+            if disallowed:
+                return True, f"ipv4_compatible: {reason}"
+
     # Explicit cloud metadata checks
     str_ip = str(ip)
     if str_ip in {"169.254.169.254", "169.254.169.253", "100.100.100.200", "fd00:ec2::254"}:
@@ -140,14 +160,28 @@ def check_local_allowlist(
         try:
             if "://" in entry:
                 parsed_entry = urlsplit(entry)
+                if parsed_entry.username is not None or parsed_entry.password is not None:
+                    continue
                 e_scheme = parsed_entry.scheme.lower()
+                if e_scheme not in ("http", "https"):
+                    continue
                 e_host = parsed_entry.hostname.lower() if parsed_entry.hostname else ""
-                e_port = parsed_entry.port or (443 if e_scheme == "https" else 80)
+                e_port = parsed_entry.port
+                if e_port is None:
+                    e_port = 443 if e_scheme == "https" else 80
+                elif not (1 <= e_port <= 65535):
+                    continue
             else:
                 e_scheme = scheme.lower()
-                parts = entry.split(":")
-                e_host = parts[0].strip("[]").lower()
-                e_port = int(parts[1]) if len(parts) > 1 else 80
+                parsed_entry = urlsplit(f"{e_scheme}://{entry}")
+                if parsed_entry.username is not None or parsed_entry.password is not None:
+                    continue
+                e_host = parsed_entry.hostname.lower() if parsed_entry.hostname else ""
+                e_port = parsed_entry.port
+                if e_port is None:
+                    e_port = 80
+                elif not (1 <= e_port <= 65535):
+                    continue
         except Exception:
             continue
 
@@ -445,8 +479,10 @@ def build_pinned_request(
     if probe_path:
         if not probe_path.startswith("/"):
             probe_path = "/" + probe_path
-        base = target.base_path.rstrip("/")
-        full_path = f"{base}{probe_path}" if base else probe_path
+        base_path_only, sep, base_query = target.base_path.partition("?")
+        base = base_path_only.rstrip("/")
+        joined_path = f"{base}{probe_path}" if base else probe_path
+        full_path = f"{joined_path}?{base_query}" if sep else joined_path
     else:
         full_path = target.base_path if target.base_path else "/"
 
@@ -668,6 +704,11 @@ async def safe_agent_http_request(
 from contextlib import asynccontextmanager
 
 
+def _require_sse_media_type(headers: httpx.Headers) -> None:
+    if headers.get('content-type', '').split(';', 1)[0].strip().lower() != 'text/event-stream':
+        raise SSRFValidationError('Agent did not return an event stream')
+
+
 @asynccontextmanager
 async def safe_agent_http_stream(
     base_url: str, suffix: str = '', *, method: str = 'GET',
@@ -696,4 +737,5 @@ async def safe_agent_http_stream(
             response.raise_for_status()
             if 'text/event-stream' not in response.headers.get('content-type', ''):
                 raise SSRFValidationError('Agent did not return an event stream')
+            _require_sse_media_type(response.headers)
             yield response

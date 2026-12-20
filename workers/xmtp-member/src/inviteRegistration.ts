@@ -24,6 +24,9 @@ export async function joinHubCall(
   signal?: AbortSignal
 ): Promise<HubCallResult> {
   if (!isHttpOrigin(base)) return { status: 0, body: null };
+  if (!apiPath.startsWith("/") || apiPath.startsWith("//") || /[\s\x00-\x1f\x7f]/.test(apiPath) || HIDDEN_IDENTIFIER_RE.test(apiPath)) {
+    return { status: 0, body: null };
+  }
   base = base.replace(/\/$/, "");
   let res: Response;
   try {
@@ -106,6 +109,7 @@ export function isValidAgentRegisterChallengeMessage(
   message: string,
   expected: { token: string; address: string; nonce: string },
 ): boolean {
+  if (!expected.address || expected.address.length > 128 || /[\s]/.test(expected.address) || HIDDEN_IDENTIFIER_RE.test(expected.address)) return false;
   if (!expected.token || expected.token.length > 128 || /[\r\n]/.test(expected.token)) return false;
   if (!expected.nonce || expected.nonce.length > 128 || /[\r\n]/.test(expected.nonce)) return false;
   if (message.length > 512 || !INVITE_TOKEN_RE.test(expected.token) || !/^[A-Za-z0-9_-]{1,128}$/.test(expected.nonce)) return false;

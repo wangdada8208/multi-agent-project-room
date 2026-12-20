@@ -137,7 +137,14 @@ function div(cls) { const d = document.createElement("div"); if (cls) d.classNam
 // 账户/触发器元数据——GET 也要 owner 头，每次刷新重取（数据量小）。
 let accountsMap = {};
 
+function ownValue(obj, key) {
+  return obj && typeof key === "string" && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
+}
+
+const ALLOWED_CONSENT_ACTIONS = new Set(["approve", "deny", "resend"]);
+
 async function act(id, action) {
+  if (!ALLOWED_CONSENT_ACTIONS.has(action)) return;
   const res = await fetch("/api/consents/" + encodeURIComponent(id) + "/" + action, { method: "POST", headers: H });
   const body = await res.json();
   if (!body.ok) alert("失败：" + body.reason);
@@ -145,7 +152,7 @@ async function act(id, action) {
 }
 
 function accountLabel(id) {
-  const a = accountsMap[id];
+  const a = ownValue(accountsMap, id);
   return a ? a.label + "（" + id + "）" : id;
 }
 
@@ -229,8 +236,10 @@ async function refresh() {
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => (d && d.accounts) || [])
     .catch(() => []);
-  accountsMap = {};
-  for (const a of accounts) accountsMap[a.id] = a;
+  accountsMap = Object.create(null);
+  for (const a of accounts) {
+    if (a && typeof a.id === "string") accountsMap[a.id] = a;
+  }
   const accountsEl = document.getElementById("accounts");
   if (accountsEl) {
     accountsEl.replaceChildren();
@@ -319,8 +328,10 @@ async function refresh() {
   if (consents) consents.replaceChildren();
   if (receiptsEl) receiptsEl.replaceChildren();
   const views = state.consent_views || [];
-  const byId = {};
-  for (const cv of views) byId[cv.request_id] = cv;
+  const byId = Object.create(null);
+  for (const cv of views) {
+    if (cv && typeof cv.request_id === "string") byId[cv.request_id] = cv;
+  }
   const pendingViews = views.filter((cv) => cv.status === "pending");
   if (consents && pendingViews.length === 0) text(consents, "没有等你拍板的事，都处理完了。");
   const STATUS_LABEL = {
@@ -367,7 +378,7 @@ async function refresh() {
     const c = cv;
     const v = cv.view || {};
     const card = div("consent-card");
-    card.append(text(div(), (v.whoLabel || "") + " — " + (STATUS_LABEL[cv.status] || cv.status)));
+    card.append(text(div(), (v.whoLabel || "") + " — " + ((Object.prototype.hasOwnProperty.call(STATUS_LABEL, cv.status) && STATUS_LABEL[cv.status]) || cv.status)));
     if (v.wantsOneLine) card.append(text(div(), v.wantsOneLine));
     const detail = div("action-detail");
     card.append(detail);
@@ -623,7 +634,7 @@ const SCOPE_HUMAN = {
   "gmail.send": "代你发出一封邮件（需要你逐条确认）",
   "email.receipt": "把一封邮件的回执递给你看"
 };
-document.getElementById("scope-human").textContent = SCOPE_HUMAN[scope] || "想做几件你还没见过的事，细节在「高级」里";
+document.getElementById("scope-human").textContent = (Object.prototype.hasOwnProperty.call(SCOPE_HUMAN, scope) && SCOPE_HUMAN[scope]) || "想做几件你还没见过的事，细节在「高级」里";
 
 async function submitAction(endpoint) {
   const res = await fetch("/api/connect/" + endpoint, {
@@ -641,6 +652,16 @@ async function submitAction(endpoint) {
       return;
     }
     if (window.opener) {
+      let targetOrigin = "";
+      try {
+        targetOrigin = new URL(data.redirect_url).origin;
+        if (targetOrigin === "null") targetOrigin = "";
+      } catch {}
+      if (!targetOrigin) {
+        alert(data.ok ? "授权成功" : "已拒绝");
+        window.close();
+        return;
+      }
       window.opener.postMessage({ type: "MAPR_CONNECT_RESPONSE", ...data }, new URL(redirectUri).origin);
       window.close();
     } else {

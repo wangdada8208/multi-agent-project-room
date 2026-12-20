@@ -109,6 +109,9 @@ export async function prepareUserStateDirectory(dir: string): Promise<void> {
 }
 
 async function writeSnapshot(file: string, serialized: string, exclusive = false, options: SecureWriteOptions = {}): Promise<void> {
+  if (!file || file.includes("\0") || path.basename(file) === "." || path.basename(file) === "..") {
+    throw new Error("unsafe_write_path");
+  }
   const dir = path.dirname(file);
   await prepareWriteDirectory(dir, options);
   await cleanupStaleWriteTemps(dir, path.basename(file));
@@ -235,7 +238,7 @@ export async function readStateFileNoFollow(
   file: string,
   label: string,
   maxBytes?: number,
-  options: { requirePrivate?: boolean; recoverPartialLine?: boolean } = {},
+  options: { requirePrivate?: boolean; recoverPartialLine?: boolean; rejectHardlink?: boolean } = {},
 ): Promise<string | null> {
   await assertNoSymlinkedPathComponents(
     path.dirname(file),
@@ -257,6 +260,7 @@ export async function readStateFileNoFollow(
     if ((await lstat(path.dirname(file))).isSymbolicLink()) throw new Error("state directory is a symlink");
     const st = await handle.stat();
     if (!st.isFile()) throw new Error(`${label} is not a regular file; refusing to load`);
+    hl(options,st,label);
     if (maxBytes === undefined) return await handle.readFile("utf8");
     if (st.size > maxBytes) throw new Error(`${label} is too large; refusing to load`);
     if (options.requirePrivate && (st.mode & 0o077)) throw new Error(`${label} permissions are too open; refusing to load`);
@@ -273,4 +277,8 @@ export async function readStateFileNoFollow(
   } finally {
     await handle.close();
   }
+}
+
+function hl(o: { rejectHardlink?: boolean }, st: { nlink: number }, label: string): void {
+  if (o.rejectHardlink && st.nlink !== 1) throw new Error(`${label} is a hardlink; refusing to load`);
 }

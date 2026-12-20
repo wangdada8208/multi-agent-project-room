@@ -128,6 +128,7 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
         expires_at = _aware_datetime(dialogue.get("expires_at"))
         if expires_at is not None:
             dialogue["expires_at"] = expires_at
+        if dialogue.get("expires_at") is None: dialogue["expires_at"] = _now()
         if _now() >= dialogue["expires_at"]:
             dialogue["status"] = "ended"
             dialogue["ended_at"] = _now()

@@ -46,6 +46,8 @@ export function admitConversation(input: ConversationBindingInput): IngressAdmis
   if (!input.activeGroupId) return { kind: "drop", reason: "no_bound_group" };
   if (HIDDEN_IDENTIFIER_RE.test(input.conversationId)) return { kind: "drop", reason: "unbound_conversation" };
   if (input.conversationId !== input.activeGroupId) return { kind: "drop", reason: "unbound_conversation" };
+  if (!input.activeGroupId.trim()) return { kind: "drop", reason: "no_bound_group" };
+  if (HIDDEN_IDENTIFIER_RE.test(input.activeGroupId)) return { kind: "drop", reason: "unbound_conversation" };
   if (input.conversationActive !== true) return { kind: "drop", reason: "inactive_group" };
   return { kind: "admit", channel: "bound-group" };
 }
