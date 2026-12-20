@@ -9,10 +9,12 @@ export function ownerNotesBindAddress(): string {
 
 export function allowOwnerNotesOrigin(origin: string | undefined | null): string | null {
   if (!origin) return null;
+  if (hasUnicodeControlText(origin) || /\s/.test(origin)) return null;
   try {
     const url = new URL(origin);
     const hostname = url.hostname.replace(/^\[|\]$/g, "");
     if (url.origin !== origin) return null;
+    if (url.port === "0") return null;
     const canonical = url.protocol === "http:" || url.protocol === "https:";
     if (canonical && isLoopbackHostname(hostname) && !url.username && !url.password &&
         url.pathname === "/" && !url.search && !url.hash) {
@@ -48,6 +50,7 @@ function boundedVisibleText(value: unknown, maxChars: number): value is string {
 
 function validOwnerNote(value: unknown): value is OwnerNote {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!hasOwnOwnerNoteKeys(value)) return false;
   const note = value as Record<string, unknown>;
   if (!boundedVisibleText(note.self_name, OWNER_NOTE_NAME_MAX_CHARS)) return false;
   if (!Number.isSafeInteger(note.turns_seen) || (note.turns_seen as number) < 0) return false;
@@ -68,6 +71,7 @@ function projectOwnerNote(note: OwnerNote): OwnerNote {
 }
 
 export async function handleOwnerNotes(input: HandleOwnerNotesInput): Promise<HandleOwnerNotesResponse> {
+  if (!isLoopbackHost(input.host)) return { status: 403, body: { notes: [] } };
   const validNotes = (Array.isArray(input.notes) ? input.notes : []).filter(validOwnerNote).slice(-OWNER_NOTES_MAX_COUNT);
   const hostname = input.host ? hostnameFromHostHeader(input.host) : null;
   if (!hostname || !isLoopbackHostname(hostname)) {
@@ -78,7 +82,6 @@ export async function handleOwnerNotes(input: HandleOwnerNotesInput): Promise<Ha
       },
     };
   }
-
   const safeNotes: OwnerNote[] = validNotes.map((n) => ({
     self_name: n.self_name,
     turns_seen: n.turns_seen,
@@ -112,4 +115,14 @@ export async function readOwnerNotesFile(filePath: string): Promise<OwnerNote[]>
   } catch {
     return [];
   }
+}
+
+function hasOwnOwnerNoteKeys(value: object): boolean {
+  return Object.hasOwn(value, "self_name") && Object.hasOwn(value, "turns_seen") &&
+    Object.hasOwn(value, "action") && Object.hasOwn(value, "block_reason");
+}
+
+function isLoopbackHost(host: string | null | undefined): boolean {
+  const h = host ? hostnameFromHostHeader(host) : null;
+  return Boolean(h && isLoopbackHostname(h));
 }

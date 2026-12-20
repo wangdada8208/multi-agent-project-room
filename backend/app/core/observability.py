@@ -63,7 +63,7 @@ _PRIVATE_KEY_RE = re.compile(
 _DSN_CREDENTIALS = re.compile(r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.\-]*://)[^/@\s]+@")
 # Bare key=value pairs that frequently carry secrets inside free-form strings.
 _INLINE_SECRET = re.compile(
-    '(?i)\\b(token|secret|password|passwd|api[_-]?key)\\b\\s*[=:]\\s*(?:\\"[^\\"]*\\"|\'[^\']*\'|([^\\s,;]+))'
+    '(?i)\\b((?:[a-z0-9]+[_-])*(?:token|secret|password|passwd|api[_-]?key|private[_-]?key|authorization|cookie))\\b\\s*[=:]\\s*(?!bearer\\s)(?:\\"[^\\"]*\\"|\'[^\']*\'|([^\\s,;]+))'
 )
 _BEARER_AUTH = re.compile('(?i)\\b(bearer)\\s+([^\\s,;\\"\']+)')
 # Credentials that travel in the URL *path*. Anchored to the known routes, so
@@ -79,7 +79,7 @@ _PATH_SECRET_SEGMENT = re.compile(
 )
 # Credentials smuggled into a query string: ?token= / &access_token= / ...
 _QUERY_SECRET = re.compile(
-    r"(?i)([?&](?:token|access_token|refresh_token|invite_token|invite|key|api_key|secret)=)[^&\s\"']+"
+    r"(?i)([?&](?:token|access_token|refresh_token|invite_token|invite|key|api_key|secret|client_secret|password|code|otp|session|signature|auth)=)[^&\s\"']+"
 )
 # A bare capability token: no scheme, no ``key=`` context, just the value. It
 # shows up as a bound SQL parameter (``('generated in 0.0004s', ('<token>',))``),
@@ -518,7 +518,7 @@ class Metrics:
     def observe(self, name: str, seconds: float, **labels: Any) -> None:
         key = self._series_key(name, labels)
         number = self._finite(seconds)
-        if key is None or number is None:
+        if key is None or number is None or number < 0:
             return
         with self._lock:
             if key in self._timings:

@@ -43,14 +43,7 @@ TEST_EMAIL_OUTBOX: list[dict[str, str]] = []
 _MAX_OUTBOX_LEN = 100
 
 LUA_VERIFY_AND_CONSUME_OTP = """
--- KEYS[1]: OTP hash key (fields: digest, attempts)
--- ARGV[1]: expected_digest
--- ARGV[2]: max_attempts
--- Returns:
---   0 = matched and consumed
---   1 = missing or expired
---   2 = locked out (max attempts reached; key deleted)
---   3 = mismatch (attempt counter incremented)
+-- Return codes: 0=consumed, 1=missing/expired, 2=locked(deleted), 3=mismatch.
 if redis.call('EXISTS', KEYS[1]) == 0 then
     return 1
 end
@@ -232,10 +225,12 @@ def _otp_digest(settings: Settings, purpose: str, normalized_email: str, code: s
 
 
 def _code_key(purpose: str, normalized_email: str) -> str:
+    _validate_otp_scope(normalized_email, purpose)
     return f"{_KEY_PREFIX}code:{purpose}:{normalized_email}"
 
 
 def _cooldown_key(purpose: str, normalized_email: str) -> str:
+    _validate_otp_scope(normalized_email, purpose)
     return f"{_KEY_PREFIX}cd:{purpose}:{normalized_email}"
 
 
@@ -585,6 +580,18 @@ async def send_verification_email(
         return
 
     raise HTTPException(status_code=503, detail="邮件服务尚未配置")
+
+
+def _validate_otp_scope(normalized_email: str, purpose: str) -> None:
+    if purpose not in ("register", "login"):
+        raise HTTPException(status_code=400, detail="不支持的验证用途")
+    if (
+        not isinstance(normalized_email, str)
+        or not normalized_email
+        or len(normalized_email) > 254
+        or any(ch in normalized_email for ch in (":", "\0", "\r", "\n", " ", "\t"))
+    ):
+        raise HTTPException(status_code=422, detail="请输入有效的邮箱地址")
 
 
 def _validate_delivery_headers(from_address: str, from_name: str, to_email: str) -> None:

@@ -139,6 +139,7 @@ async def mark_group_added(db: AsyncSession, user: User, room_id: str, seat_id: 
         raise HTTPException(404, "Seat not found")
     if not await _can_manage_seat(db, seat, user):
         raise HTTPException(403, "Requires seat owner or room owner")
+    seat = await _fresh_seat_under_room_lock(db, seat_id)
     if seat.removed_at is not None:
         raise HTTPException(409, "Seat removed")
     if seat.group_status == "added":
@@ -420,6 +421,13 @@ async def refresh_agent_token(db: AsyncSession, helper: HelperDevice, seat_id: s
     return create_access_token(seat.agent_user_id, "agent")
 
 
+def _validate_heartbeat_ids(req: HeartbeatRequest) -> None:
+    if any(not _is_storable_id(seat.seat_id) for seat in req.seats):
+        raise HTTPException(422, "Invalid seat id")
+    if req.settings_version and any(not _is_storable_id(rid) for rid in req.settings_version):
+        raise HTTPException(422, "Invalid room id")
+
+
 async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatRequest) -> HeartbeatResponse:
     """seats_to_stop = seats of this helper with removed_at set.
 
@@ -433,6 +441,7 @@ async def heartbeat(db: AsyncSession, helper: HelperDevice, req: HeartbeatReques
         _reject_helper()
     helper = locked_helper
     since = req.since_revocation_ts
+    _validate_heartbeat_ids(req)
     removed_relevant = AgentSeat.removed_at.is_not(None)
     if since is not None:
         # Include revoked seats still reported by the client, including writes

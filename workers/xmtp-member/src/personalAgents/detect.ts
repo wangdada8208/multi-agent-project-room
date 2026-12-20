@@ -3,6 +3,7 @@ import { PERSONAL_AGENT_SPECS } from "./specs.ts";
 import type { ConfigTarget, PersonalAgentDetection, PersonalAgentSpec } from "./types.ts";
 import { targetPathFor } from "./types.ts";
 import { sanitizeDiscoveredText, type DetectDeps } from "../helper/knownAgents.ts";
+import { hasUnicodeControlText } from "../textBoundary.ts";
 
 export type PersonalAgentDetectDeps = Pick<DetectDeps, "findOnPath" | "readVersion" | "exists"> & { platform?: NodeJS.Platform };
 
@@ -67,7 +68,13 @@ export function resolveWhitelistedPath(homeDir: string, target: ConfigTarget, pl
   if (!rel || /[\x00-\x1f\x7f]/.test(rel) || /[\x00-\x1f\x7f]/.test(homeDir)) {
     throw new Error("unsafe_config_path");
   }
+  if (!homeDir || !homeDir.trim() || hasUnicodeControlText(rel) || hasUnicodeControlText(homeDir)) {
+    throw new Error("unsafe_config_path");
+  }
   const ops = platform === "win32" ? path.win32 : path.posix;
+  if (ops.isAbsolute(rel) || (platform === "win32" && /^[A-Za-z]:/.test(rel))) {
+    throw new Error("unsafe_config_path");
+  }
   const home = ops.resolve(homeDir);
   const resolved = ops.resolve(home, rel);
   const prefix = home.endsWith(ops.sep) ? home : home + ops.sep;
