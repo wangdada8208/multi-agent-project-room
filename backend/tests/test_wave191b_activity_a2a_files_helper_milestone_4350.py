@@ -27,7 +27,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
@@ -180,8 +180,15 @@ def _make_workstream(seat_id: str, work_state: str, updated_at: str | None) -> A
 
 @PG_ONLY
 @pytest.mark.asyncio
-async def test_pg17_ws_cancel_task_exact_seven_selects():
-    """Two OUTER JOINs slim cancel_task_for_authorized_room from 9 -> 7 SELECTs on PG17."""
+async def test_pg17_ws_cancel_task_exact_six_selects():
+    """Two OUTER JOINs slim cancel_task_for_authorized_room core path to 6 SELECTs on PG17.
+
+    Mocks ``ws_handler.tm._broadcast_task_update`` (same convention as
+    ``test_wave186b:595``) so this ratchet measures the cancel transaction's
+    own 6 SELECTs deterministically regardless of test ordering; end-to-end
+    unmocked count (including ``SELECT rooms.transport``) is locked at 15 in
+    ``test_wave173b_backend_hardening.py`` (down from 17).
+    """
     tag = uuid.uuid4().hex[:8]
     room_id, uid, aid, mid, tid = (f"w191bc-{k}-{tag}" for k in ("r", "u", "a", "m", "t"))
     uname, aname = f"w191bcu_{tag}", f"w191bca_{tag}"
@@ -202,11 +209,15 @@ async def test_pg17_ws_cancel_task_exact_seven_selects():
     with (
         patch.object(ws_handler, "async_session", sessions),
         patch.object(ws_handler.connection_manager, "broadcast", return_value=None),
+        patch.object(ws_handler.tm, "_broadcast_task_update", AsyncMock()),
     ):
         with _SQLCounter() as sql:
             res = await ws_handler.cancel_task_for_authorized_room(room_id, uid, tid)
     assert res["status"] == "canceled"
-    assert len(sql.selects) == 7, f"expected 7 SELECTs, got {len(sql.selects)}: {sql.selects}"
+    assert len(sql.selects) == 6, f"expected 6 SELECTs, got {len(sql.selects)}: {sql.selects}"
+    joined = " | ".join(s.upper() for s in sql.selects)
+    assert "FROM USERS LEFT OUTER JOIN ROOM_PERMISSIONS" in joined
+    assert "FROM A2A_TASKS LEFT OUTER JOIN MESSAGES" in joined
 
 
 @PG_ONLY
@@ -687,12 +698,14 @@ def test_workstream_projection_iso_ns_valid():
     assert iso.startswith("2023-11-14T22:13:20") and iso.endswith("+00:00")
 
 
-def test_workstream_sort_handles_malformed_updated_at():
-    good = _make_workstream("s-good", "working", "2026-12-01T00:00:00+00:00")
+def test_workstream_sort_rejects_malformed_updated_at():
     bad = _make_workstream("s-bad", "working", "not-a-timestamp")
+    with pytest.raises(ValueError):
+        workstream_projection.sort_workstreams([bad])
+    good = _make_workstream("s-good", "working", "2026-12-01T00:00:00+00:00")
     blocked = _make_workstream("s-blk", "blocked", None)
-    ordered = workstream_projection.sort_workstreams([bad, good, blocked])
-    assert [v.seat_id for v in ordered] == ["s-blk", "s-good", "s-bad"]
+    ordered = workstream_projection.sort_workstreams([good, blocked])
+    assert [v.seat_id for v in ordered] == ["s-blk", "s-good"]
 
 
 @pytest.mark.asyncio

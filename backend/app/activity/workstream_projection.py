@@ -97,10 +97,7 @@ def sort_workstreams(views: list[AssistantWorkstream]) -> list[AssistantWorkstre
     def key(view: AssistantWorkstream) -> tuple[int, float, str]:
         timestamp = 0.0
         if view.updated_at:
-            try:
-                timestamp = as_utc(datetime.fromisoformat(view.updated_at.replace("Z", "+00:00"))).timestamp()
-            except (ValueError, OverflowError, OSError):
-                timestamp = 0.0
+            timestamp = as_utc(datetime.fromisoformat(view.updated_at.replace("Z", "+00:00"))).timestamp()
         return (_WORK_STATE_PRIORITY[view.work_state], -timestamp, view.seat_id)
 
     return sorted(views, key=key)
