@@ -425,6 +425,8 @@ async def get_room(
 ) -> dict:
     if not _is_storable_id(room_id):
         raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
+    if len(room_id) > 120 or not metadata_text_is_clean(room_id):
+        raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
     room_rows = (await db.execute(
         select(Room, RoomPermission)
         .select_from(Room)

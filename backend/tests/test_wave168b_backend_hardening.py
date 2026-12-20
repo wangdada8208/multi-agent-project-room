@@ -314,4 +314,5 @@ async def test_delivery_sweep_select_budget(db, monkeypatch):
     channel, payload = notify.await_args.args
     assert channel == "_agent_" + agent.username
     assert payload["delivery_id"] == delivery.delivery_id
-    assert len(statements) == 6, statements
+    # Wave 188B: DeliverySweeper.run_once outerjoins users in the candidate query (6 -> 5 SELECTs).
+    assert len(statements) == 5, statements
