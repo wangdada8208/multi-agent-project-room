@@ -588,9 +588,9 @@ async def test_ws_cancel_reuses_locked_room_row_and_uses_exactly_seventeen_row_r
         for frame in socket.sent_messages
     )
     reads = _row_reads(statements)
-    # Pre-fix PG17 baseline: 20 row reads across connect plus cancellation.  The
-    # zero-cursor re-read, the locked-room re-read, and the terminal CAS reload
-    # were one extra round trip each; all are measured here because cancellation
-    # happens on a fresh socket.
-    assert len(reads) == 17, reads
-    assert len(reads) == WS_CANCEL_PRE_FIX_ROW_READS - 3, reads
+    # Pre-fix PG17 baseline: 20 row reads across connect plus cancellation.
+    # Wave 173B removed 3 (20 -> 17): zero-cursor re-read, locked-room re-read,
+    # and terminal CAS reload.  Wave 191B fused User+RoomPermission and
+    # A2ATask+Message into two OUTER JOINs, removing 2 more (17 -> 15).
+    assert len(reads) == 15, reads
+    assert len(reads) == WS_CANCEL_PRE_FIX_ROW_READS - 5, reads

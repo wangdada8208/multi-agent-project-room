@@ -1,6 +1,7 @@
 """Shared pagination bounds for PostgreSQL BIGINT offsets."""
 
 import re
+import sys
 
 MAX_PAGE_AT_LIMIT_200 = (2**63 - 1) // 200 + 1
 _CANONICAL_INTEGER_RE = re.compile(r"(?:0|-?[1-9][0-9]*)")
@@ -13,6 +14,10 @@ def is_canonical_integer_text(value: object) -> bool:
 
 def canonical_integer_boundary(value: object) -> int:
     """Parse exact integer input without lossy text-to-number coercion."""
+    if isinstance(value, str) and is_canonical_integer_text(value):
+        max_digits = sys.get_int_max_str_digits()
+        if max_digits and len(value) - (1 if value.startswith("-") else 0) > max_digits:
+            raise ValueError("integer exceeds maximum digit length")
     if isinstance(value, str) and is_canonical_integer_text(value):
         return int(value)
     if type(value) is int:
