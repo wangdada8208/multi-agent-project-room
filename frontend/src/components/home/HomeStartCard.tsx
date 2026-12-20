@@ -16,7 +16,11 @@ export function HomeStartCard({
   compact?: boolean;
 }) {
   return (
-    <section className={`wb-home-start${compact ? " wb-home-start--compact" : ""}`} aria-label="两步上手">
+    <section
+      className={`wb-home-start${compact ? " wb-home-start--compact" : ""}`}
+      data-step-state={roomStepDone ? "step2" : "step1"}
+      aria-label="两步上手"
+    >
       <div className="wb-home-start__head">
         <div>
           <h2>{roomStepDone ? "房间开好了，下一步接助手" : "先开房间，再接助手"}</h2>

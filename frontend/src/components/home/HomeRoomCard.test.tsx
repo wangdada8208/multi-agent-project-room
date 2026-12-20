@@ -147,4 +147,188 @@ describe("HomeRoomCard Direction C status polish", () => {
     const text = container.textContent ?? "";
     expect(isPlainHomeCopy(text)).toBe(true);
   });
+
+  it("sanitizes jargon-bearing room descriptions to calm fallback copy", () => {
+    renderCard({ room: { ...ROOM, description: "XMTP Webhook debug room" } });
+    const summary = container.querySelector(".wb-room-card__last")?.textContent ?? "";
+    expect(summary).toBe("加密对话已就绪，点击进入。");
+    expect(isPlainHomeCopy(summary)).toBe(true);
+  });
+
+  it("truncates excessively long room descriptions safely without overflowing the card", () => {
+    renderCard({ room: { ...ROOM, description: "长描述内容".repeat(40) } });
+    const summary = container.querySelector(".wb-room-card__last")?.textContent ?? "";
+    expect(summary.endsWith("…")).toBe(true);
+    expect(Array.from(summary).length).toBeLessThanOrEqual(72);
+  });
+
+  it("renders inline delete confirmation only when confirmingDelete is true and wires cancel/confirm", () => {
+    const onCancelDelete = vi.fn();
+    const onConfirmDelete = vi.fn();
+    act(() => root.render(
+      <MemoryRouter>
+        <HomeRoomCard
+          room={ROOM}
+          currentUserId="user-1"
+          currentUserName="我"
+          pendingCount={0}
+          confirmingDelete
+          deleting={false}
+          onRequestDelete={vi.fn()}
+          onCancelDelete={onCancelDelete}
+          onConfirmDelete={onConfirmDelete}
+        />
+      </MemoryRouter>,
+    ));
+    const confirmBox = container.querySelector(".wb-room-card__confirm");
+    expect(confirmBox).not.toBeNull();
+    expect(confirmBox?.textContent).toContain("验收房间");
+  });
+
+  it("hides the delete button for non-owner members", () => {
+    act(() => root.render(
+      <MemoryRouter>
+        <HomeRoomCard
+          room={ROOM}
+          currentUserId="other-user"
+          currentUserName="同事"
+          pendingCount={0}
+          confirmingDelete={false}
+          deleting={false}
+          onRequestDelete={vi.fn()}
+          onCancelDelete={vi.fn()}
+          onConfirmDelete={vi.fn()}
+        />
+      </MemoryRouter>,
+    ));
+    expect(container.querySelector(".wb-room-card__delete")).toBeNull();
+  });
+
+  it("disables the delete trigger while deletion is in flight", () => {
+    act(() => root.render(
+      <MemoryRouter>
+        <HomeRoomCard
+          room={ROOM}
+          currentUserId="user-1"
+          currentUserName="我"
+          pendingCount={0}
+          confirmingDelete={false}
+          deleting
+          onRequestDelete={vi.fn()}
+          onCancelDelete={vi.fn()}
+          onConfirmDelete={vi.fn()}
+        />
+      </MemoryRouter>,
+    ));
+    expect(container.querySelector<HTMLButtonElement>(".wb-room-card__delete")?.disabled).toBe(true);
+  });
+
+  it("uses approval fallback copy when latest room activity is an approval event without title", () => {
+    act(() => root.render(
+      <MemoryRouter>
+        <HomeRoomCard
+          room={ROOM}
+          currentUserId="user-1"
+          currentUserName="我"
+          pendingCount={0}
+          activity={{
+            items: [{
+              id: "act-1",
+              source: "approval",
+              actor_kind: "agent",
+              actor_id: "ag-1",
+              title: "",
+              created_at: "2026-12-11T09:00:00Z",
+            }],
+          } as never}
+          confirmingDelete={false}
+          deleting={false}
+          onRequestDelete={vi.fn()}
+          onCancelDelete={vi.fn()}
+          onConfirmDelete={vi.fn()}
+        />
+      </MemoryRouter>,
+    ));
+    expect(container.querySelector(".wb-room-card__last")?.textContent).toContain("发起了一项审批");
+  });
+
+  it("sanitizes latest activity title that leaks engineering jargon", () => {
+    act(() => root.render(
+      <MemoryRouter>
+        <HomeRoomCard
+          room={ROOM}
+          currentUserId="user-1"
+          currentUserName="我"
+          pendingCount={0}
+          activity={{
+            items: [{
+              id: "act-2",
+              source: "message",
+              actor_kind: "agent",
+              actor_id: "ag-1",
+              title: "调用 Webhook API 失败",
+              created_at: "2026-12-11T09:00:00Z",
+            }],
+          } as never}
+          confirmingDelete={false}
+          deleting={false}
+          onRequestDelete={vi.fn()}
+          onCancelDelete={vi.fn()}
+          onConfirmDelete={vi.fn()}
+        />
+      </MemoryRouter>,
+    ));
+    const summary = container.querySelector(".wb-room-card__last")?.textContent ?? "";
+    expect(summary).toBe("助手 刚刚更新了动态。");
+    expect(isPlainHomeCopy(summary)).toBe(true);
+  });
+
+  it("shows restore label with archive modifier class when archived", () => {
+    renderCard({ archived: true, onToggleArchived: vi.fn() });
+    const button = container.querySelector(".wb-room-card__archive");
+    expect(button?.classList.contains("wb-room-card__archive--restore")).toBe(true);
+    expect(button?.textContent).toContain("恢复");
+  });
+
+  it("encodes room id safely in the card link href", () => {
+    renderCard({ room: { ...ROOM, id: "room with space/1" } });
+    expect(container.querySelector("a.wb-room-card__row")?.getAttribute("href")).toBe("/rooms/room%20with%20space%2F1");
+  });
+
+  it("keeps title and delete buttons cleanly separated inside wb-room-card__main", () => {
+    renderCard({});
+    const main = container.querySelector(".wb-room-card__main");
+    expect(main?.querySelector(".wb-room-card__row")).not.toBeNull();
+    expect(main?.querySelector(".wb-room-card__actions")).not.toBeNull();
+    expect(main?.querySelector(".wb-room-card__row .wb-room-card__delete")).toBeNull();
+  });
+
+  it("shows task event fallback summary when activity source is task_event without title", () => {
+    act(() => root.render(
+      <MemoryRouter>
+        <HomeRoomCard
+          room={ROOM}
+          currentUserId="user-1"
+          currentUserName="我"
+          pendingCount={0}
+          activity={{
+            items: [{
+              id: "act-3",
+              source: "task_event",
+              actor_kind: "human",
+              actor_id: "u-2",
+              title: "",
+              created_at: "2026-12-11T09:00:00Z",
+            }],
+          } as never}
+          confirmingDelete={false}
+          deleting={false}
+          onRequestDelete={vi.fn()}
+          onCancelDelete={vi.fn()}
+          onConfirmDelete={vi.fn()}
+        />
+      </MemoryRouter>,
+    ));
+    expect(container.querySelector(".wb-room-card__last")?.textContent).toBe("成员 更新了任务状态。");
+  });
 });
