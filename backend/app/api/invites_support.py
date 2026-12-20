@@ -25,7 +25,7 @@ from app.models.room_invite_redemption import RoomInviteRedemption
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 
-_SCOPE_RE = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
+_SCOPE_RE = re.compile(r"^[a-z][a-z0-9_.]{0,63}\Z")
 
 FORBIDDEN_SCOPE_PREFIXES = ("payment.", "banking.", "credentials.", "password.", "card.", "wallet.")
 FORBIDDEN_SCOPES = frozenset({"data.export_all"})
@@ -43,6 +43,8 @@ def validate_scope_list(scopes: List[str], *, field: str = "proposed_scopes") ->
         raise HTTPException(status_code=422, detail=f"{field} is too large")
     cleaned: list[str] = []
     for raw in scopes:
+        if not isinstance(raw, str) or "\x00" in raw or any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw):
+            raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")
         s = (raw or "").strip().lower()
         if not _SCOPE_RE.match(s):
             raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")

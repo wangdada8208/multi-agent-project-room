@@ -2,6 +2,7 @@
 import asyncio
 import logging
 import math
+from types import SimpleNamespace
 from sqlalchemy import select
 from app.a2a.models import A2ATask
 from app.a2a.task_service import ACTIVE_STATUSES
@@ -35,21 +36,27 @@ class DeliverySweeper:
             raise ValueError("Invalid sweep batch limit")
         stamp = now()
         async with self.session_factory() as db:
-            ids = (await db.execute(select(Delivery.delivery_id).join(A2ATask).where(
-                Delivery.state == "acked", Delivery.lease_until <= stamp,
-                A2ATask.status.in_(ACTIVE_STATUSES),
-            ).order_by(Delivery.lease_until, Delivery.task_id).limit(limit))).scalars().all()
+            rows = (await db.execute(
+                select(Delivery.delivery_id, User.username, User.user_type)
+                .join(A2ATask)
+                .outerjoin(User, Delivery.agent_user_id == User.id)
+                .where(
+                    Delivery.state == "acked", Delivery.lease_until <= stamp,
+                    A2ATask.status.in_(ACTIVE_STATUSES),
+                ).order_by(Delivery.lease_until, Delivery.task_id).limit(limit)
+            )).all()
         changed = 0
         first_error = None
-        for delivery_id in ids:
+        for delivery_id, agent_username, agent_user_type in rows:
             try:
                 async with self.session_factory() as db:
                     frame = await expire_delivery(db, delivery_id, stamp)
                     channel = None
                     if frame:
-                        agent = await db.scalar(select(User).join(
-                            Delivery, Delivery.agent_user_id == User.id
-                        ).where(Delivery.delivery_id == delivery_id))
+                        agent = (
+                            SimpleNamespace(username=agent_username, user_type=agent_user_type)
+                            if agent_username is not None else None
+                        )
                         if agent and agent.user_type == "agent":
                             channel = "_agent_" + slug(agent.username)
                     await db.commit()

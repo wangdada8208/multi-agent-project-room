@@ -170,6 +170,7 @@ class ConnectionManager:
         self._batch_authorization_checks[room_id] = authorize
 
     def register(self, websocket, channel, user_id, connection_id):
+        if self._cc(channel, websocket) >= MAX_CONNECTIONS_PER_ROOM: raise ConnectionLimitExceeded("room cap")
         if self._user_connection_count(channel, user_id, exclude=websocket) >= MAX_CONNECTIONS_PER_USER_PER_ROOM:
             raise ConnectionLimitExceeded("websocket per-user connection limit exceeded")
         self.online[websocket] = (channel, user_id, connection_id)
@@ -400,6 +401,16 @@ class ConnectionManager:
         self._connection_identities.clear()
         self._batch_authorization_checks.clear()
         self._encoded_fanout_frames.clear()
+
+    def _channel_connection_count(self, channel: str, exclude=None) -> int:
+        room_sockets = set(self._connections.get(channel, set()))
+        for ws, entry in self.online.items():
+            if entry[0] == channel:
+                room_sockets.add(ws)
+        room_sockets.discard(exclude)
+        return len(room_sockets)
+
+    _cc = _channel_connection_count
 
 
 connection_manager = ConnectionManager()

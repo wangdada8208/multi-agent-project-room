@@ -78,6 +78,12 @@ import model138_backend185b_files_knowledge_routines_workstream_bounds as m138_b
 import model138_backend186b_a2a_chat_core_templates_bounds as m138_backend186b
 import model139_member188d_server_seats_consent_bounds as m139_member188d
 import model139_frontend_command_decision_hub_bounds as m139_frontend
+import model140_member189d_190d_protocol_cli_bounds as m140_member
+import model140_frontend193c_permissions_invites_rules_bounds as m140_frontend
+import model141_backend187b_auth_activity_workstream_bounds as m141_backend187b
+import model141_frontend_composer_xmtp_domain_bounds as m141_frontend
+import model142_member191d_hardening_bounds as m142_member191d
+import model142_frontend194c_195c_header_presence_bounds as m142_frontend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15557,6 +15563,12 @@ for prefix, module in (
     ("m138.backend186b", m138_backend186b),
     ("m139.member188d", m139_member188d),
     ("m139.frontend", m139_frontend),
+    ("m140.member", m140_member),
+    ("m140.frontend", m140_frontend),
+    ("m141.backend187b", m141_backend187b),
+    ("m141.frontend", m141_frontend),
+    ("m142.member191d", m142_member191d),
+    ("m142.frontend", m142_frontend),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

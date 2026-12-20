@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import { classifySystemDecisionReceipt } from "../../lib/domain/decisionStream";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import { formatMessageClockTime, parseMessageTimestamp } from "../../lib/domain/messageReadingFlow";
 import type { PendingRequest } from "../../lib/domain/pendingRequests";
 import type { AssistantStatusRow, StreamItem } from "../../lib/domain/streamItems";
 import { localizeSystemMessageText } from "../../lib/domain/systemMessageText";
@@ -89,9 +90,11 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const finishHold = () => window.clearTimeout(hold.current);
   useEffect(() => () => window.clearTimeout(hold.current), []);
-  const createdAt = new Date(message.created_at);
-  const time = createdAt.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
-  const fullTime = createdAt.toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" });
+  const timestampMs = parseMessageTimestamp(message.created_at);
+  const time = timestampMs !== null ? formatMessageClockTime(timestampMs) : "";
+  const fullTime = timestampMs !== null
+    ? new Date(timestampMs).toLocaleString("zh-CN", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric" })
+    : "";
   if (message.msg_type === "system") {
     const text = localizeSystemMessageText(message.content);
     const SystemIcon = systemMessageIcon(text);

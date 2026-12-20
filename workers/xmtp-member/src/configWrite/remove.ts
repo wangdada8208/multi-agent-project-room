@@ -17,7 +17,8 @@ export async function removeMcpConfiguration(input: {
   const serverName = serverNameForSeat(input.seatId);
   const file = resolveWhitelistedPath(input.homeDir, input.target, input.platform);
   await assertNoSymlinkWithin(input.homeDir, file);
-  const edited = await atomicEditTextFile(file, (current) => {
+  const edited = await atomicEditTextFile(file, async (current) => {
+    await assertNoSymlinkWithin(input.homeDir, file);
     if (current === null) return { action: "noop" as const };
     const target = input.target;
     const next = target.format === "json"

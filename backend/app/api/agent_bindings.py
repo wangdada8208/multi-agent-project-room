@@ -12,7 +12,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -25,6 +25,7 @@ from app.models.user import User
 
 router = APIRouter(prefix="/api/v1/agent-bindings", tags=["agent-bindings"])
 _attempts: dict[tuple[str, str], deque] = defaultdict(deque)
+_MAX_ATTEMPT_KEYS = 4096
 
 
 class InvitationRequest(BaseModel):
@@ -57,6 +58,17 @@ def _bad_text(value: str) -> bool:
     return "\0" in value or any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
 
 
+def _valid_claim_code(code: str, invite_id: str) -> bool:
+    _, dot, secret = code.partition(".")
+    return bool(dot and secret and len(invite_id) <= 36)
+
+
+async def _get_claim_invite(db: AsyncSession, code: str, invite_id: str) -> AgentBindingInvite | None:
+    if not _valid_claim_code(code, invite_id):
+        _reject_claim()
+    return await db.get(AgentBindingInvite, invite_id)
+
+
 def _digest(code: str, salt: str) -> str:
     return hashlib.sha256((salt + ":" + code).encode()).hexdigest()
 
@@ -75,13 +87,19 @@ def _reject_claim():
 def _limit_attempt(user_id: str, action: str, limit: int, window: int):
     now = time.monotonic()
     key = (user_id, action)
+    if len(_attempts) >= _MAX_ATTEMPT_KEYS and key not in _attempts:
+        stale_keys = [
+            existing_key
+            for existing_key, bucket in _attempts.items()
+            if not bucket or bucket[-1] <= now - 600
+        ]
+        for stale_key in stale_keys:
+            _attempts.pop(stale_key, None)
+        while len(_attempts) >= _MAX_ATTEMPT_KEYS:
+            _attempts.pop(next(iter(_attempts)), None)
     attempts = _attempts[key]
     while attempts and attempts[0] <= now - window:
         attempts.popleft()
-    if not attempts:
-        # Drop drained keys so the map does not grow one entry per user forever.
-        del _attempts[key]
-        attempts = _attempts[key]
     if len(attempts) >= limit:
         raise HTTPException(429, "Too many binding attempts")
     attempts.append(now)
@@ -171,7 +189,7 @@ async def claim_invitation(payload: ClaimRequest, db: AsyncSession = Depends(get
         _reject_claim()
     invite_id = code.partition(".")[0]
     if not invite_id or _bad_text(code): _reject_claim()
-    invite = await db.get(AgentBindingInvite, invite_id)
+    invite = await _get_claim_invite(db, code, invite_id)
     if invite is None or not hmac.compare_digest(_digest(code, invite.token_salt), invite.token_hash):
         _reject_claim()
     # Owner identity is derived exclusively from the persisted invitation.
@@ -225,11 +243,26 @@ async def owned_agents(db: AsyncSession = Depends(get_db), user: User = Depends(
 @_database_errors
 async def revoke_invitation(invite_id: str, db: AsyncSession = Depends(get_db),
                             user: User = Depends(get_current_user)):
-    owner = await _human(db, user)
-    if not invite_id or len(invite_id) > 36 or _bad_text(invite_id):
-        raise HTTPException(404, "Invitation not found")
-    found = await db.scalar(select(AgentBindingInvite.id).where(
-        AgentBindingInvite.id == invite_id, AgentBindingInvite.issuer_user_id == owner.id))
+    postgres = db.get_bind().dialect.name == "postgresql"
+    if not postgres:
+        owner = await _human(db, user)
+        if not invite_id or len(invite_id) > 36 or _bad_text(invite_id):
+            raise HTTPException(404, "Invitation not found")
+        found = await db.scalar(select(AgentBindingInvite.id).where(
+            AgentBindingInvite.id == invite_id, AgentBindingInvite.issuer_user_id == owner.id))
+    else:
+        owner = user
+        if not invite_id or len(invite_id) > 36 or _bad_text(invite_id):
+            if (await _human(db, user)) is not None:
+                raise HTTPException(404, "Invitation not found")
+        row = (await db.execute(
+            select(User.user_type, User.is_active, AgentBindingInvite.id).select_from(User).outerjoin(
+                AgentBindingInvite, and_(AgentBindingInvite.id == invite_id, AgentBindingInvite.issuer_user_id == owner.id)
+            ).where(User.id == user.id)
+        )).first()
+        if row is None or row[0] != "human" or not row[1]:
+            raise HTTPException(403, "Human account required")
+        found = row[2]
     if found is None:
         raise HTTPException(404, "Invitation not found")
     changed = await db.execute(update(AgentBindingInvite).where(

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import _is_storable_id, ensure_room_role, get_room_access, require_role, roles_at_least
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role, get_room_access, require_role, roles_at_least
 from app.chat import service as chat_service
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
@@ -35,6 +35,10 @@ def _search_query_is_clean(q: str) -> bool:
     )
 
 
+def _search_room_id_ok(room_id: str) -> bool:
+    return len(room_id) <= 120 and not any(unicodedata.category(ch) in _SEARCH_FORBIDDEN_CATEGORIES for ch in room_id)
+
+
 def _query_integer_is_canonical(request: Request, name: str, value: int) -> bool:
     return canonical_integer_query_value(request.query_params.getlist(name), value)
 
@@ -50,6 +54,7 @@ async def search_messages(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Full-text search messages in a room."""
+    if not _search_room_id_ok(room_id): raise PermissionDenied("No access to this room")
     if len(request.query_params.getlist("q")) != 1:
         raise HTTPException(status_code=422, detail="Invalid search query")
     if not (

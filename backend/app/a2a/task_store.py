@@ -39,10 +39,16 @@ _TASK_STATE_TO_STATUS = {
 _VALID_TOKEN_STATUSES = frozenset(_TASK_STATE_TO_STATUS.values()) | {"queued"}
 
 
+def _clean_context_filter(value: str | None) -> str | None:
+    if value is not None and (not isinstance(value, str) or len(value) > 256 or not metadata_text_is_clean(value)):
+        return None
+    return value
+
+
 def _decode_page_token(raw_token: str) -> tuple[int, str | None, str | None]:
     """Decode an opaque list cursor, resetting forged shapes to page one."""
     page, token_context, token_status = 1, None, None
-    if raw_token:
+    if isinstance(raw_token, str) and raw_token and len(raw_token) <= 2048:
         try:
             decoded = json.loads(
                 base64.urlsafe_b64decode(raw_token.encode()).decode()
@@ -181,7 +187,7 @@ class TaskServiceTaskStore(TaskStore):
             # query on every full page.
             fetched = await _server_module().TaskService.list_tasks(
                 session, page=page, limit=limit + 1,
-                status=status_filter, context_id=context_filter,
+                status=status_filter, context_id=_clean_context_filter(context_filter),
                 offset=(page - 1) * limit,
             )
             nxt = fetched[limit:]

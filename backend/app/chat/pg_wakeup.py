@@ -98,7 +98,12 @@ class PgWakeup:
                  connect_factory: Callable[[], Awaitable[Any]] | None = None):
         for value in (reconcile_interval, connect_timeout, io_timeout, callback_timeout,
                       retry_min, retry_max, close_timeout):
-            if not math.isfinite(value) or value <= 0:
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or value <= 0
+            ):
                 raise ValueError("Wakeup timing must be finite and positive")
         if retry_min > retry_max or type(queue_size) is not int or not 1 <= queue_size <= 4096:
             raise ValueError("Invalid wakeup bounds")

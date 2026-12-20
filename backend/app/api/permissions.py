@@ -13,7 +13,7 @@ from app.agent.service import find_username_matches
 from app.core.database import get_db
 from app.core.eip191 import ACTION_BIND_ADDRESS, normalize_address, require_signed_nonce
 from app.core.security import get_current_user
-from app.core.text import has_invisible_identity_chars, validate_xmtp_group_id
+from app.core.text import has_invisible_identity_chars, metadata_text_is_clean, validate_xmtp_group_id
 from app.helper.models import AgentSeat, RevocationIntent
 from app.helper.service import ensure_member_revocation, retire_seat_with_revocation
 from app.helper.service_revocation import active_revocation_for_room_user
@@ -77,6 +77,9 @@ class InviteRequest(BaseModel):
 class UpdateRoleRequest(BaseModel):
     user_id: str = Field(min_length=1, max_length=36)
     role: str = Field(pattern="^(owner|member|viewer)$")
+    @field_validator("user_id")
+    @classmethod
+    def _v_uid(cls, v: str) -> str: return _clean_perm_field(v)
 
 
 class BindXmtpAddressRequest(BaseModel):
@@ -85,6 +88,9 @@ class BindXmtpAddressRequest(BaseModel):
     xmtp_address: str = Field(min_length=42, max_length=42)
     nonce: str = Field(min_length=1, max_length=128)
     signature: str = Field(min_length=10, max_length=200)
+    @field_validator("xmtp_address", "nonce", "signature")
+    @classmethod
+    def _v_bind(cls, v: str) -> str: return _clean_perm_field(v)
 
 
 class RevocationConfirmRequest(BaseModel):
@@ -186,6 +192,7 @@ async def confirm_revocation(
     target address, physical group id and revocation generation.  Replays of
     the same generation are idempotent; stale or mismatched generations are 409.
     """
+    if _bad_rev_id(room_id, revocation_id): raise HTTPException(404, "没有找到这条撤权记录")
     await _lock_room_for_owner_transition(db, room_id)
     await require_role(room_id, current_user, db, min_role="owner")
     row = await db.get(RevocationIntent, revocation_id)
@@ -431,3 +438,13 @@ async def bind_my_xmtp_address(
     perm.xmtp_address = normalize_address(payload.xmtp_address)
     await db.commit()
     return {"ok": True, "xmtp_address": perm.xmtp_address}
+
+
+def _clean_perm_field(value: str) -> str:
+    if not metadata_text_is_clean(value) or has_invisible_identity_chars(value) or value != value.strip():
+        raise ValueError("field contains invalid characters")
+    return value
+
+
+def _bad_rev_id(room_id: str, revocation_id: str) -> bool:
+    return not room_id or not revocation_id or len(room_id) > 120 or len(revocation_id) > 128 or not metadata_text_is_clean(revocation_id) or not metadata_text_is_clean(room_id)

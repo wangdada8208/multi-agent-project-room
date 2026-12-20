@@ -1,7 +1,120 @@
-.wb-pinned-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 0 12px 8px; border-radius: var(--r-md); background: var(--bg-surface); box-shadow: var(--elev-raised); }
-.wb-pinned-bar__jump { flex: 1; min-height: 44px; display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; border: none; color: var(--text-1); font-size: var(--fs-sm); cursor: pointer; min-width: 0; }
-.wb-pinned-bar__jump:focus-visible, .wb-pinned-bar__unpin:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
-.wb-pinned-bar__excerpt { color: var(--text-2); overflow-wrap: anywhere; }
-.wb-pinned-bar__unpin { flex: none; min-height: 44px; padding: 6px 10px; border-radius: var(--r-md); border: 0; box-shadow: var(--ring-hair); background: var(--bg-surface); color: var(--text-1); font-size: var(--fs-caption); cursor: pointer; }
+/* Wave 194C 方案 C 房顶钉条：暖白纯色卡片 + 细线 + 琥珀钉针点缀，零渐变、零内联样式。 */
+.wb-pinned-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px 6px 12px;
+  margin: 0 12px 8px;
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--elev-raised);
+  transition: box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
 
-.wb-pinned-bar__jump > svg { flex: none; color: var(--attn); }
+.wb-pinned-bar__jump {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-md);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  cursor: pointer;
+}
+
+.wb-pinned-bar__jump:hover .wb-pinned-bar__copy {
+  color: var(--text-1);
+}
+
+.wb-pinned-bar__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-full);
+  background: var(--attn-bg);
+  box-shadow: inset 0 0 0 1px var(--attn-border);
+  color: var(--attn);
+}
+
+.wb-pinned-bar__copy {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-1);
+}
+
+.wb-pinned-bar__excerpt {
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.wb-pinned-bar__tag {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: var(--r-full);
+  background: var(--bg-subtle);
+  color: var(--text-3);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.wb-pinned-bar__unpin {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-full);
+  box-shadow: var(--ring-hair-strong);
+  background: var(--bg-surface);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.wb-pinned-bar__unpin:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.wb-pinned-bar__jump:focus-visible,
+.wb-pinned-bar__unpin:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 640px) {
+  .wb-pinned-bar {
+    margin-inline: 10px;
+    padding: 4px 8px 4px 10px;
+    gap: 6px;
+  }
+
+  .wb-pinned-bar__tag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-pinned-bar,
+  .wb-pinned-bar__unpin {
+    transition: none;
+  }
+}
