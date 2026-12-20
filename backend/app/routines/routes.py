@@ -25,7 +25,7 @@ from app.core.timestamps import as_utc
 from app.knowledge import service as knowledge_service
 from app.models.room import Room
 from app.models.user import User
-from app.permissions.service import require_role
+from app.permissions.service import _is_storable_id, require_role
 from app.routines.engine import next_slot, parse_routines, process_routine
 from app.ws.connection_manager import connection_manager
 
@@ -145,6 +145,8 @@ async def run_routine_now(
 ) -> dict:
     """Explicit test run (owner). Manual slot never pollutes scheduled ids."""
     room, _perm = await _require_role_for_update(db, room_id, current_user, min_role="owner")
+    if not _is_storable_id(routine_id):
+        raise HTTPException(status_code=404, detail="例行不存在")
     routine = next((r for r in parse_routines(room) if r["id"] == routine_id), None)
     if routine is None:
         raise HTTPException(status_code=404, detail="例行不存在")
@@ -214,6 +216,8 @@ async def rule_from_correction(
     room, _perm = await _require_role_for_update(db, room_id, current_user, min_role="member")
 
     if payload.source_approval_id is not None:
+        if not _is_storable_id(payload.source_approval_id):
+            raise HTTPException(status_code=422, detail="source_approval_id does not belong to this room")
         approval = await db.get(Approval, payload.source_approval_id, populate_existing=True)
         if approval is None or approval.room_id != room_id:
             raise HTTPException(status_code=422, detail="source_approval_id does not belong to this room")

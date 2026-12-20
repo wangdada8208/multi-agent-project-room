@@ -23,6 +23,8 @@ export function resolveGroupPlan(input: {
   for (const peer of input.peerAddresses) {
     if (!isXmtpPeerAddress(peer)) throw new Error("invalid_xmtp_peer_address");
   }
+  if (input.envGroupId !== undefined && typeof input.envGroupId !== "string") throw new Error("invalid_xmtp_group_id");
+  if (input.hubGroupId !== undefined && input.hubGroupId !== null && typeof input.hubGroupId !== "string") throw new Error("invalid_xmtp_group_id");
   const envId = (input.envGroupId || "").trim();
   if (envId && !isXmtpGroupId(envId)) throw new Error("invalid_xmtp_group_id");
   if (envId) return { action: "use", groupId: envId, source: "env" };
@@ -60,6 +62,16 @@ function validHubSeatPeerName(value: string): boolean {
     !SEAT_PEER_NAME_INVISIBLE_CHARS.test(value);
 }
 
+function validSeatPeerOwnFields(data: unknown[]): boolean {
+  for (let i = 0; i < data.length; i += 1) {
+    if (!Object.hasOwn(data, i)) return false;
+    const item = data[i];
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    if (!Object.hasOwn(item, "xmtp_address") || !Object.hasOwn(item, "agent_display_name")) return false;
+  }
+  return true;
+}
+
 /** 拉取本房席位名单（连环护栏用于区分人/Agent 发言者）。Hub 无此接口或失败时返回 null，调用方保持旧名单。 */
 export async function fetchHubSeatPeers(input: {
   hubBaseUrl: string;
@@ -70,7 +82,8 @@ export async function fetchHubSeatPeers(input: {
 }): Promise<SeatPeer[] | null> {
   const fetchFn = input.fetchImpl ?? fetch;
   const roomPath = hubRoomIdPathSegment(input.hubRoomId);
-  if (!isHttpOrigin(input.hubBaseUrl)) return null;
+  if (typeof input.hubBaseUrl !== "string" || !isHttpOrigin(input.hubBaseUrl)) return null;
+  if (typeof input.hubToken !== "string" || /[\r\n\0]/.test(input.hubToken)) return null;
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}/seat-peers`;
   try {
     const resp = await fetchFn(url, hubRequestInit({
@@ -83,6 +96,7 @@ export async function fetchHubSeatPeers(input: {
     const data = await readJsonResponseBounded(resp);
     if (!Array.isArray(data)) return null;
     if (data.length > MAX_HUB_SEAT_PEERS) return null;
+    if (!validSeatPeerOwnFields(data)) return null;
     if (!data.every(
       (p): p is SeatPeer =>
         p && typeof p.xmtp_address === "string" && typeof p.agent_display_name === "string"
@@ -109,28 +123,29 @@ export async function fetchHubGroupId(input: {
 }): Promise<string | null> {
   const fetchFn = input.fetchImpl ?? fetch;
   const roomPath = hubRoomIdPathSegment(input.hubRoomId);
-  if (!isHttpOrigin(input.hubBaseUrl)) throw new Error("invalid_hub_origin");
+  if (typeof input.hubBaseUrl !== "string" || !isHttpOrigin(input.hubBaseUrl)) throw new Error("invalid_hub_origin");
+  if (typeof input.hubToken !== "string" || /[\r\n\0]/.test(input.hubToken)) throw new Error("invalid_hub_token");
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}`;
   let resp: Response;
   try {
-    resp = await fetchFn(url, hubRequestInit({
-      headers: { Authorization: `Bearer ${input.hubToken}` },
-    }, input.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS));
-  } catch {
-    throw new Error("hub_room_request_failed");
-  }
+    resp = await fetchFn(url, hubRequestInit({ headers: { Authorization: `Bearer ${input.hubToken}` } }, input.timeoutMs ?? HUB_REQUEST_TIMEOUT_MS));
+  } catch { throw new Error("hub_room_request_failed"); }
   if (!resp.ok) {
     void closeResponseBody(resp);
     throw new Error(`Failed to read hub room: HTTP status ${resp.status}`);
   }
-  const data: any = await readJsonResponseBounded(resp).catch((error: unknown) => {
-    if (error instanceof HubResponseTooLargeError || error instanceof HubResponseBadJsonError) throw error;
+  const data: any = await readJsonResponseBounded(resp).catch((e: unknown) => {
+    if (e instanceof HubResponseTooLargeError || e instanceof HubResponseBadJsonError) throw e;
     throw new Error("hub_response_read_failed");
   });
   const id = data?.room?.xmtp_group_id;
-  const room = data?.room;
+  const room = ownHubRoom(data, data?.room) ? data?.room : null;
   if (!room || typeof room !== "object" || Array.isArray(room)) throw new Error("invalid_hub_room_response");
   if (id === null) return null;
   if (typeof id !== "string" || !isXmtpGroupId(id)) throw new Error("invalid_xmtp_group_id");
   return typeof id === "string" && id.length > 0 ? id : null;
+}
+
+function ownHubRoom(d: unknown, r: unknown): boolean {
+  return Boolean(d && typeof d === "object" && Object.hasOwn(d, "room") && r && typeof r === "object" && Object.hasOwn(r, "xmtp_group_id"));
 }

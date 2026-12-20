@@ -1,5 +1,10 @@
 import { AtSign, Info, Pause, Play, Trash2, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  countRoomMembersByRole,
+  sortDrawerAssistants,
+  sortDrawerHumans,
+} from "../../lib/domain/roomHeaderTrust";
 import type { SeatWorkState } from "../../lib/seatWorkStates";
 import { Avatar } from "../ui/Avatar";
 import { IconButton } from "../ui/IconButton";
@@ -111,7 +116,9 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
   const panelRef = useRef<HTMLElement | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
-  const summary = roomMembersSummary(humans, assistants);
+  const roleCounts = useMemo(() => countRoomMembersByRole(humans, assistants), [humans, assistants]);
+  const orderedHumans = useMemo(() => sortDrawerHumans(humans), [humans]);
+  const orderedAssistants = useMemo(() => sortDrawerAssistants(assistants), [assistants]);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -122,6 +129,7 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
     document.body.style.overflow = "hidden";
     const frame = requestAnimationFrame(() => panelRef.current?.querySelector<HTMLButtonElement>('[aria-label="关闭成员列表"]')?.focus({ preventScroll: true }));
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.keyCode === 229) return;
       if (event.key === "Escape" && !event.isComposing) {
         event.preventDefault();
         onCloseRef.current();
@@ -138,50 +146,28 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
 
   if (!open) return null;
 
+  const summary = roomMembersSummary(humans, assistants);
   const summaryText = `${summary.humans} 位真人 · ${summary.assistants} 位助手`
     + (summary.working > 0 ? ` · ${summary.working} 位正在干活` : "")
     + (summary.needsAttention > 0 ? ` · ${summary.needsAttention} 件等你处理` : "");
 
-  return <div className="wb-members-drawer__overlay" data-testid="room-members-overlay"
-    onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <div className="wb-members-drawer__overlay" data-testid="room-members-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section className="wb-members-drawer" role="dialog" aria-modal="true" aria-labelledby={headingId} ref={panelRef}>
       <div className="wb-members-drawer__header">
-        <div>
-          <h2 id={headingId}>房间成员与助手</h2>
-          <p className="wb-members-drawer__summary">{summaryText}</p>
-        </div>
-        <IconButton label="关闭成员列表" className="wb-members-drawer__close" onClick={onClose}>
-          <X size={17} aria-hidden="true" />
-        </IconButton>
+        <div className="wb-members-drawer__head-copy"><h2 id={headingId}>房间成员与助手</h2><p className="wb-members-drawer__summary">{summaryText}</p><DrawerSummaryPills counts={roleCounts} /></div>
+        <IconButton label="关闭成员列表" className="wb-members-drawer__close" onClick={onClose}><X size={17} aria-hidden="true" /></IconButton>
       </div>
       <div className="wb-members-drawer__body">
         {error && <p className="wb-members-drawer__error" role="alert">{error}</p>}
         <section aria-label="真人成员">
           <h3>真人成员 <span>{humans.length}</span></h3>
-          {humans.length === 0 && <p className="wb-members-drawer__empty">暂无成员信息</p>}
-          {humans.map((human) => (
-            <article className="wb-members-drawer__row" key={human.id}>
-              <Avatar actor={human.isMe ? "me" : "human"} name={human.name} size="sm"
-                presence={human.online || human.isMe ? "online" : undefined} />
-              <div className="wb-members-drawer__info">
-                <strong title={human.name}>
-                  {human.name}
-                  {human.isOwner && <Tag tone="owner">房主</Tag>}
-                  {human.isMe && <small className="wb-members-drawer__me">你</small>}
-                </strong>
-                <small>
-                  <i className={`wb-members-drawer__presence wb-members-drawer__presence--${human.online || human.isMe ? "online" : "offline"}`} aria-hidden="true" />
-                  {human.online || human.isMe ? "在线" : "离线"}
-                  {human.roleLabel ? ` · ${human.roleLabel}` : ""}
-                </small>
-              </div>
-            </article>
-          ))}
+          {orderedHumans.length === 0 && <p className="wb-members-drawer__empty">暂无成员信息</p>}
+          {orderedHumans.map((human) => <DrawerHumanRow key={human.id} human={human} />)}
         </section>
         <section aria-label="房间助手">
           <h3>房间助手 <span>{assistants.length}</span></h3>
-          {assistants.length === 0 && <p className="wb-members-drawer__empty">还没有助手，邀请后会在这里显示。</p>}
-          {assistants.map((assistant) => {
+          {orderedAssistants.length === 0 && <p className="wb-members-drawer__empty">还没有助手，邀请后会在这里显示。</p>}
+          {orderedAssistants.map((assistant) => {
             const label = assistantWorkLabel(assistant.workState, assistant.paused);
             const tone = assistantWorkTone(assistant.workState, assistant.paused);
             const expanded = expandedId === assistant.id;
@@ -264,4 +250,39 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
       <p className="wb-members-drawer__foot">只有这里列出的成员和已批准的助手能看到房间里的消息。</p>
     </section>
   </div>;
+}
+
+function DrawerSummaryPills({ counts }: { counts: ReturnType<typeof countRoomMembersByRole> }) {
+  if (!(counts.onlineHumans > 0 || counts.needsAttention > 0 || counts.pendingEntry > 0 || counts.paused > 0)) {
+    return null;
+  }
+  return (
+    <div className="wb-members-drawer__pills" aria-hidden="true">
+      {counts.onlineHumans > 0 && <span className="wb-members-drawer__pill wb-members-drawer__pill--jade">{counts.onlineHumans} 人在线</span>}
+      {counts.needsAttention > 0 && <span className="wb-members-drawer__pill wb-members-drawer__pill--amber">{counts.needsAttention} 件待处理</span>}
+      {counts.pendingEntry > 0 && <span className="wb-members-drawer__pill">{counts.pendingEntry} 位待入房</span>}
+      {counts.paused > 0 && <span className="wb-members-drawer__pill wb-members-drawer__pill--muted">{counts.paused} 位已暂停</span>}
+    </div>
+  );
+}
+
+function DrawerHumanRow({ human }: { human: RoomDrawerHuman }) {
+  return (
+    <article className="wb-members-drawer__row">
+      <Avatar actor={human.isMe ? "me" : "human"} name={human.name} size="sm"
+        presence={human.online || human.isMe ? "online" : undefined} />
+      <div className="wb-members-drawer__info">
+        <strong title={human.name}>
+          {human.name}
+          {human.isOwner && <Tag tone="owner">房主</Tag>}
+          {human.isMe && <small className="wb-members-drawer__me">你</small>}
+        </strong>
+        <small>
+          <i className={`wb-members-drawer__presence wb-members-drawer__presence--${human.online || human.isMe ? "online" : "offline"}`} aria-hidden="true" />
+          {human.online || human.isMe ? "在线" : "离线"}
+          {human.roleLabel ? ` · ${human.roleLabel}` : ""}
+        </small>
+      </div>
+    </article>
+  );
 }

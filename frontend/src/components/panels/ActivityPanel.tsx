@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { AlertTriangle, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlertTriangle, Clock, RefreshCw, ShieldAlert, ShieldCheck, X } from "lucide-react";
 import {
   fetchHubActivity,
   fetchLocalActivity,
@@ -9,6 +9,7 @@ import {
   type LocalActivityResult,
   type MergedActivityEntry,
 } from "../../lib/activityApi";
+import { countActiveActivityFilters, groupActivityByDay } from "../../lib/domain/roomCreationRoutines";
 import { isMobileBrowser, listLocalSeats } from "../../lib/localHelper";
 import "./ActivityPanel.css";
 
@@ -196,6 +197,14 @@ function RoomActivity({ roomId, integrityOnly = false }: { roomId: string; integ
   );
 
   const { integrity } = merged;
+  const activeFilterCount = countActiveActivityFilters({
+    actor: actorFilter,
+    app: appFilter,
+    kind: kindFilter,
+    status: statusFilter,
+    since: sincePreset,
+  });
+  const dayGroups = useMemo(() => groupActivityByDay(merged.items), [merged.items]);
   const hasTamper = !integrity.ok || integrity.issues.length > 0;
   const integrityTone = hasTamper ? "danger"
     : integrity.legacyUnverifiedCount > 0 || integrity.checkedPorts === 0 || integrity.unreachablePorts > 0
@@ -207,14 +216,38 @@ function RoomActivity({ roomId, integrityOnly = false }: { roomId: string; integ
         : integrity.legacyUnverifiedCount > 0 ? "部分旧记录还未核对"
           : "本机活动记录已核对";
 
+  function clearFilters() {
+    setActorFilter("");
+    setAppFilter("");
+    setKindFilter("");
+    setStatusFilter("");
+    setSincePreset("");
+  }
+
   return (
     <section className="room-activity" aria-label="活动记录" aria-busy={loading}>
       <header className="room-activity__header">
-        <h2>活动记录</h2>
-        <button type="button" onClick={() => setRefreshCount((count) => count + 1)} disabled={loading}>
-          <RefreshCw size={15} aria-hidden="true" />
-          刷新
-        </button>
+        <div className="room-activity__title-group">
+          <h2>
+            <Clock size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span>活动记录</span>
+          </h2>
+          {!loading && !error && merged.items.length > 0 && (
+            <span className="room-activity__count">{merged.items.length} 条</span>
+          )}
+        </div>
+        <div className="room-activity__header-actions">
+          {!integrityOnly && activeFilterCount > 0 && (
+            <button type="button" className="room-activity__clear-btn" onClick={clearFilters}>
+              <X size={14} aria-hidden="true" />
+              清空筛选 ({activeFilterCount})
+            </button>
+          )}
+          <button type="button" onClick={() => setRefreshCount((count) => count + 1)} disabled={loading}>
+            <RefreshCw size={14} aria-hidden="true" />
+            刷新
+          </button>
+        </div>
       </header>
 
       {error && <p className="room-activity__notice room-activity__tone--danger" role="alert">暂时无法读取活动记录，请刷新再试。</p>}
@@ -265,22 +298,32 @@ function RoomActivity({ roomId, integrityOnly = false }: { roomId: string; integ
           <p className="room-activity__empty">没有符合条件的活动。</p>
         )}
         {!loading && !error && merged.items.length > 0 && (
-          <ol className="room-activity__timeline" aria-label="最近的活动">
-            {merged.items.map((item) => {
-              const row = activityTimelineRow(item);
-              return (
-                <li key={item.id} className="room-activity__entry">
-                  <span className={`room-activity__dot room-activity__tone--${row.tone ?? "neutral"}`} aria-hidden="true" />
-                  <div className="room-activity__entry-copy">
-                    <strong>{row.action}</strong>
-                    <p>{[row.actor, row.app, row.source].filter(Boolean).join(" · ")}</p>
-                    {row.dateTime && <time dateTime={row.dateTime}>{row.time}</time>}
-                  </div>
-                  {row.status && <span className={`room-activity__status room-activity__tone--${row.tone}`}>{row.status}</span>}
-                </li>
-              );
-            })}
-          </ol>
+          <div className="room-activity__groups" aria-label="最近的活动">
+            {dayGroups.map((group) => (
+              <div key={group.bucket} className="room-activity__day-group">
+                <div className="room-activity__day-head">
+                  <h3>{group.label}</h3>
+                  <span>{group.items.length}</span>
+                </div>
+                <ol className="room-activity__timeline" aria-label={`${group.label}的活动`}>
+                  {group.items.map((item) => {
+                    const row = activityTimelineRow(item);
+                    return (
+                      <li key={item.id} className="room-activity__entry">
+                        <span className={`room-activity__dot room-activity__tone--${row.tone ?? "neutral"}`} aria-hidden="true" />
+                        <div className="room-activity__entry-copy">
+                          <strong>{row.action}</strong>
+                          <p>{[row.actor, row.app, row.source].filter(Boolean).join(" · ")}</p>
+                          {row.dateTime && <time dateTime={row.dateTime}>{row.time}</time>}
+                        </div>
+                        {row.status && <span className={`room-activity__status room-activity__tone--${row.tone}`}>{row.status}</span>}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </div>
         )}
       </>}
     </section>

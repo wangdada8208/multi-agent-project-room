@@ -228,7 +228,7 @@ async def test_room_activity_feed_sql_count_is_constant_at_four(client, db):
         assert "APPROVAL_DESCRIPTION_SECRET_MUST_NOT_LEAK" not in raw
 
     print(f"room-activity SQL query counts: small={counts['small']} large={counts['large']}")
-    assert counts == {"small": 4, "large": 4}
+    assert counts == {"small": 3, "large": 3}
     assert response_facts["large"][0] > response_facts["small"][0]
     assert response_facts["large"][1] == response_facts["small"][1] == 2
 

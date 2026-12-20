@@ -7,6 +7,7 @@ would take.
 from __future__ import annotations
 
 import asyncio
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -92,6 +93,8 @@ async def reconcile_orphan_files(
     """Converge upload temp/final files with committed ``room_files`` rows."""
     settings = get_settings()
     grace = settings.file_orphan_grace_seconds if grace_seconds is None else grace_seconds
+    if isinstance(grace, bool) or not isinstance(grace, (int, float)) or not math.isfinite(grace):
+        raise ValueError("grace_seconds must be non-negative")
     if grace < 0:
         raise ValueError("grace_seconds must be non-negative")
     current = as_utc(now) if now is not None else _utcnow()

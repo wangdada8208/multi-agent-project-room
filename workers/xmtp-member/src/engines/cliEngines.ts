@@ -7,7 +7,7 @@ import path from "node:path";
 import { appendDiagnosticEvent, diagnosticLogPath } from "../diagnostics.ts";
 import { buildExpandedPath } from "../helper/knownAgents.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode } from "../structuredError.ts";
-import { HIDDEN_IDENTIFIER_RE, hasInvisibleUnicodeControlText } from "../textBoundary.ts";
+import { HIDDEN_IDENTIFIER_RE, hasInvisibleUnicodeControlText, hasUnicodeControlText } from "../textBoundary.ts";
 import { cliAgentSpec } from "./cliAgentSpecs.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 import { MAX_REPLY_BYTES, truncateUtf8Bytes } from "./types.ts";
@@ -33,7 +33,7 @@ interface CliResult {
 
 const SIGKILL_AFTER_MS = 5_000;
 
-// room 归一化：负数此前经 subarray 负索引语义多留一字节，NaN 静默整块丢弃；正值钳到块长、负值归零。
+// room 归一化：负数归零，正值钳到块长，NaN 返回空。
 export function copyOutputChunkWithinCap(chunk: Buffer, room: number): Buffer {
   room = Math.min(chunk.length, Math.max(0, room));
   return Buffer.from(chunk.subarray(0, room));
@@ -116,6 +116,7 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     const kill = () => {
       child.kill("SIGTERM");
       killGroup("SIGTERM");
+      if (killTimer) return;
       killTimer = setTimeout(() => { child.kill("SIGKILL"); killGroup("SIGKILL"); }, SIGKILL_AFTER_MS);
       killTimer.unref();
     };
@@ -188,7 +189,19 @@ export async function runCli(run: CliRun): Promise<CliResult> {
   });
 }
 
+function validateModelArg(model: string): void {
+  if (typeof model !== "string" || model.startsWith("-") || hasUnicodeControlText(model)) throw new Error("invalid_cli_argument");
+}
+
 function validateCliRun(run: CliRun): void {
+  if (!Array.isArray(run.argv) || typeof run.cwd !== "string" || !run.cwd ||
+      typeof run.argv[0] !== "string" || run.argv.some((value) => typeof value !== "string")) {
+    throw new Error("invalid_cli_argument");
+  }
+  if (!run.env || typeof run.env !== "object" ||
+      Object.values(run.env).some((value) => value !== undefined && typeof value !== "string")) {
+    throw new Error("invalid_cli_environment");
+  }
   const [binary, ...args] = run.argv;
   if (!binary || HIDDEN_IDENTIFIER_RE.test(binary) || HIDDEN_IDENTIFIER_RE.test(run.cwd) ||
       args.some((value) => hasInvisibleUnicodeControlText(value, { allowJoiners: true }))) {
@@ -285,6 +298,7 @@ export async function readUtf8BoundedLoop(
   readChunk: (buffer: Buffer, offset: number, length: number, position: number) => Promise<number>,
   maxBytes: number
 ): Promise<string> {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) throw new Error("invalid_cli_output_limit");
   const buffer = Buffer.alloc(maxBytes + 1);
   let offset = 0;
   for (;;) {
@@ -320,6 +334,7 @@ async function readUtf8FileBounded(file: string, maxBytes: number): Promise<stri
  * 输出是单个 JSON，取 `result` 字段；`is_error` 为 true 时抛错。
  */
 export function claudeArgv(config: CliConfig<"claude-code">): string[] {
+  if (config.model) validateModelArg(config.model);
   const argv = [
     config.binaryPath,
     "-p",
@@ -333,13 +348,7 @@ export function claudeArgv(config: CliConfig<"claude-code">): string[] {
   return argv;
 }
 
-/**
- * Codex 非交互模式，提示词走 stdin（末尾的 "-"）：
- *   codex exec --sandbox read-only --skip-git-repo-check --ephemeral
- *              -C <sandboxDir> -o <outFile> [-m M] -
- * 回复从 outFile 读取（最后一条消息），不解析 stdout。
- * 注意：read-only 沙箱仍可读取整台机器的文件，见方案文档「安全核查 S3」。
- */
+/** Codex 非交互模式，提示词走 stdin，回复从 outFile 读取。 */
 export function codexArgv(config: CliConfig<"codex">, outFile: string): string[] {
   const argv = [
     config.binaryPath,
@@ -350,6 +359,7 @@ export function codexArgv(config: CliConfig<"codex">, outFile: string): string[]
     "-C", config.sandboxDir,
     "-o", outFile,
   ];
+  if (config.model) validateModelArg(config.model);
   if (config.model) argv.push("-m", config.model);
   argv.push("-");
   return argv;
@@ -358,6 +368,7 @@ export function codexArgv(config: CliConfig<"codex">, outFile: string): string[]
 /** Gemini CLI：gemini -p <prompt>。这台 Linux 机器没有装 gemini，实现者必须先用真实命令核对参数。 */
 export function geminiArgv(config: CliConfig<"gemini-cli">, prompt: string): string[] {
   const argv = [config.binaryPath, "-p", prompt];
+  if (config.model) validateModelArg(config.model);
   if (config.model) argv.push("-m", config.model);
   return argv;
 }
@@ -923,7 +934,10 @@ export function geminiCliEngine(
 
 export function cliAgentArgv(spec: { argvPrefix: readonly string[]; promptVia: "argv" | "stdin"; modelFlag?: string }, binaryPath: string, prompt: string, model?: string): string[] {
   const argv = [binaryPath, ...spec.argvPrefix];
-  if (model && spec.modelFlag) argv.push(spec.modelFlag, model);
+  if (model && spec.modelFlag) {
+    validateModelArg(model);
+    argv.push(spec.modelFlag, model);
+  }
   if (spec.promptVia === "argv") argv.push(prompt);
   return argv;
 }

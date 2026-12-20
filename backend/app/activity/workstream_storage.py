@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import threading
 import time
 import weakref
@@ -142,6 +143,8 @@ async def _trip_breaker_async(client: Any) -> None:
 
 
 def _breaker_allows_attempt(now: float) -> bool:
+    if not isinstance(now, (int, float)) or isinstance(now, bool) or not math.isfinite(now):
+        return False
     if _redis_state == _STATE_OPEN:
         if now - _redis_opened_at < _REDIS_DISABLE_COOLOFF_SECONDS:
             return False

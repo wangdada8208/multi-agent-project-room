@@ -8,6 +8,7 @@ no free-form long text can be smuggled onto the Hub through a preset.
 """
 from __future__ import annotations
 
+import re
 import unicodedata
 
 from fastapi import HTTPException
@@ -190,6 +191,10 @@ def effective_prompt_template(routine: dict) -> str:
     return PRESET_PROMPTS[routine["preset_id"]]
 
 
+_PROMPT_PLACEHOLDER_RE = re.compile(r"\{(?:room_name|date)\}")
+
+
 def render_prompt(template: str, *, room_name: str, slot_date: str) -> str:
-    """Render only {date}/{room_name}; other braces in the short template stay literal."""
-    return template.replace("{room_name}", room_name).replace("{date}", slot_date)
+    """Render only {date}/{room_name} in a single pass; substituted values stay literal."""
+    replacements = {"{room_name}": room_name, "{date}": slot_date}
+    return _PROMPT_PLACEHOLDER_RE.sub(lambda m: replacements[m.group(0)], template)

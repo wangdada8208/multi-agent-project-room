@@ -21,6 +21,7 @@ except ModuleNotFoundError:  # pragma: no cover - compatibility with the legacy 
 
 _MAX_MULTIPART_PARTS = 8
 _MAX_NON_FILE_BYTES = 64 * 1024
+_MAX_HEADER_BYTES = 16 * 1024
 _MULTIPART_OVERHEAD_BYTES = 1024 * 1024
 
 
@@ -45,6 +46,8 @@ class MultipartUploadStream:
                 raise HTTPException(status_code=400, detail="Invalid content length") from None
             if declared_length > self._max_scan_bytes:
                 raise HTTPException(status_code=413, detail="File too large (max 50MB)")
+            if declared_length < 0:
+                raise HTTPException(status_code=400, detail="Invalid content length")
 
         media_type, options = parse_options_header(request.headers.get("content-type", ""))
         boundary = options.get(b"boundary")
@@ -87,10 +90,10 @@ class MultipartUploadStream:
         self._in_file_part = False
 
     def _on_header_field(self, data: bytes, start: int, end: int) -> None:
-        self._partial_header_name += data[start:end]
+        self._append_header(self._partial_header_name, data[start:end])
 
     def _on_header_value(self, data: bytes, start: int, end: int) -> None:
-        self._partial_header_value += data[start:end]
+        self._append_header(self._partial_header_value, data[start:end])
 
     def _on_header_end(self) -> None:
         if bytes(self._partial_header_name).lower() == b"content-disposition":
@@ -129,6 +132,12 @@ class MultipartUploadStream:
 
     def _on_end(self) -> None:
         self._end_seen = True
+
+    @staticmethod
+    def _append_header(buf: bytearray, chunk: bytes) -> None:
+        if len(buf) + len(chunk) > _MAX_HEADER_BYTES:
+            raise HTTPException(status_code=400, detail="Multipart header too large")
+        buf += chunk
 
     async def chunks(self) -> AsyncIterator[bytes]:
         """Yield a zero-length filename-ready sentinel, then file bytes.

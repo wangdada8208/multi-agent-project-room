@@ -34,6 +34,7 @@ export function buildExpandedPath(
   const entries: string[] = [];
   const push = (dir: string | undefined) => {
     const cleaned = (dir || "").trim();
+    if (cleaned.includes(path.posix.delimiter) || /[\p{Cc}\p{Cs}]/u.test(cleaned)) return;
     if (!cleaned || !absoluteDir(cleaned) || seen.has(cleaned)) return;
     seen.add(cleaned);
     entries.push(cleaned);
@@ -228,6 +229,7 @@ function magpieGatewayBaseUrl(addr: string): string | null {
   } else if (bareIpv6) {
     host = "[::1]";
   } else if (ipv4) {
+    if (ipv4[1].split(".").some((part) => /^0\d/.test(part))) return null;
     const octets = ipv4[1].split(".").map(Number);
     if (octets.some((part) => part > 255)) return null;
     host = ipv4[1];
@@ -274,6 +276,17 @@ export function sanitizeDiscoveredText(input: unknown, maxLength = 80): string |
   if (!cleaned) return undefined;
   if (/(^|[^\p{L}\p{N}_./\\-])(?:\/+|~[\\/]|[A-Za-z]:[\\/]|\\\\)/u.test(cleaned)) return undefined;
   return cleaned;
+}
+
+/** Hardened discovery sanitizer that also defeats invisible-format (ZWS/bidi) split secrets. */
+export function sanitizeDiscoveredTextStrict(input: unknown, maxLength = 80): string | undefined {
+  if (typeof input !== "string") return undefined;
+  const stripped = stripVTControlCharacters(input);
+  const spaced = redactSecrets(stripped.replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]+/gu, " "));
+  const compactedRaw = stripped.replace(/\p{Cf}+/gu, "");
+  const compacted = redactSecrets(compactedRaw);
+  const best = compacted !== compactedRaw && compacted.includes("[REDACTED") ? compacted : spaced;
+  return sanitizeDiscoveredText(best, maxLength);
 }
 
 async function safeProbe<T>(probe: () => Promise<T>, fallback: T): Promise<T> {

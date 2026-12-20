@@ -20,6 +20,7 @@ export async function readMcpConnection(stateDir: string, seatId: string): Promi
     handle = await open(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
     const st = await handle.stat();
     if (!st.isFile() || (st.mode & 0o077) || st.size > 4096) throw new Error("unsafe");
+    if (st.nlink !== 1) throw new Error("unsafe");
     const parsed = connectionSchema.safeParse(JSON.parse(await handle.readFile("utf8")));
     if (!parsed.success || !/^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d+\/mcp$/.test(parsed.data.url)) throw new Error("bad");
     const portText = /:(\d+)\/mcp$/.exec(parsed.data.url)?.[1] ?? "";

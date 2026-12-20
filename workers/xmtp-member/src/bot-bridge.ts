@@ -629,7 +629,14 @@ export function bridgeExecEnv(parent: NodeJS.ProcessEnv, wakeKeyEnv?: string, ex
     if (!bridgeExecKeyDenied(key, wakeKeyEnv) && typeof value === "string" && value) out[key] = value;
   }
   if (wakeKeyEnv) delete out[wakeKeyEnv.toUpperCase()];
-  return { ...out, ...extra };
+  const merged: NodeJS.ProcessEnv = { ...out, ...extra };
+  if (wakeKeyEnv) {
+    const denied = wakeKeyEnv.toUpperCase();
+    for (const key of Object.keys(merged)) {
+      if (key.toUpperCase() === denied) delete merged[key];
+    }
+  }
+  return merged;
 }
 
 /** --exec 由本机操作者配置；群消息只通过 stdin 和两个显式环境变量传给子进程。 */

@@ -37,7 +37,18 @@ export function validateDeviceLabel(raw: unknown): string | undefined {
   if (hasUnicodeControlText(trimmed, { allowJoiners: true })) return undefined;
   const visible = stripUnicodeControlText(trimmed, { allowJoiners: true }).replace(/[\s\u200c\u200d]/gu, "");
   if (visible.length === 0) return undefined;
+  if (visible.replace(/\p{Default_Ignorable_Code_Point}/gu, "").length === 0) return undefined;
   return trimmed;
+}
+
+async function readInstallEntries(installDir: string): Promise<string[] | null> {
+  try {
+    const dirInfo = await lstat(installDir);
+    if (!dirInfo.isDirectory() || dirInfo.isSymbolicLink()) return null;
+    return await readdir(installDir);
+  } catch {
+    return null;
+  }
 }
 
 // 既有发布面产物（scripts/pack-xmtp-member.sh）：
@@ -94,12 +105,8 @@ async function hashInstallArtifact(file: string, maxBytes: number): Promise<{ sh
  */
 export async function resolveInstallArtifact(installDir: string, options: InstallArtifactOptions = {}): Promise<InstallArtifactMeta | null> {
   const maxBytes = artifactMaxBytes(options.maxBytes);
-  let entries: string[];
-  try {
-    entries = await readdir(installDir);
-  } catch {
-    return null;
-  }
+  const entries = await readInstallEntries(installDir);
+  if (!entries) return null;
   const versioned = entries
     .map((name) => ARTIFACT_RE.exec(name))
     .filter((m): m is RegExpExecArray => m !== null && m[1] !== "latest")
