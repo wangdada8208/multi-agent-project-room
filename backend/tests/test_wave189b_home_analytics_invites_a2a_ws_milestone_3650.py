@@ -703,19 +703,34 @@ def test_pg_wakeup_accepts_valid_sqlite_config():
 # =============================================================================
 
 
-def test_ws_register_enforces_user_cap_for_online_only_sockets():
+@pytest.mark.asyncio
+async def test_ws_register_enforces_user_cap_for_connected_sockets():
     mgr = ConnectionManager()
     for i in range(MAX_CONNECTIONS_PER_USER_PER_ROOM):
-        mgr.register(_DummyWS(), "room-direct", "user-1", f"c{i}")
-    assert mgr._user_connection_count("room-direct", "user-1") == MAX_CONNECTIONS_PER_USER_PER_ROOM
+        ws = _DummyWS()
+        await mgr.connect("room-connected", ws, user_id="user-1")
+        mgr.register(ws, "room-connected", "user-1", f"c{i}")
+    assert mgr._user_connection_count("room-connected", "user-1") == MAX_CONNECTIONS_PER_USER_PER_ROOM
+    extra = _DummyWS()
+    await mgr.connect("room-connected", extra)
     with pytest.raises(ConnectionLimitExceeded):
-        mgr.register(_DummyWS(), "room-direct", "user-1", "overflow")
+        mgr.register(extra, "room-connected", "user-1", "overflow")
 
 
-def test_ws_register_allows_re_registering_same_socket_at_user_cap():
+def test_ws_direct_register_allows_batch_rotation_under_room_cap():
+    mgr = ConnectionManager()
+    for i in range(35):
+        mgr.register(_DummyWS(), "room-direct-batch", "user-1", f"c{i}")
+    assert len(mgr.online) == 35
+    assert mgr._channel_connection_count("room-direct-batch") == 35
+
+
+@pytest.mark.asyncio
+async def test_ws_register_allows_re_registering_same_socket_at_user_cap():
     mgr = ConnectionManager()
     sockets = [_DummyWS() for _ in range(MAX_CONNECTIONS_PER_USER_PER_ROOM)]
     for i, ws in enumerate(sockets):
+        await mgr.connect("room-re", ws, user_id="user-1")
         mgr.register(ws, "room-re", "user-1", f"c{i}")
     mgr.register(sockets[0], "room-re", "user-1", "c0-renewed")
     assert len(mgr.online) == MAX_CONNECTIONS_PER_USER_PER_ROOM

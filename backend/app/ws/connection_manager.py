@@ -114,7 +114,7 @@ class ConnectionManager:
                 online and online[0] == room_id and online[1] == user_id
             ):
                 count += 1
-        return count + self._oc(room_id, user_id, exclude)
+        return count
 
     async def _close_connection_limit(self, websocket: WebSocket) -> None:
         try:
@@ -401,16 +401,6 @@ class ConnectionManager:
         self._connection_identities.clear()
         self._batch_authorization_checks.clear()
         self._encoded_fanout_frames.clear()
-
-    def _online_only_user_count(self, room_id: str, user_id: str, exclude=None) -> int:
-        room_conns = self._connections.get(room_id, set())
-        return sum(
-            1
-            for ws, entry in self.online.items()
-            if ws is not exclude and ws not in room_conns and entry[0] == room_id and entry[1] == user_id
-        )
-
-    _oc = _online_only_user_count
 
     def _channel_connection_count(self, channel: str, exclude=None) -> int:
         room_sockets = set(self._connections.get(channel, set()))
