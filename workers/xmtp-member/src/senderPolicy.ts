@@ -12,6 +12,8 @@ export function isAllowedSender(
   allowed: string[]
 ): boolean {
   if (!sender) return false;
+  if (typeof sender !== "string" || !Array.isArray(allowed)) return false;
+  if (allowed.some((entry) => typeof entry === "string" && entry.toLowerCase() === sender.toLowerCase())) return true;
   return allowed.includes(sender.toLowerCase());
 }
 
@@ -178,8 +180,9 @@ export async function isSenderAuthorized(
   const explicitlyAllowed = isAllowedSender(sender, deps.allowedSenders);
   if (!input.isGroup) return explicitlyAllowed;
   if (!explicitlyAllowed && !deps.allowGroupMembers) return false;
+  if (!input.conversation || typeof input.conversation !== "object") return false;
   const conversationId = input.conversation.id;
-  if (!conversationId) return false;
+  if (typeof conversationId !== "string" || conversationId.trim().length === 0) return false;
 
   const wasRevoked = deps.revoked.has(sender, conversationId);
   const epochBefore = deps.groupMembers.epoch(conversationId);
