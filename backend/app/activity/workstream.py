@@ -58,7 +58,7 @@ from app.helper.models import AgentSeat
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import ensure_room_role
+from app.permissions.service import _is_storable_id, ensure_room_role
 
 _WORKSTREAM_TTL_NS = WORKSTREAM_TTL_SECONDS * 1_000_000_000
 _KEY_PREFIX = "parlor:seat:workstream:"
@@ -403,6 +403,8 @@ def _seat_actor_ids(seat: AgentSeat) -> list[str]:
 
 async def list_room_workstreams(db: AsyncSession, user: User, room_id: str) -> WorkstreamFeed:
     """Aggregate one room in a constant number of SQL statements."""
+    if not _is_storable_id(room_id):
+        ensure_room_role(None, None, min_role="member")
     access_rows = (await db.execute(
         select(Room, RoomPermission, AgentSeat, User.display_name, User.username)
         .select_from(Room)

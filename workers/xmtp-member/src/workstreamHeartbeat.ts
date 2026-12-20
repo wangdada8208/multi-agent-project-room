@@ -155,9 +155,9 @@ const API_KEY_RE = /\b(?:sk|pk|token|api|key)[-_][A-Za-z0-9_\-]{8,}\b/i;
 const HELPER_SECRET_RE = /\b(?:mhp|mpc|mjt)_[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/i;
 const PRIVATE_KEY_RE = /-----BEGIN [A-Z0-9_ \-]*PRIVATE KEY-----/i;
 const CAPABILITY_TOKEN_RE = /[A-Za-z0-9_-]{40,128}/g;
-const COMMON_TOKEN_RE = /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}\b|\bxox[baprs]-[A-Za-z0-9-]{8,}\b|\bAIza[A-Za-z0-9_-]{8,}\b|\bAKIA[0-9A-Z]{16}\b/;
+const COMMON_TOKEN_RE = /\b(?:github_pat_[A-Za-z0-9_]{16,}|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{8,}|glpat-[A-Za-z0-9_-]{8,}|npm_[A-Za-z0-9]{20,}|(?:xox[baprs]|xapp)-[A-Za-z0-9-]{8,}|AIza[A-Za-z0-9_-]{8,}|ya29\.[A-Za-z0-9_-]{8,}|(?:AKIA|ASIA)[0-9A-Z]{16})\b/;
 const ETH_HEX_RE = /\b0x[a-fA-F0-9]{40}(?:[a-fA-F0-9]{24})?\b/;
-const SECRET_ASSIGNMENT_RE = /["']?(?:api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|cookie|authorization|session|token|private[_-]?key)["']?\s*[:=]/i;
+const SECRET_ASSIGNMENT_RE = /["']?(?:x[_-]?api[_-]?key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|credential|set[_-]?cookie|cookie|proxy[_-]?authorization|authorization|session|token|private[_-]?key)["']?\s*[:=]/i;
 const URL_USERINFO_RE = /\b[a-z][a-z0-9+.-]{0,20}:\/\/[^\s/@:]+:[^\s/@]+@/i;
 
 function looksLikeCapabilityToken(candidate: string): boolean {
@@ -184,6 +184,7 @@ export function containsHeartbeatSecretLikeText(value: string): boolean {
   ) {
     return true;
   }
+  if (EXTENDED_URL_USERINFO_RE.test(value)) return true;
   CAPABILITY_TOKEN_RE.lastIndex = 0;
   for (const match of value.matchAll(CAPABILITY_TOKEN_RE)) {
     if (looksLikeCapabilityToken(match[0])) return true;
@@ -264,6 +265,8 @@ export function sanitizeWorkstreamArtifactRef(value: unknown): WorkstreamArtifac
     label: requiredFixedText(ARTIFACT_LABELS[kind], 80),
   };
 }
+
+const EXTENDED_URL_USERINFO_RE = /\b[a-z][a-z0-9+.-]{0,20}:\/\/[^\s/?#]+@/i;
 
 export function buildWorkstreamHeartbeat(input: {
   seatId: unknown;

@@ -23,7 +23,7 @@ from app.activity.workstream_projection import internal_work_state
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.helper import service
-from app.permissions.service import require_role
+from app.permissions.service import _is_storable_id, require_role
 from app.helper import work_state as work_state_store
 from app.helper.models import AgentSeat, HelperDevice
 from app.models.room import Room
@@ -212,6 +212,8 @@ async def report_workstream_heartbeat(
     db: AsyncSession = Depends(get_db),
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
 ):
+    if not _is_storable_id(room_id):
+        raise HTTPException(403, "No access to this room")
     helper, user = await _workstream_actor(credentials, db)
     await _write_base_work_state(db, helper, user, room_id, payload)
     try:

@@ -72,6 +72,8 @@ export class GoogleCalendarConnector implements Connector {
     }
 
     const data: any = await readJsonResponseBounded(res, CALENDAR_RESPONSE_MAX_BYTES);
+    const hasOwnPrimary = Boolean(data && typeof data === "object" && !Array.isArray(data) && Object.hasOwn(data, "calendars") && data.calendars && typeof data.calendars === "object" && Object.hasOwn(data.calendars, "primary"));
+    if (!hasOwnPrimary) throw new Error("Google Calendar query failed; availability is unknown");
     const calendar = data?.calendars?.primary;
     if (!calendar || calendar.errors?.length || !Array.isArray(calendar.busy)) {
       throw new Error("Google Calendar query failed; availability is unknown");

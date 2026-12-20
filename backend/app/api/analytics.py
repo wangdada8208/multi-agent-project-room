@@ -72,6 +72,11 @@ TrackEventRequest = Annotated[
 ]
 
 
+def _meta_ok(metadata_json: str | None) -> None:
+    if metadata_json is not None and len(metadata_json.encode("utf-8")) > 4096:
+        raise HTTPException(status_code=400, detail="metadata too large")
+
+
 @router.post("/track")
 async def track_event(
     payload: TrackEventRequest,
@@ -88,6 +93,7 @@ async def track_event(
     )
     if metadata_json is not None and len(metadata_json) > 4096:
         raise HTTPException(status_code=400, detail="metadata too large")
+    _meta_ok(metadata_json)
     event = AnalyticsEvent(
         event_type=payload.event_type,
         user_id=current_user.id,

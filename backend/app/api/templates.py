@@ -187,6 +187,11 @@ async def seed_system_templates(db: AsyncSession) -> None:
     await db.commit()
 
 
+def _ck_scope(scope: str) -> None:
+    if not metadata_text_is_clean(scope) or has_visually_blank_chars(scope) or has_invisible_metadata_chars(scope):
+        raise HTTPException(status_code=422, detail="house_rules.scopes keys must be non-empty strings")
+
+
 def _validate_house_rules(value) -> dict:
     """Canonical house_rules envelope: {"scopes": {scope: ask|cannot}, "notes": [str]}.
 
@@ -221,18 +226,13 @@ def _validate_house_rules(value) -> dict:
     cleaned: dict[str, str] = {}
     for scope, decision in scopes.items():
         if not isinstance(scope, str) or not scope.strip():
-            raise HTTPException(
-                status_code=422, detail="house_rules.scopes keys must be non-empty strings"
-            )
+            raise HTTPException(422, "house_rules.scopes keys must be non-empty strings")
+        _ck_scope(scope)
         s = scope.strip().lower()
         if s != "*":
             validate_scope_list([s], field="house_rules.scopes")
         if decision not in _HOUSE_RULE_DECISIONS:
-            raise HTTPException(
-                status_code=422,
-                detail="house_rules suggestions may only be 'ask' or 'cannot' — "
-                "template metadata can never auto-grant authority",
-            )
+            raise HTTPException(422, "house_rules suggestions may only be 'ask' or 'cannot' — template metadata can never auto-grant authority")
         if s in cleaned:
             raise HTTPException(
                 status_code=422, detail="house_rules.scopes contains duplicate keys"
@@ -345,6 +345,8 @@ def _build_settings(
                 detail=f"default_max_rounds must be an integer between 1 and {_MAX_DEFAULT_MAX_ROUNDS}",
             )
         settings["default_max_rounds"] = default_max_rounds
+    if team_config_markdown is not None and not metadata_text_is_clean(team_config_markdown, allow_newline=True):
+        raise HTTPException(status_code=422, detail="team_config_markdown contains invalid characters")
     return _validate_settings_payload(settings)
 
 

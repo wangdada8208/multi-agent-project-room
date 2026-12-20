@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -17,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.observability import metrics
 from app.models.room import Room
+from app.permissions.service import _is_storable_id
 from app.routines.engine import GRACE, parse_routines, prev_slot, process_routine
 from app.ws.connection_manager import connection_manager
 
@@ -25,8 +27,15 @@ logger = logging.getLogger(__name__)
 
 class RoutineRunner:
     def __init__(self, session_factory, interval=30.0, pass_timeout=5.0, *, discovery_limit=500):
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+            for value in (interval, pass_timeout)
+        ):
+            raise ValueError("Positive routine runner timings required")
         if interval <= 0 or pass_timeout <= 0:
             raise ValueError("Positive routine runner timings required")
+        if type(discovery_limit) is not int or not 1 <= discovery_limit <= 10000:
+            raise ValueError("Invalid routine runner discovery limit")
         self.session_factory = session_factory
         self.interval = interval
         self.pass_timeout = pass_timeout
@@ -112,6 +121,8 @@ class RoutineRunner:
         return summary
 
     async def _load_room(self, db: AsyncSession, room_id: str) -> Room | None:
+        if not _is_storable_id(room_id):
+            return None
         cached = self._cache.get(room_id)
         if db.get_bind().dialect.name == "postgresql":
             if cached is not None:

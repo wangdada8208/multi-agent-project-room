@@ -223,11 +223,16 @@
   width: min(344px, calc(100vw - 24px));
   padding: 14px 16px;
   gap: 11px;
-  border: 0;
-  border-radius: 16px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
   background: var(--bg-raised);
-  box-shadow: var(--rim-top), var(--sh-lift);
+  box-shadow: var(--sh-lift);
   color: var(--text-1);
+}
+
+.composer-attachment-dock__card--error {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
 }
 
 .composer-attachment-dock__card-head strong {

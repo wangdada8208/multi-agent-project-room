@@ -200,6 +200,7 @@ export function upsertTomlServer(current: string | null, style: "codex-table" | 
   const block = serverBlock(style, serverName, fields, eol);
   if (!current || current.trim() === "") return checked(block);
   const lines = validate(current);
+  assertNoNestedTomlMarkers(lines);
   const tableName = style === "codex-table" ? `mcp_servers.${serverName}` : "mcp.servers";
   const found = findTable(lines, tableName, style === "zeroclaw-array" ? serverName : null);
   if (found.length > 1) throw new ConfigWriteError("duplicate_toml_table");
@@ -215,6 +216,7 @@ export function removeTomlServer(current: string | null, style: "codex-table" | 
   if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
   if (!current) return "";
   const lines = validate(current);
+  assertNoNestedTomlMarkers(lines);
   const marked = markedRanges(lines, serverName);
   if (marked.length) {
     const range = marked[0];
@@ -232,6 +234,7 @@ export function tomlHasManagedServer(current: string | null, style: "codex-table
   if (!current) return false;
   try {
     const lines = validate(current);
+    assertNoNestedTomlMarkers(lines);
     if (style === "codex-table") {
       return lines.some((line) => {
         if (!structural(line)) return false;
@@ -249,4 +252,16 @@ export function tomlHasManagedServer(current: string | null, style: "codex-table
     }
     return false;
   } catch { return false; }
+}
+
+function assertNoNestedTomlMarkers(lines: readonly Line[]): void {
+  const active = new Set<string>();
+  for (const line of lines) {
+    const marker = markerOf(line);
+    if (!marker || marker === "malformed") continue;
+    if (marker.phase === "begin") {
+      if (active.has(marker.name)) throw new ConfigWriteError("ambiguous_managed_markers");
+      active.add(marker.name);
+    } else active.delete(marker.name);
+  }
 }

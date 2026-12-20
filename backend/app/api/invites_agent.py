@@ -18,7 +18,7 @@ from app.core.eip191 import (
     require_signed_nonce,
 )
 from app.core.security import create_access_token
-from app.core.text import metadata_text_is_clean
+from app.core.text import has_invisible_metadata_chars, metadata_text_is_clean
 from app.core.timestamps import as_utc
 from app.helper.models import AgentSeat
 from app.models.room import Room
@@ -230,6 +230,7 @@ def _signature_text_is_exact(signature: str) -> bool:
         and signature == signature.strip()
         and not any(ch.isspace() for ch in signature)
         and metadata_text_is_clean(signature)
+        and not has_invisible_metadata_chars(signature)
     )
 
 
