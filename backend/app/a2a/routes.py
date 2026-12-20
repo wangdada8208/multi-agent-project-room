@@ -27,6 +27,10 @@ def _metadata_only_event(event: dict) -> dict:
     return redacted
 
 
+async def _direct_room_access(room_id: str | None, user: User, db: AsyncSession):
+    return await get_room_access(room_id, user, db) if room_id else (None, None)
+
+
 async def _get_accessible_task(
     task_id: str,
     db: AsyncSession,
@@ -34,14 +38,20 @@ async def _get_accessible_task(
 ) -> tuple[dict, object]:
     task = await tm.get_task(task_id, expire=False)
     task_room_id = task.get("room_id") if task else None
-    room = await chat_service.resolve_room(db, task_room_id) if task_room_id else None
+    room, perm = await _direct_room_access(task_room_id, current_user, db)
     if room is None:
-        raise HTTPException(status_code=403, detail="No access to task room")
-
-    try:
-        await require_role(room.id, current_user, db, min_role="viewer")
-    except PermissionDenied:
-        raise HTTPException(status_code=403, detail="No access to task room") from None
+        room = await chat_service.resolve_room(db, task_room_id) if task_room_id else None
+        if room is None:
+            raise HTTPException(status_code=403, detail="No access to task room")
+        try:
+            await require_role(room.id, current_user, db, min_role="viewer")
+        except PermissionDenied:
+            raise HTTPException(status_code=403, detail="No access to task room") from None
+    else:
+        try:
+            ensure_room_role(room, perm, min_role="viewer")
+        except PermissionDenied:
+            raise HTTPException(status_code=403, detail="No access to task room") from None
     expired = await tm.expire_stale_tasks(room_id=room.id)
     # The first read is reused unless this sweep actually expired the task;
     # refetching unconditionally cost one SELECT on every task/event read.

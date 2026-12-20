@@ -84,6 +84,10 @@ export function decideReply(input: TurnPolicyInput): TurnDecision {
     return { reply: true, reason: "mentioned" };
   }
 
+  if (trimmedSelf.length === 0) {
+    return { reply: false, reason: "not_this_turn" };
+  }
+
   if (participants.length > 0 && Number.isSafeInteger(turnIndex) && turnIndex >= 0) {
     const safeTurnIndex = Number.isSafeInteger(turnIndex) && turnIndex >= 0 ? turnIndex : 0;
     const currentParticipant = participants[safeTurnIndex % participants.length];

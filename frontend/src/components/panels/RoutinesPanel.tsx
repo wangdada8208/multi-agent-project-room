@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CalendarClock, Clock, Play, Sparkles } from "lucide-react";
 import {
   buildRoutineDefinition,
   fetchRoutineState,
@@ -15,6 +16,14 @@ import {
   type RoutineStateItem,
 } from "../../lib/api/routines";
 import { updateRoomSettings } from "../../lib/api/permissions";
+import {
+  describeRoutineEmptyState,
+  formatRoutineCadencePlain,
+  formatRoutineHourHint,
+  routineModeCopy,
+  routineQuotaSummary,
+  sortRoutinesForDisplay,
+} from "../../lib/domain/roomCreationRoutines";
 import { Button } from "../ui/Button";
 import "./RoutinesPanel.css";
 
@@ -32,6 +41,21 @@ type PanelFeedback =
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
+}
+
+function RoutinesHeader({ quota }: { quota: ReturnType<typeof routineQuotaSummary> }) {
+  return (
+    <header className="wb-routines__head">
+      <div className="wb-routines__head-copy">
+        <h3 id="routines-title">
+          <CalendarClock size={16} strokeWidth={1.9} aria-hidden="true" />
+          <span>定时帮忙</span>
+        </h3>
+        <p className="wb-routines__lead">安排助手定时做一件事，或只在有变化时提醒你。</p>
+      </div>
+      <span className="wb-routines__quota" data-full={quota.full}>{quota.label}</span>
+    </header>
+  );
 }
 
 /**
@@ -67,6 +91,10 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
   const presetCard = routinePresetCard(selectedPreset) ?? ROUTINE_PRESET_CARDS[0];
   const effectiveSeat = selectedSeat || assistants[0]?.id || "";
   const busy = feedback.kind === "busy";
+  const quota = routineQuotaSummary({ currentCount: items.length, maxAllowed: MAX_ROUTINES_PER_ROOM });
+  const emptyState = describeRoutineEmptyState({ isOwner, assistantCount: assistants.length });
+  const sortedItems = sortRoutinesForDisplay(items);
+  const schedulePreview = formatRoutineHourHint(hourText, presetCard.cadence);
 
   async function reload() {
     if (!roomId) return;
@@ -159,31 +187,26 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
   }
 
   if (!enabled) return null;
+  const executeCopy = routineModeCopy("execute");
+  const monitorCopy = routineModeCopy("monitor");
   return (
     <section className="wb-routines" aria-labelledby="routines-title">
-      <h3 id="routines-title">定时帮忙</h3>
-      <p className="wb-routines__lead">安排助手定时做一件事，或只在有变化时提醒你。</p>
-
+      <RoutinesHeader quota={quota} />
       {roomId && loading && <p className="wb-routines__runs" role="status">正在读取定时帮忙…</p>}
       {roomId && loadError && <p className="wb-routines__feedback wb-routines__feedback--err" role="alert">{loadError}</p>}
-
-      {roomId && items.length > 0 && (
+      {roomId && sortedItems.length > 0 && (
         <ul className="wb-routines__list" aria-label="已保存的定时帮忙">
-          {items.map((item) => (
-            <li key={item.id} className="wb-routines__item">
+          {sortedItems.map((item) => (
+            <li key={item.id} className="wb-routines__item" data-paused={item.enabled === false}>
               <div className="wb-routines__item-main">
-                <strong>{item.name}</strong>
-                <span className="wb-routines__badge" data-paused={item.enabled === false}>{item.enabled === false ? "已暂停" : "运行中"}</span>
-                <p className="wb-routines__runs">
-                  上次运行：{formatRoutineTime(item.last_run_at)}
-                  {item.last_run_at ? `（${routineRunStatusLabel(item.last_status)}）` : ""}
-                  {" · "}下次运行：{item.enabled === false ? "已暂停" : formatRoutineTime(item.next_run_at)}
-                  {" · "}今天运行了 {item.runs_today ?? 0} 次
-                </p>
+                <div className="wb-routines__item-title"><strong>{item.name}</strong><span className="wb-routines__cadence">{formatRoutineCadencePlain(item.cadence)}</span></div>
+                <span className="wb-routines__badge" data-paused={item.enabled === false}><span className="wb-routines__badge-dot" aria-hidden="true" />{item.enabled === false ? "已暂停" : "运行中"}</span>
+                <p className="wb-routines__runs">上次运行：{formatRoutineTime(item.last_run_at)}{item.last_run_at ? `（${routineRunStatusLabel(item.last_status)}）` : ""}{" · "}下次运行：{item.enabled === false ? "已暂停" : formatRoutineTime(item.next_run_at)}{" · "}今天运行了 {item.runs_today ?? 0} 次</p>
               </div>
               {isOwner && (
                 <div className="wb-routines__item-actions">
                   <Button variant="secondary" size="sm" loading={busy && feedback.action === `run-${item.id}`} disabled={busy} onClick={() => void handleRunNow(item)}>
+                    <Play size={13} strokeWidth={2} aria-hidden="true" />
                     立即试跑一次
                   </Button>
                   <Button variant="ghost" size="sm" disabled={busy} onClick={() => void handleToggle(item)}>
@@ -207,7 +230,10 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
       )}
 
       {!loading && !loadError && items.length === 0 && (
-        <p className="wb-routines__empty">{isOwner ? "还没有安排。选一个模板，创建第一次定时帮忙。" : "房主还没有安排定时帮忙。"}</p>
+        <div className="wb-routines__empty">
+          <strong>{emptyState.text}</strong>
+          <span>{emptyState.nextStep}</span>
+        </div>
       )}
 
       {!isOwner && (
@@ -215,28 +241,41 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
       )}
 
       {isOwner && (
-        <>
+        <div className="wb-routines__builder">
+          <div className="wb-routines__builder-head">
+            <Sparkles size={14} strokeWidth={1.9} aria-hidden="true" />
+            <span>新增快捷例程</span>
+          </div>
           <div className="wb-routines__presets" role="radiogroup" aria-label="预置模板">
             {ROUTINE_PRESET_CARDS.map((preset) => (
               <label key={preset.uiId} className={`pd-row wb-routines__preset${selectedPreset === preset.uiId ? " wb-routines__preset--on" : ""}`}>
                 <input type="radio" name="routine-preset" value={preset.uiId} checked={selectedPreset === preset.uiId} onChange={() => { setSelectedPreset(preset.uiId); setMode(preset.defaultMode); setHourText(""); }} />
-                <span>
-                  <strong>{preset.name}</strong>
+                <span className="wb-routines__preset-copy">
+                  <span className="wb-routines__preset-title">
+                    <strong>{preset.name}</strong>
+                    <span className="wb-routines__cadence">{formatRoutineCadencePlain(preset.cadence)}</span>
+                  </span>
                   <small>{preset.desc}</small>
                 </span>
               </label>
             ))}
           </div>
           <div className="wb-routines__row">
-            <span id="routines-mode-label">方式：</span>
+            <span id="routines-mode-label" className="wb-routines__row-label">方式：</span>
             <div role="radiogroup" aria-labelledby="routines-mode-label" className="wb-routines__modes">
-              <label>
+              <label className={`wb-routines__mode-card${mode === "execute" ? " wb-routines__mode-card--on" : ""}`}>
                 <input type="radio" name="routine-mode" checked={mode === "execute"} onChange={() => setMode("execute")} />
-                到点就做
+                <span>
+                  <strong>{executeCopy.title}</strong>
+                  <small>{executeCopy.hint}</small>
+                </span>
               </label>
-              <label>
+              <label className={`wb-routines__mode-card${mode === "monitor" ? " wb-routines__mode-card--on" : ""}`}>
                 <input type="radio" name="routine-mode" checked={mode === "monitor"} onChange={() => setMode("monitor")} />
-                有变化才提醒
+                <span>
+                  <strong>{monitorCopy.title}</strong>
+                  <small>{monitorCopy.hint}</small>
+                </span>
               </label>
             </div>
           </div>
@@ -268,15 +307,16 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
               </label>
             </details>
           )}
-          <p className="wb-routines__runs">
-            模板时间：{presetCard.cadenceLabel}
+          <p className="wb-routines__schedule-preview">
+            <Clock size={13} strokeWidth={2} aria-hidden="true" />
+            <span>模板时间：{schedulePreview}</span>
           </p>
           <div className="wb-routines__actions">
             <Button variant="primary" size="sm" loading={busy && feedback.action === "create"} disabled={busy || !roomId || assistants.length === 0} onClick={() => void handleCreate()}>
               保存这个定时帮忙
             </Button>
           </div>
-        </>
+        </div>
       )}
 
       {feedback.kind === "ok" && <p className="wb-routines__feedback wb-routines__feedback--ok" role="status">{feedback.text}</p>}

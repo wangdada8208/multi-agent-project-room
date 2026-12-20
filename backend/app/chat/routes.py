@@ -32,11 +32,20 @@ async def list_messages(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Get paginated messages for a room (newest last)."""
-    room = await chat_service.resolve_room(db, room_id)
-    if room is None:
+    if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
         raise PermissionDenied("No access to this room")
-
-    await require_role(room.id, current_user, db, min_role="viewer")
+    try:
+        permission = await require_role(room_id, current_user, db, min_role="viewer")
+        room = getattr(permission, "_access_room", None)
+        if room is None:
+            room = await chat_service.resolve_room(db, room_id)
+            if room is None:
+                raise PermissionDenied("No access to this room")
+    except PermissionDenied:
+        room = await chat_service.resolve_room(db, room_id)
+        if room is None or room.id == room_id:
+            raise PermissionDenied("No access to this room") from None
+        await require_role(room.id, current_user, db, min_role="viewer")
 
     if not room.is_active:
         raise HTTPException(status_code=404, detail="Room not found")
