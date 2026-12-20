@@ -70,6 +70,8 @@ def slot_iso(slot: datetime) -> str:
 
 
 def routine_event_id(room_id: str, routine_id: str, slot_label: str) -> str:
+    if not all(isinstance(x, str) for x in (room_id, routine_id, slot_label)):
+        raise ValueError("routine_event_id inputs must be strings")
     return hashlib.sha256(f"{room_id}:{routine_id}:{slot_label}".encode()).hexdigest()[:36]
 
 
@@ -162,7 +164,7 @@ def prev_slot(cadence: dict, now: datetime) -> datetime:
 
 def parse_routines(room: Room) -> list[dict]:
     """Defensively decode stored definitions; invalid stored data never runs."""
-    settings = room.settings_json or {}
+    settings = getattr(room, "settings_json", None) or {}
     raw = settings.get("routines") if isinstance(settings, dict) else None
     if raw is None:
         return []
@@ -446,6 +448,8 @@ async def process_routine(
 
     now = _aware(now)
     slot = _trunc_minute(slot)
+    if not isinstance(routine, dict):
+        return RoutineOutcome(status="skipped", routine_id="")
     routine_id = routine.get("id")
     if not _is_storable_id(routine_id):
         return RoutineOutcome(status="skipped", routine_id="")
@@ -465,7 +469,8 @@ async def process_routine(
     # but their events still count toward later scheduled caps).
     if not manual:
         day_start = slot.replace(hour=0, minute=0)
-        cap = routine.get("max_runs_per_day", DEFAULT_MAX_RUNS_PER_DAY)
+        raw_cap = routine.get("max_runs_per_day", DEFAULT_MAX_RUNS_PER_DAY)
+        cap = raw_cap if type(raw_cap) is int and raw_cap >= 1 else 0
         if await _runs_today(db, room.id, routine_id, day_start) >= cap:
             db.add(_new_event(room, routine_id, "capped", event_id, event_created_at))
             await db.flush()

@@ -23,6 +23,8 @@ class DeliveryDenied(ValueError):
     pass
 
 def slug(value):
+    if not isinstance(value, str):
+        return ""
     return re.sub(r"\s+", "_", value.strip().casefold())
 
 def now():
@@ -182,10 +184,12 @@ async def authorize(db, agent_id, raw):
     if not isinstance(raw, dict):
         raise DeliveryDenied()
     raw_delivery_id = raw.get("delivery_id", "")
-    delivery_id = raw_delivery_id if isinstance(raw_delivery_id, str) else str(raw_delivery_id)
-    if not delivery_id:
+    if not isinstance(raw_delivery_id, str) or not raw_delivery_id or len(raw_delivery_id) > 128:
         raise DeliveryDenied()
+    delivery_id = raw_delivery_id
     if "\x00" in delivery_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in delivery_id):
+        raise DeliveryDenied()
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in delivery_id):
         raise DeliveryDenied()
     row = (await db.execute(
         select(Delivery, A2ATask)
@@ -218,6 +222,11 @@ async def control(db, agent_id, connection_id, raw):
         raise DeliveryDenied()
     kind = raw["type"]
     if kind not in {"task_ack", "task_lease", "task_progress", "task_cancel_ack"}:
+        raise DeliveryDenied()
+    if kind != "task_cancel_ack" and (
+        not isinstance(connection_id, str) or not connection_id or len(connection_id) > 128
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in connection_id)
+    ):
         raise DeliveryDenied()
     progress_event = None
     stamp = now()
@@ -382,10 +391,13 @@ async def resume(db, agent_id, cursor=""):
     if task_ids:
         bind = db.get_bind()
         if bind.dialect.name == "postgresql":
-            unlocked_tasks = (await db.execute(
-                select(A2ATask).where(A2ATask.id.in_(task_ids))
-            )).scalars().all()
-            room_ids = sorted({task.room_id for task in unlocked_tasks if task.room_id})
+            room_ids = sorted(
+                (await db.execute(
+                    select(A2ATask.room_id).where(
+                        A2ATask.id.in_(task_ids), A2ATask.room_id.is_not(None)
+                    ).distinct()
+                )).scalars().all()
+            )
             if room_ids:
                 await db.execute(
                     select(Room.id).where(Room.id.in_(room_ids)).order_by(Room.id).with_for_update()
@@ -464,6 +476,13 @@ async def expire_delivery(db, delivery_id, stamp=None):
         return None
     return await _expire_locked(db, delivery, task, stamp)
 
+async def _finish_sender_and_parent(db, agent_id, message_id):
+    if message_id is not None:
+        r = (await db.execute(select(User.username, Message).select_from(User).outerjoin(Message, Message.id == message_id).where(User.id == agent_id))).first()
+        return (r[0], r[1]) if r is not None else (None, None)
+    return await db.scalar(select(User.username).where(User.id == agent_id)), None
+
+
 async def finish(db, agent_id, connection_id, raw, content, message_kind):
     """Serialize result with cancellation before persisting or broadcasting any body."""
     delivery, task = await authorize(db, agent_id, raw)
@@ -482,10 +501,12 @@ async def finish(db, agent_id, connection_id, raw, content, message_kind):
     _, _, result = await TaskService.complete_task(db, task.id, [{"type": message_kind, "content": content}])
     if result != "completed":
         raise DeliveryDenied()
-    parent = await db.get(Message, delivery.message_id)
+    sender_name, parent = await _finish_sender_and_parent(db, agent_id, delivery.message_id)
+    if sender_name is None:
+        raise DeliveryDenied()
     parent_id = delivery.message_id if parent is not None and parent.room_id == task.room_id else None
     message = Message(room_id=task.room_id, sender_id=agent_id, sender_type="agent",
-                      sender_name=(await db.get(User, agent_id)).username, content=content,
+                      sender_name=sender_name, content=content,
                       msg_type=message_kind, parent_id=parent_id)
     db.add(message)
     await db.flush()

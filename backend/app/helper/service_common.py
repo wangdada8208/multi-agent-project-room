@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import math
 import secrets
 import time
 from collections import defaultdict, deque
@@ -38,17 +39,27 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _is_valid_helper_id(hid: object) -> bool:
+    return isinstance(hid, str) and bool(hid) and "\0" not in hid and not any(0xD800 <= ord(c) <= 0xDFFF for c in hid)
+
+
 async def _lock_helper_for_seat_lifecycle(db: AsyncSession, helper_id: str) -> HelperDevice | None:
     """Serialize helper revocation and seat creation before any room lifecycle lock."""
+    if not _is_valid_helper_id(helper_id): return None
     statement = select(HelperDevice).where(HelperDevice.id == helper_id)
     if db.get_bind().dialect.name == "postgresql":
         statement = statement.with_for_update()
     return (await db.execute(statement.execution_options(populate_existing=True))).scalar_one_or_none()
 
 
+def _room_locked_in_tx(db: AsyncSession, room_id: str) -> bool:
+    c = db.info.get("_wave197b_locked_rooms")
+    return c is not None and c[0] is db.sync_session.get_transaction() and room_id in c[1]
+
+
 async def _lock_room_for_seat_lifecycle(db: AsyncSession, room_id: str) -> None:
     """Serialize seat/membership lifecycle transitions for one room on PostgreSQL."""
-    if db.get_bind().dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql" and not _room_locked_in_tx(db, room_id):
         await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
 
 
@@ -101,7 +112,7 @@ def _reject_helper() -> None:
 async def _find_code(db: AsyncSession, presented: str, prefix: str, kind: str) -> HelperCode | None:
     """Locate a HelperCode by the presented `<prefix><id>.<secret>` and verify its hash."""
     row_id = _row_id_from(presented, prefix)
-    if row_id is None:
+    if row_id is None or any(0xD800 <= ord(c) <= 0xDFFF for c in presented):
         return None
     row = await db.get(HelperCode, row_id)
     if row is None or row.kind != kind:
@@ -113,7 +124,7 @@ async def _find_code(db: AsyncSession, presented: str, prefix: str, kind: str) -
 
 async def _find_helper_by_token(db: AsyncSession, bearer: str) -> HelperDevice | None:
     helper_id = _row_id_from(bearer, HELPER_TOKEN_PREFIX)
-    if helper_id is None:
+    if helper_id is None or any(0xD800 <= ord(c) <= 0xDFFF for c in bearer):
         return None
     helper = await db.get(HelperDevice, helper_id)
     if helper is None:
@@ -220,7 +231,7 @@ async def _release_membership(db: AsyncSession, agent_user_id: str, room_id: str
 
 
 def _clean_row_id(row_id: str) -> str | None:
-    if not row_id or any(c.isspace() or c == "\0" or 0xD800 <= ord(c) <= 0xDFFF for c in row_id):
+    if not row_id or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in row_id):
         return None
     return row_id
 
@@ -228,5 +239,5 @@ def _clean_row_id(row_id: str) -> str | None:
 def _check_limit_bounds(limit: int, window: int) -> None:
     if type(limit) is not int or limit < 1:
         raise ValueError("limit must be a positive integer")
-    if isinstance(window, bool) or not isinstance(window, (int, float)) or window <= 0:
+    if isinstance(window, bool) or not isinstance(window, (int, float)) or not math.isfinite(window) or window <= 0:
         raise ValueError("window must be positive")

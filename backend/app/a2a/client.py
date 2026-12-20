@@ -39,7 +39,10 @@ class A2AClient:
                 return None
             return {"id": message.get("taskId") or fallback_id,
                     "status":"completed", "artifacts":[{"parts":message.get("parts", [])}]}
-        task = dict(value.get("task", value))
+        try:
+            task = dict(value.get("task", value))
+        except (TypeError, ValueError):
+            return None
         if isinstance(task.get("status"), dict):
             task["status"] = task["status"].get("state", "TASK_STATE_UNSPECIFIED").removeprefix("TASK_STATE_").lower()
         return task
@@ -84,6 +87,19 @@ class A2AClient:
 MAX_POOLED_AGENTS = 128
 
 
+def _validate_pool_key(name: str, url: str) -> None:
+    if (
+        not isinstance(name, str) or not name or len(name) > 128
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in name)
+    ):
+        raise ValueError("Invalid agent name")
+    if (
+        not isinstance(url, str) or not url or len(url) > 2048
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in url)
+    ):
+        raise ValueError("Invalid agent URL")
+
+
 class A2AClientPool:
     """Small LRU pool of stateless A2A clients, cached by agent name."""
 
@@ -96,6 +112,7 @@ class A2AClientPool:
         self._clients: OrderedDict[str, A2AClient] = OrderedDict()
 
     def get(self, name: str, url: str) -> A2AClient:
+        _validate_pool_key(name, url)
         clean_url = url.rstrip("/")
         existing = self._clients.get(name)
         if existing is not None and existing.base_url == clean_url:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import re
 import unicodedata
 import uuid
@@ -110,12 +111,13 @@ def _dialogue_cleanup_deadline(dialogue: dict) -> datetime:
 
 def _dialogue_is_expired(dialogue: dict, now: datetime | None = None) -> bool:
     expires = _aware_datetime(dialogue.get("expires_at"))
-    return expires is not None and (now or _now()) >= expires
+    current = _aware_datetime(now) if now is not None else _now()
+    return expires is not None and (current or _now()) >= expires
 
 
 def _sweep_dialogues(now: datetime | None = None) -> int:
     """Remove retained terminal/expired entries during registry access."""
-    current = now or _now()
+    current = (_aware_datetime(now) if now is not None else None) or _now()
     removed = 0
     for dialogue_id, dialogue in list(DIALOGUES.items()):
         if dialogue_id in RUNNING_LOOPS:
@@ -219,6 +221,8 @@ def _normalize_participants(participants: list[str], initiator: str) -> list[str
     seen: set[str] = set()
     normalized: list[str] = []
     for name in [initiator, *participants]:
+        if not isinstance(name, str):
+            continue
         clean = str(name).strip()
         if not clean or clean.lower() in seen:
             continue
@@ -313,7 +317,12 @@ def rpc_method(name: str):
 
 
 def _schedule_dialogue_cleanup(dialogue_id: str, delay_seconds: int = 60) -> None:
-    if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, (int, float)) or delay_seconds < 0:
+    if (
+        isinstance(delay_seconds, bool)
+        or not isinstance(delay_seconds, (int, float))
+        or not math.isfinite(delay_seconds)
+        or delay_seconds < 0
+    ):
         raise ValueError("delay_seconds must be non-negative")
     async def _delayed_cleanup(did=dialogue_id):
         await asyncio.sleep(delay_seconds)

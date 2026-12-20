@@ -34,11 +34,15 @@ def char_has_visible_ink(ch: str) -> bool:
 
 
 def has_visible_text(value: str) -> bool:
+    if not isinstance(value, str):
+        return False
     return any(char_has_visible_ink(ch) for ch in value)
 
 
 def has_visually_blank_chars(value: str) -> bool:
     """Whether text contains a Unicode letter/symbol that renders blank."""
+    if not isinstance(value, str):
+        return False
     return any(ch in _VISUALLY_BLANK_CHARS for ch in value)
 
 
@@ -51,6 +55,8 @@ def normalize_visible_name(value: Optional[str]) -> Optional[str]:
     rejected without rejecting legitimate Unicode letters, punctuation, or emoji.
     """
     if value is None:
+        return None
+    if not isinstance(value, str):
         return None
     prepared = "".join(" " if ch in _VISUALLY_BLANK_CHARS else ch for ch in value)
     printable = "".join(
@@ -143,6 +149,8 @@ def message_text_is_clean(value: object) -> bool:
 
 def machine_id_text_is_exact(value: object, *, max_length: int = 36) -> bool:
     """Whether a machine identifier is exact, visible, non-whitespace text."""
+    if isinstance(max_length, bool) or not isinstance(max_length, int) or max_length < 1:
+        return False
     return (
         isinstance(value, str)
         and bool(value)
