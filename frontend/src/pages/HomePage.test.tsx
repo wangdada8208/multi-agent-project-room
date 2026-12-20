@@ -1638,4 +1638,67 @@ describe("Wave 191C outcome-oriented home triage and filters", () => {
 
     expect(container.querySelector(".wb-rooms-head p")?.textContent).toBe("1 个房间里有助手正在干活，目前不用你操心。");
   });
+
+  it("keeps HomePage CSS free of hardcoded hex colors and uses Direction C tokens", async () => {
+    const nodeFs = await import(["node", "fs"].join(":"));
+    const css: string = nodeFs.readFileSync("src/pages/HomePage.css", "utf8");
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}/iu);
+    expect(css).toContain("var(--attn-border)");
+    expect(css).toContain("var(--jade-border)");
+    expect(css).toContain("border-top: 1px solid var(--border-1);");
+  });
+
+  it("places mobile room actions cleanly below the room row at <= 767px to prevent overlap", async () => {
+    const nodeFs = await import(["node", "fs"].join(":"));
+    const css: string = nodeFs.readFileSync("src/pages/HomePage.css", "utf8");
+    const mobileStart = css.indexOf("@media (max-width: 767px)");
+    expect(mobileStart).toBeGreaterThanOrEqual(0);
+    const mobileSlice = css.slice(mobileStart);
+    expect(mobileSlice).toContain(".wb-room-card__main");
+    expect(mobileSlice).toContain("grid-template-columns: minmax(0, 1fr);");
+    expect(mobileSlice).toContain(".wb-room-card__actions");
+  });
+
+  it("keeps room cards displaying encryption lock labels cleanly without engineering jargon", async () => {
+    const rEncrypted: Room = { ...room, id: "r-enc", name: "隐私协作室", xmtp_group_id: "group-1" };
+    mockHome([rEncrypted]);
+    await renderHome();
+    expect(container.querySelector(".wb-room-card__lock")?.getAttribute("aria-label")).toBe("已端到端加密");
+    expect(container.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|Webhook|Hub API)\b/i);
+  });
+
+  it("renders decide room card with attention status modifier and amber border contract", async () => {
+    const rDecide: Room = { ...room, id: "r-dec-mod", name: "待拍板房间" };
+    mockHome([rDecide], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption({ id: "red-mod" })];
+    });
+    await renderHome();
+    const card = container.querySelector(".wb-room-card");
+    expect(card?.classList.contains("wb-room-card--decide")).toBe(true);
+    expect(card?.getAttribute("data-room-status")).toBe("decide");
+  });
+
+  it("renders calm working room modifier without leaking attention tone", async () => {
+    const rWork: Room = { ...room, id: "r-work-mod", name: "干活房间" };
+    mockHome([rWork], (summary) => {
+      summary.seats = [seat({ seat_id: "seat-w", room_id: rWork.id, group_status: "added" })];
+      summary.workStates = [{
+        seatId: "seat-w",
+        workState: "working",
+        updatedAt: "2026-12-19T10:00:00Z",
+      }];
+    });
+    await renderHome();
+    const card = container.querySelector(".wb-room-card");
+    expect(card?.classList.contains("wb-room-card--working")).toBe(true);
+    expect(card?.classList.contains("wb-room-card--decide")).toBe(false);
+  });
+
+  it("exposes keyboard focus ring rule on the home create-room button and room rows", async () => {
+    const nodeFs = await import(["node", "fs"].join(":"));
+    const css: string = nodeFs.readFileSync("src/pages/HomePage.css", "utf8");
+    expect(css).toContain(".wb-home-ask:focus-visible");
+    expect(css).toContain(".wb-room-card__row:focus-visible");
+  });
 });

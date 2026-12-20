@@ -15,7 +15,7 @@
   z-index: var(--z-header);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   height: var(--header-h);
   padding: 0 24px;
   background: var(--bg-canvas);
@@ -321,6 +321,9 @@
   .shared-page .topbar__brand,
   .shared-page .topbar a[href] {
     min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
   }
 
   .shared-page__body {

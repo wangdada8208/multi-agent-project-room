@@ -29,15 +29,20 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding-inline: 12px;
+  padding-inline: 14px;
   border: 1px solid var(--border-2);
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   background: var(--bg-surface);
+  box-shadow: var(--sh-card);
   color: var(--text-1);
   font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
-.wb-home-ask:hover { background: var(--bg-hover); }
+.wb-home-ask:hover { background: var(--bg-hover); border-color: var(--border-3); }
+.wb-home-ask:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wb-rooms-head__date { color: var(--text-3); font-size: var(--fs-sm); line-height: var(--lh-sm); }
 .wb-rooms-head h1 {
   margin: 6px 0 0;
@@ -253,13 +258,21 @@
 }
 .wb-rooms-page .wb-room-card:hover {
   border-color: var(--border-3);
+  box-shadow: var(--sh-lift);
 }
 .wb-rooms-page .wb-room-card--decide {
   border-color: var(--attn-border);
 }
+.wb-rooms-page .wb-room-card--decide:hover {
+  border-color: var(--attn-dot);
+}
 .wb-rooms-page .wb-room-card--review,
 .wb-rooms-page .wb-room-card--working {
   border-color: var(--jade-border);
+}
+.wb-rooms-page .wb-room-card--review:hover,
+.wb-rooms-page .wb-room-card--working:hover {
+  border-color: var(--jade-glow);
 }
 .wb-room-card__main {
   display: grid;
@@ -280,6 +293,7 @@
   transition: background-color var(--dur-1) var(--ease-pop);
 }
 .wb-room-card__row:hover { background: var(--bg-row-hover); }
+.wb-room-card__row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wb-room-card-shell--keyboard-active .wb-room-card__row {
   outline: none;
   background: var(--bg-subtle);
@@ -416,7 +430,20 @@
   }
   .wb-rooms-toolbar .ui-segmented::-webkit-scrollbar { display: none; }
   .wb-rooms-toolbar .ui-segmented .lg-tab { padding-inline: 8px; font-size: 12px; }
-  .wb-rooms-page .wb-room-card__row { grid-template-columns: 8px minmax(0, 1fr) auto 56px; gap: 7px; padding-inline: 6px 3px; }
+  .wb-room-card__main {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .wb-rooms-page .wb-room-card__row {
+    grid-template-columns: 8px minmax(0, 1fr) auto 56px;
+    gap: 8px;
+    padding: 10px 8px;
+  }
+  .wb-room-card__actions {
+    justify-content: flex-end;
+    padding: 2px 4px 0;
+    border-top: 1px solid var(--border-1);
+  }
   .wb-room-card__status { padding-inline: 6px; }
 }
 
@@ -424,9 +451,11 @@
   .wb-rooms-page .wb-room-card__delete { opacity: 1; background: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .wb-home-ask,
   .wb-rooms-page .wb-room-card,
   .wb-room-card__row,
   .wb-room-card__delete,
+  .wb-room-card__archive,
   .wb-rooms-search__input { transition: none; }
 }
 
