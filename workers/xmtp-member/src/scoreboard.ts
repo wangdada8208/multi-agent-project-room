@@ -16,9 +16,8 @@ function usableScoreboardPeer(value: unknown): value is string {
     !CONTROL_OR_WHITESPACE_RE.test(value);
 }
 
-export function scoreboard(entries: LedgerEntry[]): ScoreboardItem[] {
-  const map = new Map<string, { accepted: number; rejected: number }>();
-
+export function scoreboard(entries:LedgerEntry[]):ScoreboardItem[]{
+  const map=new Map<string,C>();entries=ce(entries);
   for (const entry of entries) {
     if (entry.kind !== "verdict_sent") continue;
     if (!usableScoreboardPeer(entry.peer)) continue;
@@ -53,4 +52,12 @@ export function scoreboard(entries: LedgerEntry[]): ScoreboardItem[] {
     if (a.peer > b.peer) return 1;
     return 0;
   }).slice(0, SCOREBOARD_MAX_PEERS);
+}
+
+type C={accepted:number;rejected:number};
+function ce(raw: LedgerEntry[]): LedgerEntry[] {
+  return (Array.isArray(raw) ? raw : []).filter(
+    (entry) => Boolean(entry) && typeof entry === "object" &&
+      (entry.kind !== "verdict_sent" || entry.reason === "accepted" || entry.reason === "rejected")
+  );
 }

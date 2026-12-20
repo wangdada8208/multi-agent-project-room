@@ -21,6 +21,12 @@ export interface CompleteWithFetchInput {
   fetchImpl?: typeof fetch;
 }
 
+function assertOwnModelText(data: unknown, status: number): void {
+  if (!data || typeof data !== "object" || Array.isArray(data) || !Object.hasOwn(data, "text")) {
+    throw new Error(`Model response missing text field with status: ${status}`);
+  }
+}
+
 export async function completeWithFetch(input: CompleteWithFetchInput): Promise<string> {
   if (!isPrintableAsciiText(input.apiKey, 4096)) throw new Error("invalid_model_api_key");
   if (!validModelPrompt(input.prompt)) throw new Error("invalid_model_prompt");
@@ -52,6 +58,7 @@ export async function completeWithFetch(input: CompleteWithFetchInput): Promise<
     throw new Error(`Model response parse failed with status: ${res.status}`);
   }
 
+  assertOwnModelText(data, res.status);
   if (!data || typeof data.text !== "string") {
     throw new Error(`Model response missing text field with status: ${res.status}`);
   }
