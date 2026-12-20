@@ -5,10 +5,10 @@
   margin: var(--s-5) 0 var(--s-6);
   padding: var(--s-5);
   border: 0;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xl);
   background: var(--bg-surface);
   color: var(--text-1);
-  box-shadow: var(--ring-hair-strong);
+  box-shadow: inset 0 0 0 1px var(--border-2), var(--sh-card);
 }
 
 .agent-prompt-setup--compact {
@@ -181,7 +181,7 @@
 
 .agent-prompt-setup .copy-btn.copied {
   background: var(--ok-bg);
-  box-shadow: 0 0 0 0.5px var(--ok-border);
+  box-shadow: inset 0 0 0 1px var(--ok-border);
   color: var(--ok);
 }
 
@@ -230,7 +230,7 @@
 
 .agent-prompt-setup__prompt-details[open] > summary,
 .agent-prompt-setup__fallback[open] > summary {
-  box-shadow: inset 0 -0.5px 0 var(--border-1);
+  box-shadow: inset 0 -1px 0 var(--border-1);
 }
 
 .agent-prompt-setup__prompt,
@@ -240,7 +240,7 @@
   padding: var(--s-3);
   border-radius: var(--r-lg);
   background: var(--code-bg);
-  box-shadow: 0 0 0 0.5px var(--code-border);
+  box-shadow: inset 0 0 0 1px var(--code-border);
   color: var(--text-1);
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
