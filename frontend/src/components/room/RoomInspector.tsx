@@ -13,6 +13,7 @@ import {
   type ChecklistSummary,
   type InspectorLevel,
 } from "../../lib/domain/streamItems";
+import { summarizeInspectorTabs } from "../../lib/domain/messageReadingFlow";
 import { useTactileLock, type EncryptionDetailsProps } from "./E2eeBadge";
 import { Drawer } from "../ui/Drawer";
 import { IconButton } from "../ui/IconButton";
@@ -222,6 +223,13 @@ function InspectorShortcuts({ counts, onTab }: { counts: TabCounts; onTab: (tab:
     </nav>;
 }
 
+function InspectorHealthBanner({ health }: { health: ReturnType<typeof summarizeInspectorTabs> }) {
+  return <p className={`wb-inspector__health wb-inspector__health--${health.tone}`} data-tone={health.tone} role="status">
+    <StatusDot kind={health.tone === "attn" ? "attention" : health.tone === "working" ? "working" : "done"} />
+    <span>{health.headline}</span>
+  </p>;
+}
+
 function PeekContent({ model, security, onTab, onChecklist, reassurance, counts }: {
   counts: TabCounts;
   model: InspectorPeekModel;
@@ -230,6 +238,12 @@ function PeekContent({ model, security, onTab, onChecklist, reassurance, counts 
   onChecklist?: () => void;
   reassurance?: { ready: boolean; members: readonly ReassuranceMember[]; checkedAtLabel?: string | null } | null;
 }) {
+  const health = summarizeInspectorTabs({
+    pendingCount: model.pendingCount,
+    assistantRows: model.assistantRows,
+    checklist: model.checklist,
+    counts,
+  });
   const activity = useAssistantActivityRows(model.assistantRows);
   const assistantRows = activity.rows.slice(0, 3);
   const hiddenAssistants = activity.rows.length - assistantRows.length;
@@ -237,7 +251,8 @@ function PeekContent({ model, security, onTab, onChecklist, reassurance, counts 
   const empty = model.pendingCount === 0 && model.assistantRows.length === 0 && (!model.checklist || model.checklist.total === 0);
 
   return <div className="wb-inspector-peek">
-    <InspectorShortcuts counts={counts} onTab={onTab} />
+    <InspectorHealthBanner health={health} />
+    <InspectorShortcuts counts={health.badges} onTab={onTab} />
     {security}
     {reassurance ? <ReassuranceCard ready={reassurance.ready} members={reassurance.members} checkedAtLabel={reassurance.checkedAtLabel} /> : null}
     {empty && <section className="wb-peek-card wb-peek-card--empty">
@@ -309,6 +324,8 @@ function InspectorSections({ tab, pending, counts, onTab, onSelect, security, ch
     window.requestAnimationFrame(() => document.getElementById(`wb-inspector-tab-${next}`)?.focus({ preventScroll: true }));
   }
 
+  const health = summarizeInspectorTabs({ pendingCount: pending, assistantRows: [], checklist: null, counts });
+
   return <>
     <nav className="wb-inspector__tabs" aria-label="房间信息" role="tablist">
       {tabs.map(({ id, label }, index) => (
@@ -316,7 +333,7 @@ function InspectorSections({ tab, pending, counts, onTab, onSelect, security, ch
           aria-selected={tab === id} aria-controls="wb-inspector-panel" tabIndex={tab === id ? 0 : -1}
           onKeyDown={(event) => onTabKeyDown(event, index)} onClick={() => onTab(id)}>
           {label}
-          {counts[id] !== undefined && <span className="wb-inspector__count">{counts[id]}</span>}
+          {health.badges[id] !== undefined && <span className="wb-inspector__count">{health.badges[id]}</span>}
           {id === "members" && pending > 0 && <span className="sr-only">，{pending} 个加入申请</span>}
         </button>
       ))}

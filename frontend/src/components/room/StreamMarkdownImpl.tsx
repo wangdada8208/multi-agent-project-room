@@ -2,6 +2,7 @@ import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { Streamdown, type Components } from "streamdown";
 import { cjk } from "@streamdown/cjk";
 import { describeEnvelope } from "../../lib/envelopeView";
+import { isSafeMarkdownHref, sanitizeCodeCopyText } from "../../lib/domain/messageReadingFlow";
 import { CodeBlock, MarkdownLite, safeLinkUrl } from "./MarkdownLite";
 import "./StreamMarkdown.css";
 
@@ -30,7 +31,7 @@ const components: Components = {
   h5: heading(5, "h6"),
   h6: heading(6, "h6"),
   a: ({ href, children }) => {
-    const safe = href ? safeLinkUrl(href) : null;
+    const safe = href && isSafeMarkdownHref(href) ? safeLinkUrl(href) : null;
     return safe
       ? <a href={safe.href} target={safe.external ? "_blank" : undefined} rel={safe.external ? "noopener noreferrer" : undefined}>{children}</a>
       : <span className="wb-markdown__bad-link">{children}</span>;
@@ -43,7 +44,7 @@ const components: Components = {
   td: ({ children, node, style }) => <td className={tableAlignment(node?.properties.align ?? style?.textAlign)}>{children}</td>,
   blockquote: ({ children }) => <blockquote>{children}</blockquote>,
   pre: ({ children, node }) => {
-    const code = codeText(children).replace(/\n$/u, "");
+    const code = sanitizeCodeCopyText(codeText(children)).replace(/\n$/u, "");
     const element = node?.children?.[0];
     const classNames = element?.type === "element" ? element.properties.className : undefined;
     const language = Array.isArray(classNames)
@@ -63,11 +64,12 @@ const allowedElements = [
 const rehypePlugins: [] = [];
 
 export function StreamMarkdownImpl(props: ComponentProps<typeof MarkdownLite>) {
-  if (describeEnvelope(props.text) || /@[\p{L}\p{N}_.-]/u.test(props.text)) return <MarkdownLite {...props} />;
+  const safeText = sanitizeCodeCopyText(props.text);
+  if (describeEnvelope(safeText) || /@[\p{L}\p{N}_.-]/u.test(safeText)) return <MarkdownLite {...props} text={safeText} />;
   return <Streamdown className="wb-markdown wb-markdown--stream" mode="streaming" components={components}
     allowedElements={allowedElements} rehypePlugins={rehypePlugins} skipHtml controls={false}
     parseIncompleteMarkdown={false} plugins={{ cjk }}
-    urlTransform={(url) => safeLinkUrl(url)?.href ?? ""}>
-    {props.text}
+    urlTransform={(url) => (isSafeMarkdownHref(url) ? safeLinkUrl(url)?.href ?? "" : "")}>
+    {safeText}
   </Streamdown>;
 }

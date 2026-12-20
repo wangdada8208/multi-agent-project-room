@@ -193,4 +193,80 @@ describe("RoomStatusCard encryption states", () => {
     expect(host.textContent).not.toContain("请向房主索取邀请链接");
     expect([...host.querySelectorAll("a")].some((link) => link.textContent === "新建一个房间")).toBe(true);
   });
+
+  it("renders invite relay progress steps with zero inline styles", () => {
+    renderCard({
+      view: { kind: "awaitingAdd" },
+      inviteRelay: {
+        approvalPassed: true,
+        deviceKeyRegistered: false,
+        groupConfirmed: false,
+        checking: false,
+      },
+    });
+    expect(host.querySelector(".wb-relay-steps")).not.toBeNull();
+    expect(host.querySelector("[style]")).toBeNull();
+    expect(host.querySelectorAll(".wb-relay-step--done")).toHaveLength(1);
+    expect(host.querySelectorAll(".wb-relay-step--current")).toHaveLength(1);
+    expect(host.textContent).toContain("审批通过：已完成");
+    expect(host.textContent).toContain("设备钥匙已登记：等待中");
+  });
+
+  it("shows checking label and triggers onCheckNow in relay progress", () => {
+    const onCheckNow = vi.fn();
+    renderCard({
+      view: { kind: "awaitingApproval" },
+      inviteRelay: {
+        approvalPassed: true,
+        deviceKeyRegistered: true,
+        groupConfirmed: false,
+        checking: true,
+        onCheckNow,
+      },
+    });
+    expect(host.textContent).toContain("等待加密群确认：正在检查");
+    const button = host.querySelector<HTMLButtonElement>(".wb-relay-steps__check");
+    expect(button).not.toBeNull();
+    expect(button?.disabled).toBe(true);
+  });
+
+  it("displays relay error alert and enables immediate retry when idle", async () => {
+    const onCheckNow = vi.fn();
+    renderCard({
+      view: { kind: "awaitingAdd" },
+      inviteRelay: {
+        approvalPassed: true,
+        deviceKeyRegistered: false,
+        groupConfirmed: false,
+        checking: false,
+        lastError: "网络暂时抖动",
+        onCheckNow,
+      },
+    });
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("网络暂时抖动");
+    const button = host.querySelector<HTMLButtonElement>(".wb-relay-steps__check");
+    await act(async () => button?.click());
+    expect(onCheckNow).toHaveBeenCalledOnce();
+  });
+
+  it("shows inviteError retry action when onRetryInvite is provided", async () => {
+    const onRetryInvite = vi.fn();
+    renderCard({
+      view: { kind: "inviteError", message: "邀请已失效，请重试。" },
+      onRetryInvite,
+    });
+    const retry = [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "重试核销");
+    expect(retry).toBeDefined();
+    await act(async () => retry?.click());
+    expect(onRetryInvite).toHaveBeenCalledOnce();
+  });
+
+  it("renders address details disclosure cleanly when awaiting approval", () => {
+    renderCard({
+      view: { kind: "awaitingApproval" },
+      address: "0x1234567890abcdef",
+    });
+    expect(host.querySelector("details summary")?.textContent).toContain("我的入场地址");
+    expect(host.querySelector("details code")?.textContent).toBe("0x1234567890abcdef");
+  });
 });
