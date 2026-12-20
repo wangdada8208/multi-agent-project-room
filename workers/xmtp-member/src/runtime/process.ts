@@ -3,6 +3,7 @@ import type http from "node:http";
 import type { Agent } from "@xmtp/agent-sdk";
 import { startCloudSeatPolling, type CloudSeatPoller } from "../helper/cloudSeat.ts";
 import { clearRevokedPairing, rotatePairingToken } from "../pairingCredentials.ts";
+import { isPrintableAsciiText } from "../textBoundary.ts";
 import type { TriggerEngine } from "../triggers.ts";
 import type { SeatWorkStateEmit } from "../workState.ts";
 import type { MemberAccess } from "../capabilities.ts";
@@ -27,6 +28,7 @@ export interface MemberShutdownDeps {
 const MEMBER_SHUTDOWN_TIMEOUT_MS = 5_000;
 
 async function boundedShutdownCleanup(cleanup: Promise<unknown>, timeoutMs: number): Promise<void> {
+  cleanup = cleanup.catch(() => undefined);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<"timeout">((resolve) => {
     timer = setTimeout(() => resolve("timeout"), timeoutMs);
@@ -69,8 +71,8 @@ export function createMemberShutdown(deps: MemberShutdownDeps): () => Promise<vo
       ]),
       timeoutMs,
     );
-    deps.uninstallParentShutdown?.();
-    if (process.connected) process.disconnect?.();
+    try { deps.uninstallParentShutdown?.(); } catch { /* 单步失败不得中断其余停机清理 */ }
+    try { if (process.connected) process.disconnect?.(); } catch { /* 单步失败不得中断其余停机清理 */ }
   }
   return () => {
     if (!completion) {
@@ -94,6 +96,9 @@ export function installParentDisconnectShutdown(stop: () => Promise<void>): (() 
     stopping = true;
     const forceExit = setTimeout(() => process.exit(0), 5_000);
     forceExit.unref();
+    const rawStop = stop;
+    const safeStop = () => Promise.resolve().then(rawStop).catch(() => {});
+    stop = safeStop;
     void Promise.resolve()
       .then(stop)
       .catch(() => {})
@@ -122,6 +127,9 @@ export function startManagedSeatLease(deps: ManagedSeatLeaseDeps): CloudSeatPoll
   if (!deps.managedSeatId || !deps.seatHubOrigin || !deps.currentHubToken) return undefined;
   console.info("[member] authorization lease: stale_lease");
   let activeToken = deps.currentHubToken;
+  const rawStop = deps.stop;
+  const rawReconcile = deps.reconcileConsentLifecycle;
+  deps = { ...deps, stop: () => Promise.resolve().then(rawStop).catch(() => {}), reconcileConsentLifecycle: () => Promise.resolve().then(rawReconcile).catch(() => {}) };
   const cloudOwnedPairing = Boolean(deps.cloudSeatId && !deps.localSeatId);
   const poller = startCloudSeatPolling({
     hubOrigin: deps.seatHubOrigin,
@@ -129,6 +137,7 @@ export function startManagedSeatLease(deps: ManagedSeatLeaseDeps): CloudSeatPoll
     agentToken: activeToken,
     renewToken: cloudOwnedPairing,
     onToken: async (nextToken) => {
+      if (!isPrintableAsciiText(nextToken)) throw new Error("invalid_rotated_hub_token");
       if (cloudOwnedPairing) {
         const rotation = await rotatePairingToken({
           envFile: path.resolve(process.env.MAPR_PAIRING_ENV_FILE || ".env"),
