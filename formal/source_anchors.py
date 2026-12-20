@@ -84,6 +84,8 @@ import model141_backend187b_auth_activity_workstream_bounds as m141_backend187b
 import model141_frontend_composer_xmtp_domain_bounds as m141_frontend
 import model142_member191d_hardening_bounds as m142_member191d
 import model142_frontend194c_195c_header_presence_bounds as m142_frontend
+import model143_backend188b_189b_sql_hardening_bounds as m143_backend
+import model143_member192d_frontend196c_bounds as m143_member_frontend
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15569,6 +15571,8 @@ for prefix, module in (
     ("m141.frontend", m141_frontend),
     ("m142.member191d", m142_member191d),
     ("m142.frontend", m142_frontend),
+    ("m143.backend", m143_backend),
+    ("m143.member_frontend", m143_member_frontend),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
