@@ -376,6 +376,8 @@ import model142_member191d_hardening_bounds as m142_member191d  # noqa: E402
 import model142_frontend194c_195c_header_presence_bounds as m142_frontend  # noqa: E402
 import model143_backend188b_189b_sql_hardening_bounds as m143_backend  # noqa: E402
 import model143_member192d_frontend196c_bounds as m143_member_frontend  # noqa: E402
+import model144_backend190b_home_invites_a2a_bounds as m144_backend  # noqa: E402
+import model144_frontend197c_198c_overlays_connect_bounds as m144_frontend  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -757,6 +759,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m142_frontend.run_checks(mutate=mutate))
     checks.extend(m143_backend.run_checks(mutate=mutate))
     checks.extend(m143_member_frontend.run_checks(mutate=mutate))
+    checks.extend(m144_backend.run_checks(mutate=mutate))
+    checks.extend(m144_frontend.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
