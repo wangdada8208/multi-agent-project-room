@@ -51,12 +51,16 @@ class _Strict(BaseModel):
 
 
 def _address(value: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError("invalid address")
     if not _ADDRESS.fullmatch(value):
         raise ValueError("invalid address")
     return value.lower()
 
 
 def _agent_key(value: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError("invalid agent_key")
     if not _AGENT_KEY.fullmatch(value):
         raise ValueError("invalid agent_key")
     # agent-<owner-prefix>- plus the key must fit users.username (64 chars).

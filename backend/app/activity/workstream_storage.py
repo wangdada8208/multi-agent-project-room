@@ -79,6 +79,12 @@ class _BoundedMirror(OrderedDict[str, WorkstreamMetadataRecord]):
         self.move_to_end(key)
         return value
 
+    def setdefault(self, key: str, default: Any = None) -> Any:
+        if key in self:
+            return self[key]
+        self[key] = default
+        return default
+
 
 _fallback: _BoundedMirror = _BoundedMirror()
 _redis_async_client: Any = None

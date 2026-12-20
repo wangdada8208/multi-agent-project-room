@@ -31,6 +31,12 @@ class _BoundedLRUDict(OrderedDict):
         self.move_to_end(key)
         return value
 
+    def setdefault(self, key: Any, default: Any = None) -> Any:
+        if key in self:
+            return self[key]
+        self[key] = default
+        return default
+
     def _evict(self) -> None:
         while len(self) > self._max_keys:
             self.popitem(last=False)
