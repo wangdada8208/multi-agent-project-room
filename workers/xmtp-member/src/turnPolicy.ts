@@ -28,7 +28,7 @@ function isSelfDirectlyMentioned(
 ): boolean {
   const candidates: string[] = [];
   const seenLower = new Set<string>();
-  for (const raw of [trimmedSelf, ...participants, ...(peerNames ?? [])]) {
+  for (const raw of cleanTurnNames(trimmedSelf, participants, peerNames)) {
     const name = raw.trim();
     if (!name) continue;
     const lower = name.toLowerCase();
@@ -90,6 +90,8 @@ export function decideReply(input: TurnPolicyInput): TurnDecision {
 
   if (participants.length > 0 && Number.isSafeInteger(turnIndex) && turnIndex >= 0) {
     const safeTurnIndex = Number.isSafeInteger(turnIndex) && turnIndex >= 0 ? turnIndex : 0;
+    const hit = matchTrimmedTurn(participants[safeTurnIndex % participants.length], trimmedSelf);
+    if (hit !== null) return hit;
     const currentParticipant = participants[safeTurnIndex % participants.length];
     if (currentParticipant.toLowerCase() === selfName.toLowerCase()) {
       return { reply: true, reason: "turn" };
@@ -97,4 +99,13 @@ export function decideReply(input: TurnPolicyInput): TurnDecision {
   }
 
   return { reply: false, reason: "not_this_turn" };
+}
+
+function matchTrimmedTurn(raw: unknown, trimmedSelf: string): TurnDecision | null {
+  if (typeof raw !== "string") return { reply: false, reason: "not_this_turn" };
+  return raw.trim().toLowerCase() === trimmedSelf.toLowerCase() ? { reply: true, reason: "turn" } : null;
+}
+
+function cleanTurnNames(self: string, participants: unknown[], peers?: unknown[]): string[] {
+  return [self, ...participants, ...(peers ?? [])].filter((x): x is string => typeof x === "string");
 }

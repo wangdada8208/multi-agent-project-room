@@ -60,6 +60,9 @@ export async function readConfigTextIfSafe(file: string): Promise<string | null>
 }
 
 export async function readConfigHandleBounded(handle: FileHandle, maxBytes = MAX_CONFIG_BYTES): Promise<Buffer> {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0 || maxBytes > MAX_CONFIG_BYTES) {
+    throw new ConfigWriteError("config_too_large");
+  }
   const chunks: Buffer[] = [];
   let total = 0;
   const chunk = Buffer.allocUnsafe(Math.min(64 * 1024, maxBytes + 1));
@@ -160,6 +163,7 @@ export async function assertNoSymlinkWithin(rootDir: string, file: string): Prom
   const root = path.resolve(rootDir);
   const target = path.resolve(file);
   const rel = path.relative(root, target);
+  if (rel.startsWith("..") && rel !== ".." && !rel.startsWith(`..${path.sep}`)) return;
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) throw new ConfigWriteError("unsafe_config_path");
   let cur = root;
   for (const part of rel.split(path.sep).slice(0, -1)) {

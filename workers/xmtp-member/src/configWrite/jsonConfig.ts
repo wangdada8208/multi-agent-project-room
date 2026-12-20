@@ -129,7 +129,9 @@ function parseJsonc(text: string): ObjectNode {
 
 const unit = "  ";
 function pretty(value: unknown, depth: number): string {
-  return JSON.stringify(value, null, 2).split("\n").map((line, i) => i === 0 ? line : unit.repeat(depth) + line).join("\n");
+  const rendered = JSON.stringify(value, null, 2);
+  if (rendered === undefined) throw new ConfigWriteError("invalid_json_value");
+  return rendered.split("\n").map((line, i) => i === 0 ? line : unit.repeat(depth) + line).join("\n");
 }
 function insertProperty(text: string, obj: ObjectNode, key: string, value: unknown, objectDepth: number): string {
   const propDepth = objectDepth + 1;
@@ -153,6 +155,7 @@ function assertSafeJsonKey(key: string): void {
   if (UNSAFE_JSON_KEYS.has(key)) throw new ConfigWriteError("invalid_json_key");
 }
 function nestedValue(path: readonly string[], serverName: string, entry: unknown): unknown {
+  if (JSON.stringify(entry) === undefined) throw new ConfigWriteError("invalid_json_value");
   if (path.length === 0) {
     assertSafeJsonKey(serverName);
     return { [serverName]: entry };

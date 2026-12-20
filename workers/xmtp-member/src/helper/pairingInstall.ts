@@ -59,7 +59,7 @@ const LATEST_ARTIFACT_RE = /^xmtp-member-latest\.tar\.gz$/;
 
 /** 既有打包产物落点：`<rootDir>/install/`（pack 脚本产物目录；`MAPR_HELPER_INSTALL_DIR` 可覆盖）。 */
 export function defaultInstallDir(rootDir: string): string {
-  return process.env.MAPR_HELPER_INSTALL_DIR || path.join(rootDir, "install");
+  return safeInstallDir(process.env.MAPR_HELPER_INSTALL_DIR, rootDir);
 }
 
 export const INSTALL_ARTIFACT_MAX_BYTES = 512 * 1024 * 1024;
@@ -136,4 +136,8 @@ export async function resolveInstallArtifact(installDir: string, options: Instal
     }
   }
   return null;
+}
+
+function safeInstallDir(raw: string | undefined, rootDir: string): string {
+  return (typeof raw === "string" && !raw.includes("\0") && raw.trim()) || path.join(rootDir, "install");
 }
