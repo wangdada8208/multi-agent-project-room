@@ -180,7 +180,7 @@ function assertPositionalContract(command: string, subCommand: string | undefine
     deny: 1,
     task: 0,
   };
-  const maximum = maxPositional[key];
+  const maximum = Object.hasOwn(maxPositional, key) ? maxPositional[key] : undefined;
   if (maximum !== undefined && positional.length > maximum) throw new Error("unexpected_positional");
 }
 
