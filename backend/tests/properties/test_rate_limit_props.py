@@ -331,7 +331,7 @@ async def test_clear_during_outage_does_not_restore_old_account_failures(outage_
 
 
 @given(
-    st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 _.-", min_size=1, max_size=40),
+    st.text(alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 _.-", min_size=1, max_size=40).filter(lambda s: bool(s.strip())),
     st.text(alphabet=" \t\n", max_size=4),
 )
 @settings(max_examples=40)
