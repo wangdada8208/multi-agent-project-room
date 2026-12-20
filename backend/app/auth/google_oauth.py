@@ -131,7 +131,8 @@ async def _fetch_google_jwks(settings: Settings) -> dict[str, dict]:
     mapped: dict[str, dict] = {}
     for item in keys:
         if isinstance(item, dict) and isinstance(item.get("kid"), str) and item["kid"]:
-            mapped[item["kid"]] = item
+            if len(item["kid"]) <= 255 and _claim_text_is_clean(item["kid"]):
+                mapped[item["kid"]] = item
     if not mapped:
         raise HTTPException(status_code=503, detail="Google 登录公钥列表为空")
 

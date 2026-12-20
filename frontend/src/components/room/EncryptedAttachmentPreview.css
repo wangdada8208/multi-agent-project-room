@@ -362,12 +362,12 @@
   align-items: center;
   gap: 9px;
   padding: 10px 13px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--bg-subtle);
-  color: var(--text-2);
-  font-size: 12.5px;
-  line-height: 18px;
+  border: 1px solid var(--jade-border);
+  border-radius: var(--r-lg);
+  background: var(--jade-bg);
+  color: var(--text-1);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
 }
 
 .encrypted-attachment-preview__privacy svg {
@@ -380,8 +380,8 @@
 .encrypted-attachment-preview__waiting {
   padding: 18px 20px;
   gap: 12px;
-  border: 0;
-  border-radius: 14px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-lg);
   background: var(--bg-subtle);
 }
 

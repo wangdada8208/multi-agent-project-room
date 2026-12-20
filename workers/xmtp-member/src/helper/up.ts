@@ -10,7 +10,7 @@ import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
 import { closeResponseBody } from "../hubHttp.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { isAllowedHttpsOrLoopbackHttpUrl } from "../engines/httpUrlPolicy.ts";
-import { strictIsoTimestampMs } from "../textBoundary.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "../textBoundary.ts";
 import { MAX_HUB_ROOM_SETTINGS_BYTES, normalizeHubRoomSettings } from "../rulesEngine.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
@@ -313,6 +313,7 @@ async function storedSeatIds(rootDir: string): Promise<string[]> {
 }
 
 function boundedConfigText(value: unknown, maxLength: number, allowEmpty = false): value is string {
+  if (typeof value === "string" && hasUnicodeControlText(value)) return false;
   return typeof value === "string" && (allowEmpty || value.length > 0) && value.length <= maxLength && !/[\u0000-\u001f\u007f]/.test(value);
 }
 
@@ -603,7 +604,10 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     const { isAllowedOpenAiBaseUrl } = await import("../engines/httpEngines.ts");
     const cfg = config;
     if (!cfg?.helperToken) throw new HelperHttpError(409, "not_paired");
-    const b = (input ?? {}) as Record<string, unknown>;
+    if (!input || typeof input !== "object" || Array.isArray(input) || hasMagicObjectKey(input)) {
+      throw new HelperHttpError(400, "invalid_manual_agent");
+    }
+    const b = input as Record<string, unknown>;
     const kind = b.kind;
     if (kind !== "openai-compatible" && kind !== "webhook") throw new HelperHttpError(400, "invalid_kind");
     const displayName = normalizeDisplayName(b.displayName);

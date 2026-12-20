@@ -3,7 +3,7 @@ const EXTENDED_INVISIBLE_OR_CONTROL_CHAR = /[\p{C}\p{Zl}\p{Zp}]/u;
 
 export function cleanDisplayName(value: unknown, maxLength = 64): string | null {
   if (typeof value !== "string") return null;
-  // 界限归一化：NaN/≤0 上限此前经 slice 语义回空串或丢尾字符，破坏「非 null 必非空」不变量。
+  const f = sf(value); if (f) return cleanDisplayName(f, maxLength);
   const cap = Number.isFinite(maxLength) && maxLength > 0 ? Math.max(1, Math.floor(maxLength)) : 64;
   const printable = [...value.normalize("NFKC")]
     .map((char) => (INVISIBLE_OR_CONTROL_CHAR.test(char) ? " " : char))
@@ -18,4 +18,9 @@ export function cleanDisplayName(value: unknown, maxLength = 64): string | null 
 export function normalizeDisplayName(value: unknown, fallback = "云端助手", maxLength = 64): string {
   fallback = cleanDisplayName(fallback, maxLength) ?? cleanDisplayName("云端助手", maxLength) ?? "助手";
   return cleanDisplayName(value, maxLength) ?? fallback;
+}
+
+function sf(t: string): string {
+  const n = t.replace(/[\u034f\u115f\u1160\u17b4\u17b5\u180e\u3164\uffa0]/gu, " ");
+  return n === t ? "" : n;
 }

@@ -1,5 +1,118 @@
 @source "../../../node_modules/streamdown/dist/*.js";
 
+.wb-markdown--stream {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-1);
+  font-size: var(--fs-chat);
+  line-height: var(--lh-chat);
+  overflow-wrap: anywhere;
+}
+
+.wb-markdown--stream a {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-decoration-color: var(--border-3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-markdown--stream a:hover {
+  text-decoration-color: var(--text-1);
+}
+
+.wb-markdown--stream a:focus-visible {
+  outline: none;
+  border-radius: var(--r-xs);
+  box-shadow: var(--focus-ring);
+}
+
 .wb-markdown--stream .wb-markdown__bad-link {
-  color: inherit;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.wb-markdown--stream blockquote {
+  margin: 10px 0;
+  padding: 6px 14px;
+  border-inline-start: 2px solid var(--border-3);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--bg-subtle);
+  color: var(--text-2);
+}
+
+.wb-markdown--stream .wb-table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  margin-block: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.wb-markdown--stream .wb-table-scroll table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.wb-markdown--stream .wb-table-scroll th,
+.wb-markdown--stream .wb-table-scroll td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-1);
+  vertical-align: top;
+  text-align: start;
+}
+
+.wb-markdown--stream .wb-table-scroll th {
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+
+.wb-markdown--stream .wb-table-scroll tr:last-child td {
+  border-bottom: 0;
+}
+
+.wb-markdown--stream .wb-table-scroll th.wb-table-align-center,
+.wb-markdown--stream .wb-table-scroll td.wb-table-align-center {
+  text-align: center;
+}
+
+.wb-markdown--stream .wb-table-scroll th.wb-table-align-right,
+.wb-markdown--stream .wb-table-scroll td.wb-table-align-right {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-markdown--stream .wb-markdown__heading {
+  margin: 14px 0 6px;
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.wb-markdown--stream .wb-markdown__heading--1 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+}
+
+.wb-markdown--stream .wb-markdown__heading--2 {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-lg);
+}
+
+.wb-markdown--stream .wb-markdown__heading--3,
+.wb-markdown--stream .wb-markdown__heading--4,
+.wb-markdown--stream .wb-markdown__heading--5,
+.wb-markdown--stream .wb-markdown__heading--6 {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
 }

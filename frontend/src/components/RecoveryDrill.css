@@ -1,20 +1,47 @@
+/* Wave 194C 方案 C 恢复演练卡片：1Password 级暖白步骤清单，纯色底 + 细线，零渐变、零内联样式。 */
 .wb-recovery-drill {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 14px;
+  padding: 18px;
   border: 0;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: var(--ring-hair-strong);
+  box-shadow: var(--elev-raised);
   color: var(--text-1);
 }
 
 .wb-recovery-drill__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
+}
+
+.wb-recovery-drill__title-wrap {
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
+  min-width: 0;
+}
+
+.wb-recovery-drill__shield {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-md);
+  background: var(--attn-bg);
+  box-shadow: inset 0 0 0 1px var(--attn-border);
+  color: var(--attn);
+}
+
+.wb-recovery-drill__shield--passed {
+  background: var(--jade-bg);
+  box-shadow: inset 0 0 0 1px var(--jade-border);
+  color: var(--jade);
 }
 
 .wb-recovery-drill__head h3 {
@@ -26,6 +53,13 @@
   letter-spacing: var(--tracking-tight);
 }
 
+.wb-recovery-drill__subtitle {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
 .wb-recovery-drill__badge {
   display: inline-flex;
   align-items: center;
@@ -34,11 +68,14 @@
   min-height: 28px;
   padding: 4px 10px;
   border-radius: var(--r-full);
+  border: 1px solid var(--attn-border);
   background: var(--attn-bg);
   color: var(--attn);
   font-size: var(--fs-caption);
   line-height: 18px;
   font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .wb-recovery-drill__badge svg {
@@ -46,9 +83,30 @@
 }
 
 .wb-recovery-drill__badge--passed {
+  border-color: var(--jade-border);
   background: var(--jade-bg);
-  box-shadow: 0 0 0 0.5px var(--jade-border);
   color: var(--jade);
+}
+
+.wb-recovery-drill__progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wb-recovery-drill__segment {
+  height: 4px;
+  border-radius: var(--r-full);
+  background: var(--bg-muted);
+  transition: background-color var(--dur-2) var(--ease-standard);
+}
+
+.wb-recovery-drill__segment--current {
+  background: var(--attn-dot);
+}
+
+.wb-recovery-drill__segment--done {
+  background: var(--jade);
 }
 
 .wb-recovery-drill__steps {
@@ -60,17 +118,28 @@
 }
 
 .wb-recovery-drill__steps li {
+  position: relative;
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   padding: 12px 2px;
   background: transparent;
   color: var(--text-1);
 }
 
-.wb-recovery-drill__steps li + li {
-  box-shadow: inset 0 0.5px 0 var(--border-1);
+.wb-recovery-drill__steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13.5px;
+  top: 40px;
+  bottom: -10px;
+  width: 1px;
+  background: var(--border-2);
+}
+
+.wb-recovery-drill__steps li[data-state="done"]:not(:last-child)::before {
+  background: var(--jade-border);
 }
 
 .wb-recovery-drill__steps li[data-state="locked"] {
@@ -79,6 +148,7 @@
 
 .wb-recovery-drill__mark {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -89,45 +159,32 @@
   background: var(--bg-surface);
   box-shadow: var(--ring-hair-strong);
   color: var(--text-2);
-  font-size: 0;
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
   font-weight: var(--fw-semibold);
-}
-
-.wb-recovery-drill__mark::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: var(--r-full);
-  background: var(--text-3);
 }
 
 .wb-recovery-drill__steps li[data-state="current"] .wb-recovery-drill__mark {
   background: var(--attn-bg);
-  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--attn) 58%, transparent);
+  box-shadow: 0 0 0 1px var(--attn-border);
   color: var(--attn);
-}
-
-.wb-recovery-drill__steps li[data-state="current"] .wb-recovery-drill__mark::before {
-  width: 7px;
-  height: 7px;
-  background: var(--attn-dot);
 }
 
 .wb-recovery-drill__steps li[data-state="done"] .wb-recovery-drill__mark {
   background: var(--ok-bg);
-  box-shadow: 0 0 0 0.5px var(--ok-border);
+  box-shadow: 0 0 0 1px var(--ok-border);
   color: var(--ok);
-}
-
-.wb-recovery-drill__steps li[data-state="done"] .wb-recovery-drill__mark::before {
-  display: none;
 }
 
 .wb-recovery-drill__steps li > div {
   display: grid;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
   justify-items: start;
+}
+
+.wb-recovery-drill__steps li .ui-button {
+  min-height: 40px;
 }
 
 .wb-recovery-drill__steps strong {
@@ -162,10 +219,10 @@
   align-items: flex-start;
   gap: 8px;
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--ok-border);
   border-radius: var(--r-md);
   background: var(--ok-bg);
-  box-shadow: 0 0 0 0.5px var(--ok-border);
   color: var(--text-1);
   font-size: var(--fs-sm);
   line-height: 1.55;
@@ -179,11 +236,21 @@
 
 @media (max-width: 767px) {
   .wb-recovery-drill {
-    padding: 12px;
+    padding: 14px;
   }
 
   .wb-recovery-drill__head {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .wb-recovery-drill__steps li .ui-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-recovery-drill__segment {
+    transition: none;
   }
 }

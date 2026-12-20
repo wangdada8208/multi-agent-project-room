@@ -38,4 +38,36 @@ describe("room streaming Markdown", () => {
     expect(dom.querySelector("a, [style], img, script, link")).toBeNull();
     expect(dom.body.textContent).toContain("HTML");
   });
+
+  it("sanitizes CRLF and null bytes inside fenced code blocks", () => {
+    const text = "```ts\nconst a = 1;\r\nconst b = 'x\u0000y';\n```";
+    const dom = new DOMParser().parseFromString(renderToStaticMarkup(<StreamMarkdownImpl text={text} />), "text/html");
+    const code = dom.querySelector(".wb-code pre code")?.textContent ?? "";
+    expect(code).not.toContain("\r");
+    expect(code).not.toContain("\u0000");
+    expect(code).toContain("const a = 1;\nconst b = 'xy';");
+  });
+
+  it("blocks mixed-case javascript links and keeps readable link text", () => {
+    const text = "请勿点击 [危险链接](JaVaScRiPt:alert(1))，只保留 [正常链接](https://example.com)。";
+    const dom = new DOMParser().parseFromString(renderToStaticMarkup(<StreamMarkdownImpl text={text} />), "text/html");
+    expect([...dom.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["https://example.com"]);
+    expect(dom.body.textContent).toContain("危险链接");
+  });
+
+  it("wraps wide tables inside horizontal scroll containers with scoped headers", () => {
+    const text = "| 字段一 | 字段二 | 字段三 |\n| --- | :---: | ---: |\n| A | B | 100 |";
+    const dom = new DOMParser().parseFromString(renderToStaticMarkup(<StreamMarkdownImpl text={text} />), "text/html");
+    expect(dom.querySelector(".wb-table-scroll")).not.toBeNull();
+    expect(dom.querySelectorAll(".wb-table-scroll th[scope='col']")).toHaveLength(3);
+  });
+
+  it("renders diff fences cleanly without losing diff metadata", () => {
+    const text = "```diff\n--- a/app.ts\n+++ b/app.ts\n@@ -1,1 +1,1 @@\n-old\n+new\n```";
+    const dom = new DOMParser().parseFromString(renderToStaticMarkup(<StreamMarkdownImpl text={text} />), "text/html");
+    const codeBlock = dom.querySelector<HTMLElement>(".wb-code");
+    expect(codeBlock?.dataset.diff).toBe("true");
+    expect(dom.querySelector(".wb-code__stat--add")?.textContent).toBe("+1");
+    expect(dom.querySelector(".wb-code__stat--del")?.textContent).toBe("−1");
+  });
 });

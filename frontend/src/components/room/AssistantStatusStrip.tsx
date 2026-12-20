@@ -12,6 +12,7 @@ import {
 } from "../../lib/domain/streamItems";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { rhythmStripLanes, type AssistantWorkstream as WorkstreamLane } from "../../lib/domain/assistantWorkstream";
+import { sanitizePresenceText } from "../../lib/domain/messageStreamPresence";
 import { useRoomWorkstreams } from "../../hooks/room/useRoomWorkstreams";
 import { AssistantWorkstream } from "./AssistantWorkstream";
 import { writeToRoomComposer } from "./roomComposerWrite";
@@ -202,14 +203,15 @@ export function AssistantStatusStrip({ rows, onSelect, onStalledAction }: {
     {visible.map((row) => {
       const stateLabel = assistantWorkStateLabel[row.workState];
       const actionLabel = assistantWorkStateActionLabel[row.workState];
-      const summary = assistantActivitySummaryText(row, activity.summariesLocked);
+      const summary = sanitizePresenceText(assistantActivitySummaryText(row, activity.summariesLocked), "", 96);
+      const safeName = sanitizePresenceText(row.label, "未命名助手", 48);
       return <button key={row.seatId} type="button"
         className={`pd-logrow wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
         data-assistant-seat-id={row.seatId}
-        aria-label={`${row.label} ${stateLabel}，${summary}，${actionLabel}`}
+        aria-label={`${safeName} ${stateLabel}，${summary}，${actionLabel}`}
         onClick={() => onSelect(row)}>
-        <StatusDot kind={row.workState === "working" ? "working" : "attention"} />
-        <span className="wb-assistant-strip__name">{row.label}</span>
+        <StatusDot kind={row.workState === "working" ? "working" : row.workState === "needs_review" ? "done" : "attention"} />
+        <span className="wb-assistant-strip__name">{safeName}</span>
         <span className="wb-assistant-strip__state">
           {row.workState === "working" ? <>
             <span className="sr-only">{stateLabel}</span>

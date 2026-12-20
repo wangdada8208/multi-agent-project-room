@@ -2,11 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fra
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { StreamItem } from "../../lib/domain/streamItems";
 import { Button } from "../ui/Button";
+import { groupMessagesForReading, MESSAGE_GROUP_WINDOW_MS } from "../../lib/domain/messageReadingFlow";
 import { MessageItem, StreamItemView, type MessageSearchHighlight, type StreamItemDecisionActions } from "./MessageItem";
 import { XMTP_LOAD_OLDER_MESSAGES_EVENT } from "../../hooks/room/useXmtpMessages";
 import "./MessageStream.css";
 
-const GROUP_WINDOW_MS = 5 * 60 * 1000;
 const BOTTOM_DISTANCE_PX = 240;
 const JUMP_FADE_MS = 180;
 const VIRTUALIZE_AFTER = 80;
@@ -14,18 +14,7 @@ const ESTIMATED_ROW_HEIGHT = 96;
 const ROW_GAP_PX = 3;
 const OVERSCAN_PX = 640;
 const LOAD_OLDER_DISTANCE_PX = 260;
-const dayFormat = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" });
 export const MESSAGE_LIST_SCROLL_TO_EVENT = "parlor:message-list-scroll-to";
-
-function isContinuation(message: DisplayMessage, previous: DisplayMessage | undefined) {
-  if (!previous || message.msg_type === "system" || previous.msg_type === "system") return false;
-  if (message.sender_id !== previous.sender_id || message.actor !== previous.actor) return false;
-  const currentTime = Date.parse(message.created_at);
-  const previousTime = Date.parse(previous.created_at);
-  if (Number.isNaN(currentTime) || Number.isNaN(previousTime)) return false;
-  const elapsed = currentTime - previousTime;
-  return elapsed >= 0 && elapsed <= GROUP_WINDOW_MS;
-}
 
 function messageStreamItems(messages: readonly DisplayMessage[]): StreamItem[] {
   return messages.map((message) => ({ type: "message", id: message.id, message }));
@@ -170,36 +159,28 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
   const lastId = streamItemsLastId(items, messages);
   const fallbackStreamItems = useMemo(() => messageStreamItems(messages), [messages]);
   const streamItems = items ?? fallbackStreamItems;
-  const dateLabels = useMemo(() => {
-    const labels = new Map<string, string>();
-    let previousDay = "";
-    for (const item of streamItems) {
-      if (item.type !== "message") continue;
-      const date = new Date(item.message.created_at);
-      if (Number.isNaN(date.getTime())) continue;
-      const day = date.toDateString();
-      if (day !== previousDay) labels.set(item.id, dayFormat.format(date));
-      previousDay = day;
-    }
-    return labels;
+  const groupMetaById = useMemo(() => {
+    const messageItems = streamItems.flatMap((item) => (item.type === "message" ? [item.message] : []));
+    const metaList = groupMessagesForReading(messageItems, { windowMs: MESSAGE_GROUP_WINDOW_MS });
+    return new Map(metaList.map((meta) => [meta.id, meta]));
   }, [streamItems]);
   const renderItem = useCallback((item: StreamItem, index: number, allItems: readonly StreamItem[]) => {
     const previous = allItems[index - 1];
-    const previousMessage = item.type === "message" && previous?.type === "message" ? previous.message : undefined;
-    const message = item.type === "message" ? item.message : undefined;
-    const dateLabel = dateLabels.get(item.id);
     const next = allItems[index + 1];
-    const nextContinued = Boolean(message && next?.type === "message" && !dateLabels.has(next.id)
-      && isContinuation(next.message, message));
+    const message = item.type === "message" ? item.message : undefined;
+    const meta = message ? groupMetaById.get(message.id) : undefined;
+    const dateLabel = meta?.showDateDivider ? meta.dateLabel : undefined;
+    const continued = Boolean(message && previous?.type === "message" && meta?.continued);
+    const nextContinued = Boolean(message && next?.type === "message" && meta?.nextContinued);
     return <Fragment key={item.id}>
       {dateLabel && message && <div className="wb-stream-day"><time dateTime={message.created_at}>{dateLabel}</time></div>}
       <StreamItemView item={item}
-        continued={Boolean(!dateLabel && message && previousMessage && isContinuation(message, previousMessage))}
+        continued={continued}
         nextContinued={nextContinued}
         replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
         decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} searchHighlight={searchHighlight} {...actions} />
     </Fragment>;
-  }, [byId, dateLabels, decisionActions, onAssistantStatusSelect, searchHighlight, actions]);
+  }, [byId, groupMetaById, decisionActions, onAssistantStatusSelect, searchHighlight, actions]);
 
   const updateViewport = useCallback((el: HTMLDivElement) => {
     setViewport((current) => {
