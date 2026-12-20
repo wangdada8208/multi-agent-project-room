@@ -1053,4 +1053,54 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(host.querySelector(".unlock-strength [style]")).toBeNull();
   });
 
+  it("styles the unlock submit action as a Direction C capsule with 44px floor and focus ring", async () => {
+    const unlockCss = await readUnlockCss();
+    expect(unlockCss).toContain("border-radius: var(--r-full);");
+    expect(unlockCss).toContain(".unlock-card .unlock-submit:focus-visible");
+    expect(unlockCss).toContain("min-height: 44px;");
+  });
+
+  it("styles the preserved draft cue with calm jade semantic tokens", async () => {
+    const unlockCss = await readUnlockCss();
+    const matches = [...unlockCss.matchAll(/\.unlock-draft-cue\s*\{([^}]*)\}/gu)];
+    const cueBlock = matches.at(-1)?.[1] ?? "";
+    expect(cueBlock).toContain("background: var(--jade-bg);");
+    expect(cueBlock).toContain("border: 1px solid var(--jade-border);");
+    expect(cueBlock).toContain("color: var(--jade);");
+  });
+
+  it("disables submit button transitions under prefers-reduced-motion", async () => {
+    const unlockCss = await readUnlockCss();
+    const reducedIdx = unlockCss.indexOf("@media (prefers-reduced-motion: reduce)");
+    expect(reducedIdx).toBeGreaterThanOrEqual(0);
+    expect(unlockCss.slice(reducedIdx)).toContain(".unlock-card .unlock-submit");
+  });
+
+  it("keeps create-mode title calm and free of engineering jargon", () => {
+    expect(host.querySelector("#xmtp-unlock-title")?.textContent).toBe("给你的私密房间上把锁");
+    expect(host.querySelector("#unlock-passphrase-help")?.textContent).toContain("只在这台设备上解锁");
+    expect(host.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|Webhook|Hub API|scope)\b|0x[0-9a-fA-F]{4,}/i);
+  });
+
+  it("marks password inputs with minLength=10 and new-password autocomplete during creation", () => {
+    const pw = inputByLabel(host, "设置口令");
+    const confirm = inputByLabel(host, "确认口令");
+    expect(pw.getAttribute("minlength")).toBe("10");
+    expect(pw.getAttribute("autocomplete")).toBe("new-password");
+    expect(confirm.getAttribute("minlength")).toBe("10");
+    expect(confirm.getAttribute("autocomplete")).toBe("new-password");
+  });
+
+  it("keeps returning unlock screen focused on single-step unlock with local-only reassurance", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+    expect(host.querySelector("#xmtp-unlock-title")?.textContent).toBe("输入口令，打开房间锁");
+    expect(host.querySelector(".unlock-submit")?.textContent).toBe("解锁");
+    expect(host.querySelector(".unlock-local-mark")?.textContent).toContain("只在这台设备解开");
+  });
+
 });

@@ -21,7 +21,12 @@ def internal_work_state(state: PublicWorkState) -> work_state_store.WorkState:
 
 
 def _iso_ns(value_ns: int) -> str:
-    return datetime.fromtimestamp(value_ns / 1_000_000_000, timezone.utc).isoformat()
+    if isinstance(value_ns, bool) or not isinstance(value_ns, int) or value_ns < 0:
+        raise ValueError("Invalid timestamp nanoseconds")
+    try:
+        return datetime.fromtimestamp(value_ns / 1_000_000_000, timezone.utc).isoformat()
+    except (OverflowError, OSError, ValueError) as exc:
+        raise ValueError("Timestamp nanoseconds out of range") from exc
 
 
 def _datetime_ns(value: datetime) -> int:

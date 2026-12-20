@@ -111,7 +111,7 @@ def _is_storable_wire_input(raw: object) -> bool:
             and "\0" not in raw
             and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw)
         )
-    return True
+    return False
 
 
 def _parse_stored(raw: object, seat_id: str) -> WorkstreamMetadataRecord | None:
@@ -127,4 +127,6 @@ def _parse_stored(raw: object, seat_id: str) -> WorkstreamMetadataRecord | None:
             return None
         return _record_from_wire(_StoredWire.model_validate(data))
     except (TypeError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    except RecursionError:
         return None

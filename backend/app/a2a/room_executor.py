@@ -12,6 +12,23 @@ from app.a2a.dialogue_common import _server_module, logger
 
 # ── A2A v1.0 Agent Executor ────────────────────────────
 
+def _safe_meta_str(meta, key: str, default: str = "") -> str:
+    raw = meta.get(key, default) if hasattr(meta, "get") else default
+    if not isinstance(raw, str):
+        return default
+    if "\0" in raw or any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw):
+        return default
+    return raw
+
+
+def _clean_meta_triple(room_id, source_agent, target_agent):
+    return (
+        _safe_meta_str({"v": room_id}, "v", ""),
+        _safe_meta_str({"v": source_agent}, "v", "remote-agent") or "remote-agent",
+        _safe_meta_str({"v": target_agent}, "v", ""),
+    )
+
+
 class RoomAgentExecutor(AgentExecutor):
     """Bridges A2A protocol requests to the room/chat system."""
 
@@ -29,8 +46,7 @@ class RoomAgentExecutor(AgentExecutor):
         room_id = meta.get("room_id", "")
         source_agent = meta.get("source_agent", "remote-agent")
         target_agent = meta.get("target_agent", "")
-
-        # Submit task through existing task manager
+        room_id, source_agent, target_agent = _clean_meta_triple(room_id, source_agent, target_agent)
         try:
             task_data = await _server_module().tm.submit_task(
                 query=query,
@@ -44,15 +60,21 @@ class RoomAgentExecutor(AgentExecutor):
 
         # Build response Task
         task = Task()
-        task.id = task_data.get("id", str(uuid.uuid4()))
+        raw_id = task_data.get("id")
+        task.id = raw_id if isinstance(raw_id, str) and raw_id else str(uuid.uuid4())
+        if not isinstance(getattr(context, 'context_id', ''), str):
+            from types import SimpleNamespace
+            context = SimpleNamespace(context_id="")
         task.context_id = getattr(context, 'context_id', '') or str(uuid.uuid4())
 
         result_data = task_data.get("result") or []
         if isinstance(result_data, list) and result_data:
             first = result_data[0] if isinstance(result_data[0], dict) else {}
-            response_text = first.get("text", str(task_data.get("status", "")))
+            raw_text = first.get("text", str(task_data.get("status", "")))
+            response_text = raw_text if isinstance(raw_text, str) else str(raw_text)
         elif isinstance(result_data, dict):
-            response_text = result_data.get("error", str(task_data.get("status", "")))
+            raw_err = result_data.get("error", str(task_data.get("status", "")))
+            response_text = raw_err if isinstance(raw_err, str) else str(raw_err)
         else:
             response_text = str(task_data.get("status", ""))
 

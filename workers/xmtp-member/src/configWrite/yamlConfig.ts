@@ -59,6 +59,9 @@ function validateMarkers(lines: readonly Line[]): void {
     if (!marker) continue;
     if (marker === "malformed") throw new ConfigWriteError("ambiguous_managed_markers");
     if (marker.phase === "begin") {
+      if (stack.some((open) => open.family === marker.family && open.name === marker.name)) {
+        throw new ConfigWriteError("ambiguous_managed_markers");
+      }
       stack.push(marker);
       continue;
     }
@@ -78,6 +81,7 @@ function validate(text: string): Line[] {
   for (const line of lines) {
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line.text) || hasConfigControlChars(line.text)) throw new ConfigWriteError("invalid_yaml_control");
     if (!structural(line)) continue;
+    if (/^ *\t/.test(line.text)) throw new ConfigWriteError("invalid_yaml");
     if (line.text.startsWith("\t")) throw new ConfigWriteError("invalid_yaml");
     if (/^[ \t]*<<\s*:/.test(line.text)) throw new ConfigWriteError("ambiguous_yaml");
     const key = keyOf(line);
@@ -107,7 +111,11 @@ function validateFields(fields: readonly string[]): void {
 }
 
 function topLevel(lines: Line[], rootKey: string): { root: Line; end: number; childIndent: number } | null {
-  const roots = lines.filter((l) => structural(l) && l.indent === 0 && keyOf(l) === rootKey && new RegExp(`^${rootKey}:\\s*(?:#.*)?$`).test(l.text.trim()));
+  const roots = lines.filter((l) => {
+    if (!structural(l) || l.indent !== 0 || keyOf(l) !== rootKey) return false;
+    const trimmed = l.text.trim();
+    return trimmed.startsWith(`${rootKey}:`) && /^\s*(?:#.*)?$/.test(trimmed.slice(rootKey.length + 1));
+  });
   if (roots.length > 1) throw new ConfigWriteError("duplicate_yaml_key");
   if (roots.length === 0) return null;
   const rootIndex = lines.indexOf(roots[0]);

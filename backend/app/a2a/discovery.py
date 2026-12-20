@@ -10,6 +10,7 @@ from app.agent.service import agent_card_account_is_live
 from app.core.database import async_session
 from app.core.json_boundary import json_tree_has_nonfinite_number as _nonfinite_json
 from app.models.agent_card import AgentCardRecord
+from app.permissions.service import _is_storable_id
 from app.a2a.url_policy import (
     validate_agent_card_url,
     safe_probe_agent_url,
@@ -58,7 +59,7 @@ class AgentDiscovery:
             if agent_user_id is not None:
                 from app.models.user import User
                 from app.agent.service import authorize_agent_registration
-                actor = await db.get(User, agent_user_id, populate_existing=True)
+                actor = await db.get(User, agent_user_id, populate_existing=True) if _is_storable_id(agent_user_id) else None
                 await authorize_agent_registration(db, actor, agent_name)
             # Check for existing record with same name + url
             stmt = select(AgentCardRecord).where(
@@ -128,6 +129,8 @@ class AgentDiscovery:
         deduplicating every active registration per submit is wasted rows.
         Selection matches list_available's dedupe winner for the name.
         """
+        if not _is_storable_id(agent_name):
+            return None
         async with async_session() as db:
             stmt = (
                 select(AgentCardRecord)
@@ -155,6 +158,8 @@ class AgentDiscovery:
     @staticmethod
     async def list_available(capability: str | None = None) -> list[dict]:
         """List active agents, optionally filtered by capability."""
+        if capability is not None and not _is_storable_id(capability):
+            return []
         async with async_session() as db:
             stmt = select(AgentCardRecord).where(
                 AgentCardRecord.is_active == True,

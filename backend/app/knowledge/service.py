@@ -71,6 +71,8 @@ async def list_docs(
 ) -> tuple[list[KnowledgeDoc], bool]:
     if not _is_storable_id(room_id):
         return [], False
+    if type(limit) is not int or limit < 1 or type(offset) is not int or offset < 0:
+        raise ValueError("limit must be >= 1 and offset must be >= 0")
     result = await db.execute(
         select(KnowledgeDoc)
         .where(KnowledgeDoc.room_id == room_id)

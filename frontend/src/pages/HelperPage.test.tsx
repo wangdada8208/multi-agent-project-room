@@ -173,3 +173,49 @@ it("renders the mobile platform pill without a download button or OS badge", asy
   expect(container.querySelector(".helper-page__os-badge")).toBeNull();
   expect(container.querySelector(".helper-page__promises")?.textContent).toContain("消息先在本机加密");
 });
+
+it("keeps HelperPage CSS purely tokenized with zero hardcoded hex colors", async () => {
+  const nodeFs = await import(["node", "fs"].join(":"));
+  const css: string = nodeFs.readFileSync("src/pages/HelperPage.css", "utf8");
+  expect(css).not.toMatch(/#[0-9a-f]{3,8}/iu);
+  expect(css).toContain(".helper-page__steps li.is-current");
+  expect(css).toContain(".helper-page__download-first .ui-button:focus-visible");
+});
+
+it("keeps SharedRoomPage CSS tokenized and mobile topbar single-row safe", async () => {
+  const nodeFs = await import(["node", "fs"].join(":"));
+  const css: string = nodeFs.readFileSync("src/pages/SharedRoomPage.css", "utf8");
+  expect(css).not.toMatch(/#[0-9a-f]{3,8}/iu);
+  expect(css).toContain("white-space: nowrap;");
+  expect(css).toContain("min-height: 44px;");
+});
+
+it("keeps PracticeRoom CSS tokenized with calm jade recommended chip", async () => {
+  const nodeFs = await import(["node", "fs"].join(":"));
+  const css: string = nodeFs.readFileSync("src/components/PracticeRoom.css", "utf8");
+  expect(css).not.toMatch(/#[0-9a-f]{3,8}/iu);
+  expect(css).toContain("background: var(--jade-bg);");
+  expect(css).toContain("box-shadow: var(--sh-card);");
+});
+
+it("preserves the 3-step current marker and room-selection link when helper is paired", async () => {
+  vi.mocked(probeHelper).mockResolvedValue({
+    state: "running",
+    hello: { app: "mapr-helper", version: "1.0.0", paired: true, hub_origin: "http://localhost", owner_display_name: "房主" },
+  });
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  await flush();
+  const steps = [...container.querySelectorAll(".helper-page__steps > li")];
+  expect(steps[0].className).toBe("is-done");
+  expect(steps[1].className).toBe("is-done");
+  expect(steps[2].className).toBe("is-current");
+  expect(container.querySelector('.helper-page__next a[href="/agents"]')).toBeTruthy();
+});
+
+it("preserves the install link and footer fallback route before pairing completes", async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={["/helper"]}><HelperPage /></MemoryRouter>));
+  await flush();
+  expect(container.querySelector('.helper-page__footer a[href="/agents"]')).toBeTruthy();
+  expect(container.querySelector(".helper-page__card--primary")?.textContent).toContain("下载并打开电脑助手");
+});

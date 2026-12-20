@@ -367,13 +367,18 @@ async def persist_incoming_message(
         )
 
 
-async def cancel_task_for_authorized_room(room_id: str, actor_user_id: str, task_id: str) -> dict:
-    """Cancel after re-reading room, actor, permission and task in the write transaction.
+async def _load_cancel_actor_and_task(db, room_id: str, actor_user_id: str, task_id: str):
+    ar = (await db.execute(select(User, RoomPermission).outerjoin(RoomPermission, and_(RoomPermission.room_id == room_id, RoomPermission.user_id == User.id)).where(User.id == actor_user_id).execution_options(populate_existing=True))).first()
+    tr = (await db.execute(select(A2ATask, Message).outerjoin(Message, Message.id == A2ATask.source_message_id).where(A2ATask.id == str(task_id)).execution_options(populate_existing=True))).first()
+    actor, permission = ar if ar else (None, None)
+    task, source = tr if tr else (None, None)
+    return actor, permission, task, source
 
-    The room row lock is the same serialization point used by room close and
-    member removal.  Authorization therefore cannot be validated in one
-    transaction while the terminal task write commits in a later one.
-    """
+
+async def cancel_task_for_authorized_room(room_id: str, actor_user_id: str, task_id: str) -> dict:
+    """Cancel after re-reading room, actor, permission and task in the write tx."""
+    if not all(isinstance(v, str) and v and "\0" not in v and not any(0xD800 <= ord(c) <= 0xDFFF for c in v) for v in (room_id, actor_user_id, task_id)):
+        raise ds.DeliveryDenied()
     cancel_frames = []
     async with async_session() as db:
         if db.get_bind().dialect.name == "postgresql":
@@ -381,12 +386,7 @@ async def cancel_task_for_authorized_room(room_id: str, actor_user_id: str, task
                 .with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
         else:
             room = await db.get(Room, room_id, populate_existing=True)
-        actor = await db.get(User, actor_user_id, populate_existing=True)
-        permission = (await db.execute(select(RoomPermission).where(
-            RoomPermission.room_id == room_id, RoomPermission.user_id == actor_user_id
-        ))).scalar_one_or_none()
-        task = await db.get(A2ATask, str(task_id), populate_existing=True)
-        source = await db.get(Message, task.source_message_id) if task and task.source_message_id else None
+        actor, permission, task, source = await _load_cancel_actor_and_task(db, room_id, actor_user_id, task_id)
         if source is not None and source.room_id != room_id:
             source = None
         if not (room and room.is_active

@@ -341,4 +341,87 @@ describe("InlineDecisionCard", () => {
     }
   });
 
+  it("keeps zero inline styles across pending, syncing, approved, denied and expired states", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const states = [
+      { syncingName: undefined, resolution: undefined },
+      { syncingName: "林小满", resolution: undefined },
+      { syncingName: undefined, resolution: { outcome: "approved" as const } },
+      { syncingName: undefined, resolution: { outcome: "denied" as const } },
+      { syncingName: undefined, resolution: { outcome: "expired" as const } },
+    ];
+    try {
+      for (const state of states) {
+        act(() => root.render(
+          <InlineDecisionCard
+            request={request()}
+            canDecide
+            busy={false}
+            encrypted
+            syncingName={state.syncingName}
+            resolution={state.resolution}
+            onDecide={() => {}}
+          />,
+        ));
+        expect(host.querySelectorAll("[style]")).toHaveLength(0);
+      }
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("disables approve and reject controls while busy so double-click cannot submit twice", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const onDecide = vi.fn();
+    try {
+      act(() => root.render(
+        <InlineDecisionCard request={request()} canDecide busy encrypted={false} onDecide={onDecide} />,
+      ));
+      const approve = host.querySelector<HTMLButtonElement>('[aria-label="同意林小满加入"]');
+      const reject = host.querySelector<HTMLButtonElement>('[aria-label="拒绝林小满加入"]');
+      expect(approve?.disabled).toBe(true);
+      expect(reject?.disabled).toBe(true);
+      act(() => {
+        approve?.click();
+        reject?.click();
+      });
+      expect(onDecide).not.toHaveBeenCalled();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("applies distinct semantic outcome classes for approved, denied and expired receipts", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      for (const outcome of ["approved", "denied", "expired"] as const) {
+        act(() => root.render(
+          <InlineDecisionCard
+            request={request()}
+            canDecide
+            busy={false}
+            encrypted={false}
+            resolution={{ outcome }}
+            onDecide={() => {}}
+          />,
+        ));
+        expect(host.querySelector(`.wb-decision-card--${outcome}`)).not.toBeNull();
+        expect(host.querySelector(`.wb-decision-card__outcome-pill--${outcome}`)).not.toBeNull();
+      }
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
 });
