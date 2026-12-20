@@ -17,7 +17,20 @@ from app.core.observability import metrics
 logger = logging.getLogger(__name__)
 
 TASK_EXPIRY_BATCH_SIZE = 200
+MAX_TASK_EXPIRY_TIMEOUT_SECONDS = 10 * 365 * 86400
 MAX_TASK_EVENT_SEQ = 2**31 - 1
+
+
+def _ok_tid(value: object) -> bool:
+    return bool(value) and _is_storable_task_text(value)
+
+
+def _is_storable_task_text(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and "\0" not in value
+        and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+    )
 
 ACTIVE_STATUSES = ("submitted", "working", "input_required", "queued")
 TERMINAL_STATUSES = ("completed", "failed", "canceled")
@@ -345,6 +358,7 @@ class TaskService:
         task_id: str,
     ) -> tuple[Optional[A2ATask], Optional[TaskEvent], str]:
         """CAS transition: move submitted/queued/input_required task to working."""
+        if not _is_storable_task_text(task_id) or not task_id: return None, None, "not_found"
         stmt = (
             update(A2ATask)
             .where(
@@ -380,7 +394,8 @@ class TaskService:
         task_id: str,
         result_data: Any,
     ) -> tuple[Optional[A2ATask], Optional[TaskEvent], str]:
-        """CAS transition: complete a task. Strictly rejects late completion if task was canceled."""
+        """CAS transition: complete a task; reject late completion after cancel."""
+        if not _ok_tid(task_id): return None, None, "not_found"
         now = datetime.now(timezone.utc)
         stmt = (
             update(A2ATask)
@@ -460,9 +475,8 @@ class TaskService:
         error: str,
     ) -> tuple[Optional[A2ATask], Optional[TaskEvent], str]:
         """CAS transition: mark task as failed. Rejects late failure if task was already canceled."""
-        # The stored result error is broadcast and returned verbatim, unlike
-        # the audit event payload below, so scrub credentials from it first:
-        # remote delivery failures embed raw exception text (URLs, tokens).
+        if not task_id or not _is_storable_task_text(task_id): return None, None, "not_found"
+        # Scrub credentials from error text before storing/broadcasting.
         error = sanitize_payload(error) if isinstance(error, str) else sanitize_payload(str(error))
         now = datetime.now(timezone.utc)
         stmt = (
@@ -521,6 +535,7 @@ class TaskService:
         reason: str = "canceled",
     ) -> tuple[Optional[A2ATask], Optional[TaskEvent], str]:
         """CAS transition: cancel a task. Completed/failed tasks cannot be canceled."""
+        if not _is_storable_task_text(task_id) or not task_id: return None, None, "not_found"
         now = datetime.now(timezone.utc)
         stmt = (
             update(A2ATask)
@@ -568,6 +583,10 @@ class TaskService:
         """Link approval ID and move status to input_required or working."""
         if type(status) is not str or status not in {"input_required", "working"}:
             raise ValueError("invalid approval-linked task status")
+        if approval_id is not None and (not _is_storable_task_text(approval_id) or not approval_id):
+            raise ValueError("invalid approval_id")
+        if not _is_storable_task_text(task_id) or not task_id:
+            return None, None
         stmt = (
             update(A2ATask)
             .where(
@@ -578,11 +597,12 @@ class TaskService:
                 approval_id=approval_id,
                 status=status,
             )
+            .returning(A2ATask)
+            .execution_options(populate_existing=True)
         )
-        res = await session.execute(stmt)
-        if res.rowcount == 1:
+        task = (await session.execute(stmt)).scalars().first()
+        if task is not None:
             await session.flush()
-            task = await session.get(A2ATask, task_id)
             event = await _append_event(
                 session,
                 task_id=task_id,
@@ -597,6 +617,8 @@ class TaskService:
     @staticmethod
     async def get_task(session: AsyncSession, task_id: str) -> Optional[A2ATask]:
         """Fetch a task by ID."""
+        if not _is_storable_task_text(task_id) or not task_id:
+            return None
         return await session.get(A2ATask, task_id)
 
     @staticmethod
@@ -607,6 +629,8 @@ class TaskService:
         limit: int = 100,
     ) -> list[TaskEvent]:
         """Fetch audit events for a task ordered by event_seq strictly ascending."""
+        if not _is_storable_task_text(task_id) or not task_id:
+            return []
         # Boundary types are not trusted: a str/bool/float cursor or limit
         # must degrade to the defaults instead of raising TypeError in SQL.
         after_seq = after_seq if type(after_seq) is int and after_seq > 0 else 0
@@ -643,8 +667,12 @@ class TaskService:
             offset = (page - 1) * limit
         if type(status) is not str:
             status = None
+        elif status and not _is_storable_task_text(status):
+            return []
         if type(context_id) is not str:
             context_id = None
+        elif context_id and not _is_storable_task_text(context_id):
+            return []
         stmt = select(A2ATask).order_by(A2ATask.created_at.desc(), A2ATask.id.desc())
         if status:
             stmt = stmt.where(A2ATask.status == status)
@@ -665,8 +693,12 @@ class TaskService:
         """List tasks for a room with optional status filter."""
         page = page if type(page) is int and page >= 1 else 1
         limit = min(limit, 10000) if type(limit) is int and limit >= 1 else 50
+        if not _is_storable_task_text(room_id) or not room_id:
+            return []
         if type(status) is not str:
             status = None
+        elif status and not _is_storable_task_text(status):
+            return []
         stmt = (
             select(A2ATask)
             .where(A2ATask.room_id == room_id)
@@ -687,6 +719,10 @@ class TaskService:
         """Expire stale active tasks beyond timeout cutoff."""
         if type(timeout_seconds) is not int or timeout_seconds < 0:
             raise ValueError("Invalid task expiry timeout")
+        if timeout_seconds > MAX_TASK_EXPIRY_TIMEOUT_SECONDS:
+            raise ValueError("Invalid task expiry timeout")
+        if room_id is not None and (not _is_storable_task_text(room_id) or not room_id):
+            return []
         cutoff = datetime.now(timezone.utc) - timedelta(seconds=timeout_seconds)
         stmt = select(A2ATask).where(
             A2ATask.status.in_(("submitted", "working")),

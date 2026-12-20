@@ -104,6 +104,15 @@ async def _run_dialogue_loop(dialogue_id: str, *, _reserved: bool = False):
                     dialogue.update(status="expired", reason="duration_expired", ended_at=_now())
                     break
 
+                if (
+                    not isinstance(agent_name, str)
+                    or not agent_name
+                    or "\0" in agent_name
+                    or any(0xD800 <= ord(ch) <= 0xDFFF for ch in agent_name)
+                ):
+                    dialogue.update(status="ended", reason="agent_identity_missing", ended_at=_now())
+                    break
+
                 from sqlalchemy import func, select
                 from app.chat.delivery_service import slug
                 async with _session() as db:

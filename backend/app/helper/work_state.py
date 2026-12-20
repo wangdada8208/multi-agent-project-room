@@ -306,7 +306,7 @@ def _mirror_live(key: str, now_ns: int) -> _StoredRecord | None:
 
 def _remaining_ttl_seconds(record: _StoredRecord, now_ns: int) -> int:
     remaining_ns = record.updated_at + _WORK_STATE_TTL_NS - now_ns
-    return max(1, math.ceil(remaining_ns / 1_000_000_000))
+    return min(WORK_STATE_TTL_SECONDS, max(1, math.ceil(remaining_ns / 1_000_000_000)))
 
 
 def _set_redis_state(state: str, reason: str = "") -> None:
@@ -480,6 +480,7 @@ async def set_seat_work_state(
     if ordering is None:
         ordering = _write_ordering_context.get()
     now_ns = _now_ns()
+    if now_ns <= 0: raise ValueError()
     key = _key(room_id, seat_id)
     record = _StoredRecord(state, now_ns, ordering=ordering, dirty=True)
     previous = _mirror_live(key, now_ns)
