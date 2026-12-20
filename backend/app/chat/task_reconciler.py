@@ -147,10 +147,15 @@ class TaskReconciler:
                         Delivery.state.in_(("pending", "canceled", "uncertain")),
                         (Delivery.state == "completed") & (Delivery.lease_owner == connection_id)))
                     if not cursor:
-                        self.bounds[ws] = (await db.execute(select(func.max(Delivery.delivery_id)).where(*scope))).scalar() or ""
-                    rows = list((await db.execute(select(Delivery).where(
-                        *scope, Delivery.delivery_id > cursor, Delivery.delivery_id <= self.bounds[ws]
-                    ).order_by(Delivery.delivery_id).limit(self.batch))).scalars())
+                        page_rows = (await db.execute(select(
+                            Delivery, func.max(Delivery.delivery_id).over().label("_scan_bound")
+                        ).where(*scope).order_by(Delivery.delivery_id).limit(self.batch))).all()
+                        self.bounds[ws] = page_rows[0][1] if page_rows else ""
+                        rows = [row for row, _bound in page_rows]
+                    else:
+                        rows = list((await db.execute(select(Delivery).where(
+                            *scope, Delivery.delivery_id > cursor, Delivery.delivery_id <= self.bounds[ws]
+                        ).order_by(Delivery.delivery_id).limit(self.batch))).scalars())
                     row_tasks = {
                         task.id: task
                         for task in (await db.execute(select(A2ATask).where(
@@ -195,10 +200,15 @@ class TaskReconciler:
                     last_id = rows[-1].delivery_id if rows else ""
                 else:
                     if not cursor:
-                        self.bounds[ws] = (await db.execute(select(func.max(A2ATask.id)).where(A2ATask.room_id == channel))).scalar() or ""
-                    rows = list((await db.execute(select(A2ATask).where(
-                        A2ATask.room_id == channel, A2ATask.id > cursor, A2ATask.id <= self.bounds[ws]
-                    ).order_by(A2ATask.id).limit(self.batch))).scalars())
+                        page_rows = (await db.execute(select(
+                            A2ATask, func.max(A2ATask.id).over().label("_scan_bound")
+                        ).where(A2ATask.room_id == channel).order_by(A2ATask.id).limit(self.batch))).all()
+                        self.bounds[ws] = page_rows[0][1] if page_rows else ""
+                        rows = [task for task, _bound in page_rows]
+                    else:
+                        rows = list((await db.execute(select(A2ATask).where(
+                            A2ATask.room_id == channel, A2ATask.id > cursor, A2ATask.id <= self.bounds[ws]
+                        ).order_by(A2ATask.id).limit(self.batch))).scalars())
                     task_ids = [task.id for task in rows]
                     progress_events = {}
                     if task_ids:
@@ -222,6 +232,8 @@ class TaskReconciler:
                         event = progress_events.get(task.id)
                         if event:
                             event_seq, payload = event
+                            if not isinstance(payload, dict):
+                                payload = {}
                             frames.append({"v": 1, "type": "task_progress", "task_id": task.id,
                                 "event_seq": event_seq, **{k: payload[k] for k in ("phase", "percent") if k in (payload or {})}})
                     last_id = rows[-1].id if rows else ""

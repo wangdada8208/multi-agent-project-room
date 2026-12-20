@@ -75,6 +75,8 @@ def recover_signer(message: str, signature: str) -> str:
     signature = signature if len(signature or "") == 132 else ""
     if not SIGNATURE_RE.match(signature or ""):
         raise HTTPException(status_code=422, detail="Invalid signature format")
+    if not isinstance(message, str) or not isinstance(signature, str):
+        raise HTTPException(status_code=422, detail="Invalid signature format")
     try:
         recovered = Account.recover_message(encode_defunct(text=message), signature=signature)
     except Exception:
@@ -87,18 +89,21 @@ NONCE_IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 
 def nonce_identifier_is_canonical(value: str) -> bool:
     """True for the URL-safe token/identifier alphabet used in signed nonces."""
-    return NONCE_IDENTIFIER_RE.fullmatch(value or "") is not None
+    return NONCE_IDENTIFIER_RE.fullmatch(value or "") is not None if isinstance(value, str) else False
 
 
 async def issue_nonce(
     db: AsyncSession, *, action: str, resource: str, address: str
 ) -> tuple[str, str, datetime]:
     """Create a single-use challenge row; returns (nonce, message, expires_at)."""
+    if not isinstance(address, str):
+        raise HTTPException(status_code=422, detail="Invalid Ethereum/XMTP address")
     if action not in NONCE_ACTIONS:
         raise HTTPException(status_code=422, detail="Unknown nonce action")
     if not nonce_identifier_is_canonical(resource):
         raise HTTPException(status_code=422, detail="Invalid nonce resource")
     normalized = normalize_address(address)
+    if len(address) != 42: raise HTTPException(422, "Invalid Ethereum/XMTP address")
     now = _now()
     if db.get_bind().dialect.name == "postgresql":
         digest = hashlib.sha256(f"{action}\0{normalized}".encode("utf-8")).digest()
@@ -158,6 +163,7 @@ async def require_signed_nonce(
     did not also roll back.
     """
     normalized = normalize_address(address)
+    if len(address) != 42: raise HTTPException(422, "Invalid Ethereum/XMTP address")
     if not nonce_identifier_is_canonical(resource) or not nonce_identifier_is_canonical(nonce):
         raise HTTPException(status_code=422, detail="Invalid signature challenge identifier")
     row = await db.get(XmtpAuthNonce, nonce)

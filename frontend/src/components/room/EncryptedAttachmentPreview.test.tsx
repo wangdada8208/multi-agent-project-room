@@ -182,4 +182,36 @@ describe("EncryptedAttachmentPreview save original", () => {
     await flushUntil(() => document.body.textContent?.includes("未命名附件") === true, "unnamed attachment");
     expect(document.body.textContent).toContain("保存原文件");
   });
+
+  it("sanitizes control characters and dot-only names for downloads", () => {
+    expect(sanitizeAttachmentDownloadName("report\u0000\u001f.pdf")).toBe("report--.pdf");
+    expect(sanitizeAttachmentDownloadName("...")).toBe("附件");
+    expect(sanitizeAttachmentDownloadName("  .hidden  ")).toBe("hidden");
+  });
+
+  it("renders a plain-text document preview safely with emerald privacy banner", async () => {
+    const doc = await encrypted("notes.txt", "text/plain", "第一行验收记录\n第二行补充说明");
+    renderPreview({ open: true, onOpenChange: vi.fn(), envelope: doc.envelope, attachmentKey: doc.key, layout: "modal" });
+    await flushUntil(() => document.body.textContent?.includes("第一行验收记录") === true, "document preview");
+    expect(document.querySelector(".encrypted-attachment-preview__privacy")?.textContent).toContain("只在这台设备上解开查看");
+    expect(document.body.textContent).toContain("notes.txt");
+  });
+
+  it("keeps EncryptedAttachmentPreview CSS free of raw hex and gradients", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/EncryptedAttachmentPreview.css`, "utf8");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/u);
+    expect(css).toContain("var(--jade-bg)");
+    expect(css).toContain("var(--jade-border)");
+  });
+
+  it("renders nothing inside dialog when open is false", async () => {
+    const doc = await encrypted("hidden.txt", "text/plain", "不应该出现");
+    renderPreview({ open: false, onOpenChange: vi.fn(), envelope: doc.envelope, attachmentKey: doc.key, layout: "modal" });
+    expect(document.body.textContent).not.toContain("不应该出现");
+  });
 });

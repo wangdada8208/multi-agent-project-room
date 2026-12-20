@@ -210,4 +210,52 @@ describe("RoomChecklistCard", () => {
     expect(host.textContent).not.toContain("锁住以后不能显示");
     expect(host.querySelector(".wb-checklist-card__add")).toBeNull();
   });
+
+  it("shows 0 项 when checklist is empty and ready", async () => {
+    act(() => root.render(<Probe />));
+    await flushUntil(() => host.querySelector(".wb-checklist-card__count") !== null, "empty checklist count");
+    expect(host.querySelector(".wb-checklist-card__count")?.textContent).toBe("0 项");
+    expect(host.querySelector(".wb-checklist-card__count")?.getAttribute("data-complete")).toBeNull();
+  });
+
+  it("marks count data-complete=true when all items are done", async () => {
+    expect(await saveEncryptedRoomChecklist({
+      roomId,
+      identityAddress,
+      keyMaterial,
+      items: [storedItem({ id: "done-only", title: "已全部完成", status: "done" })],
+    })).toBe(true);
+    act(() => root.render(<Probe />));
+    await flushUntil(() => host.textContent?.includes("已全部完成") === true, "all-done checklist");
+    const count = host.querySelector(".wb-checklist-card__count");
+    expect(count?.textContent).toBe("1/1 · 100%");
+    expect(host.querySelector(".wb-checklist-card__head")?.getAttribute("data-complete")).toBe("true");
+  });
+
+  it("deletes a checklist item and updates progress count immediately", async () => {
+    expect(await saveEncryptedRoomChecklist({
+      roomId,
+      identityAddress,
+      keyMaterial,
+      items: [storedItem({ id: "del-1", title: "待移除条目", status: "doing" })],
+    })).toBe(true);
+    act(() => root.render(<Probe />));
+    await flushUntil(() => host.textContent?.includes("待移除条目") === true, "item before remove");
+    const del = [...host.querySelectorAll<HTMLButtonElement>("button")]
+      .find((button) => button.getAttribute("aria-label")?.startsWith("删除这条待办：待移除条目"));
+    await act(async () => del?.click());
+    await flushUntil(() => host.querySelector(".wb-checklist-card__count")?.textContent === "0 项", "count after delete");
+  });
+
+  it("keeps RoomChecklistCard CSS free of raw hex and gradients", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/RoomChecklistCard.css`, "utf8");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/u);
+    expect(css).toContain("var(--jade)");
+    expect(css).toContain("prefers-reduced-motion: reduce");
+  });
 });
