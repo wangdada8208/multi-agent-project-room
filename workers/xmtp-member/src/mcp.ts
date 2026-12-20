@@ -57,42 +57,31 @@ function approvalOk(text: string, file: string): boolean {
 
 async function pruneMcpApprovals(dir: string, maxFiles = MAX_MCP_APPROVAL_FILES): Promise<void> {
   if (!Number.isInteger(maxFiles) || maxFiles <= 0) throw new Error("invalid_mcp_approval_limit");
-  const approvalDir = path.join(dir, "mcp-approvals");
-  const now = Date.now();
-  const retained: { name: string; expiresAt: number }[] = [];
-  let listing;
-  try {
-    listing = await opendir(approvalDir);
-  } catch {
-    return;
-  }
-  try {
-    for await (const entry of listing) {
-      if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
-      const file = path.join(approvalDir, entry.name);
-      const approval = await readApprovalFile(file);
-      if (!approval || !plausibleApprovalExpiry(approval.expiresAt, now)) {
-        await unlink(file).catch(() => {});
-        continue;
-      }
-      retained.push({ name: entry.name, expiresAt: approval.expiresAt });
+  if (maxFiles > MAX_MCP_APPROVAL_FILES) throw new Error("invalid_mcp_approval_limit");
+  const d = path.join(dir, "mcp-approvals"), now = Date.now(), retained: { name: string; expiresAt: number }[] = [];
+  let l; try { l = await opendir(d); } catch { return; }
+  try { for await (const e of l) {
+    if (!e.isFile() || !e.name.endsWith(".json")) continue;
+    const file = path.join(d, e.name), approval = await readApprovalFile(file);
+    if (!approval || !plausibleApprovalExpiry(approval.expiresAt, now)) { await unlink(file).catch(() => {}); continue; }
+      retained.push({ name: e.name, expiresAt: approval.expiresAt });
       retained.sort((a, b) => a.expiresAt - b.expiresAt || a.name.localeCompare(b.name));
       if (retained.length > maxFiles) retained.shift();
     }
   } finally {
-    await listing.close().catch(() => {});
+    await l.close().catch(() => {});
   }
   if (retained.length < maxFiles) return;
   const cutoff = retained[0];
   const beforeCutoff = (candidate: { name: string; expiresAt: number }) =>
     candidate.expiresAt < cutoff.expiresAt || (candidate.expiresAt === cutoff.expiresAt && candidate.name.localeCompare(cutoff.name) < 0);
-  const second = await opendir(approvalDir);
+  const second = await opendir(d);
   try {
     for await (const entry of second) {
       if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
-      const approval = await readApprovalFile(path.join(approvalDir, entry.name));
+      const approval = await readApprovalFile(path.join(d, entry.name));
       if (approval && beforeCutoff({ name: entry.name, expiresAt: approval.expiresAt })) {
-        await unlink(path.join(approvalDir, entry.name)).catch(() => {});
+        await unlink(path.join(d, entry.name)).catch(() => {});
       }
     }
   } finally {
@@ -123,6 +112,7 @@ export async function authorizeMcpSend(dir: string, roomId: string, text: string
 }
 
 async function consumeApproval(dir: string, id: string, roomId: string, text: string): Promise<boolean> {
+  if (!approvalId.safeParse(id).success) return false;
   const file = approvalPath(dir, id);
   const claim = `${file}.consuming`;
   let claimed = false;
@@ -202,12 +192,26 @@ async function parseBody(req: IncomingMessage): Promise<unknown> {
     if (size > 32_768) throw new Error("request_too_large");
     chunks.push(data);
   }
+  if (size === 0) throw new Error("empty_body");
   if (!isUtf8(Buffer.concat(chunks))) throw new Error("invalid_utf8");
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
+const MCP_MAGIC_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function hasMagicKeyDeep(value: unknown, depth = 0): boolean {
+  if (depth > 8 || !value || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some((item) => hasMagicKeyDeep(item, depth + 1));
+  for (const key of Object.keys(value)) {
+    if (MCP_MAGIC_KEYS.has(key)) return true;
+    if (hasMagicKeyDeep(Reflect.get(value, key), depth + 1)) return true;
+  }
+  return false;
+}
+
 function preflightToolCall(message: unknown, canSend: boolean): string | null {
   if (!message || typeof message !== "object" || Array.isArray(message) || Reflect.get(message, "method") !== "tools/call") return null;
+  if (hasMagicKeyDeep(message)) return "invalid_tool_arguments";
   const call = toolCall.safeParse(message);
   if (!call.success) return "invalid_tool_arguments";
   const toolName = call.data.params.name;
@@ -245,27 +249,20 @@ function samePublishedFile(left: PublishedFileIdentity, right: PublishedFileIden
 }
 
 async function publishedFileIdentity(file: string): Promise<PublishedFileIdentity | null> {
-  try {
-    const info = await lstat(file);
-    return { dev: info.dev, ino: info.ino };
-  } catch {
-    return null;
-  }
+  try { const info = await lstat(file); return { dev: info.dev, ino: info.ino }; } catch { return null; }
 }
 
 function parseStoredMcpConnection(value: unknown): { url: string; token: string } | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const urlValue = Reflect.get(value, "url");
-  const tokenValue = Reflect.get(value, "token");
+  const urlValue = Reflect.get(value, "url"), tokenValue = Reflect.get(value, "token");
   if (typeof urlValue !== "string" || typeof tokenValue !== "string" || !/^[a-f0-9]{64}$/.test(tokenValue)) return null;
   try {
     const url = new URL(urlValue);
     if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || url.pathname !== "/mcp" ||
         !url.port || url.username || url.password || url.search || url.hash) return null;
+    if (Number(url.port) < 1 || Number(url.port) > 65_535) return null;
     return { url: url.href, token: tokenValue };
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 async function storedConnectionIsLive(connection: { url: string; token: string }): Promise<boolean> {
@@ -274,17 +271,9 @@ async function storedConnectionIsLive(connection: { url: string; token: string }
   return await new Promise<boolean>((resolve) => {
     let settled = false;
     const socket = net.connect({ host: "127.0.0.1", port });
-    const finish = (live: boolean) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      socket.destroy();
-      resolve(live);
-    };
-    const timer = setTimeout(() => finish(false), 250);
-    timer.unref();
-    socket.once("connect", () => finish(true));
-    socket.once("error", () => finish(false));
+    const finish = (live: boolean) => { if (settled) return; settled = true; clearTimeout(timer); socket.destroy(); resolve(live); };
+    const timer = setTimeout(() => finish(false), 250); timer.unref();
+    socket.once("connect", () => finish(true)); socket.once("error", () => finish(false));
   });
 }
 

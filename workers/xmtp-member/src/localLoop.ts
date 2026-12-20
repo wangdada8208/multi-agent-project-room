@@ -88,6 +88,7 @@ export function ingest(
   outbound: string | null;
   reason: "mentioned" | "turn" | "not_this_turn" | "loop_guard";
 } {
+  if (typeof text !== "string") text = "";
   state = {
     ...state,
     agentChain: normalizeNonNegSafeInt(state.agentChain),
@@ -139,7 +140,36 @@ export function ingest(
   return { state: next, reason, outbound };
 }
 
+const MAX_LOOP_PARTICIPANTS = 1_000;
+const MAX_LOOP_NAME_CHARS = 256;
+const LOOP_MAGIC_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isValidLoopStateShape(parsed: unknown): boolean {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+  if (Object.keys(parsed).some((key) => LOOP_MAGIC_KEYS.has(key))) return false;
+  const participants = Reflect.get(parsed, "participants");
+  const selfName = Reflect.get(parsed, "selfName");
+  return Array.isArray(participants)
+    && participants.length <= MAX_LOOP_PARTICIPANTS
+    && participants.every((p: unknown) => typeof p === "string" && p.length <= MAX_LOOP_NAME_CHARS)
+    && typeof selfName === "string"
+    && selfName.length <= MAX_LOOP_NAME_CHARS;
+}
+
+function assertValidLoopStateForSave(file: string, state: LocalLoopState): void {
+  if (typeof file !== "string" || !file || file.includes("\0")) {
+    throw new Error("invalid_loop_state_path");
+  }
+  if (!state || typeof state !== "object" || typeof state.selfName !== "string" || state.selfName.length > MAX_LOOP_NAME_CHARS) {
+    throw new Error("invalid_loop_state");
+  }
+  if (Array.isArray(state.participants) && (state.participants.length > MAX_LOOP_PARTICIPANTS || state.participants.some((p) => typeof p === "string" && p.length > MAX_LOOP_NAME_CHARS))) {
+    throw new Error("invalid_loop_state");
+  }
+}
+
 export async function saveLoopState(file: string, state: LocalLoopState): Promise<void> {
+  assertValidLoopStateForSave(file, state);
   state = {
     ...state,
     turnIndex: normalizeNonNegSafeInt(state.turnIndex),
@@ -148,13 +178,9 @@ export async function saveLoopState(file: string, state: LocalLoopState): Promis
   };
   const cleanState: LocalLoopState = {
     participants: Array.isArray(state.participants) ? [...state.participants] : [],
-    selfName: String(state.selfName),
-    turnIndex: Number(state.turnIndex),
-    turnsSeen: Number(state.turnsSeen),
-    agentChain: Number.isFinite(state.agentChain) ? Number(state.agentChain) : 0,
-    status: "active",
+    selfName: String(state.selfName), turnIndex: Number(state.turnIndex), turnsSeen: Number(state.turnsSeen),
+    agentChain: Number.isFinite(state.agentChain) ? Number(state.agentChain) : 0, status: "active",
   };
-
   await writeJsonSecure(file, cleanState);
 }
 
@@ -178,12 +204,10 @@ export async function loadLoopState(file: string): Promise<LocalLoopState> {
     throw new Error(`Failed to parse loop state JSON from ${file}`);
   }
 
+  if (!isValidLoopStateShape(parsed)) throw new Error(`Invalid loop state structure in ${file}`);
   if (
-    !parsed ||
-    !Array.isArray(parsed.participants) ||
-    !parsed.participants.every((p: unknown) => typeof p === "string") ||
-    typeof parsed.selfName !== "string" ||
-    HIDDEN_IDENTIFIER_RE.test(parsed.selfName) ||
+    !Array.isArray(parsed.participants) || !parsed.participants.every((p: unknown) => typeof p === "string") ||
+    typeof parsed.selfName !== "string" || HIDDEN_IDENTIFIER_RE.test(parsed.selfName) ||
     parsed.participants.some((name: string) => HIDDEN_IDENTIFIER_RE.test(name)) ||
     !Number.isSafeInteger(parsed.turnIndex) || parsed.turnIndex < 0 ||
     !Number.isSafeInteger(parsed.turnsSeen) || parsed.turnsSeen < 0 ||
