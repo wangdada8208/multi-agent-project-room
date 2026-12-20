@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.a2a.dialogue_common import _server_module, _session
 from app.a2a.models import A2ATask
+from app.core.text import metadata_text_is_clean
 
 _STATUS_TO_TASK_STATE = {
     "submitted": TaskState.TASK_STATE_SUBMITTED,
@@ -59,6 +60,8 @@ def _decode_page_token(raw_token: str) -> tuple[int, str | None, str | None]:
             token_context = decoded.get("context_id")
             token_status = decoded.get("status")
             if token_context is not None and type(token_context) is not str:
+                raise ValueError
+            if token_context is not None and (len(token_context) > 256 or not metadata_text_is_clean(token_context)):
                 raise ValueError
             if token_status is not None and token_status not in _VALID_TOKEN_STATUSES:
                 raise ValueError

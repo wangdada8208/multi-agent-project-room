@@ -11,7 +11,12 @@ export async function readGoogleCredentials(credentialPath: string): Promise<Rec
     }
     throw error;
   }
-  const raw = JSON.parse(text);
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("Malformed credential file");
+  }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Malformed credential file");
   return raw as Record<string, unknown>;
 }
@@ -22,6 +27,7 @@ export function usableToken(value: unknown): value is string {
 
 export async function loadGoogleAccessToken(credentialPath: string): Promise<string> {
   const raw = await readGoogleCredentials(credentialPath);
+  if (!Object.hasOwn(raw, "access_token")) throw new Error("Missing access_token in credential file");
   if (!usableToken(raw.access_token)) throw new Error("Missing access_token in credential file");
   return raw.access_token;
 }

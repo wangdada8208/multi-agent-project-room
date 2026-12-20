@@ -101,4 +101,32 @@ describe("RoomHeader pointer ergonomics", () => {
     expect(touch).toMatch(/min-height:\s*44px/);
     expect(touch).toMatch(/margin-block:\s*-10px/);
   });
+
+  it("exposes search trigger marker only when search is enabled", () => {
+    const enabled = renderHeader({ searchEnabled: true });
+    const disabled = renderHeader({ searchEnabled: false });
+
+    expect(enabled).toContain('data-room-search-trigger=""');
+    expect(disabled).not.toContain("data-room-search-trigger");
+  });
+
+  it("shows pending approval dot with plain accessible label when pending > 0", () => {
+    const html = renderHeader({ pending: 3 });
+    expect(html).toContain('aria-label="3 个待审批"');
+    expect(renderHeader({ pending: 0 })).not.toContain("个待审批");
+  });
+
+  it("switches search accessible label to local encrypted wording when encryption is present", () => {
+    const html = renderHeader({ encryption: { ready: true } });
+    expect(html).toContain('aria-label="本机搜索加密消息"');
+    expect(html).toContain("只有房间里的人能看到");
+  });
+
+  it("renders quiet control with active label when quietUntil is in the future", () => {
+    const html = renderHeader({
+      quietUntil: Date.now() + 60 * 60 * 1000,
+      onQuietUntilChange: vi.fn(),
+    });
+    expect(html).toContain("房间安静设置（安静 1 小时）");
+  });
 });

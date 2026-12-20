@@ -288,4 +288,35 @@ describe("EncryptionDetails", () => {
     host.remove();
     vi.useRealTimers();
   });
+
+  it("exposes semantic trust state and tone attributes for ready, connecting, and locked states", () => {
+    const { host, root } = mount();
+    act(() => root.render(<EncryptionDetails ready />));
+    expect(host.querySelector(".wb-privacy")?.getAttribute("data-trust-state")).toBe("ready");
+    expect(host.querySelector(".wb-privacy")?.getAttribute("data-trust-tone")).toBe("jade");
+
+    act(() => root.render(<EncryptionDetails ready={false} connecting />));
+    expect(host.querySelector(".wb-privacy")?.getAttribute("data-trust-state")).toBe("connecting");
+    expect(host.querySelector(".wb-privacy")?.getAttribute("data-trust-tone")).toBe("info");
+
+    act(() => root.render(<EncryptionDetails ready={false} />));
+    expect(host.querySelector(".wb-privacy")?.getAttribute("data-trust-state")).toBe("locked");
+    expect(host.querySelector(".wb-privacy")?.getAttribute("data-trust-tone")).toBe("amber");
+    unmount(root, host);
+  });
+
+  it("uses header-friendly ready copy inside roomHeader mode without dropping short label", () => {
+    const { host, root } = mount();
+    act(() => root.render(<E2eeBadge ready roomHeader />));
+    expect(host.querySelector(".wb-encryption__label-full")?.textContent).toBe("只有房间里的人能看到");
+    expect(host.querySelector(".wb-encryption__label-short")?.textContent).toBe("已加密");
+    unmount(root, host);
+  });
+
+  it("renders three plain-language trust checklist points in EncryptionDetails", () => {
+    const { host, root } = mount();
+    act(() => root.render(<EncryptionDetails ready />));
+    expect(host.querySelectorAll(".wb-privacy ul li")).toHaveLength(3);
+    unmount(root, host);
+  });
 });

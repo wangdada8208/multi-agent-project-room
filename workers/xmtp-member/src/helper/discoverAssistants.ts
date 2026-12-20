@@ -294,9 +294,11 @@ function captureVersionOutput(
 }
 
 function childEnvPath(searchDirs: readonly string[], platform: NodeJS.Platform): string {
+  const separator = platform === "win32" ? ";" : ":";
   const dirs: string[] = [];
   const seen = new Set<string>();
   const push = (dir: string): void => {
+    if (dir.includes(separator) || /[\u0000-\u001f\u007f]/.test(dir)) return;
     if (!dir || seen.has(dir)) return;
     seen.add(dir);
     dirs.push(dir);

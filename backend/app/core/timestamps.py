@@ -20,6 +20,7 @@ def as_utc(value: datetime | None) -> datetime | None:
 
 
 CLIENT_TIMESTAMP_FUTURE_SKEW = timedelta(minutes=5)
+_MAX_SAFE_REFERENCE = datetime.max.replace(tzinfo=timezone.utc) - CLIENT_TIMESTAMP_FUTURE_SKEW
 
 
 def validate_client_timestamp(
@@ -41,7 +42,10 @@ def validate_client_timestamp(
         utc_value = value.astimezone(timezone.utc)
     except (OverflowError, ValueError):
         raise ValueError(f"{field} is outside the supported datetime range") from None
+    now = as_utc(now) if now else None
     reference = now or datetime.now(timezone.utc)
+    if reference > _MAX_SAFE_REFERENCE:
+        return value
     if utc_value > reference + CLIENT_TIMESTAMP_FUTURE_SKEW:
         raise ValueError(f"{field} is too far in the future")
     return value

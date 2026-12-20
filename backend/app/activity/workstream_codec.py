@@ -38,6 +38,13 @@ class _StoredWire(_Strict):
             raise ValueError("epoch and seq must be supplied together")
         return self
 
+    @field_validator("fingerprint")
+    @classmethod
+    def _hex_fingerprint(cls, value: str) -> str:
+        if any(ch not in "0123456789abcdef" for ch in value):
+            raise ValueError("fingerprint must be lowercase hex")
+        return value
+
     @field_validator("current_action", "next_step", "blocker_hint")
     @classmethod
     def _safe_text(cls, value: str | None, info: ValidationInfo) -> str | None:
@@ -92,7 +99,24 @@ def _record_from_wire(wire: _StoredWire, *, dirty: bool = False) -> WorkstreamMe
     )
 
 
+_MAX_STORED_WIRE_BYTES = 16384
+
+
+def _is_storable_wire_input(raw: object) -> bool:
+    if isinstance(raw, bytes):
+        return len(raw) <= _MAX_STORED_WIRE_BYTES and b"\0" not in raw
+    if isinstance(raw, str):
+        return (
+            len(raw) <= _MAX_STORED_WIRE_BYTES
+            and "\0" not in raw
+            and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw)
+        )
+    return True
+
+
 def _parse_stored(raw: object, seat_id: str) -> WorkstreamMetadataRecord | None:
+    if not _is_storable_wire_input(raw):
+        return None
     try:
         if isinstance(raw, bytes):
             raw = raw.decode("utf-8")

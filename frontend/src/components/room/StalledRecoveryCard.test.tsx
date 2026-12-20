@@ -75,6 +75,41 @@ describe("StalledRecoveryCard", () => {
     act(() => root.render(<StalledRecoveryCard lane={lane()} error="刚才没有连上。" />));
     expect(host.textContent).toContain("下一步");
   });
+
+  it("grades stalled advice headline and primary button across brief, moderate, and extended durations", () => {
+    act(() => root.render(<StalledRecoveryCard lane={lane()} elapsedMs={5_000} />));
+    expect(host.querySelector(".wb-stalled--brief")).not.toBeNull();
+    expect(host.querySelector(".wb-stalled__headline")?.getAttribute("data-tone")).toBe("neutral");
+
+    act(() => root.render(<StalledRecoveryCard lane={lane()} elapsedMs={180_000} />));
+    expect(host.querySelector(".wb-stalled--moderate")).not.toBeNull();
+    expect(host.querySelector(".wb-stalled__headline")?.getAttribute("data-tone")).toBe("attn");
+    expect(host.textContent).toContain("已停 3 分钟");
+
+    act(() => root.render(<StalledRecoveryCard lane={lane()} elapsedMs={420_000} />));
+    expect(host.querySelector(".wb-stalled--extended")).not.toBeNull();
+    expect(host.textContent).toContain("已停 7 分钟");
+  });
+
+  it("never exposes alarmist crash jargon in any stall severity state", () => {
+    for (const elapsedMs of [0, 120_000, 600_000]) {
+      act(() => root.render(<StalledRecoveryCard lane={lane()} elapsedMs={elapsedMs} />));
+      expect(host.textContent).not.toMatch(/崩溃|致命|stack|crash|fatal|HTTP 500/iu);
+    }
+  });
+
+  it("keeps StalledRecoveryCard and FollowUpBar CSS tokenized with 44px touch targets", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const stalledCss: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/StalledRecoveryCard.css`, "utf8");
+    const followUpCss: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/FollowUpBar.css`, "utf8");
+    expect(stalledCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(followUpCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(stalledCss).toContain("min-height: 44px");
+    expect(followUpCss).toContain("min-height: 44px");
+  });
 });
 
 describe("FollowUpBar", () => {
@@ -82,6 +117,20 @@ describe("FollowUpBar", () => {
     expect(followUpChipsFor("report").map((c) => c.kind)).toEqual(["checklist", "mention", "export"]);
     expect(followUpChipsFor("consensus").some((c) => c.kind === "routine")).toBe(false);
     expect(followUpChipsFor("text").map((c) => c.kind)).toEqual(["checklist", "mention"]);
+  });
+
+  it("invokes onExport when clicking export on a consensus result", () => {
+    const onExport = vi.fn();
+    act(() => root.render(<FollowUpBar kind="consensus" author="阿澈" onExport={onExport} />));
+    clickButton("导出");
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it("dismisses when clicking the 收起 button", () => {
+    act(() => root.render(<FollowUpBar kind="text" author="小林" />));
+    expect(host.querySelector(".wb-followup")).not.toBeNull();
+    clickButton("收起");
+    expect(host.querySelector(".wb-followup")).toBeNull();
   });
 
   it("prefills only, never sends, and dismisses when the user starts typing", () => {

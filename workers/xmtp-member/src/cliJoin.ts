@@ -166,8 +166,11 @@ const JOIN_SEAT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const JOIN_XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
 const JOIN_REDEMPTION_ID_RE = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
+const MAGIC_JOIN_SCOPE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+const UNICODE_SCOPE_CONTROL_RE = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
+
 function validJoinRoomId(value: string): boolean {
-  if (value === "." || value === "..") return false;
+  if (value === "." || value === ".." || MAGIC_JOIN_SCOPE_KEYS.has(value)) return false;
   return value.length > 0 && value.length <= 128 && !/\s/u.test(value) && !/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
 }
 
@@ -376,6 +379,7 @@ async function joinWithInvite(
   const rules = policy.rules ?? { house: {}, actors: {} };
   const actorRules = (rules.actors[address] ??= {});
   for (const scope of approved) {
+    if (MAGIC_JOIN_SCOPE_KEYS.has(scope) || UNICODE_SCOPE_CONTROL_RE.test(scope)) continue;
     if (!(scope in actorRules)) actorRules[scope] = "ask"; // 建议只填空；本机已有裁决永远优先。
   }
   policy.rules = rules;

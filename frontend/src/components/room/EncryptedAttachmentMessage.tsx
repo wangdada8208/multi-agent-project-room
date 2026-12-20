@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, FileImage, FileText, GitCompareArrows, LockKeyhole, Paperclip } from "lucide-react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
-import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
+import { formatAttachmentMetaLine } from "../../lib/domain/messageStreamPresence";
 import {
   encryptedAttachmentForMessage,
   parseEncryptedAttachmentMessage,
@@ -63,7 +63,11 @@ export function EncryptedAttachmentMessage({ message, senderLabel, inFileList = 
   }, [attachment, inFileList, message.room_id]);
 
   if (!attachment) return null;
-  const typeLabel = attachmentTypeLabel(attachment);
+  const meta = formatAttachmentMetaLine({
+    fileName: attachment.fileName,
+    mimeType: attachment.mimeType,
+    byteSize: attachment.byteSize,
+  });
 
   const openPreview = () => setOpen(true);
   const addToChecklist = (draft: AttachmentChecklistDraft) => {
@@ -96,14 +100,19 @@ export function EncryptedAttachmentMessage({ message, senderLabel, inFileList = 
           openPreview();
         }}
       >
-        <span className="encrypted-attachment-message__icon"><AttachmentIcon attachment={attachment} /></span>
+        <span className={`encrypted-attachment-message__icon encrypted-attachment-message__icon--${meta.kind}`}>
+          <AttachmentIcon attachment={attachment} />
+        </span>
         <span className="encrypted-attachment-message__copy">
-          <span className="encrypted-attachment-message__meta">{typeLabel} · {formatAttachmentBytes(attachment.byteSize)}</span>
+          <span className="encrypted-attachment-message__meta">{attachmentTypeLabel(attachment)} · {meta.sizeLabel}</span>
           <strong>{attachment.fileName}</strong>
           <small className="encrypted-attachment-message__secure">
             <LockKeyhole size={12} strokeWidth={2.1} aria-hidden />
-            <span>已加密 · 仅本房间成员可见 · 点按打开</span>
+            <span>{meta.cardTrustLabel}</span>
           </small>
+          {meta.chunkHint && (
+            <small className="encrypted-attachment-message__chunk-hint">{meta.chunkHint}</small>
+          )}
         </span>
         <ChevronRight size={17} strokeWidth={2} aria-hidden />
       </button>

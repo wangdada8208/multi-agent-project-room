@@ -294,6 +294,8 @@ def _validate_house_rules(value) -> dict:
             if isinstance(created, str) and (created != created.strip() or not metadata_text_is_clean(created)):
                 raise HTTPException(status_code=422, detail="correction created_at is invalid")
             if isinstance(created, str):
+                if created.count("Z") > 1 or ("Z" in created and not created.endswith("Z")):
+                    raise HTTPException(status_code=422, detail="correction created_at is invalid")
                 try:
                     validate_client_timestamp(
                         datetime.fromisoformat(created.replace("Z", "+00:00")),
@@ -365,6 +367,18 @@ class CreateFromTemplateRequest(BaseModel):
     house_rules: Optional[dict] = None
     team_config_markdown: Optional[str] = Field(default=None, max_length=_MAX_TEAM_CONFIG_CHARS)
     default_max_rounds: Optional[int] = Field(default=None, ge=1, le=_MAX_DEFAULT_MAX_ROUNDS, strict=True)
+
+    @field_validator("template_key")
+    @classmethod
+    def _clean_template_key(cls, value: str) -> str:
+        if (
+            value != value.strip()
+            or not metadata_text_is_clean(value)
+            or has_visually_blank_chars(value)
+            or has_invisible_metadata_chars(value)
+        ):
+            raise ValueError("模板标识包含非法字符")
+        return value
 
     @field_validator("name")
     @classmethod

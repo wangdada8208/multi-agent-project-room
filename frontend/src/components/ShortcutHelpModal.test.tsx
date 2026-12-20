@@ -140,4 +140,52 @@ describe("ShortcutHelpModal", () => {
     render(false);
     expect(host.querySelector('[role="dialog"]')).toBeNull();
   });
+
+  it("filters shortcuts by query and updates the count badge", () => {
+    render();
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索快捷键"]');
+    expect(input).not.toBeNull();
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "发送消息");
+      input?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(host.querySelector(".shortcut-help__count")?.textContent).toContain("1 /");
+    expect(host.querySelectorAll(".shortcut-help__item")).toHaveLength(1);
+    expect(host.textContent).toContain("Enter");
+  });
+
+  it("shows an empty state with a reset button when nothing matches", () => {
+    render();
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="搜索快捷键"]');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "完全不存在");
+      input?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(host.textContent).toContain("没有找到匹配的快捷键");
+    const reset = [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "显示全部快捷键");
+    act(() => reset?.click());
+    expect(host.querySelectorAll(".shortcut-help__item").length).toBeGreaterThan(10);
+  });
+
+  it("switches platform modifier caps between both, Mac, and Windows/Linux", () => {
+    render();
+    const macBtn = [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "Mac ⌘");
+    const winBtn = [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "Windows / Linux");
+    act(() => macBtn?.click());
+    expect(host.textContent).toContain("⌘ + K");
+    expect(host.textContent).not.toContain("⌘ / Ctrl + K");
+
+    act(() => winBtn?.click());
+    expect(host.textContent).toContain("Ctrl + K");
+    expect(host.textContent).not.toContain("⌘ + K");
+  });
+
+  it("uses token-based CSS with zero bare hex or gradients", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const source: unknown = fs.readFileSync("src/components/ShortcutHelpModal.css", "utf8");
+    if (typeof source !== "string") throw new Error("could not read ShortcutHelpModal.css");
+    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(source).not.toMatch(/linear-gradient|radial-gradient/i);
+  });
 });

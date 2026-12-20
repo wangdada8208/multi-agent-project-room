@@ -1,5 +1,9 @@
 import { Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  describeEncryptionTrust,
+  formatIdentifierSafe,
+} from "../../lib/domain/roomHeaderTrust";
 import { Button } from "../ui/Button";
 import "../ui/surfaces.css";
 import { toast } from "../ui/Toast";
@@ -31,7 +35,7 @@ export function encryptionShortLabel({ ready, connecting }: Pick<EncryptionDetai
 }
 
 /**
- * Signal 式受众说明（Wave 184C）：只讲谁能看到，不出现协议名与地址。
+ * Signal 式受众说明（Wave 184C / 194C）：只讲谁能看到，不出现协议名与地址。
  * 连接中/未解锁时如实带上时态，避免把未就绪说成已加密。
  */
 export function encryptionAudienceLine({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
@@ -118,7 +122,8 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
   const detailsId = useId();
   const [technicalOpen, setTechnicalOpen] = useState(false);
   const state = { ready, connecting } as Pick<EncryptionDetailsProps, "ready" | "connecting">;
-  return <div className="wb-privacy">
+  const trust = describeEncryptionTrust(state);
+  return <div className="wb-privacy" data-trust-tone={trust.tone} data-trust-state={trust.state}>
     <h4><span className="wb-privacy__lockmark" aria-hidden="true"><ShieldCheck size={16} /></span>{encryptionTrustTitle(state)}</h4>
     <p className="wb-privacy__audience">{encryptionAudienceLine(state)}</p>
     <ul>
@@ -132,12 +137,10 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
     </div>}
     <div className="wb-privacy__technical">
       <button type="button" className="wb-privacy__tech-toggle" aria-expanded={technicalOpen} aria-controls={detailsId}
-        onClick={() => setTechnicalOpen((current) => !current)}>
-        高级：完整标识
-      </button>
+        onClick={() => setTechnicalOpen((current) => !current)}>高级：完整标识</button>
       {technicalOpen && <dl id={detailsId}>
-        <dt>房间完整标识</dt><dd>{fullIdentifier(groupId, "尚未生成")}</dd>
-        <dt>这台设备完整标识</dt><dd>{fullIdentifier(address, "尚未解锁")}</dd>
+        <dt>房间完整标识</dt><dd>{fullIdentifier(groupId, formatIdentifierSafe(null, "尚未生成"))}</dd>
+        <dt>这台设备完整标识</dt><dd>{fullIdentifier(address, formatIdentifierSafe(null, "尚未解锁"))}</dd>
         <dt>解锁状态</dt><dd>{sessionKeyState(state)}</dd>
       </dl>}
     </div>
@@ -146,8 +149,9 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
 
 export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & { roomHeader?: boolean }) {
   const id = useId();
-  const label = encryptionStatusLabel(details);
-  const shortLabel = encryptionShortLabel(details);
+  const trust = describeEncryptionTrust(details);
+  const label = trust.badgeLabel;
+  const shortLabel = trust.shortLabel;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const { beginLock, sealing } = useTactileLock(details.onLock, details.address);

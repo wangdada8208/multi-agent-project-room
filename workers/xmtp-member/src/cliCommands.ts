@@ -83,8 +83,23 @@ function validTaskFields(flags: Record<string, string>): { to: string; goal: str
   return { to, goal, acceptance };
 }
 
+function safeConsentsList(data: unknown): unknown[] {
+  const consents = (data as { consents?: unknown } | null)?.consents;
+  return Array.isArray(consents) ? consents : [];
+}
+
+function assertSafeCliPathFlags(command: string, subCommand: string | undefined, flags: Record<string, string>): void {
+  if (command === "identity" && subCommand === "create" && hasUnicodeControlText(flags.dir || ".")) {
+    throw new Error("invalid_dir");
+  }
+  if (command === "start" && hasUnicodeControlText(flags.env || ".env")) {
+    throw new Error("invalid_env_path");
+  }
+}
+
 export async function runCliCommand(input: CliCommandInput): Promise<number> {
   const { command, subCommand, flags, positional, mode, io, port } = input;
+    assertSafeCliPathFlags(command, subCommand, flags);
     const consentId = positional[0] || flags.id || "";
     if ((command === "approve" || command === "deny") && hasUnicodeControlText(consentId)) throw new Error("invalid_consent_id");
 
@@ -133,7 +148,8 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
         stdio: "inherit",
       });
       return new Promise<number>((resolve) => {
-        child.on("close", (code) => resolve(code ?? 0));
+        child.once("error", () => resolve(1));
+        child.once("close", (code) => resolve(code ?? 0));
       });
     }
 
@@ -158,7 +174,7 @@ export async function runCliCommand(input: CliCommandInput): Promise<number> {
           "X-MAPR-Owner": "1",
         },
       });
-      io.stdout(JSON.stringify((data as { consents?: unknown[] }).consents || []));
+      io.stdout(JSON.stringify(safeConsentsList(data)));
       return res.ok ? 0 : 1;
     }
 

@@ -125,7 +125,7 @@ function sanitizePurpose(rawPurpose: unknown, rawScope: unknown): string {
   let cleaned = rawPurpose.replace(CONTROL_CHARS_RE, " ").replace(BARE_ADDRESS_RE, "（已隐藏地址）");
   const scope = typeof rawScope === "string" ? rawScope.trim() : "";
   if (scope.length >= 4) cleaned = cleaned.split(scope).join("（已隐藏范围）");
-  cleaned = cleaned.replace(/ {2,}/g, " ").trim();
+  cleaned = redactPurposeExtras(cleaned, scope).replace(/ {2,}/g, " ").trim();
   if (cleaned.length > PURPOSE_MAX_CHARS) cleaned = `${cleaned.slice(0, PURPOSE_MAX_CHARS - 1)}…`;
   cleaned = cleaned.replace(/[\uD800-\uDBFF](?=…$)/u, "");
   return cleaned;
@@ -156,14 +156,15 @@ export function consentCardView(record: ConsentLikeRecord, now: Date): ConsentCa
     rule_hit: record.rule_hit === undefined ? undefined : boundedVisibleAdvancedText(record.rule_hit, 256),
   };
   const translation = SCOPE_TRANSLATIONS[record.scope] ?? FALLBACK_TRANSLATION;
-  const riskLevel = normalizeRisk(record.risk_level, translation.riskLevel);
+  const safeTranslation = Object.prototype.hasOwnProperty.call(SCOPE_TRANSLATIONS, record.scope) ? translation : FALLBACK_TRANSLATION;
+  const riskLevel = normalizeRisk(record.risk_level, safeTranslation.riskLevel);
   const status = String(record.status ?? "pending");
   const isTrigger = record.source === "trigger";
   const purpose = sanitizePurpose(record.purpose, originalScope);
   return {
     whoLabel: isTrigger ? "你设的自动提醒想请你拍板" : "房间里的一位助手想请你拍板",
-    wantsOneLine: translation.wantsOneLine,
-    scopeLabel: translation.scopeLabel,
+    wantsOneLine: safeTranslation.wantsOneLine,
+    scopeLabel: safeTranslation.scopeLabel,
     expiresLabel: humanizeExpiry(record.expires_at, now),
     canRevoke: status === "approved",
     riskLevel,
@@ -249,4 +250,14 @@ export function maskSecretValue(value: string): string {
   const head = [...clean].slice(0, 2).join("");
   const tail = [...clean].slice(-2).join("");
   return `${head}••••••${tail}（${value.length} 字符，已掩码）`;
+}
+
+function redactPurposeExtras(cleaned: string, scope: string): string {
+  // Redact trailing hex characters of >40-hex secrets (e.g. 64-hex private keys) left after BARE_ADDRESS_RE,
+  // and redact uppercase/mixed-case scope variants so neither leaks onto the default consent card.
+  let out = cleaned.replace(/（已隐藏地址）[0-9a-fA-F]+/g, "（已隐藏地址）");
+  if (scope.length >= 4) {
+    out = out.replace(new RegExp(scope.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "（已隐藏范围）");
+  }
+  return out;
 }
