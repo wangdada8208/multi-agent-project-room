@@ -19,7 +19,29 @@ export function serverNameForSeat(seatId: string): string {
 function auth(connection: McpConnection): string { return `Bearer ${connection.token}`; }
 const q = escapeConfigString;
 
+const RESERVED_JSON_ENTRY_FIELDS = new Set(["headers", "oauth"]);
+
+function assertValidJsonEntryFieldNames(target: JsonConfigTarget): void {
+  const urlField = target.entry.urlField;
+  const typeField = target.entry.typeField;
+  if (
+    !urlField ||
+    /[\x00-\x1f\x7f]/.test(urlField) ||
+    UNSAFE_TARGET_KEYS.has(urlField) ||
+    RESERVED_JSON_ENTRY_FIELDS.has(urlField) ||
+    (typeField !== undefined && (
+      !typeField ||
+      /[\x00-\x1f\x7f]/.test(typeField) ||
+      UNSAFE_TARGET_KEYS.has(typeField) ||
+      RESERVED_JSON_ENTRY_FIELDS.has(typeField)
+    ))
+  ) {
+    throw new ConfigWriteError("invalid_mcp_target");
+  }
+}
+
 export function jsonEntry(target: JsonConfigTarget, connection: McpConnection): unknown {
+  assertValidJsonEntryFieldNames(target);
   if (UNSAFE_TARGET_KEYS.has(target.entry.urlField) || (target.entry.typeField && UNSAFE_TARGET_KEYS.has(target.entry.typeField))) {
     throw new ConfigWriteError("invalid_mcp_target");
   }

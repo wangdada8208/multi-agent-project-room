@@ -97,7 +97,8 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
       isGroup,
       dmHandoffEnabled: deps.dmHandoffEnabled,
     };
-    const sender = ((await ctx.getSenderAddress().catch(() => undefined)) || "").toLowerCase();
+    const rawSender = await ctx.getSenderAddress().catch(() => undefined);
+    const sender = (typeof rawSender === "string" ? rawSender : "").toLowerCase();
     if (sender && sender === deps.selfAddress) return;
     const admission = await authorizeInboundSender(
       { ...admissionProbe, sender, conversationMembers: ctx.conversation.members?.bind(ctx.conversation) },

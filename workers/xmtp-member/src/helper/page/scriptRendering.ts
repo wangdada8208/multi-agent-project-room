@@ -145,7 +145,8 @@ async function refreshRooms() {
 }
 
 async function refreshAgents() {
-  agentsCache = await j("GET", "/api/agents");
+  const data = await j("GET", "/api/agents");
+  agentsCache = Array.isArray(data) ? data : [];
   const el = $("agents");
   el.replaceChildren();
   if (agentsCache.length === 0) {
@@ -337,7 +338,7 @@ async function refreshAgentIntegrations() {
     const result = document.createElement("div");
     result.className = "probe-result";
     result.style.display = "none";
-    if (row.supportedActions.includes("install-mcp")) {
+    if (Array.isArray(row.supportedActions) && row.supportedActions.includes("install-mcp")) {
       const sel = document.createElement("select");
       if (runningSeats.length === 0) {
         const opt = document.createElement("option");
@@ -407,7 +408,7 @@ async function refreshAgentIntegrations() {
       actions.append(note);
     }
     let integrationSnippetBox = null;
-    if (row.supportedActions.includes("copy-config")) {
+    if (Array.isArray(row.supportedActions) && row.supportedActions.includes("copy-config")) {
       const snippetBox = document.createElement("div");
       integrationSnippetBox = snippetBox;
       snippetBox.className = "probe-result";
@@ -474,14 +475,14 @@ async function refreshSeats() {
   seatsCache = Array.isArray(list) ? list : [];
   const el = $("seats");
   el.replaceChildren();
-  if (list.length === 0) {
+  if (seatsCache.length === 0) {
     el.className = "empty-state";
     el.textContent = "暂无运行中的席位。";
     return;
   }
   el.className = "";
   const safeOrigin = safeHttpOrigin(hubOrigin);
-  for (const s of list) {
+  for (const s of seatsCache) {
     const row = document.createElement("div");
     row.className = "seat-row";
 

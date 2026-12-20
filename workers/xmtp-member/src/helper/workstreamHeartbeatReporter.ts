@@ -213,6 +213,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   function scheduleRetry(target: WorkstreamHeartbeatTarget, entry: Entry, record: PendingReport): void {
     clearRetry(entry);
     entry.retryCount += 1;
+    if (entry.retryCount > 1024) entry.retryCount = 1024;
     const delay = Math.min(retryBaseMs * 2 ** (entry.retryCount - 1), retryMaxMs);
     entry.cancelRetry = scheduleTimer(() => {
       entry.cancelRetry = null;
