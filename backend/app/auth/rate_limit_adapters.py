@@ -134,6 +134,10 @@ def _check_rate_limit_sync(request: Request, endpoint: str, identifier: str | No
     return _Reservation(keys, now, member, False)
 
 
+def _is_safe_clear_token(value: str) -> bool:
+    return bool(value) and "\0" not in value and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+
+
 async def _clear_attempts_async(request: Request, endpoint: str, identifier: str | None) -> None:
     rl = _canonical()
     if identifier is not None:
@@ -143,6 +147,8 @@ async def _clear_attempts_async(request: Request, endpoint: str, identifier: str
         keys = [f"{endpoint}:acc:{normalized}"]
     else:
         keys = [f"{endpoint}:ip:{rl._client_ip(request)}"]
+    if not isinstance(endpoint, str) or not _is_safe_clear_token(endpoint.strip()) or (identifier is not None and not _is_safe_clear_token(normalized)):
+        return
 
     redis_clear_lost = False
     client = await rl._get_redis_async()
@@ -170,6 +176,8 @@ def _clear_attempts_sync(request: Request, endpoint: str, identifier: str | None
         keys = [f"{endpoint}:acc:{normalized}"]
     else:
         keys = [f"{endpoint}:ip:{rl._client_ip(request)}"]
+    if not isinstance(endpoint, str) or not _is_safe_clear_token(endpoint.strip()) or (identifier is not None and not _is_safe_clear_token(normalized)):
+        return
 
     redis_clear_lost = False
     client = rl._get_redis_sync()

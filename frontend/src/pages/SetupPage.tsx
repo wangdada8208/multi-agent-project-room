@@ -8,6 +8,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { apiFetch, bindXmtpGroup } from "../lib/api";
+import { deriveSetupPassphraseChecklist } from "../lib/domain/quickCommandConnect";
 import {
   createLocalXmtpClient,
   hasEncryptedVault,
@@ -41,6 +42,10 @@ function SetupPageContent() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const passphraseCheck = deriveSetupPassphraseChecklist({
+    password,
+    isNewPassphrase: settingPassphrase,
+  });
   const [stages, setStages] = useState<{ label: string; state: StepState }[]>([
     { label: "检查这台设备的口令", state: "idle" },
     { label: "给房间上锁", state: "idle" },
@@ -160,12 +165,19 @@ function SetupPageContent() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={settingPassphrase ? "至少 10 个字符" : "输入房间口令"}
-                    aria-describedby="wb-setup-passphrase-help"
+                    aria-describedby="wb-setup-passphrase-help wb-setup-passphrase-status"
                     autoComplete={settingPassphrase ? "new-password" : "current-password"}
                     minLength={settingPassphrase ? 10 : undefined}
                     required
                     disabled={busy}
                   />
+                  <span
+                    id="wb-setup-passphrase-status"
+                    className={`wb-setup-field-hint${passphraseCheck.lengthOk && password ? " wb-setup-field-hint--ok" : ""}`}
+                    role="status"
+                  >
+                    {passphraseCheck.hint}
+                  </span>
                 </div>
 
                 {stages.some((s) => s.state !== "idle") && (
