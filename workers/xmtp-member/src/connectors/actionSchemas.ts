@@ -46,32 +46,21 @@ function checkEmailList(value: unknown, key: string, min: number): ParamCheck {
 }
 
 export function validateGmailSendParams(params: unknown): ParamCheck {
-  if (!params || typeof params !== "object" || Array.isArray(params)) {
-    return fail("params_not_object");
-  }
+  if (!params || typeof params !== "object" || Array.isArray(params)) { return fail("params_not_object"); }
+  if (!isPlainObject(params)) return fail("params_not_object");
   const rawRecord = params as Record<string, unknown>;
   const ALLOWED = new Set(["to", "cc", "bcc", "subject", "body", "account"]);
   for (const key of Object.keys(rawRecord)) {
     if (!ALLOWED.has(key)) return fail("unknown_key");
   }
   const record = ownGmailFields(rawRecord);
-
   const to = checkEmailList(record.to, "to", 1);
   if (!to.ok) return to;
-  if (record.cc !== undefined) {
-    const cc = checkEmailList(record.cc, "cc", 0);
-    if (!cc.ok) return cc;
-  }
-  if (record.bcc !== undefined) {
-    const bcc = checkEmailList(record.bcc, "bcc", 0);
-    if (!bcc.ok) return bcc;
-  }
-  if (typeof record.subject !== "string" || record.subject.length < 1 || record.subject.length > 200) {
-    return fail("subject_length");
-  }
+  if (record.cc !== undefined) { const cc = checkEmailList(record.cc, "cc", 0); if (!cc.ok) return cc; }
+  if (record.bcc !== undefined) { const bcc = checkEmailList(record.bcc, "bcc", 0); if (!bcc.ok) return bcc; }
+  if (typeof record.subject !== "string" || record.subject.length < 1 || record.subject.length > 200) return fail("subject_length");
   if (record.subject.trim().length < 1) return fail("subject_length");
   if (CONTROL_CHARS.test(record.subject)) return fail("subject_control_chars");
-
   if (typeof record.body !== "string" || record.body.length < 1) return fail("body_empty");
   if (record.body.trim().length < 1) return fail("body_empty");
   if (Buffer.byteLength(record.body, "utf8") > 32 * 1024) return fail("body_too_large");
@@ -101,6 +90,12 @@ export function validateActionParams(action: string, params: unknown): ParamChec
   const validator = SCHEMAS[normalizeScope(action)];
   if (!validator) return fail("no_schema");
   return validator(params);
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  return !(v instanceof Date) && !(v instanceof Map) && !(v instanceof Set) &&
+    !(v instanceof RegExp) && !(v instanceof Error) && !ArrayBuffer.isView(v) && !(v instanceof ArrayBuffer);
 }
 
 function ownGmailFields(r: Record<string, unknown>): Record<string, unknown> {
