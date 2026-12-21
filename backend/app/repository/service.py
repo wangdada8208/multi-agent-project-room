@@ -65,15 +65,18 @@ class GitService:
             "GIT_CONFIG_NOSYSTEM": "1",
             "GIT_CONFIG_GLOBAL": os.devnull,
         })
-        process = subprocess.Popen(
-            ["git", *_GIT_CONFIG_ARGS, *args],
-            cwd=self.repo_path,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            bufsize=0,
-            env=env,
-            start_new_session=True,
-        )
+        try:
+            process = subprocess.Popen(
+                ["git", *_GIT_CONFIG_ARGS, *args],
+                cwd=self.repo_path,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                bufsize=0,
+                env=env,
+                start_new_session=True,
+            )
+        except OSError:
+            raise RuntimeError("git command unavailable") from None
         selector = selectors.DefaultSelector()
         assert process.stdout is not None
         assert process.stderr is not None
@@ -186,6 +189,8 @@ class GitService:
 
     def log(self, limit: int = 10) -> list[dict]:
         if isinstance(limit, bool):
+            bounded_limit = 10
+        elif isinstance(limit, float):
             bounded_limit = 10
         else:
             try:

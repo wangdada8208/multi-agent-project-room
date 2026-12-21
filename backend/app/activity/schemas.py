@@ -40,6 +40,13 @@ MAX_POSTGRES_INTEGER = 2**31 - 1
 
 def parse_iso_datetime(value: str, *, field: str = "created_at") -> datetime:
     """Parse an ISO-8601 timestamp; naive values are treated as UTC."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > 64
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+    ):
+        raise ValueError(f"{field} must be an ISO-8601 timestamp")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except (ValueError, AttributeError):
