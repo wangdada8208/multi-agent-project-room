@@ -1,3 +1,4 @@
+import { safeFiniteNonNegativeInt, safeParseTimestampMs } from "../../domain/onboardingOverlaysAndHooksGuards";
 import type { HubActivityFeed } from "../activityApi";
 import type { HubSeatView } from "../localHelper";
 import type { Room } from "../../types/chat";
@@ -65,11 +66,14 @@ export function summarizeHomeStatus({
   let issueEventCount = 0;
   let firstAttentionRoomId: string | null = null;
 
+  const safeNowMs = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const safePendingApprovals = safeFiniteNonNegativeInt(pendingApprovals, 0);
+
   for (const room of rooms) {
     const items = activityByRoom.get(room.id)?.items ?? [];
     const latestAt = items[0]?.created_at ?? room.created_at;
-    const latestMs = Date.parse(latestAt);
-    if (Number.isFinite(latestMs) && nowMs - latestMs <= ACTIVE_WINDOW_MS) activeRooms += 1;
+    const latestMs = safeParseTimestampMs(latestAt);
+    if (latestMs !== null && safeNowMs - latestMs <= ACTIVE_WINDOW_MS) activeRooms += 1;
 
     const roomIssues = items.filter((item) => item.status && ISSUE_STATUSES.has(item.status)).length;
     issueEventCount += roomIssues;
@@ -89,12 +93,20 @@ export function summarizeHomeStatus({
     }
   }
 
+  if (workStateSummary) {
+    workStateSummary = {
+      working: safeFiniteNonNegativeInt(workStateSummary.working, 0),
+      blocked: safeFiniteNonNegativeInt(workStateSummary.blocked, 0),
+      needsReview: safeFiniteNonNegativeInt(workStateSummary.needsReview, 0),
+    };
+  }
+  pendingApprovals = safePendingApprovals;
   const workingAssistantCount = workStateSummary?.working ?? 0;
   const blockedAssistantCount = workStateSummary?.blocked ?? 0;
   const needsReviewCount = workStateSummary?.needsReview ?? 0;
   const waitingCount = pendingApprovals + pausedAssistantCount + issueEventCount + blockedAssistantCount + needsReviewCount;
   const waitingDetail = detail([
-    pendingApprovals ? `${pendingApprovals} 条审批` : "",
+    safePendingApprovals ? `${safePendingApprovals} 条审批` : "",
     blockedAssistantCount ? `${blockedAssistantCount} 位卡住` : "",
     needsReviewCount ? `${needsReviewCount} 项待验收` : "",
     pausedAssistantCount ? `${pausedAssistantCount} 位暂停` : "",
@@ -118,7 +130,7 @@ export function summarizeHomeStatus({
     workingAssistantCount,
     blockedAssistantCount,
     needsReviewCount,
-    pendingApprovals,
+    pendingApprovals: safePendingApprovals,
     issueEventCount,
     waitingCount,
     firstAttentionRoomId,
