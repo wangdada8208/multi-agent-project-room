@@ -411,6 +411,7 @@ export class ConsentQueue {
 
   /** 群撤销只取消同会话尚未开始执行的审批；执行中与待回执项保留真实状态。 */
   async denyAllPendingForRequester(requester: string, conversationId: string, now: Date): Promise<string[]> {
+    if (typeof requester !== "string" || typeof conversationId !== "string") return [];
     return this.enqueue(async () => {
       const ids: string[] = [];
       const previous = this.snapshot();
@@ -638,6 +639,9 @@ function assertValidConsentClock(now: Date): void {
 }
 
 function validConsentPatch(patch: Record<string, unknown>): boolean {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return false;
+  const proto = Object.getPrototypeOf(patch);
+  if (proto !== Object.prototype && proto !== null) return false;
   for (const [key, value] of Object.entries(patch)) {
     if (!CONSENT_PATCH_KEYS.has(key)) return false;
     if (value === undefined) continue;
