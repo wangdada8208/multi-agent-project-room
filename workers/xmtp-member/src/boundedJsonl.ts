@@ -50,7 +50,7 @@ async function rememberFileState(key: string, state: RollingJsonlState): Promise
 }
 
 function positiveInt(value: number, name: string): void {
-  if (!Number.isInteger(value) || value <= 0) throw new Error(`invalid_bounded_jsonl_${name}`);
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error(`invalid_bounded_jsonl_${name}`);
 }
 
 function isValidJsonLine(line: string): boolean {
@@ -115,6 +115,7 @@ async function boundedJsonlStateBeforeAppend(key: string): Promise<RollingJsonlS
     const current = await lstat(key).catch(() => undefined);
     if (!previous || !current?.isFile() || current.dev !== previous.dev ||
         current.ino !== previous.ino || current.ctimeMs !== previous.ctimeMs) state = undefined;
+    if (current && current.nlink !== 1) throw new Error("unsafe_bounded_jsonl_file");
   }
   if (!state || diskBytes !== state.bytes) {
     const scanned = await scanFile(key);
@@ -133,6 +134,10 @@ export async function appendJsonLineBounded(
   if (typeof filePath !== "string" || filePath.trim().length === 0 || filePath.includes("\0")) {
     throw new Error("invalid_bounded_jsonl_path");
   }
+  if (/[\x01-\x1f\x7f]/.test(filePath)) throw new Error("invalid_bounded_jsonl_path");
+  if (options !== undefined && options !== null && (typeof options !== "object" || Array.isArray(options))) {
+    throw new Error("invalid_bounded_jsonl_options");
+  }
   const opts = options ?? {};
   const maxLines = opts.maxLines ?? DEFAULT_MAX_LINES;
   const maxBytes = opts.maxBytes ?? DEFAULT_MAX_BYTES;
@@ -140,6 +145,8 @@ export async function appendJsonLineBounded(
   positiveInt(maxBytes, "max_bytes");
   if (maxBytes > DEFAULT_STATE_FILE_MAX_BYTES) throw new Error("invalid_bounded_jsonl_max_bytes");
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid_bounded_jsonl_value");
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) throw new Error("invalid_bounded_jsonl_value");
   let serialized: string | undefined;
   try {
     serialized = JSON.stringify(value);

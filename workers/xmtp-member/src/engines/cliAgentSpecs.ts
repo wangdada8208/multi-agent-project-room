@@ -286,6 +286,18 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
   },
 ];
 
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const item of Object.values(value as Record<string, unknown>)) deepFreeze(item);
+  }
+  return value;
+}
+
+deepFreeze(PROVIDER_ENV_KEYS);
+deepFreeze(CLI_AGENT_SPECS);
+
 export function cliAgentSpec(key: string): CliAgentSpec | undefined {
+  if (typeof key !== "string" || key.length === 0 || key.length > 64 || /[\x00-\x1F\x7F]/.test(key)) return undefined;
   return CLI_AGENT_SPECS.find((s) => s.key === key);
 }
