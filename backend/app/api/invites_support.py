@@ -34,11 +34,18 @@ MAX_PENDING_REDEMPTIONS_PER_TOKEN = 64
 PENDING_REDEMPTION_TTL = timedelta(days=7)
 
 def scope_is_forbidden(scope: str) -> bool:
+    if not isinstance(scope, str):
+        return True
     s = (scope or "").strip().lower()
     return s in FORBIDDEN_SCOPES or any(s.startswith(p) for p in FORBIDDEN_SCOPE_PREFIXES)
 
+def _chk_sl(s, f):
+    if not isinstance(s, list):
+        raise HTTPException(status_code=422, detail=f"{f} must be a list")
+
 def validate_scope_list(scopes: List[str], *, field: str = "proposed_scopes") -> List[str]:
-    """Normalize + vet a scope list. 422 on bad shape or hard-forbidden entries."""
+    """Normalize and vet scopes."""
+    _chk_sl(scopes, field)
     if len(scopes) > 64:
         raise HTTPException(status_code=422, detail=f"{field} is too large")
     cleaned: list[str] = []
@@ -107,15 +114,10 @@ def _raise_if_invite_predates_member_removal(
 
 
 async def _ensure_invite_member_removal_clear(
-    db: AsyncSession,
-    room_id: str,
-    user_id: str,
-    invite_created_at: datetime,
+    db: AsyncSession, room_id: str, user_id: str, invite_created_at: datetime,
 ) -> None:
-    """Reject admission through an invite that predates this member's removal."""
-    await _ensure_member_revocation_clear(db, room_id, user_id)
-    latest_revocation = await latest_member_revocation(db, room_id, user_id)
-    _raise_if_invite_predates_member_removal(latest_revocation, invite_created_at)
+    """Reject admission through an invite predating removal (1 SQL SELECT)."""
+    await _check_invite_removal_one_query(db, room_id, user_id, invite_created_at)
 
 
 async def _get_permission_and_latest_member_revocation(
@@ -441,6 +443,43 @@ class ApproveRedemptionRequest(BaseModel):
 
     approved_scopes: Optional[List[str]] = None
     display_name: Optional[str] = Field(default=None, max_length=128)
+
+async def _check_invite_removal_one_query(
+    db: AsyncSession,
+    room_id: str,
+    user_id: str,
+    invite_created_at: datetime,
+) -> None:
+    """Fetch active-revocation flag and latest member-revocation timestamp in 1 SELECT."""
+    from app.permissions.service import _is_storable_id
+
+    if not (_is_storable_id(room_id) and _is_storable_id(user_id)):
+        return
+    has_active = (
+        select(1)
+        .where(
+            RevocationIntent.room_id == room_id,
+            RevocationIntent.target_user_id == user_id,
+            RevocationIntent.status == "revoking",
+        )
+        .exists()
+    )
+    latest_created_at = (
+        select(RevocationIntent.created_at)
+        .where(RevocationIntent.target_key == f"member:{room_id}:{user_id}")
+        .order_by(RevocationIntent.created_at.desc(), RevocationIntent.generation.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    row = (await db.execute(select(has_active, latest_created_at))).first()
+    if row is None:
+        return
+    active_exists, latest_ts = row
+    if active_exists:
+        raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
+    if latest_ts is not None and as_utc(invite_created_at) <= as_utc(latest_ts):
+        raise HTTPException(status_code=409, detail="该成员已被移出房间，请等房主重新邀请")
+
 
 class DenyRedemptionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")

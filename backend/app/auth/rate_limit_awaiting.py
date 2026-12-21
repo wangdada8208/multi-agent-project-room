@@ -37,6 +37,8 @@ def _caller_is_awaiting() -> bool:
             if len(_CODE_INSTRUCTIONS_CACHE) >= _CODE_INSTRUCTIONS_CACHE_LIMIT:
                 _CODE_INSTRUCTIONS_CACHE.clear()
             _CODE_INSTRUCTIONS_CACHE[code] = instructions
+        if not isinstance(caller.f_lasti, int) or isinstance(caller.f_lasti, bool) or caller.f_lasti < 0:
+            return False
         # Sorts after any real opname, so bisect lands on the first instruction
         # strictly after the call site.
         index = bisect.bisect_right(instructions, (caller.f_lasti, "￿"))

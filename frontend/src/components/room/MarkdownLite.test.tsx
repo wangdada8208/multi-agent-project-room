@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { CopyButton } from "../CopyButton";
 import { MarkdownLite } from "./MarkdownLite";
 
 function render(text: string, candidates: Parameters<typeof MarkdownLite>[0]["candidates"] = []) {
@@ -262,5 +263,170 @@ describe("MarkdownLite safe rich inline rendering", () => {
   it("keeps zero inline styles on rendered code and diff blocks", () => {
     const doc = new DOMParser().parseFromString(render("```diff\n@@ -1 +1 @@\n-a\n+b\n```"), "text/html");
     expect(doc.querySelectorAll("[style]")).toHaveLength(0);
+  });
+
+  it("blocks vbscript, file, blob, and ftp markdown links from becoming unsafe hrefs", () => {
+    const html = render("[v](vbscript:msgbox(1)) [f](file:///etc/passwd) [b](blob:https://a/b) [p](ftp://example.com)");
+    expect(html).not.toContain('href="vbscript:');
+    expect(html).not.toContain('href="file:');
+    expect(html).not.toContain('href="blob:');
+    expect(html).not.toContain('href="ftp:');
+    expect(html).toContain("vbscript:msgbox(1)");
+    expect(html).toContain("file:///etc/passwd");
+  });
+
+  it("rejects backslashes, spaces, and control characters in markdown link URLs", () => {
+    const html = render("[b](/rooms\\evil) [s](https://example.com/a b) [c](/rooms/a\u0007b)");
+    expect(html).not.toContain('href="/rooms\\evil"');
+    expect(html).not.toContain('href="https://example.com/a b"');
+    expect(html).not.toContain('href="/rooms/a\u0007b"');
+  });
+
+  it("keeps trailing Chinese punctuation and following prose outside autolink anchors", () => {
+    const html = render("访问 https://example.com/guide，即可查看。");
+    expect(html).toContain('<a href="https://example.com/guide" target="_blank" rel="noopener noreferrer">https://example.com/guide</a>，即可查看。');
+  });
+
+  it("keeps Chinese sentence-end periods and semicolons outside autolink anchors", () => {
+    const html = render("详见 https://example.com/a；或 https://example.com/b。");
+    expect(html).toContain('<a href="https://example.com/a" target="_blank" rel="noopener noreferrer">https://example.com/a</a>；');
+    expect(html).toContain('<a href="https://example.com/b" target="_blank" rel="noopener noreferrer">https://example.com/b</a>。');
+  });
+
+  it("renders external markdown links with noopener noreferrer and target=_blank", () => {
+    const html = render("阅读 [说明](https://parlor.example/help)");
+    expect(html).toContain('<a href="https://parlor.example/help" target="_blank" rel="noopener noreferrer">说明</a>');
+  });
+
+  it("renders ordered lists and unordered lists cleanly without raw markers", () => {
+    const html = render("1. 第一步\n2. 第二步\n\n- 项一\n- 项二");
+    expect(html).toContain("<ol>");
+    expect(html).toContain("<ul>");
+    expect(html).toContain("第一步");
+    expect(html).toContain("项二");
+  });
+
+  it("renders inline code without interpreting nested markdown emphasis", () => {
+    const html = render("运行 `*not italic*` 即可");
+    expect(html).toContain('<code class="wb-inline-code">*not italic*</code>');
+    expect(html).not.toContain("<em>");
+  });
+
+  it("keeps mention pills typed by actor when candidates are supplied", () => {
+    const html = render("请 @Codex 检查", [{ id: "seat-2", name: "Codex", actor: "local", disabled: false }]);
+    expect(html).toContain('<mark data-actor="local">@Codex</mark>');
+  });
+
+  it("marks rendered markdown roots with data-safe-links='whitelist'", () => {
+    const html = render("你好");
+    expect(html).toContain('data-safe-links="whitelist"');
+  });
+
+  it("handles empty strings and unclosed code fences without crashing", () => {
+    expect(render("")).toContain('class="wb-markdown"');
+    const unclosed = render("```js\nconst a = 1;");
+    expect(unclosed).toContain("const a = 1;");
+    expect(unclosed).toContain('class="wb-code"');
+  });
+
+  it("renders nested bold inside headings and blockquotes without leaking raw tags", () => {
+    const html = render("## **重要**说明\n> 记住 **先确认** <svg onload=alert(1)>");
+    expect(html).toContain("<strong>重要</strong>");
+    expect(html).toContain("<blockquote>");
+    expect(html).toContain("&lt;svg onload=alert(1)&gt;");
+    expect(html).not.toContain("<svg");
+  });
+
+  it("CopyButton uses clipboard API when available and resets after 1.6s", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const writeText = vi.fn(() => Promise.resolve());
+    const onCopied = vi.fn();
+    Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      act(() => root.render(<CopyButton text="room-invite" label="复制链接" onCopied={onCopied} />));
+      const button = host.querySelector<HTMLButtonElement>("button")!;
+      await act(async () => { button.click(); });
+      expect(writeText).toHaveBeenCalledWith("room-invite");
+      expect(onCopied).toHaveBeenCalledTimes(1);
+      expect(button.dataset.copyState).toBe("copied");
+      expect(button.textContent).toContain("已复制");
+      act(() => vi.advanceTimersByTime(1600));
+      expect(button.dataset.copyState).toBe("idle");
+      expect(button.textContent).toContain("复制链接");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("CopyButton falls back to execCommand when clipboard write rejects", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const writeText = vi.fn(() => Promise.reject(new Error("denied")));
+    const execCommand = vi.fn(() => true);
+    const onCopied = vi.fn();
+    Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
+    Object.defineProperty(document, "execCommand", { configurable: true, value: execCommand });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      act(() => root.render(<CopyButton text="fallback-val" onCopied={onCopied} />));
+      const button = host.querySelector<HTMLButtonElement>("button")!;
+      await act(async () => { button.click(); });
+      expect(execCommand).toHaveBeenCalledWith("copy");
+      expect(onCopied).toHaveBeenCalledTimes(1);
+      expect(button.dataset.copyState).toBe("fallback_copied");
+      expect(button.textContent).toContain("已复制");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("CopyButton shows 重试复制 and triggers onError when both copy mechanisms fail", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const writeText = vi.fn(() => Promise.reject(new Error("denied")));
+    const execCommand = vi.fn(() => false);
+    const onError = vi.fn();
+    Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
+    Object.defineProperty(document, "execCommand", { configurable: true, value: execCommand });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    try {
+      act(() => root.render(<CopyButton text="oops" onError={onError} />));
+      const button = host.querySelector<HTMLButtonElement>("button")!;
+      await act(async () => { button.click(); });
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(button.dataset.copyState).toBe("failed");
+      expect(button.textContent).toContain("重试复制");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("CopyButton honors disabled and cleans up cleanly on unmount", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const onCopied = vi.fn();
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<CopyButton text="x" disabled onCopied={onCopied} />));
+    const button = host.querySelector<HTMLButtonElement>("button")!;
+    expect(button.disabled).toBe(true);
+    await act(async () => { button.click(); });
+    expect(onCopied).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
   });
 });

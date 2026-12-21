@@ -92,7 +92,7 @@ from app.helper.service_work_states import (
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import PermissionDenied, ensure_room_role, require_role
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role, require_role
 
 
 async def ensure_revocation_intent(
@@ -273,6 +273,10 @@ async def list_seat_peers(db: AsyncSession, user: User, room_id: str) -> list[Se
     人类按房间成员身份放行（viewer 及以上）；Agent 账号须自己在本房有活跃席位。
     成员进程据此区分「发消息的是人还是 Agent」（连环护栏用），地址本就群成员互见。
     """
+    if not _is_storable_id(room_id):
+        if user.user_type == "agent":
+            raise HTTPException(403, "Agent seat required in this room")
+        raise PermissionDenied("No access to this room")
     if user.user_type == "agent":
         own = await db.scalar(select(func.count()).select_from(AgentSeat).where(
             AgentSeat.room_id == room_id,

@@ -46,4 +46,47 @@ describe("KeyboardHintBar", () => {
     act(() => root.render(<KeyboardHintBar />));
     expect(container.textContent).toBe("");
   });
+
+  it("renders arrow key navigation guidance in roomNavigation mode", () => {
+    act(() => root.render(<KeyboardHintBar roomNavigation />));
+    expect(container.textContent).toContain("选房间");
+    expect(container.textContent).toContain("回车进入");
+    expect(container.textContent).toContain("↑");
+    expect(container.textContent).toContain("↓");
+  });
+
+  it("renders assistant shortcut toggle and preserves visibility even if dismissed", () => {
+    localStorage.setItem("parlor:keyboard-hint-dismissed-v1", "1");
+    const onToggle = vi.fn();
+    act(() => root.render(<KeyboardHintBar assistantShortcuts={{ enabled: true, onToggle }} />));
+    const toggle = container.querySelector<HTMLButtonElement>("button.pd-kbd-hint__toggle");
+    expect(toggle).not.toBeNull();
+    expect(toggle?.getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).toContain("搜助手");
+    act(() => toggle?.click());
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it("announces disabled single-key shortcuts clearly in plain Chinese", () => {
+    act(() => root.render(<KeyboardHintBar assistantShortcuts={{ enabled: false, onToggle: vi.fn() }} />));
+    const toggle = container.querySelector<HTMLButtonElement>("button.pd-kbd-hint__toggle");
+    expect(toggle?.getAttribute("aria-pressed")).toBe("false");
+    expect(container.textContent).toContain("单键快捷键已关闭");
+    expect(container.querySelector("[role='note']")).not.toBeNull();
+  });
+
+  it("stays functional when localStorage throws", () => {
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("QuotaExceededError");
+    });
+    try {
+      render();
+      const close = container.querySelector<HTMLButtonElement>("button[aria-label='关闭键盘提示']");
+      expect(close).not.toBeNull();
+      act(() => close?.click());
+      expect(container.textContent).toBe("");
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

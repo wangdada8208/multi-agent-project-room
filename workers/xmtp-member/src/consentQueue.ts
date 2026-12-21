@@ -1,3 +1,4 @@
+import { isAccountId } from "./accounts.ts";
 import { jsonUtf8Bytes, MAX_PARAM_BYTES, paramsShapeOk } from "./canonical.ts";
 import { isBoundedText, isDateRange, type DateRange } from "./envelope.ts";
 import { readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
@@ -164,7 +165,7 @@ function normalize(raw: any): PendingConsent | null {
     expires_at: normalizeExpiry(raw.expires_at, createdMs, kind),
     source: raw.source === "envelope" || raw.source === "trigger" ? raw.source : undefined,
     account_id:
-      typeof raw.account_id === "string" && /^[a-zA-Z0-9._-]{1,64}$/.test(raw.account_id)
+      typeof raw.account_id === "string" && isAccountId(raw.account_id)
         ? raw.account_id
         : undefined,
   };
@@ -345,11 +346,13 @@ export class ConsentQueue {
   }
 
   dueForExpiry(now: Date): PendingConsent[] {
+    const nowMs = now instanceof Date ? now.getTime() : Number.NaN;
+    if (!Number.isFinite(nowMs)) throw new RangeError("Invalid time value");
     return this.items
       .filter(
         (i) =>
           (i.status === "pending" || i.status === "approved") &&
-          Date.parse(i.expires_at) <= now.getTime()
+          (!Number.isFinite(Date.parse(i.expires_at)) || Date.parse(i.expires_at) <= nowMs)
       )
       .map(copy);
   }
@@ -598,6 +601,8 @@ function validReceiptText(value: unknown, maxChars: number): boolean {
 
 function validConsentShape(raw: any): boolean {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const proto = Object.getPrototypeOf(raw);
+  if (proto !== Object.prototype && proto !== null) return false;
   if (Object.keys(raw).some((key) => !CONSENT_KEYS.has(key))) return false;
   if (raw.kind !== undefined && raw.kind !== "data" && raw.kind !== "action") return false;
   if (!boundedConsentIdentifier(raw.request_id, CONSENT_REQUEST_TEXT_MAX)) return false;
@@ -620,6 +625,9 @@ function validConsentShape(raw: any): boolean {
   if (raw.result_summary !== undefined && !isBoundedText(raw.result_summary, RESULT_SUMMARY_MAX_CHARS)) return false;
   if (raw.source !== undefined && raw.source !== "envelope" && raw.source !== "trigger") return false;
   if (raw.account_id !== undefined && (typeof raw.account_id !== "string" || !/^[a-zA-Z0-9._-]{1,64}$/.test(raw.account_id))) return false;
+  if (raw.account_id !== undefined && !isAccountId(raw.account_id)) return false;
+  if (!validStrictOptionalTime(raw.outbox_at) || !validStrictOptionalTime(raw.receipt_retry_at)) return false;
+  if (raw.resend_count !== undefined && (!Number.isInteger(raw.resend_count) || raw.resend_count < 0 || raw.resend_count > MAX_RECEIPT_RESEND_COUNT)) return false;
   return true;
 }
 
