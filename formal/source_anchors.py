@@ -98,6 +98,8 @@ import model148_frontend_domain_invariants_bounds as m148_frontend
 import model148_member_helper_runtime_bounds as m148_member
 import model149_frontend_domain_triage_a11y_bounds as m149_dom
 import model149_frontend_e2ee_crypto_storage_bounds as m149_e2ee
+import model150_backend193b_bindings_helper_repo_bounds as m150_be
+import model150_member195d_frontend202c_203c_bounds as m150_mf
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15597,6 +15599,8 @@ for prefix, module in (
     ("m148.member_helper_runtime", m148_member),
     ("m149.frontend_domain_triage_a11y", m149_dom),
     ("m149.frontend_e2ee_crypto_storage", m149_e2ee),
+    ("m150.backend193b_bindings_helper_repo", m150_be),
+    ("m150.member195d_frontend202c_203c", m150_mf),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,
