@@ -153,6 +153,7 @@
 .wb-create-drawer.ui-drawer--right {
   width: min(100vw, 520px);
   height: 100dvh;
+  border-left: 1px solid var(--border-2);
 }
 
 .wb-create-drawer.ui-drawer--bottom {
@@ -340,7 +341,17 @@
   gap: 10px;
   padding: 14px 24px calc(14px + var(--safe-bottom));
   background: var(--bg-surface);
-  box-shadow: inset 0 0.5px 0 var(--border-1);
+  border-top: 1px solid var(--border-1);
+}
+
+.wb-create-drawer__foot .ui-button {
+  min-height: 40px;
+}
+
+.wb-create-drawer__foot .ui-button:focus-visible,
+.wb-preview-advanced summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .wb-create-drawer__note {
@@ -734,6 +745,12 @@
   box-shadow: var(--ring-hair-strong);
   color: var(--text-1);
   font-size: var(--fs-sm);
+}
+
+.wb-preview-custom__scope-input:focus-visible,
+.wb-preview-custom__rounds input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-field);
 }
 
 .wb-preview-blank {
@@ -1415,7 +1432,8 @@
     bottom: 0;
     z-index: 2;
     padding: 10px 16px calc(10px + var(--safe-bottom));
-    box-shadow: 0 -10px 22px color-mix(in srgb, var(--bg-inverse) 7%, transparent);
+    border-top: 1px solid var(--border-1);
+    box-shadow: none;
   }
 }
 
@@ -1429,6 +1447,15 @@
 @media (prefers-reduced-motion: reduce) {
   .wb-onb-progress__step--active .wb-onb-progress__index::after {
     animation: none;
+  }
+  .wb-create-drawer__input,
+  .wb-create-drawer__textarea,
+  .wb-create-drawer__select,
+  .wb-tpl-opt,
+  .wb-tpl-opt__icon,
+  .wb-onb-scenario,
+  .wb-onb-collapsible summary > svg {
+    transition: none;
   }
 }
 
@@ -1482,5 +1509,9 @@
 
   .wb-create-drawer__select {
     height: 44px;
+  }
+
+  .wb-create-drawer__foot .ui-button {
+    min-height: 44px;
   }
 }
