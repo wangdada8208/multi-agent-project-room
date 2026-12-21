@@ -1,21 +1,21 @@
+import {
+  formatShortcutAriaLabel,
+  normalizeShortcutKeys,
+} from "../../domain/uiPrimitivesAndRoomTabsUx";
+
 export interface KbdProps {
-  keys: string[];
+  keys: readonly string[];
   className?: string;
 }
 
-function displayKey(key: string): string {
-  if (key === "mod") {
-    const isApple = typeof navigator !== "undefined" && /Mac|iPhone|iPad/u.test(navigator.platform ?? navigator.userAgent ?? "");
-    return isApple ? "⌘" : "Ctrl";
-  }
-  return key;
-}
-
 export function Kbd({ keys, className = "" }: KbdProps) {
+  const normalized = normalizeShortcutKeys(keys);
+  const ariaLabel = formatShortcutAriaLabel(keys);
+  if (normalized.length === 0) return null;
   return (
-    <span className="pd-kbd-group">
-      {keys.map((key, index) => (
-        <kbd key={`${key}-${index}`} className={`pd-kbd ${className}`}>{displayKey(key)}</kbd>
+    <span className="pd-kbd-group" role="img" aria-label={ariaLabel}>
+      {normalized.map((key, index) => (
+        <kbd key={`${key}-${index}`} className={`pd-kbd ${className}`} aria-hidden="true">{key}</kbd>
       ))}
     </span>
   );

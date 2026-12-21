@@ -1,5 +1,10 @@
 import { Drawer } from "vaul";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import {
+  clampNavDrawerWidth,
+  shouldDismissOnEscape,
+} from "../../domain/uiPrimitivesAndRoomTabsUx";
+import { useRestoreFocus } from "./useRestoreFocus";
 import "./vaul-structure.css";
 import "./NavDrawer.css";
 
@@ -12,6 +17,22 @@ export interface NavDrawerProps {
 }
 
 export function NavDrawer({ open, onOpenChange, title, children, className = "" }: NavDrawerProps) {
+  useRestoreFocus(open);
+  const maxWidthPx = clampNavDrawerWidth(typeof window === "undefined" ? 1440 : window.innerWidth);
+
+  useEffect(() => {
+    if (!open) return;
+    document.querySelector(".pd-navdrawer__surface")?.setAttribute("data-max-width", String(maxWidthPx));
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (shouldDismissOnEscape(event)) {
+        event.preventDefault();
+        onOpenChange(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [maxWidthPx, onOpenChange, open]);
+
   return (
     <Drawer.Root direction="left" open={open} onOpenChange={onOpenChange} autoFocus>
       <Drawer.Portal>
