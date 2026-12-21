@@ -137,7 +137,8 @@ function validCheckedAt(value: unknown): string | null {
 
 function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant | null {
   if (!input || typeof input !== "object") return null;
-  const raw = input as Record<string, unknown>;
+  const raw = asOwnDiscoveryRecord(input);
+  if (!raw) return null;
   const spec = specById(raw.id);
   if (!spec) return null;
   const installed = raw.installed === true;
@@ -146,13 +147,13 @@ function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant | null
 }
 
 export function sanitizeAssistantDiscoveryReport(input: unknown, fallbackCheckedAt: string): AssistantDiscoveryReport {
-  const raw = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  const raw = asOwnDiscoveryRecord(input) ?? {};
   const rawAssistants = Array.isArray(raw.assistants) ? raw.assistants : [];
   const firstById = new Map<AssistantDiscoveryId, unknown>();
   for (const item of rawAssistants) {
-    if (!item || typeof item !== "object") continue;
-    const id = (item as Record<string, unknown>).id;
-    const spec = specById(id);
+    const owned = asOwnDiscoveryRecord(item);
+    if (!owned) continue;
+    const spec = specById(owned.id);
     if (spec && !firstById.has(spec.id)) firstById.set(spec.id, item);
   }
   const assistants = ASSISTANT_DISCOVERY_SPECS.map((spec) =>
@@ -299,6 +300,7 @@ function childEnvPath(searchDirs: readonly string[], platform: NodeJS.Platform):
   const seen = new Set<string>();
   const push = (dir: string): void => {
     if (dir.includes(separator) || /[\u0000-\u001f\u007f]/.test(dir)) return;
+    if (/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(dir)) return;
     if (!dir || seen.has(dir)) return;
     seen.add(dir);
     dirs.push(dir);
@@ -412,4 +414,11 @@ export function formatAssistantDiscoveryReport(report: AssistantDiscoveryReport)
   }
   lines.push("已经安装的助手可以直接接入；未安装的助手可以先安装，再重新运行 mapr discover。");
   return lines.join("\n");
+}
+
+function asOwnDiscoveryRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const out: Record<string, unknown> = Object.create(null);
+  for (const key of Object.keys(value)) out[key] = Reflect.get(value, key);
+  return out;
 }

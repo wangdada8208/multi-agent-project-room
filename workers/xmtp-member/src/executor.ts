@@ -6,6 +6,10 @@ import { trustFrame, type MessageSource } from "./trustFrame.ts";
 export function buildTaskPrompt(task: TaskEnvelope, options?: {
   teamConfigMarkdown?: string; source?: MessageSource; verifiedOwner?: string;
 }): string {
+  if (!task || typeof task !== "object" || typeof task.goal !== "string" || !Number.isInteger(task.round) || task.round < 1) {
+    throw new Error("invalid_task_envelope");
+  }
+  if (!Array.isArray(task.acceptance)) task = { ...task, acceptance: [] };
   const criteria = task.acceptance.map((c, i) => `${i + 1}. ${c}`).join("\n");
   const teamBlock = teamConfigPromptBlock(options?.teamConfigMarkdown);
   return [
@@ -31,15 +35,12 @@ function boundedModelText(value: string, maxLength: number): string {
   return truncateUtf16PreserveSurrogate(stripInvisibleUnicodeControlText(value, { allowJoiners: true }), maxLength);
 }
 export function buildResult(task: TaskEnvelope, modelText: string, toAddress: string): ResultEnvelope {
-  assertRecipientString(toAddress);
+  assertRecipientString(toAddress); modelText = vR(task, toAddress, modelText);
   let summary = modelText, evidence: string[] = [];
-  try {
-    const parsed = JSON.parse(modelText);
-    if (isResultRecord(parsed)) {
-      if (typeof parsed.summary === "string") { summary = parsed.summary; }
-      if (Array.isArray(parsed.evidence)) { evidence = parsed.evidence.filter((item: any): item is string => typeof item === "string"); }
-      ({ s: summary, e: evidence } = ownSE(parsed, modelText, summary, evidence));
-    }
+  try { const parsed = JSON.parse(modelText); if (isResultRecord(parsed)) {
+  if (typeof parsed.summary === "string") { summary = parsed.summary; }
+  if (Array.isArray(parsed.evidence)) { evidence = parsed.evidence.filter((item: any): item is string => typeof item === "string"); }
+  ({ s: summary, e: evidence } = ownSE(parsed, modelText, summary, evidence)); }
   } catch { summary = modelText; evidence = []; }
   const result: ResultEnvelope = { kind: "result", request_id: task.request_id, to: toAddress.toLowerCase(), round: task.round, summary: boundedModelText(summary, 2000),
     evidence: evidence.slice(0, 10).map((e) => boundedModelText(e, 500)),
@@ -49,4 +50,9 @@ export function buildResult(task: TaskEnvelope, modelText: string, toAddress: st
 }
 function ownSE(p: Record<string, unknown>, raw: string, s: string, e: string[]) {
   return { s: Object.hasOwn(p, "summary") ? s : typeof raw === "string" ? raw : "", e: Object.hasOwn(p, "evidence") ? e : [] };
+}
+function vR(task: TaskEnvelope, toAddress: string, modelText: unknown): string {
+  if (!task || typeof task !== "object" || typeof task.request_id !== "string" || !Number.isInteger(task.round) || task.round < 1) throw new Error("invalid_result_task");
+  if (!/^0x[0-9a-f]{40}$/.test(toAddress.toLowerCase())) throw new Error("invalid_result_recipient");
+  return typeof modelText === "string" ? modelText : "";
 }

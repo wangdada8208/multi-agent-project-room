@@ -145,8 +145,8 @@ const SECRET_PARAM_KEYS = new Set([
 ]);
 
 function previewParam(value: unknown, depth = 0): string {
-  if (typeof value === "string" && /[\x00-\x1F\x7F]/.test(value)) {
-    const clean = value.replace(/[\x00-\x1F\x7F]/g, " ");
+  if (typeof value === "string" && /[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)) {
+    const clean = stripPreviewControls(value);
     return clean.length > 60 ? `${clean.slice(0, 57)}…` : clean;
   }
   if (value === null || value === undefined) return "";
@@ -200,7 +200,7 @@ function redactConsent(item: PendingConsent): Omit<PendingConsent, "params" | "o
 } {
   const { params, outbox, ...rest } = item;
   if (!params || typeof params !== "object") return rest;
-  const preview: Record<string, string> = {};
+  const preview: Record<string, string> = Object.create(null);
   for (const key of Object.keys(params)) preview[key] = previewParamFor(key, params[key]);
   return { ...rest, params_meta: { keys: Object.keys(params), preview } };
 }
@@ -211,27 +211,11 @@ function redactConsent(item: PendingConsent): Omit<PendingConsent, "params" | "o
  */
 function redactInboxEntry(entry: InboxEntry): InboxEntry {
   const p: any = entry.payload ?? {};
+  const s = (v: unknown) => typeof v === "string" ? stripPreviewControls(v) : undefined;
   let payload: any;
-  if (p.kind === "action_result") {
-    payload = {
-      kind: "action_result",
-      status: typeof p.status === "string" ? p.status : undefined,
-      has_receipt: typeof p.receipt === "string" && p.receipt.length > 0,
-    };
-  } else if (p.scope === "email.receipt") {
-    payload = {
-      scope: "email.receipt",
-      sent_at: typeof p.sent_at === "string" ? p.sent_at : undefined,
-      has_attachment: p.attachment_name != null,
-    };
-  } else {
-    payload = {
-      scope: typeof p.scope === "string" ? p.scope : "unknown",
-      date_from: typeof p.date_from === "string" ? p.date_from : undefined,
-      date_to: typeof p.date_to === "string" ? p.date_to : undefined,
-      busy_count: Array.isArray(p.busy) ? p.busy.length : undefined,
-    };
-  }
+  if (p.kind === "action_result") payload = { kind: "action_result", status: s(p.status), has_receipt: typeof p.receipt === "string" && p.receipt.length > 0 };
+  else if (p.scope === "email.receipt") payload = { scope: "email.receipt", sent_at: s(p.sent_at), has_attachment: p.attachment_name != null };
+  else payload = { scope: s(p.scope) ?? "unknown", date_from: s(p.date_from), date_to: s(p.date_to), busy_count: Array.isArray(p.busy) ? p.busy.length : undefined };
   return { ...entry, payload };
 }
 
@@ -242,6 +226,7 @@ function redactInboxEntry(entry: InboxEntry): InboxEntry {
  */
 function sanitizeReason(reason: string | null | undefined): string | null {
   if (reason === null || reason === undefined) return null;
+  if (typeof reason !== "string") return "";
   // JSON 键名可含空格/HTML——未知键名从 unknown_key: 起整条剥掉，不猜边界。
   const cleaned = reason.replace(/unknown_key:[\s\S]*$/g, "unknown_key");
   return cleaned.replace(/[^A-Za-z0-9_.:=,/?\- ]/g, "").slice(0, 160);
@@ -319,7 +304,8 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
     const origin = originHeaders.length === 1 ? originHeaders[0] : undefined;
     const ownerHeader = ownerHeaders.length === 1 ? ownerHeaders[0] : undefined;
     const ambiguousSecurityHeader = hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1;
-    const url = new URL(req.url || "/", "http://127.0.0.1");
+    const url = parseConsoleUrl(req.url || "/");
+    if (!url) { sendJson(res, 400, { ok: false, reason: "bad_request_url" }); return; }
     const method = (req.method || "GET").toUpperCase();
 
     if (ambiguousSecurityHeader) {
@@ -437,7 +423,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         return;
       }
       const consentDetail = url.pathname.match(/^\/api\/consents\/([^/]+)$/);
-      if (method === "GET" && consentDetail) {
+        if (method === "GET" && consentDetail) {
         // 完整动作参数（收件人/主题/正文）只对 owner 头放行——GET 默认不强制该头，这里单独校验。
         if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
@@ -453,7 +439,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       const consentMatch = url.pathname.match(/^\/api\/consents\/([^/]+)\/(approve|deny|resend)$/);
       if (method === "POST" && consentMatch) {
-        const id = decodeURIComponent(consentMatch[1]);
+        const id = safeDecodePathParam(consentMatch[1]);
+        if (id === null) {
+          sendJson(res, 400, { ok: false, reason: "invalid_id" });
+          return;
+        }
         const action = consentMatch[2];
         if (action === "resend") {
           if (!deps.resend) {
@@ -640,7 +630,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         }
         const delMatch = url.pathname.match(/^\/api\/accounts\/([^/]+)$/);
         if (method === "DELETE" && delMatch) {
-          const id = decodeURIComponent(delMatch[1]);
+          const id = safeDecodePathParam(delMatch[1]);
+          if (id === null) {
+            sendJson(res, 400, { ok: false, reason: "invalid_id" });
+            return;
+          }
           const existing = deps.accounts.get(id);
           if (!existing) {
             sendJson(res, 404, { ok: false, reason: "not_found" });
@@ -704,7 +698,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         }
         const toggleMatch = url.pathname.match(/^\/api\/triggers\/([^/]+)\/toggle$/);
         if (method === "POST" && toggleMatch) {
-          const id = decodeURIComponent(toggleMatch[1]);
+          const id = safeDecodePathParam(toggleMatch[1]);
+          if (id === null) {
+            sendJson(res, 400, { ok: false, reason: "invalid_id" });
+            return;
+          }
           const existing = deps.triggers.get(id);
           if (!existing) {
             sendJson(res, 404, { ok: false, reason: "not_found" });
@@ -792,7 +790,8 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       sendJson(res, 404, { ok: false, reason: "not_found" });
     } catch (err: any) {
-      if (err?.message === "body too large") sendJson(res, 413, { ok: false, reason: "body_too_large" });
+      if (err instanceof URIError) sendJson(res, 400, { ok: false, reason: "invalid_id" });
+      else if (err?.message === "body too large") sendJson(res, 413, { ok: false, reason: "body_too_large" });
       else if (err?.message === "bad json") sendJson(res, 400, { ok: false, reason: "bad_json" });
       else sendJson(res, 500, { ok: false, reason: "server_error" });
     }
@@ -845,4 +844,16 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
     });
   });
   return server;
+}
+
+function parseConsoleUrl(raw: string): URL | null {
+  try { return new URL(raw, "http://127.0.0.1"); } catch { return null; }
+}
+
+function safeDecodePathParam(raw: string): string | null {
+  try { return decodeURIComponent(raw); } catch { return null; }
+}
+
+function stripPreviewControls(value: string): string {
+  return value.replace(/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, " ");
 }

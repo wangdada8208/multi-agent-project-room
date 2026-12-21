@@ -116,8 +116,14 @@ async def _deliver_or_raise(
         raise HTTPException(status_code=409, detail="Registration revoked")
     if room is None:
         # Conflict recovery rolls back the transaction and expires the invite.
-        await db.refresh(invite, attribute_names=["room_id"])
-        room = await db.get(Room, invite.room_id)
+        from sqlalchemy import inspect as sa_inspect
+        state = sa_inspect(invite, raiseerr=False)
+        invite_token = state.identity[0] if state is not None and state.identity else invite.token
+        room = (await db.execute(
+            select(Room)
+            .join(RoomInvite, RoomInvite.room_id == Room.id)
+            .where(RoomInvite.token == invite_token)
+        )).scalars().first()
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     if status == "approved":
@@ -229,6 +235,7 @@ def _signature_text_is_exact(signature: str) -> bool:
         and 10 <= len(signature) <= 200
         and signature == signature.strip()
         and not any(ch.isspace() for ch in signature)
+        and not any(ord(ch) < 32 or ord(ch) == 127 for ch in signature)
         and metadata_text_is_clean(signature)
         and not has_invisible_metadata_chars(signature)
     )

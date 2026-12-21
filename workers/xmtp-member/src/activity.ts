@@ -106,8 +106,14 @@ export async function signLedgerCheckpoint(
   return { ...payload, signer: account.address.toLowerCase(), signature };
 }
 
+function isPlainCheckpointObject(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
 export function isSignedLedgerCheckpoint(value: unknown): value is SignedLedgerCheckpoint {
-  if (!value || typeof value !== "object") return false;
+  if (!isPlainCheckpointObject(value)) return false;
   const v = value as Record<string, unknown>;
   return (
     Object.keys(v).length === HubSignedCheckpointFields.length &&
@@ -322,6 +328,7 @@ const STATUS_BY_KIND: Record<LedgerKind, ActivityStatus> = {
 };
 
 export function ledgerEntryStatus(entry: LedgerEntry): ActivityStatus {
+  if (!entry || typeof entry !== "object" || typeof entry.kind !== "string") return "uncertain";
   if (!Object.hasOwn(STATUS_BY_KIND, entry.kind)) return "uncertain";
   return STATUS_BY_KIND[entry.kind];
 }
@@ -368,6 +375,7 @@ export function queryLocalActivity(
   filter?: LocalActivityFilter,
   opts?: { anchoredCheckpoint?: LedgerAnchor; verification?: LedgerVerifyResult },
 ): LocalActivityQueryResult {
+  if (!Array.isArray(entries)) throw new Error("invalid_activity_entries");
   const sinceMs = activityTimeMs(filter?.since, "since");
   const untilMs = activityTimeMs(filter?.until, "until");
   if (sinceMs !== undefined && untilMs !== undefined && sinceMs > untilMs) throw new Error("invalid_time_range");
@@ -425,6 +433,9 @@ function activityFilterValuesOk(value: unknown, closed: Set<string>): boolean {
 }
 
 function assertNoExtraForbiddenKeys(input: Record<string, unknown>): void {
+  if (!isPlainCheckpointObject(input)) {
+    throw new Error("activity event input must be a plain object");
+  }
   for (const key of Object.keys(input)) {
     if (key === "__proto__" || key === "constructor" || key === "prototype" || FORBIDDEN_ACTIVITY_KEYS.has(key.toLowerCase())) {
       throw new Error(`activity event field "${key}" is forbidden by Hub metadata redlines`);

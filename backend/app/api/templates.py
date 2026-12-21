@@ -325,6 +325,16 @@ def _build_settings(
     default_max_rounds,
 ) -> dict:
     """Assemble + vet the settings_json document stored on the room."""
+    if (
+        not isinstance(template_key, str)
+        or not template_key
+        or len(template_key) > 64
+        or template_key != template_key.strip()
+        or not metadata_text_is_clean(template_key)
+        or has_visually_blank_chars(template_key)
+        or has_invisible_metadata_chars(template_key)
+    ):
+        raise HTTPException(status_code=422, detail="template_key contains invalid characters")
     settings: dict = {"template_key": template_key}
     if house_rules is not None:
         settings["house_rules"] = _validate_house_rules(house_rules)

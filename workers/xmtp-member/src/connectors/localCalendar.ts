@@ -25,6 +25,7 @@ export class LocalCalendarConnector implements Connector {
       !constraints ||
       typeof constraints !== "object" ||
       Array.isArray(constraints) ||
+      (Object.getPrototypeOf(constraints) !== Object.prototype && Object.getPrototypeOf(constraints) !== null) ||
       !Object.keys(constraints).every((key) => ALLOWED_CONSTRAINT_KEYS.has(key)) ||
       !isDateRange(constraints)
     ) {

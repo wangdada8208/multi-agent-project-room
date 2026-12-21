@@ -58,6 +58,7 @@ function seatIdFromBody(body: unknown): string {
   return seatId;
 }
 function requireConfirmation(body: unknown): void {
+  if (Array.isArray(body)) throw new HelperHttpError(400, "confirmation_required");
   if (!body || typeof body !== "object" || !Object.hasOwn(body, "confirm") || (body as any).confirm !== true) throw new HelperHttpError(400, "confirmation_required");
   if ("method" in body && (body as any).method !== "auto") throw new HelperHttpError(400, "unsupported_method");
 }

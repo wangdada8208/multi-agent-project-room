@@ -59,6 +59,7 @@ def build_nonce_message(
     action: str, resource: str, address: str, nonce: str, expires_at: datetime
 ) -> str:
     """Canonical domain-separated text the wallet must sign verbatim."""
+    _vm(action, resource, address, nonce)
     exp = as_utc(expires_at).strftime("%Y-%m-%dT%H:%M:%SZ")
     return (
         f"{DOMAIN}\n"
@@ -201,3 +202,8 @@ async def require_signed_nonce(
         if as_utc(row.expires_at) <= _now():
             raise HTTPException(status_code=410, detail="Signature challenge expired")
         raise HTTPException(status_code=409, detail="Signature challenge already used")
+
+
+def _vm(*values: object) -> None:
+    if any(not isinstance(v, str) or any(c in v for c in "\r\n\0") for v in values):
+        raise HTTPException(status_code=422, detail="Invalid nonce message field")

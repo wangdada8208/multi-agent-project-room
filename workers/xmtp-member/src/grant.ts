@@ -152,7 +152,7 @@ export async function verifyActionResultSignature(input: {
   summary?: string;
   signature?: string;
 }): Promise<boolean> {
-  if (!validResultSigInput(input)) return false;
+  if (!validResultSigShape(input) || !validResultSigInput(input)) return false;
   if (typeof input.signature !== "string" || input.signature.length === 0) return false;
   try {
     return await verifyMessage({
@@ -166,6 +166,7 @@ export async function verifyActionResultSignature(input: {
 }
 
 function isValidAudience(value: unknown): value is string {
+  if (value === "." || value === "..") return false;
   return typeof value === "string" && (isAddress(value) || /^[a-zA-Z0-9_.-]{1,64}$/.test(value));
 }
 
@@ -278,7 +279,7 @@ export async function verifyGrant(input: {
     valid = await verifyMessage({
       address: grant.owner as `0x${string}`,
       message: grantMessage(grant),
-      signature: input.signature as `0x${string}`,
+      signature: assertSig(input.signature),
     });
   } catch {
     valid = false;
@@ -286,9 +287,15 @@ export async function verifyGrant(input: {
   return valid ? { ok: true } : { ok: false, reason: "bad_signature" };
 }
 
+function validResultSigShape(i: { grant_id: string; request_id: string; params_hash: string; signature?: string }): boolean {
+  return isBoundedGrantText(i.grant_id, 64) && isBoundedGrantText(i.request_id, 64) &&
+    typeof i.params_hash === "string" && /^[0-9a-f]{64}$/.test(i.params_hash) && sigOk(i.signature);
+}
+
 /** Verify only the owner's grant signature. Expiry and audience policy remain the caller's decision. */
 export async function verifyGrantSignature(grant: unknown, signature: unknown): Promise<boolean> {
   if (!isGrant(grant) || typeof signature !== "string" || signature.length === 0) return false;
+  if (!sigOk(signature)) return false;
   try {
     return await verifyMessage({
       address: grant.owner as `0x${string}`,
@@ -298,4 +305,13 @@ export async function verifyGrantSignature(grant: unknown, signature: unknown): 
   } catch {
     return false;
   }
+}
+
+const MAX_SIG_HEX = 4096;
+function sigOk(v: unknown): v is string {
+  return typeof v === "string" && v.length >= 132 && v.length <= MAX_SIG_HEX && v.length % 2 === 0 && /^0x[0-9a-fA-F]+$/.test(v);
+}
+function assertSig(v: string): `0x${string}` {
+  if (!sigOk(v)) throw new Error("bad_signature");
+  return v as `0x${string}`;
 }

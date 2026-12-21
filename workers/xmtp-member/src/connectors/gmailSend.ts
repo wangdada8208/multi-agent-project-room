@@ -54,7 +54,7 @@ function encodeBodyBase64(body: string): string {
 }
 
 function assertSafeHeaderAddress(address: string): string {
-  if (typeof address !== "string" || /[;<>]/.test(address) || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(address)) {
+  if (typeof address !== "string" || /[;<>:"\s]/.test(address) || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(address)) {
     throw new Error("unsafe_email_header");
   }
   if (/[\x00-\x1f\x7f,]/.test(address) || address.length === 0) {
@@ -67,6 +67,18 @@ export function buildRawMessage(
   params: { to: string[]; cc?: string[]; bcc?: string[]; subject: string; body: string },
   requestId?: string
 ): string {
+  if (!params || typeof params !== "object" || !Array.isArray(params.to) || params.to.length === 0) {
+    throw new Error("invalid_email_params");
+  }
+  if ((params.cc !== undefined && !Array.isArray(params.cc)) || (params.bcc !== undefined && !Array.isArray(params.bcc))) {
+    throw new Error("invalid_email_params");
+  }
+  if (typeof params.subject !== "string" || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(params.subject)) {
+    throw new Error("invalid_email_subject");
+  }
+  if (typeof params.body !== "string" || /(?![\t\r\n\u200c\u200d])[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(params.body)) {
+    throw new Error("invalid_email_body");
+  }
   const safeTo = params.to.map(assertSafeHeaderAddress);
   const safeCc = params.cc?.map(assertSafeHeaderAddress);
   const safeBcc = params.bcc?.map(assertSafeHeaderAddress);
@@ -98,6 +110,9 @@ export class GmailSendConnector implements Connector {
   private readonly timeoutMs: number;
 
   constructor(options: GmailSendConnectorOptions) {
+    if (typeof options.credentialPath !== "string" || options.credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(options.credentialPath)) {
+      throw new Error("invalid_credential_path");
+    }
     if (options.accountId !== undefined && options.accountId.trim().length === 0) {
       throw new Error("invalid_account_id");
     }
@@ -137,8 +152,10 @@ export class GmailSendConnector implements Connector {
 
   private tokenExpired(creds: GmailCredentials, now: number): boolean {
     if (creds.expires_at === undefined) return false;
+    if (typeof creds.expires_at !== "number" && typeof creds.expires_at !== "string") return true;
     const ms =
       typeof creds.expires_at === "number" ? creds.expires_at : Date.parse(creds.expires_at);
+    if (!Number.isFinite(ms)) return true;
     return Number.isFinite(ms) && ms <= now + 30_000;
   }
 
@@ -161,6 +178,7 @@ export class GmailSendConnector implements Connector {
         return null;
       }
       const data: any = await readJsonResponseBounded(res, TOKEN_RESPONSE_MAX_BYTES);
+      if (!data || typeof data !== "object" || !Object.hasOwn(data, "access_token")) return null;
       return usableToken(data?.access_token) ? data.access_token : null;
     } catch {
       return null;
@@ -199,7 +217,7 @@ export class GmailSendConnector implements Connector {
     if (action !== "gmail.send") return failed("unsupported_action");
     const check = validateGmailSendParams(params);
     if (!check.ok) return failed(`invalid_params:${check.reason}`);
-    const requestedAccount = typeof params.account === "string" ? params.account : undefined;
+    const requestedAccount = Object.hasOwn(params, "account") && typeof params.account === "string" ? params.account : undefined;
     if (requestedAccount !== this.accountId) {
       return failed("unknown_account");
     }
@@ -253,6 +271,7 @@ export class GmailSendConnector implements Connector {
       } catch {
         return uncertain("unreadable_response");
       }
+      if (!data || typeof data !== "object" || !Object.hasOwn(data, "id")) return uncertain("missing_message_id");
       const messageId = typeof data?.id === "string" && /^[\x21-\x7E]{1,256}$/.test(data.id) ? data.id : null;
       if (!messageId) return uncertain("missing_message_id");
       return { status: "executed", external_id: messageId, summary: "sent" };

@@ -1,12 +1,7 @@
 import { XMTP_UNLOCK_STEPS, type XmtpUnlockProgressStage } from "../../lib/xmtpModulePrewarm";
+import { describeFirstUnlockStage } from "../../lib/domain/workstreamOnboardingFlow";
 
 const STEPS = XMTP_UNLOCK_STEPS;
-const SLOW_GUIDANCE: Record<XmtpUnlockProgressStage, string> = {
-  opening: "这台设备还在打开房间锁。可以重试或取消返回。",
-  connecting: "正在连接私密房间。网络有点慢；可以重试或取消返回。",
-  syncing: "正在同步历史消息。网络有点慢；已经保存在这台设备的内容不会丢。可以重试或取消返回。",
-  ready: "正在做最后准备。可以重试或取消返回。",
-};
 
 export function firstUnlockStepIndex(stage: XmtpUnlockProgressStage): number {
   return STEPS.findIndex((step) => step.id === stage);
@@ -19,8 +14,9 @@ export function FirstUnlockProgress({ stage, slow }: {
   const activeIndex = firstUnlockStepIndex(stage);
   const stepNumber = activeIndex + 1;
   const currentLabel = STEPS.find((step) => step.id === stage)?.label ?? "";
+  const detail = describeFirstUnlockStage(stage, slow);
   return (
-    <div className="first-unlock-progress">
+    <div className="first-unlock-progress" data-stage={stage} data-percent={detail.percent}>
       <div className="unlock-progress-heading">
         <div
           className={`unlock-progress-meter unlock-progress-meter--step-${stepNumber}`}
@@ -33,7 +29,7 @@ export function FirstUnlockProgress({ stage, slow }: {
         >
           <span />
         </div>
-        <p className="unlock-progress-count">第 {stepNumber} 步，共 {STEPS.length} 步</p>
+        <p className="unlock-progress-count">第 {stepNumber} 步，共 {STEPS.length} 步 · {detail.percent}%</p>
       </div>
       <ol className="unlock-progress" aria-live="polite" aria-label="进入私密房间进度">
         {STEPS.map((step, index) => {
@@ -50,7 +46,9 @@ export function FirstUnlockProgress({ stage, slow }: {
           );
         })}
       </ol>
-      {slow && <p className="unlock-help">{SLOW_GUIDANCE[stage]}</p>}
+      <p className={slow ? "unlock-help" : "unlock-progress-count"} role={slow ? "status" : undefined}>
+        {slow ? detail.slowGuidance : `${detail.headline}。${detail.activeGuidance}`}
+      </p>
     </div>
   );
 }

@@ -277,6 +277,23 @@ async def _append_event(
     return event
 
 
+def _validate_create_task_ids(task_id, room_id, source_message_id, approval_id, context_id) -> None:
+    if task_id is not None and not _ok_tid(task_id):
+        raise ValueError("Invalid task_id")
+    for field_name, field_value in (
+        ("room_id", room_id),
+        ("source_message_id", source_message_id),
+        ("approval_id", approval_id),
+        ("context_id", context_id),
+    ):
+        if field_value is not None and not _is_storable_task_text(field_value):
+            raise ValueError(f"Invalid {field_name}")
+
+
+def _strip_unstorable_task_text(text: str) -> str:
+    return "".join(ch for ch in text if ch != "\0" and not (0xD800 <= ord(ch) <= 0xDFFF))
+
+
 class TaskService:
     """Core transaction and CAS operations for A2A tasks and audit events."""
 
@@ -312,6 +329,7 @@ class TaskService:
         metadata: Optional[dict] = None,
     ) -> tuple[A2ATask, TaskEvent]:
         """Create a new task and record its initial task_created event."""
+        _validate_create_task_ids(task_id, room_id, source_message_id, approval_id, context_id)
         if initial_status not in VALID_STATUSES:
             raise ValueError(f"Invalid initial task status: {initial_status}")
 
@@ -478,6 +496,7 @@ class TaskService:
         if not task_id or not _is_storable_task_text(task_id): return None, None, "not_found"
         # Scrub credentials from error text before storing/broadcasting.
         error = sanitize_payload(error) if isinstance(error, str) else sanitize_payload(str(error))
+        error = _strip_unstorable_task_text(error)
         now = datetime.now(timezone.utc)
         stmt = (
             update(A2ATask)

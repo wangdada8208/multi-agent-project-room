@@ -90,6 +90,14 @@ import model144_backend190b_home_invites_a2a_bounds as m144_backend
 import model144_frontend197c_198c_overlays_connect_bounds as m144_frontend
 import model145_member193d_connectors_engines_bounds as m145_member193d
 import model145_frontend192c_193c_rooms_permissions_bounds as m145_frontend
+import model146_backend191b_activity_a2a_files_bounds as m146_backend
+import model146_frontend199c_200c_composer_home_bounds as m146_frontend
+import model147_frontend_api_client_contracts_bounds as m147_frontend
+import model147_backend_core_rooms_approval_bounds as m147_backend
+import model148_frontend_domain_invariants_bounds as m148_frontend
+import model148_member_helper_runtime_bounds as m148_member
+import model149_frontend_domain_triage_a11y_bounds as m149_dom
+import model149_frontend_e2ee_crypto_storage_bounds as m149_e2ee
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -15581,6 +15589,14 @@ for prefix, module in (
     ("m144.frontend", m144_frontend),
     ("m145.member193d", m145_member193d),
     ("m145.frontend", m145_frontend),
+    ("m146.backend191b", m146_backend),
+    ("m146.frontend199c_200c", m146_frontend),
+    ("m147.frontend_api_client", m147_frontend),
+    ("m147.backend_core_rooms_approval", m147_backend),
+    ("m148.frontend_domain_invariants", m148_frontend),
+    ("m148.member_helper_runtime", m148_member),
+    ("m149.frontend_domain_triage_a11y", m149_dom),
+    ("m149.frontend_e2ee_crypto_storage", m149_e2ee),
 ):
     ANCHORS.extend(
         A(f"{prefix}.{case.name}", module.MODEL, path,

@@ -20,10 +20,9 @@ const EMAIL_RE =
 const ACCOUNT_RE = /^[a-zA-Z0-9._-]{1,64}$/;
 const MAX_EMAIL_LEN = 254;
 const MAX_TO = 20;
+const MAX_TOTAL_RECIPIENTS = 40;
 
-function fail(reason: string): ParamCheck {
-  return { ok: false, reason };
-}
+function fail(reason: string): ParamCheck { return { ok: false, reason }; }
 
 function isEmail(value: unknown): value is string {
   const shaped = (
@@ -50,11 +49,12 @@ export function validateGmailSendParams(params: unknown): ParamCheck {
   if (!params || typeof params !== "object" || Array.isArray(params)) {
     return fail("params_not_object");
   }
-  const record = params as Record<string, unknown>;
+  const rawRecord = params as Record<string, unknown>;
   const ALLOWED = new Set(["to", "cc", "bcc", "subject", "body", "account"]);
-  for (const key of Object.keys(record)) {
+  for (const key of Object.keys(rawRecord)) {
     if (!ALLOWED.has(key)) return fail("unknown_key");
   }
+  const record = ownGmailFields(rawRecord);
 
   const to = checkEmailList(record.to, "to", 1);
   if (!to.ok) return to;
@@ -66,7 +66,6 @@ export function validateGmailSendParams(params: unknown): ParamCheck {
     const bcc = checkEmailList(record.bcc, "bcc", 0);
     if (!bcc.ok) return bcc;
   }
-
   if (typeof record.subject !== "string" || record.subject.length < 1 || record.subject.length > 200) {
     return fail("subject_length");
   }
@@ -84,7 +83,7 @@ export function validateGmailSendParams(params: unknown): ParamCheck {
     }
     if (record.account === "." || record.account === "..") return fail("account_invalid");
   }
-  return { ok: true };
+  return assertGmailSafeFields(record, rawRecord);
 }
 
 const SCHEMAS: Record<string, ActionParamValidator> = {
@@ -96,10 +95,21 @@ const SCHEMAS: Record<string, ActionParamValidator> = {
  * action 预期已规范化；这里再 normalize 一次防大小写绕过。
  */
 export function validateActionParams(action: string, params: unknown): ParamCheck {
-  if (typeof action !== "string") return fail("no_schema");
+  if (typeof action !== "string" || CONTROL_CHARS.test(action)) return fail("no_schema");
   const normalizedAction = normalizeScope(action);
   if (!Object.hasOwn(SCHEMAS, normalizedAction)) return fail("no_schema");
   const validator = SCHEMAS[normalizeScope(action)];
   if (!validator) return fail("no_schema");
   return validator(params);
+}
+
+function ownGmailFields(r: Record<string, unknown>): Record<string, unknown> {
+  const c: Record<string, unknown> = {};
+  for (const k of ["to", "cc", "bcc", "subject", "body", "account"]) if (Object.hasOwn(r, k)) c[k] = r[k];
+  return c;
+}
+function assertGmailSafeFields(r: Record<string, unknown>, raw: Record<string, unknown>): ParamCheck {
+  if (Object.hasOwn(raw, "account") && typeof raw.account === "string" && raw.account.includes("..")) return fail("account_invalid");
+  const n = (Array.isArray(r.to) ? r.to.length : 0) + (Array.isArray(r.cc) ? r.cc.length : 0) + (Array.isArray(r.bcc) ? r.bcc.length : 0);
+  return n > MAX_TOTAL_RECIPIENTS ? fail("too_many_recipients") : { ok: true };
 }

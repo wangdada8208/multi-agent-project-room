@@ -28,9 +28,9 @@ class UploadDiskScan:
     temporary_files: tuple[Path, ...]
     regular_files: tuple[Path, ...]
 def new_stored_name(clean_name: str) -> str:
-    return f"{uuid.uuid4().hex}_{clean_name}"
+    _ck(clean_name); return f"{uuid.uuid4().hex}_{clean_name}"
 def temp_name_for(stored_name: str) -> str:
-    return f"{TEMP_PREFIX}{uuid.uuid4().hex}-{stored_name}"
+    _ck(stored_name); return f"{TEMP_PREFIX}{uuid.uuid4().hex}-{stored_name}"
 def stored_name_from_temp(name: str) -> str | None:
     if not isinstance(name, str): return None
     if not name.startswith(TEMP_PREFIX):
@@ -47,11 +47,7 @@ def stored_name_from_temp(name: str) -> str | None:
 
 
 def _is_safe_temp_suffix(suffix: str) -> bool:
-    return (
-        bool(suffix) and suffix not in (".", "..")
-        and "/" not in suffix and "\\" not in suffix and "\0" not in suffix
-        and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in suffix)
-    )
+    return bool(suffix) and suffix not in (".", "..") and "/" not in suffix and "\\" not in suffix and "\0" not in suffix and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in suffix)
 
 
 def _fsync_directory(path: Path) -> None:
@@ -132,6 +128,11 @@ def scan_upload_tree(upload_dir: Path = UPLOAD_DIR) -> UploadDiskScan:
 def _check_upload_max_bytes(max_bytes: int) -> None:
     if type(max_bytes) is not int or max_bytes < 0:
         raise ValueError("max_bytes must be a non-negative integer")
+
+
+def _ck(name: str) -> None:
+    if not isinstance(name, str) or not _is_safe_temp_suffix(name):
+        raise ValueError("invalid stored filename")
 
 
 def safe_child_path(root: Path, *parts: str) -> Path | None:

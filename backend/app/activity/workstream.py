@@ -245,12 +245,22 @@ def _select_record(
     return latest
 
 
+def _is_safe_redis_key_part(value: object) -> bool:
+    return (
+        _is_storable_id(value)
+        and ":" not in value
+        and not any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
+    )
+
+
 async def read_workstream_metadata_batch(
     room_id: str,
     seat_ids: list[str],
 ) -> dict[str, WorkstreamMetadataRecord]:
     """Batch-read live heartbeat metadata with one Redis MGET when available."""
-    unique_ids = list(dict.fromkeys(seat_ids))
+    if not _is_safe_redis_key_part(room_id):
+        return {}
+    unique_ids = [sid for sid in dict.fromkeys(seat_ids) if _is_safe_redis_key_part(sid)]
     if not unique_ids:
         return {}
     now_ns = _now_ns()
@@ -290,6 +300,8 @@ async def write_workstream_heartbeat(
     payload: WorkstreamHeartbeatIn,
 ) -> bool:
     """Write one heartbeat. Returns False for an idempotent duplicate retry."""
+    if not _is_safe_redis_key_part(room_id) or not _is_safe_redis_key_part(seat_id):
+        raise ValueError("invalid workstream key identifier")
     now_ns = _now_ns()
     existing = (await read_workstream_metadata_batch(room_id, [seat_id])).get(seat_id)
     merged = merge_heartbeat(existing, payload, now_ns)

@@ -1,6 +1,7 @@
 import type { SeatPeer as HubSeatPeer } from "./hubContracts.generated.js";
 import { isXmtpPeerAddress } from "./groupMembers.ts";
 import { HUB_REQUEST_TIMEOUT_MS, HubResponseBadJsonError, HubResponseTooLargeError, closeResponseBody, hubRequestInit, isHttpOrigin, readJsonResponseBounded } from "./hubHttp.ts";
+import { isPrintableAsciiText } from "./textBoundary.ts";
 
 export type GroupPlan =
   | { action: "use"; groupId: string; source: "env" | "hub" }
@@ -83,6 +84,7 @@ export async function fetchHubSeatPeers(input: {
   const fetchFn = input.fetchImpl ?? fetch;
   const roomPath = hubRoomIdPathSegment(input.hubRoomId);
   if (typeof input.hubBaseUrl !== "string" || !isHttpOrigin(input.hubBaseUrl)) return null;
+  if (!isPrintableAsciiText(input.hubToken)) return null;
   if (typeof input.hubToken !== "string" || /[\r\n\0]/.test(input.hubToken)) return null;
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}/seat-peers`;
   try {
@@ -124,6 +126,7 @@ export async function fetchHubGroupId(input: {
   const fetchFn = input.fetchImpl ?? fetch;
   const roomPath = hubRoomIdPathSegment(input.hubRoomId);
   if (typeof input.hubBaseUrl !== "string" || !isHttpOrigin(input.hubBaseUrl)) throw new Error("invalid_hub_origin");
+  if (!isPrintableAsciiText(input.hubToken)) throw new Error("invalid_hub_token");
   if (typeof input.hubToken !== "string" || /[\r\n\0]/.test(input.hubToken)) throw new Error("invalid_hub_token");
   const url = `${input.hubBaseUrl.replace(/\/$/, "")}/api/v1/rooms/${roomPath}`;
   let resp: Response;

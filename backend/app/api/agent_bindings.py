@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.agent.service import authorize_agent_registration, find_username_matches
@@ -230,9 +231,20 @@ async def claim_invitation(payload: ClaimRequest, db: AsyncSession = Depends(get
 @router.get("/agents")
 @_database_errors
 async def owned_agents(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    owner = await _human(db, user)
-    agents = (await db.scalars(select(User).where(User.owner_user_id == owner.id,
-                                                 User.user_type == "agent").order_by(User.created_at, User.id))).all()
+    owned_agent = aliased(User)
+    rows = (await db.execute(
+        select(User.user_type, User.is_active, owned_agent)
+        .select_from(User)
+        .outerjoin(
+            owned_agent,
+            and_(owned_agent.owner_user_id == User.id, owned_agent.user_type == "agent"),
+        )
+        .where(User.id == user.id)
+        .order_by(owned_agent.created_at, owned_agent.id)
+    )).all()
+    if not rows or rows[0][0] != "human" or not rows[0][1]:
+        raise HTTPException(403, "Human account required")
+    agents = [agent for _, _, agent in rows if agent is not None]
     return {"agents": [{"id": a.id, "username": a.username, "display_name": a.display_name,
                          "owner_user_id": a.owner_user_id,
                          "owner_bound_at": a.owner_bound_at.isoformat() if a.owner_bound_at else None}

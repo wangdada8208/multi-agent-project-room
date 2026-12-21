@@ -19,6 +19,9 @@ class RoomPermissionView(BaseModel):
     @field_validator("created_at", mode="before")
     @classmethod
     def serialize_created_at(cls, value: datetime | str) -> str:
+        if not isinstance(value, datetime):
+            if not isinstance(value, str) or not value or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+                raise ValueError("created_at must be a valid timestamp string")
         return value.isoformat() if isinstance(value, datetime) else value
 
 
