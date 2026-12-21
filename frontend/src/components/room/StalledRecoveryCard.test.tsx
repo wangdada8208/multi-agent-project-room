@@ -110,6 +110,19 @@ describe("StalledRecoveryCard", () => {
     expect(stalledCss).toContain("min-height: 44px");
     expect(followUpCss).toContain("min-height: 44px");
   });
+
+  it("replaces inset left shadow with clean Direction C semantic card border", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const stalledCss: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/StalledRecoveryCard.css`, "utf8");
+    expect(stalledCss).not.toContain("inset 3px 0 0 var(--attn)");
+    expect(stalledCss).toContain("border: 1px solid var(--attn-border)");
+    expect(stalledCss).toContain("border-color: var(--danger-border)");
+    expect(stalledCss).toMatch(/\.wb-stalled__facts dt\s*\{[^}]*color:\s*var\(--text-2\)/u);
+    expect(stalledCss).toContain(".wb-stalled__actions .ui-button:focus-visible");
+  });
 });
 
 describe("FollowUpBar", () => {

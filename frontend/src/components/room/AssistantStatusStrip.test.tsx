@@ -504,4 +504,15 @@ describe("AssistantStatusStrip", () => {
     }
   });
 
+  it("preserves semantic attn and jade backgrounds on hover instead of washing out", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/AssistantStatusStrip.css`, "utf8");
+    expect(css).toMatch(/\.wb-assistant-strip__row--blocked:hover\s*\{[^}]*background:\s*var\(--attn-bg\)/u);
+    expect(css).toMatch(/\.wb-assistant-strip__row--needs_review:hover\s*\{[^}]*background:\s*var\(--jade-bg\)/u);
+    expect(css).toContain(":active");
+  });
+
 });

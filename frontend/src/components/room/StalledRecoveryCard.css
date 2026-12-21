@@ -2,11 +2,17 @@
   display: grid;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--border-2);
+  overflow: hidden;
+  border: 1px solid var(--attn-border);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: inset 3px 0 0 var(--attn), var(--sh-card);
+  background-clip: padding-box;
+  box-shadow: var(--sh-card);
   color: var(--text-1);
+}
+
+.wb-stalled--extended {
+  border-color: var(--danger-border);
 }
 
 .wb-stalled__headline {
@@ -48,7 +54,7 @@
 
 .wb-stalled__facts dt {
   flex: none;
-  color: var(--text-3);
+  color: var(--text-2);
   font-weight: var(--fw-medium);
   min-width: 56px;
 }
@@ -86,4 +92,9 @@
 
 .wb-stalled__actions .ui-button {
   min-height: 44px;
+}
+
+.wb-stalled__actions .ui-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
