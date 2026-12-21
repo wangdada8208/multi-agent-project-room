@@ -570,6 +570,14 @@
   cursor: pointer;
 }
 
+.permissions-inline-copy:focus-visible,
+.permissions-advanced-summary:focus-visible,
+.owner-approval-panel__link:focus-visible {
+  outline: none;
+  border-radius: var(--r-sm);
+  box-shadow: var(--focus-ring);
+}
+
 .permissions-advanced-summary {
   min-height: 40px;
   display: flex;
@@ -848,6 +856,7 @@
   color: var(--text-3);
   font-family: var(--font-mono-compact);
   font-size: var(--fs-micro);
+  overflow-wrap: anywhere;
 }
 
 .permissions-invite__advanced {
@@ -914,6 +923,14 @@
   min-height: 40px;
   font-family: var(--font-mono-compact);
   font-size: var(--fs-caption);
+}
+
+.permissions-invite__custom-scope:focus-visible,
+.permissions-invite__direct-input:focus-visible,
+.permissions-rules__scope-input:focus-visible,
+.permissions-rules__notes:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-field);
 }
 
 .permissions-invite__existing,
@@ -1249,6 +1266,7 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-sm);
+  overflow-wrap: anywhere;
 }
 
 .owner-approval-card__toggle {
@@ -1373,6 +1391,11 @@
   .permissions-rules__remove,
   .permissions-rules__add,
   .permissions-rules__save,
+  .permissions-choice,
+  .permissions-approval-check,
+  .permissions-advanced-summary,
+  .permissions-copy-link,
+  .permissions-inline-copy,
   .owner-approval-card__toggle,
   .owner-approval-card__btn {
     min-height: 44px;
@@ -1497,5 +1520,11 @@
   .owner-approval-card__btn {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .permissions-choice {
+    transition: none;
   }
 }

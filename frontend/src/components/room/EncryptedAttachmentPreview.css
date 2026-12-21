@@ -281,10 +281,11 @@
 
 .encrypted-attachment-preview--modal .lg-modal-card.lg-dialog-card.lg-glass {
   --lg-modal-width: 580px;
-  border: 0;
+  border: 1px solid var(--border-2);
   border-radius: 20px;
   background: var(--bg-raised);
-  box-shadow: var(--rim-top), var(--sh-pop);
+  background-clip: padding-box;
+  box-shadow: var(--sh-pop);
   color: var(--text-1);
 }
 
@@ -293,9 +294,10 @@
 }
 
 .encrypted-attachment-preview--sheet .lg-sheet-panel.lg-glass {
-  border: 0;
+  border: 1px solid var(--border-2);
   background: var(--bg-raised);
-  box-shadow: var(--rim-top), var(--sh-pop);
+  background-clip: padding-box;
+  box-shadow: var(--sh-pop);
   color: var(--text-1);
 }
 
@@ -402,7 +404,7 @@
 }
 
 .encrypted-attachment-preview__receiving-hint {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 /* Smooth Liquid Progress Bar across Dock & Preview */

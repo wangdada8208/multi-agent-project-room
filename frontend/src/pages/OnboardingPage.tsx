@@ -172,19 +172,28 @@ function ProgressSteps({ steps }: { steps: OnboardingStep[] }) {
   const currentKey = steps.find((step) => !step.done)?.key;
   const doneCount = countCompletedSteps(steps);
   return (
-    <ol className="wb-onb-progress" aria-label={`新手进度（已完成 ${doneCount}/${steps.length}）`}>
-      {steps.map((step) => (
-        <li
-          key={step.key}
-          className={`wb-onb-progress__step${step.done ? " wb-onb-progress__step--done" : ""}${step.key === currentKey ? " wb-onb-progress__step--active" : ""}`}
-          aria-label={`第 ${step.index} 步：${step.label}，${step.done ? "已完成" : "未完成"}`}
-        >
-          <span className="wb-onb-progress__index" aria-hidden="true">
-            {step.done ? <Check size={11} strokeWidth={2.4} /> : step.index}
-          </span>
-          {step.label}
-        </li>
-      ))}
+    <ol
+      className="wb-onb-progress"
+      aria-label={`新手进度（已完成 ${doneCount}/${steps.length}）`}
+      data-progress-done={doneCount}
+      data-progress-total={steps.length}
+    >
+      {steps.map((step) => {
+        const active = step.key === currentKey;
+        return (
+          <li
+            key={step.key}
+            aria-current={active ? "step" : undefined}
+            className={`wb-onb-progress__step${step.done ? " wb-onb-progress__step--done" : ""}${active ? " wb-onb-progress__step--active" : ""}`}
+            aria-label={`第 ${step.index} 步：${step.label}，${step.done ? "已完成" : "未完成"}`}
+          >
+            <span className="wb-onb-progress__index" aria-hidden="true">
+              {step.done ? <Check size={11} strokeWidth={2.4} /> : step.index}
+            </span>
+            {step.label}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -275,7 +284,10 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   const HeadingTag = embedded ? "h2" : "h1";
 
   return (
-    <div className={embedded ? "wb-onb wb-onb--embedded pd-card" : "wb-onb pd-card"}>
+    <div
+      className={embedded ? "wb-onb wb-onb--embedded pd-card" : "wb-onb pd-card"}
+      data-onboarding-scenario={scenario}
+    >
       <div className="wb-onb__title-row">
         <div>
           <HeadingTag>欢迎，{userName}。{scenarioCopy[scenario].heading}</HeadingTag>

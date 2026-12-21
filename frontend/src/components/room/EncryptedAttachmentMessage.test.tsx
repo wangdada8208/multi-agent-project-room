@@ -323,3 +323,10 @@ it("renders nothing when a message contains no attachment payload", () => {
   act(() => root.render(<EncryptedAttachmentMessage message={message("普通聊天消息")} senderLabel="助手" />));
   expect(host.querySelector(".encrypted-attachment-message")).toBeNull();
 });
+
+it("keeps EncryptedAttachmentMessage copy hints on AA text-2 and clean padding-box clipping", async () => {
+  const css = await attachmentCssSource();
+  expect(css).toContain("background-clip: padding-box;");
+  expect(css).toMatch(/\.encrypted-attachment-message__chunk-hint\s*\{[^}]*color:\s*var\(--text-2\)/u);
+  expect(css).toMatch(/\.encrypted-attachment-message__copy small\s*\{[^}]*color:\s*var\(--text-2\)/u);
+});

@@ -209,4 +209,45 @@ describe("MobileCommandDeck", () => {
     expect(css).toContain("var(--jade)");
     expect(css).toContain("var(--attn)");
   });
+
+  it("removes inset top-edge colored shadows that bleed green fringes above the primary button", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/MobileCommandDeck.css`, "utf8");
+    expect(css).not.toContain("inset 0 2px 0 var(--jade)");
+    expect(css).not.toContain("inset 0 2px 0 var(--attn)");
+    expect(css).toContain("overflow: hidden;");
+    expect(css).toContain("background-clip: padding-box;");
+  });
+
+  it("uses concentric inner border radius var(--r-sm) on buttons inside var(--r-xl) card", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/MobileCommandDeck.css`, "utf8");
+    expect(css).toMatch(/\.wb-mobile-command-deck__button\s*\{[^}]*border-radius:\s*var\(--r-sm\)/u);
+    expect(css).toMatch(/\.wb-mobile-command-deck__secondary,\s*\.wb-mobile-command-deck__next\s*\{[^}]*border-radius:\s*var\(--r-sm\)/u);
+  });
+
+  it("renders semantic plain-language meta tag on the paper surface for non-reply kinds", () => {
+    render([action("rev", "验收改动", { kind: "review" })]);
+    expect(host.querySelector(".wb-mobile-command-deck__meta--jade")?.textContent).toContain("待验收");
+
+    render([action("blk", "处理卡住", { kind: "blocked" })]);
+    expect(host.querySelector(".wb-mobile-command-deck__meta--attn")?.textContent).toContain("需要处理");
+
+    render([action("dec", "拍板审批", { kind: "decide" })]);
+    expect(host.querySelector(".wb-mobile-command-deck__meta--attn")?.textContent).toContain("等你拍板");
+
+    render([action("unl", "解锁房间", { kind: "unlock" })]);
+    expect(host.querySelector(".wb-mobile-command-deck__meta--jade")?.textContent).toContain("已加密");
+  });
+
+  it("omits the semantic meta strip for neutral reply actions", () => {
+    render([action("rep", "回复消息", { kind: "reply" })]);
+    expect(host.querySelector(".wb-mobile-command-deck__meta")).toBeNull();
+  });
 });

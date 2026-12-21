@@ -3,15 +3,25 @@ import { isIP } from "node:net";
 export const OWNER_HEADER = "x-mapr-owner";
 
 export function hostnameFromHostHeader(host: string): string | null {
+  if (typeof host !== "string") return null;
   const trimmed = host.trim();
   if (!trimmed || /[\s\x00-\x1f\x7f@/?#\\]/.test(trimmed)) return null;
   try {
     const url = new URL(`http://${trimmed}`);
     if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) return null;
+    if (!hasValidOptionalPort(trimmed)) return null;
     return url.hostname.replace(/^\[|\]$/g, "");
   } catch {
     return null;
   }
+}
+
+function hasValidOptionalPort(trimmed: string): boolean {
+  if (trimmed.endsWith(":")) return false;
+  const portMatch = /^(?:\[[^\]]+\]|[^:\[\]]+):(.*)$/.exec(trimmed);
+  if (!portMatch) return true;
+  const portText = portMatch[1];
+  return /^[1-9]\d{0,4}$/.test(portText) && Number(portText) <= 65_535;
 }
 
 export function isLoopbackHostname(hostname: string): boolean {
@@ -45,6 +55,7 @@ export function checkLocalRequest(input: {
   if (!hostname || !isLoopbackHostname(hostname)) return false;
   const origin = input.origin == null ? null : parseHttpOrigin(input.origin);
   if (input.origin != null && (!origin || !isLoopbackHostname(origin.hostname.replace(/^\[|\]$/g, "")))) return false;
+  if (typeof input.method !== "string") return false;
   const method = input.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     if (input.ownerHeader !== "1") return false;

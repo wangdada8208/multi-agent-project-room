@@ -129,4 +129,22 @@ describe("RoomHeader pointer ergonomics", () => {
     });
     expect(html).toContain("房间安静设置（安静 1 小时）");
   });
+
+  it("keeps full title attribute on heading for long room names", () => {
+    const name = "发布冲刺 · 登录修复 · 手机端体验精修";
+    const html = renderHeader({ name });
+    expect(html).toContain(`title="${name}"`);
+    expect(html).toContain(`>${name}</h1>`);
+  });
+
+  it("renders inspector button with aria-pressed state and keyboard shortcut hint", () => {
+    expect(renderHeader({ inspector: true })).toContain('aria-pressed="true"');
+    expect(renderHeader({ inspector: false })).toContain('aria-keyshortcuts="Control+. Meta+."');
+  });
+
+  it("keeps checklist progress count visible when total > 0", () => {
+    const html = renderHeader({ checklist: { open: true, id: "room-checklist", done: 2, total: 5, onToggle: vi.fn() } });
+    expect(html).toContain("<span>2/5</span>");
+    expect(html).toContain('aria-expanded="true"');
+  });
 });

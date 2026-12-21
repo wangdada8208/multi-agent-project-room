@@ -31,7 +31,14 @@ function placeholderConnection(): McpConnection {
 const UNSAFE_JSON_CONFIG_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 function nestedJson(serverPath: readonly string[], serverName: string, entry: unknown): unknown {
-  if (UNSAFE_JSON_CONFIG_KEYS.has(serverName) || serverPath.some((segment) => UNSAFE_JSON_CONFIG_KEYS.has(segment))) {
+  if (
+    serverPath.length > 16 ||
+    !serverName ||
+    /[\x00-\x1f\x7f]/.test(serverName) ||
+    hasConfigControlChars(serverName) ||
+    UNSAFE_JSON_CONFIG_KEYS.has(serverName) ||
+    serverPath.some((segment) => !segment || /[\x00-\x1f\x7f]/.test(segment) || hasConfigControlChars(segment) || UNSAFE_JSON_CONFIG_KEYS.has(segment))
+  ) {
     throw new Error("unsafe_config_key");
   }
   if (serverPath.length === 0) return { [serverName]: entry };

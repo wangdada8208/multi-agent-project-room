@@ -93,7 +93,7 @@
   border: 1px solid var(--border-2);
   border-radius: 14px;
   background: var(--bg-surface);
-
+  background-clip: padding-box;
   color: var(--text-1);
   transition: border-color var(--dur-1), background-color var(--dur-1);
 }
@@ -132,7 +132,7 @@
 }
 
 .encrypted-attachment-message__chunk-hint {
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-micro);
   line-height: var(--lh-micro);
 }
@@ -144,7 +144,7 @@
 }
 
 .encrypted-attachment-message__copy small {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .encrypted-attachment-message__secure {

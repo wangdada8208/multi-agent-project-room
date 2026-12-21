@@ -100,6 +100,7 @@ export function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platf
     if (out.length >= MAX_ASSISTANT_SEARCH_DIRS) break;
     const dir = String(raw ?? "").trim();
     if (!dir) continue;
+    if (hasPathControlChars(dir)) continue;
     const absolute = platform === "win32" ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir);
     if (!absolute) continue;
     const key = normalizeDirKey(dir, platform);
@@ -156,6 +157,7 @@ export function assistantSearchDirs(
 
 /** 默认文件判断：只检查文件存在与 POSIX 可执行位，绝不运行该文件。 */
 export async function isExecutableFile(filePath: string, platform: NodeJS.Platform = process.platform): Promise<boolean> {
+  if (!safeExecPath(filePath)) return false;
   try {
     const st = await stat(filePath);
     if (!st.isFile()) return false;
@@ -256,4 +258,14 @@ export function formatDetectedAssistantsForCli(results: readonly DetectedAssista
   const labels = results.filter((item) => item.detected).map((item) => item.label);
   if (labels.length === 0) return "未在这台电脑发现常见的电脑端助手";
   return `已在这台电脑发现 ${labels.length} 个助手：${labels.join("、")}`;
+}
+
+const PATH_CONTROL_CHARS_RE = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
+
+function hasPathControlChars(value: string): boolean {
+  return PATH_CONTROL_CHARS_RE.test(value);
+}
+
+function safeExecPath(p: unknown): p is string {
+  return typeof p === "string" && p.length > 0 && !hasPathControlChars(p);
 }

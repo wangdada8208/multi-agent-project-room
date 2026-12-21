@@ -72,6 +72,10 @@ function normalizeConnectorReceipt(raw: unknown): ActionReceipt {
 export async function approveConsent(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
   const pending = deps.queue.get(requestId);
   const checkedAt = deps.now();
+  if (pending?.status === "pending" && !Number.isFinite(checkedAt.getTime())) {
+    await denyConsent(requestId, "expired", deps);
+    return { ok: false, reason: "expired" };
+  }
   if (pending?.status === "pending" && deps.isRequesterRevoked?.(pending.requester, pending.conversation_id)) {
     return { ok: false, reason: "requester_revoked" };
   }
@@ -86,6 +90,7 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
   // approved → 已批准未开始执行；后续每一步状态都落盘，崩溃后能分清停在哪。
   const item = await deps.queue.claim(requestId, "approved", deps.now());
   if (!item) return { ok: false, reason: "not_pending" };
+  if (!Number.isFinite(expiresAt(item)) || !Number.isFinite(deps.now().getTime())) return expireApproval(requestId, deps);
   if (expiresAt(item) <= deps.now().getTime()) return expireApproval(requestId, deps);
   if (item.kind === "action") return runApprovedAction(item, deps);
   const now = deps.now();
@@ -106,6 +111,7 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
     return { ok: false, reason: "no_connector" };
   }
 
+  if (!Number.isFinite(expiresAt(item)) || !Number.isFinite(deps.now().getTime())) return expireApproval(requestId, deps);
   if (expiresAt(item) <= deps.now().getTime()) return expireApproval(requestId, deps);
   if (!isDisclosurePayload(payload, item.scope)) {
     await deps.queue.releaseApproval(requestId);
@@ -273,15 +279,16 @@ const RECEIPT_RESEND_BASE_BACKOFF_MS = 30_000;
 const RECEIPT_RESEND_MAX_BACKOFF_MS = 10 * 60_000;
 
 function receiptRetryDelayMs(resendCount: number): number {
+  if (!Number.isFinite(resendCount)) resendCount = 0;
   const exponent = Math.max(0, Math.min(20, Math.floor(resendCount) - 1));
   return Math.min(RECEIPT_RESEND_BASE_BACKOFF_MS * 2 ** exponent, RECEIPT_RESEND_MAX_BACKOFF_MS);
 }
 
 function receiptBackoffDue(item: PendingConsent, now: Date): boolean {
-  const count = item.resend_count ?? 0;
-  if (count <= 0) return true;
+  const count = item.resend_count ?? 0, ok = Number.isFinite(now.getTime());
+  if (count <= 0) return ok;
   const lastAttemptMs = Date.parse(item.receipt_retry_at ?? item.decided_at ?? item.outbox_at ?? item.created_at);
-  if (!Number.isFinite(lastAttemptMs)) return true;
+  if (!Number.isFinite(lastAttemptMs)) return ok;
   return lastAttemptMs + receiptRetryDelayMs(count) <= now.getTime();
 }
 

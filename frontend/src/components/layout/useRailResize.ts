@@ -1,28 +1,30 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-
-const min = 184;
-const max = 360;
-const defaultWidth = 272;
-const storageKey = "parlor-rail-w";
-
-function clamp(width: number) {
-  return Math.round(Math.min(max, Math.max(min, width)));
-}
+import {
+  clampRailWidth,
+  computeDraggedRailWidth,
+  formatRailResizeAnnouncement,
+  parseStoredRailWidth,
+  RAIL_DEFAULT_WIDTH,
+  RAIL_MAX_WIDTH,
+  RAIL_MIN_WIDTH,
+  RAIL_STORAGE_KEY,
+  serializeRailWidth,
+  stepRailWidthByKey,
+} from "../../lib/domain/roomKeyboardAccessibility";
 
 function readWidth() {
   try {
-    const saved = localStorage.getItem(storageKey)?.trim();
-    const width = saved ? Number(saved) : NaN;
-    return Number.isFinite(width) ? clamp(width) : defaultWidth;
+    return parseStoredRailWidth(localStorage.getItem(RAIL_STORAGE_KEY));
   } catch {
-    return defaultWidth;
+    return RAIL_DEFAULT_WIDTH;
   }
 }
 
 function saveWidth(width: number) {
   try {
-    if (width === defaultWidth) localStorage.removeItem(storageKey);
-    else localStorage.setItem(storageKey, String(width));
+    const serialized = serializeRailWidth(width);
+    if (serialized === null) localStorage.removeItem(RAIL_STORAGE_KEY);
+    else localStorage.setItem(RAIL_STORAGE_KEY, serialized);
   } catch {
   }
 }
@@ -31,23 +33,27 @@ export function useRailResize() {
   const [width, setWidth] = useState(readWidth);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ pointerId: number; start: number; width: number } | null>(null);
-  const style: CSSProperties & { "--pd-rail-w": string } = { "--pd-rail-w": `${width}px` };
+  const safeWidth = clampRailWidth(width);
+  const style: CSSProperties & { "--pd-rail-w": string } = { "--pd-rail-w": `${safeWidth}px` };
 
   function commit(next: number) {
-    setWidth(next);
-    saveWidth(next);
+    const clamped = clampRailWidth(next);
+    setWidth(clamped);
+    saveWidth(clamped);
   }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || drag.current) return;
+    if (event.button !== 0 || drag.current || !Number.isFinite(event.clientX)) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { pointerId: event.pointerId, start: event.clientX, width };
+    drag.current = { pointerId: event.pointerId, start: event.clientX, width: safeWidth };
     setDragging(true);
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     const current = drag.current;
-    if (current?.pointerId === event.pointerId) setWidth(clamp(current.width + event.clientX - current.start));
+    if (current?.pointerId === event.pointerId) {
+      setWidth(computeDraggedRailWidth(current.width, current.start, event.clientX));
+    }
   }
 
   function finish(event: PointerEvent<HTMLDivElement>, cancelled = false) {
@@ -56,32 +62,37 @@ export function useRailResize() {
     drag.current = null;
     setDragging(false);
     if (cancelled) setWidth(current.width);
-    else commit(clamp(current.width + event.clientX - current.start));
+    else commit(computeDraggedRailWidth(current.width, current.start, event.clientX));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Home") {
-      event.preventDefault();
-      commit(defaultWidth);
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      commit(clamp(width + (event.key === "ArrowLeft" ? -1 : 1) * (event.altKey ? 1 : 8)));
-    }
+    const result = stepRailWidthByKey(safeWidth, event.key, {
+      altKey: event.altKey,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      isComposing: event.nativeEvent.isComposing,
+      keyCode: event.keyCode,
+    });
+    if (!result.handled) return;
+    event.preventDefault();
+    commit(result.width);
   }
 
   return {
     style,
     dragging,
     separator: {
-      "aria-valuemin": min,
-      "aria-valuemax": max,
-      "aria-valuenow": width,
+      "aria-valuemin": RAIL_MIN_WIDTH,
+      "aria-valuemax": RAIL_MAX_WIDTH,
+      "aria-valuenow": safeWidth,
+      "aria-valuetext": formatRailResizeAnnouncement(safeWidth),
       onPointerDown,
       onPointerMove,
       onPointerUp: (event: PointerEvent<HTMLDivElement>) => finish(event),
       onPointerCancel: (event: PointerEvent<HTMLDivElement>) => finish(event, true),
       onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => finish(event, true),
-      onDoubleClick: () => commit(defaultWidth),
+      onDoubleClick: () => commit(RAIL_DEFAULT_WIDTH),
       onKeyDown,
     },
   };

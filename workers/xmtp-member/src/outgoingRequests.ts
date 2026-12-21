@@ -48,6 +48,7 @@ function validTimestamp(value: unknown): value is string {
 
 function normalize(raw: any): OutgoingRequestRecord | null {
   if (!raw || typeof raw !== "object") return null;
+  if (!isPlainOutgoingRecord(raw)) return null;
   if (!boundedText(raw.request_id, MAX_REQUEST_ID_CHARS) || typeof raw.to !== "string") return null;
   if (raw.kind !== "data" && raw.kind !== "action" && raw.kind !== "task") return null;
   if (typeof raw.scope !== "string") return null;
@@ -115,12 +116,14 @@ export class OutgoingRequests {
   }
 
   get(requestId: string): OutgoingRequestRecord | null {
-    return this.items.find((i) => i.request_id === requestId) ?? null;
+    const found = this.items.find((i) => i.request_id === requestId);
+    return found ? { ...found } : null;
   }
 
   /** 过期请求不再接受任何响应。 */
   isExpired(req: OutgoingRequestRecord, now: Date): boolean {
     if (!Number.isFinite(now.getTime())) return true;
+    if (!Number.isFinite(Date.parse(req.expires_at))) return true;
     return Date.parse(req.expires_at) <= now.getTime();
   }
 
@@ -202,4 +205,10 @@ export class OutgoingRequests {
   private async save(): Promise<void> {
     await writeJsonSecure(this.file, this.items);
   }
+}
+
+function isPlainOutgoingRecord(raw: unknown): boolean {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const proto = Object.getPrototypeOf(raw);
+  return proto === Object.prototype || proto === null;
 }
