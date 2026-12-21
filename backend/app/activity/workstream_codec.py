@@ -19,7 +19,7 @@ from app.helper import work_state as work_state_store
 
 class _StoredWire(_Strict):
     v: Literal[1]
-    seat_id: str
+    seat_id: str = Field(min_length=1, max_length=64)
     work_state: PublicWorkState
     phase_code: PhaseCode
     current_action: str = Field(max_length=120)
@@ -37,6 +37,13 @@ class _StoredWire(_Strict):
         if (self.epoch is None) != (self.seq is None):
             raise ValueError("epoch and seq must be supplied together")
         return self
+
+    @field_validator("collapsed_heartbeats")
+    @classmethod
+    def _cap_collapsed_heartbeats(cls, value: int) -> int:
+        if value > 2**63 - 1:
+            raise ValueError("collapsed_heartbeats exceeds BIGINT range")
+        return value
 
     @field_validator("fingerprint")
     @classmethod
@@ -110,6 +117,7 @@ def _is_storable_wire_input(raw: object) -> bool:
             len(raw) <= _MAX_STORED_WIRE_BYTES
             and "\0" not in raw
             and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw)
+            and len(raw.encode("utf-8")) <= _MAX_STORED_WIRE_BYTES
         )
     return False
 

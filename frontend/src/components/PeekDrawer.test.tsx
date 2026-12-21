@@ -110,4 +110,63 @@ describe("PeekDrawer", () => {
     editable.remove();
     link.remove();
   });
+
+  it("ignores IME keyCode 229, select, textarea, and role=button targets", () => {
+    const row = document.createElement("article");
+    const select = document.createElement("select");
+    const textarea = document.createElement("textarea");
+    const roleBtn = document.createElement("div");
+    roleBtn.setAttribute("role", "button");
+    document.body.append(row, select, textarea, roleBtn);
+
+    const ime = new KeyboardEvent("keydown", { key: " " });
+    Object.defineProperty(ime, "keyCode", { value: 229 });
+    expect(isSpacePeekKey(ime, row)).toBe(false);
+    expect(isSpacePeekKey(keyDown(select), select)).toBe(false);
+    expect(isSpacePeekKey(keyDown(textarea), textarea)).toBe(false);
+    expect(isSpacePeekKey(keyDown(roleBtn), roleBtn)).toBe(false);
+    expect(isSpacePeekKey(keyDown(row, "Spacebar"), row)).toBe(true);
+    expect(isSpacePeekKey(keyDown(row, "Enter"), row)).toBe(false);
+    expect(isSpacePeekKey(new KeyboardEvent("keydown", { key: " " }), null)).toBe(false);
+
+    row.remove();
+    select.remove();
+    textarea.remove();
+    roleBtn.remove();
+  });
+});
+
+describe("PeekDrawer Direction C contracts", () => {
+  it("omits summary paragraph when summary is absent", () => {
+    const minimal: PeekItem = { id: "m1", who: "林蔚", what: "查看进度", when: "刚刚" };
+    act(() => root.render(<PeekDrawer open item={minimal} onClose={vi.fn()} />));
+    expect(document.querySelector(".wb-peek__summary")).toBeNull();
+  });
+
+  it("does not leak summary, risk label, or action buttons when locked", () => {
+    const locked: PeekItem = { ...ITEM, locked: true, riskLabel: "高风险" };
+    act(() => root.render(<PeekDrawer open item={locked} onClose={vi.fn()} />));
+    expect(document.querySelector(".wb-peek__locked")).not.toBeNull();
+    expect(document.querySelector(".wb-peek__actions")).toBeNull();
+    expect(document.body.textContent).not.toContain("高风险");
+  });
+
+  it("uses role=status for the locked banner and plain language without jargon", () => {
+    act(() => root.render(<PeekDrawer open item={{ ...ITEM, locked: true }} onClose={vi.fn()} />));
+    expect(document.querySelector('.wb-peek__locked[role="status"]')).not.toBeNull();
+    expect(document.body.textContent).not.toMatch(/XMTP|MCP|token|vault|ciphertext/iu);
+  });
+
+  it("keeps PeekDrawer.css free of bare hex colors and gradients with crisp 1px borders", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const css: unknown = fs.readFileSync("src/components/PeekDrawer.css", "utf8");
+    if (typeof css !== "string") throw new Error("could not read PeekDrawer.css");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/i);
+    expect(css).toContain("border-left: 1px solid var(--border-2);");
+    expect(css).toMatch(/\.wb-peek__facts\s*\{[^}]*border:\s*1px solid var\(--border-1\)/u);
+    expect(css).toContain("min-height: 44px;");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+  });
 });

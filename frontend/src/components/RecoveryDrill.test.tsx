@@ -103,4 +103,42 @@ describe("RecoveryDrill", () => {
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(source).not.toMatch(/linear-gradient|radial-gradient/i);
   });
+
+  it("marks locked steps with aria-disabled and updates data-state progressively", () => {
+    act(() => root.render(<RecoveryDrill passedAtMs={null} onSaved={vi.fn()} onTryPassed={vi.fn()} onFamilyConfirmed={vi.fn()} />));
+    const items = [...host.querySelectorAll(".wb-recovery-drill__steps li")];
+    expect(items[0]?.getAttribute("data-state")).toBe("current");
+    expect(items[1]?.getAttribute("aria-disabled")).toBe("true");
+    expect(items[2]?.getAttribute("aria-disabled")).toBe("true");
+    clickButton("我已保存");
+    expect(items[0]?.getAttribute("data-state")).toBe("done");
+    expect(items[1]?.getAttribute("data-state")).toBe("current");
+    expect(items[1]?.getAttribute("aria-disabled")).toBe("false");
+    expect(items[2]?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("renders status shield badge in passed state once all three steps complete", () => {
+    act(() => root.render(<RecoveryDrill passedAtMs={null} onSaved={vi.fn()} onTryPassed={vi.fn()} onFamilyConfirmed={vi.fn()} />));
+    expect(host.querySelector(".wb-recovery-drill__shield--passed")).toBeNull();
+    clickButton("我已保存");
+    clickButton("我已经用纸上口令解锁成功");
+    clickButton("我已经告诉家人了");
+    expect(host.querySelector(".wb-recovery-drill__shield--passed")).not.toBeNull();
+    expect(host.querySelector(".wb-recovery-drill__badge--passed")).not.toBeNull();
+  });
+
+  it("uses plain Chinese copy without raw engineering terms", () => {
+    act(() => root.render(<RecoveryDrill passedAtMs={null} onSaved={vi.fn()} onTryPassed={vi.fn()} onFamilyConfirmed={vi.fn()} />));
+    expect(host.textContent).not.toMatch(/XMTP|MCP|token|vault|ciphertext|AES/iu);
+  });
+
+  it("keeps crisp Direction C borders and 44px mobile touch floors in RecoveryDrill.css", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const css: unknown = fs.readFileSync("src/components/RecoveryDrill.css", "utf8");
+    if (typeof css !== "string") throw new Error("could not read RecoveryDrill.css");
+    expect(css).toMatch(/\.wb-recovery-drill\s*\{[^}]*border:\s*1px solid var\(--border-2\)/u);
+    expect(css).toContain("min-height: 44px;");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+  });
 });

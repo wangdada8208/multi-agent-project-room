@@ -43,6 +43,8 @@ class RoomAgentExecutor(AgentExecutor):
         query = "\n".join(text_parts) or ""
 
         meta = getattr(message, 'metadata', None) or {}
+        if not hasattr(meta, "get"):
+            meta = {}
         room_id = meta.get("room_id", "")
         source_agent = meta.get("source_agent", "remote-agent")
         target_agent = meta.get("target_agent", "")
@@ -63,6 +65,10 @@ class RoomAgentExecutor(AgentExecutor):
         raw_id = task_data.get("id")
         task.id = raw_id if isinstance(raw_id, str) and raw_id else str(uuid.uuid4())
         if not isinstance(getattr(context, 'context_id', ''), str):
+            from types import SimpleNamespace
+            context = SimpleNamespace(context_id="")
+        raw_ctx = getattr(context, 'context_id', '')
+        if "\0" in raw_ctx or any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw_ctx):
             from types import SimpleNamespace
             context = SimpleNamespace(context_id="")
         task.context_id = getattr(context, 'context_id', '') or str(uuid.uuid4())

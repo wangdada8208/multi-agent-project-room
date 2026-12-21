@@ -13,6 +13,8 @@ from app.permissions.service import PermissionDenied, _is_storable_id
 
 
 def _snippet(content: str, query: str, size: int = 120) -> str:
+    if not isinstance(content, str) or not isinstance(query, str) or type(size) is not int or size <= 0:
+        return ""
     index = content.lower().find(query.lower())
     if index < 0:
         return content[:size]
@@ -32,6 +34,16 @@ async def _enforce_doc_write_boundaries(db: AsyncSession, room, author_id: str) 
         raise PermissionDenied("No access to this room")
 
 
+def _validate_doc_text(title: object, content: object) -> None:
+    for text_field in (title, content):
+        if (
+            not isinstance(text_field, str)
+            or "\0" in text_field
+            or any(0xD800 <= ord(ch) <= 0xDFFF for ch in text_field)
+        ):
+            raise ValueError("invalid knowledge document text")
+
+
 async def create_doc(
     db: AsyncSession,
     room_id: str,
@@ -43,6 +55,7 @@ async def create_doc(
 ) -> KnowledgeDoc:
     if author_id is None:
         raise ValueError("knowledge documents require an authenticated author")
+    _validate_doc_text(title, content)
     author = await db.get(User, author_id) if _is_storable_id(author_id) else None
     if author is None:
         raise ValueError("knowledge document author does not exist")

@@ -43,9 +43,14 @@ async def _send_to_agent(agent_name: str, prompt: str) -> str:
     Uses the standard client and its pinned-IP egress policy.
     """
     agents = await _server_module().AgentDiscovery.list_available()
+    agents = [a for a in agents if isinstance(a, dict) and isinstance(a.get("name"), str)]
     target = next(
         (a for a in agents if a["name"].lower() == agent_name.lower()), None
     )
+    if target is not None and isinstance(target.get("url"), str) and target["url"].strip().lower().startswith("local://"):
+        return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
+    if not target or not isinstance(target.get("url"), str) or not target["url"].strip():
+        return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
     if not target or not target.get("url") or target["url"].startswith("local://"):
         return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
 

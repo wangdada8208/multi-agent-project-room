@@ -176,6 +176,8 @@ def validate_registration_url(name: str, url: str) -> None:
     ):
         raise HTTPException(status_code=400, detail="Invalid or disallowed agent URL")
     if url == f"local://{name}":
+        if not _metadata_text_is_exact(name) or any(ch in name for ch in "/?#\\@"):
+            raise HTTPException(status_code=400, detail="Invalid or disallowed agent URL")
         return
     try:
         validate_agent_card_url(url)
@@ -239,7 +241,13 @@ def _json_tree_has_unclean_metadata_text(value: object) -> bool:
     return False
 
 
+def _require_bounded_list(value: object, label: str) -> None:
+    if not isinstance(value, list) or len(value) > 64:
+        raise ValueError(f"{label} must be a list of at most 64 entries")
+
+
 def validate_capability_entries(value: list[str]) -> list[str]:
+    _require_bounded_list(value, "capabilities")
     for capability in value:
         if not isinstance(capability, str) or len(capability) > 128 or not _metadata_text_is_exact(capability):
             raise ValueError("capabilities entries must be exact visible metadata")
@@ -247,6 +255,7 @@ def validate_capability_entries(value: list[str]) -> list[str]:
 
 
 def validate_skill_entries(value: list[dict]) -> list[dict]:
+    _require_bounded_list(value, "skills")
     for skill in value:
         if json_tree_has_nonfinite_number(skill):
             raise ValueError("skills entries must contain only finite JSON numbers")
