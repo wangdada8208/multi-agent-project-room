@@ -22,9 +22,9 @@ function makeReport(error: Error): ErrorReport {
   const path = window.location.pathname.replace(/^\/shared\/.*/u, "/shared/<已隐藏>") || "/";
   const type = /^[A-Za-z][A-Za-z0-9]{0,31}$/u.test(error.name) ? error.name : "Error";
   return {
-    code: `P-${Date.now().toString(36).slice(-6).toUpperCase()}`,
+    code: `P-${Date.now().toString(36).slice(-6).toUpperCase().padStart(6, "0")}`,
     time: new Date().toISOString(),
-    path,
+    path: path.split(/[?#]/u, 1)[0] || "/",
     type,
   };
 }
