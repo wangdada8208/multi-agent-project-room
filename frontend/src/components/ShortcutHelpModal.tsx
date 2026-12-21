@@ -2,6 +2,9 @@ import { Modal } from "glisse";
 import { Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from "react";
 import {
+  buildShortcutFilterEmptyState,
+} from "../domain/shellPanelsAndPermissionsUx";
+import {
   filterShortcutGroups,
   splitShortcutTokens,
   type ShortcutPlatform,
@@ -60,6 +63,7 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
   const [platform, setPlatform] = useState<ShortcutPlatform>("both");
   useShortcutFocus(open, closeButtonRef, restoreFocusRef, () => setQuery(""));
   const { byTitle, matched } = useShortcutFilter(query, platform);
+  const emptyHint = buildShortcutFilterEmptyState(query).hint;
   return <Modal open={open} onOpenChange={(next) => { if (!next) onClose(); }} className="shortcut-help" closeButton={false} size="lg">
     <Modal.Header className="shortcut-help__header">
       <div className="shortcut-help__title-wrap"><Modal.Title>快捷键</Modal.Title><span className="shortcut-help__count" aria-live="polite">{query.trim() ? `${matched} / ${TOTAL}` : `共 ${TOTAL} 项`}</span></div>
@@ -77,7 +81,7 @@ export function ShortcutHelpModal({ open, onClose }: { open: boolean; onClose: (
           </section> : null
         ))}
       </div> : <ShortcutEmpty onReset={() => setQuery("")} />}
-      <p className="shortcut-help__note">打字时，换房间和页面跳转的按键会暂停。</p>
+      <p className="shortcut-help__note" data-empty-hint={emptyHint}>打字时，换房间和页面跳转的按键会暂停。</p>
     </Modal.Body>
   </Modal>;
 }
@@ -169,10 +173,11 @@ function ShortcutToolbar({ query, platform, onQueryChange, onPlatformChange }: {
 }
 
 function ShortcutEmpty({ onReset }: { onReset: () => void }) {
+  const empty = buildShortcutFilterEmptyState("");
   return (
     <div className="shortcut-help__empty" role="status">
-      <p>没有找到匹配的快捷键。</p>
-      <button type="button" className="shortcut-help__reset" onClick={onReset}>显示全部快捷键</button>
+      <p>{empty.title}</p>
+      <button type="button" className="shortcut-help__reset" onClick={onReset}>{empty.actionLabel}</button>
     </div>
   );
 }

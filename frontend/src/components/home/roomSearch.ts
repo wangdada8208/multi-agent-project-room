@@ -1,3 +1,10 @@
+import {
+  buildRoomSearchEmptyState,
+  normalizeSearchText,
+  splitSafeHighlightSegments,
+  type HighlightSegment,
+  type RoomSearchEmptyState,
+} from "../../domain/shellPanelsAndPermissionsUx";
 import type { HomeSeatWorkStateView } from "../../lib/api";
 import { HOME_STATUS_LABELS, type HomeRoomStatusVm } from "./plainStatus";
 import type { HubSeatView } from "../../lib/localHelper";
@@ -72,5 +79,18 @@ export function roomMatchesSearch(facts: RoomSearchFacts, rawQuery: string): boo
   ];
   if (directText.some((text) => normalized(text).includes(query))) return true;
 
-  return statusPhrases(facts).some((phrase) => normalized(phrase).includes(query));
+  const cleanQuery = normalizeSearchText(rawQuery);
+  return statusPhrases(facts).some((phrase) => normalized(phrase).includes(query))
+    || (Boolean(cleanQuery) && cleanQuery !== query && (
+      directText.some((text) => normalizeSearchText(text).includes(cleanQuery))
+      || statusPhrases(facts).some((phrase) => normalizeSearchText(phrase).includes(cleanQuery))
+    ));
+}
+
+export function highlightRoomSearchText(text: string, rawQuery: string): HighlightSegment[] {
+  return splitSafeHighlightSegments(text, rawQuery);
+}
+
+export function getRoomSearchEmptyState(rawQuery: string, hasRooms: boolean): RoomSearchEmptyState {
+  return buildRoomSearchEmptyState(rawQuery, hasRooms);
 }

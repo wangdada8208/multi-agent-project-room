@@ -1,6 +1,11 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { usePairingCode } from "../hooks/agents/useLocalAgents";
+import {
+  normalizePairingSteps,
+  resolveAssistantBrandPresentation,
+  sanitizeCommandDisplay,
+} from "../domain/shellPanelsAndPermissionsUx";
 import { helperPackageUrl, PAIRING_EXPIRED, pairingCountdown, powershellInstallCommand, shellInstallCommand } from "../lib/localHelper";
 import { CopyButton } from "./CopyButton";
 import { Button } from "./ui/Button";
@@ -224,6 +229,15 @@ export function AgentPromptSetupPicker({
     pairingCode: managedPairing ? (expired ? undefined : issued?.code) : pairingCode };
   const prompt = buildAgentPrompt(context);
   const fallbackCommand = buildFallbackCommand(context);
+  const fallbackSafeSummary = sanitizeCommandDisplay(fallbackCommand);
+  const selectedBrand = resolveAssistantBrandPresentation(selected.label);
+  const stepReady = cloud || Boolean(localPaired) || Boolean(issued && !expired) || Boolean(pairingCode?.trim());
+  const setupSteps = normalizePairingSteps([
+    { id: "client", label: "选好助手", done: true },
+    { id: "pair", label: cloud ? "准备邀请" : "准备配对", done: stepReady },
+    { id: "send", label: "复制发给它", done: false },
+  ], stepReady ? 2 : 1);
+  const currentStep = setupSteps.find((step) => step.status === "current") ?? setupSteps[setupSteps.length - 1];
   const promptUrl = `${site}/prompts/${selected.promptFile}`;
   const skillUrl = `${site}/agents/skill.md`;
   const clients = mobile
@@ -257,7 +271,7 @@ export function AgentPromptSetupPicker({
         ))}
       </div>
 
-      <div className="agent-prompt-setup__detail">
+      <div className="agent-prompt-setup__detail" data-brand-tone={selectedBrand.tone} data-step-progress={currentStep?.progressPercent ?? 0}>
         <div className="agent-prompt-setup__detail-head">
           <div>
             <strong>{selected.label}</strong>
@@ -266,6 +280,11 @@ export function AgentPromptSetupPicker({
           {copyDisabled ? <Button size="sm" disabled>复制专属提示词</Button>
             : <PromptCopyControl text={prompt} />}
         </div>
+        {currentStep && (
+          <p className="agent-prompt-setup__status" role="status" aria-live="polite">
+            第 {currentStep.index + 1} / {setupSteps.length} 步：{currentStep.label}
+          </p>
+        )}
         {mobile && !cloud && <p className="agent-prompt-setup__status">这个助手需要在电脑上运行。你可以先复制这段话，发到电脑上继续。</p>}
         {issued && !expired && <p className="agent-prompt-setup__status" role="timer">{pairingCountdown(issued.remainingSeconds)}</p>}
         {managedPairing && (expired || managedPairing.pairingError) && <div className="agent-prompt-setup__status">
@@ -283,6 +302,9 @@ export function AgentPromptSetupPicker({
         </details>
         {(cloud || (!localPaired && !mobile)) && <details className="agent-prompt-setup__fallback" >
           <summary>{cloud ? "备用方式：云端桥接命令" : "备用方式：终端安装 / 配对命令"}</summary>
+          {fallbackSafeSummary.redactedCount > 0 && (
+            <p className="agent-prompt-setup__status">包含一次性接入信息，请只发给你自己的助手。</p>
+          )}
           {!copyDisabled && <pre>{fallbackCommand}</pre>}
           {copyDisabled ? <Button size="sm" variant="secondary" disabled>复制备用命令</Button>
             : <CopyButton text={fallbackCommand} label="复制备用命令" />}
