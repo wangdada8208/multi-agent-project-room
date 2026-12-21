@@ -55,6 +55,8 @@ class RoutineOutcome:
 
 
 def _aware(value: datetime) -> datetime:
+    if not isinstance(value, datetime):
+        raise ValueError("value must be a datetime")
     return as_utc(value) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
@@ -444,7 +446,9 @@ async def process_routine(
 
     now = _aware(now)
     slot = _trunc_minute(slot)
-    routine_id = routine["id"]
+    routine_id = routine.get("id")
+    if not _is_storable_id(routine_id):
+        return RoutineOutcome(status="skipped", routine_id="")
     label = f"manual:{_aware(now).isoformat(timespec='seconds')}:{uuid.uuid4().hex[:8]}" if manual else slot_iso(slot)
     event_id = routine_event_id(room.id, routine_id, label)
     event_created_at = now if manual else slot

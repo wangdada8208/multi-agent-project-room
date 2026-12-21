@@ -214,4 +214,15 @@ describe("EncryptedAttachmentPreview save original", () => {
     renderPreview({ open: false, onOpenChange: vi.fn(), envelope: doc.envelope, attachmentKey: doc.key, layout: "modal" });
     expect(document.body.textContent).not.toContain("不应该出现");
   });
+
+  it("keeps modal/sheet surfaces edged with Direction C border-2 and AA receiving hints", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/EncryptedAttachmentPreview.css`, "utf8");
+    expect(css).toContain("border: 1px solid var(--border-2);");
+    expect(css).toContain("background-clip: padding-box;");
+    expect(css).toMatch(/\.encrypted-attachment-preview__receiving-hint\s*\{[^}]*color:\s*var\(--text-2\)/u);
+  });
 });

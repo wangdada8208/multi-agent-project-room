@@ -1,6 +1,7 @@
 .wb-assistant-workstream {
   box-sizing: border-box;
   width: min(calc(100% - 32px), var(--lane-w, 740px));
+  max-width: 100%;
   margin: 0 auto var(--s-2);
   border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
@@ -44,11 +45,13 @@
 .wb-assistant-workstream__head strong {
   font-size: var(--fs-body);
   font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-tight);
 }
 
 .wb-assistant-workstream__head > span {
   color: var(--text-2);
   font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -134,7 +137,7 @@
   border-radius: var(--r-full);
   padding: 2px var(--s-2);
   background: var(--bg-subtle);
-  border: 1px solid var(--border-1);
+  border: 1px solid var(--border-2);
   color: var(--text-2);
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
@@ -151,6 +154,19 @@
   background: var(--jade-bg);
   border-color: var(--jade-border);
   color: var(--jade);
+}
+
+.wb-assistant-workstream__lane--working .wb-assistant-workstream__state {
+  background: var(--info-bg);
+  border-color: var(--info-border);
+  color: var(--info);
+}
+
+.wb-assistant-workstream__stage-hint {
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-assistant-workstream__action {
@@ -173,13 +189,25 @@
 
 .wb-assistant-workstream__footer {
   justify-content: space-between;
+  padding-block-start: var(--s-1);
+  border-block-start: 1px solid var(--border-1);
 }
 
 .wb-assistant-workstream__cta {
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
+  color: var(--text-1);
   font-weight: var(--fw-semibold);
+  font-size: var(--fs-caption);
+}
+
+.wb-assistant-workstream__lane--blocked .wb-assistant-workstream__cta {
+  color: var(--attn);
+}
+
+.wb-assistant-workstream__lane--review .wb-assistant-workstream__cta {
+  color: var(--jade);
 }
 
 .wb-assistant-workstream__more {

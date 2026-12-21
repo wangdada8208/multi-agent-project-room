@@ -258,4 +258,15 @@ describe("RoomChecklistCard", () => {
     expect(css).toContain("var(--jade)");
     expect(css).toContain("prefers-reduced-motion: reduce");
   });
+
+  it("keeps checklist editor focus ring, sync hairline, and AA item meta text", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/RoomChecklistCard.css`, "utf8");
+    expect(css).toMatch(/\.wb-checklist-card__editor input:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-field\)/u);
+    expect(css).toMatch(/\.wb-checklist-card__sync\s*\{[^}]*border:\s*1px solid var\(--border-1\)/u);
+    expect(css).toMatch(/\.wb-checklist-item__main small\s*\{[^}]*color:\s*var\(--text-2\)/u);
+  });
 });

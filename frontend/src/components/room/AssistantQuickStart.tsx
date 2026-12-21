@@ -38,10 +38,10 @@ export function AssistantQuickStart({ seats, roomId, onCommand }: {
   }
 
   return (
-    <section className="wb-assistant-start" aria-label="助手快捷指令">
+    <section className="wb-assistant-start" aria-label="助手快捷指令" data-seat-count={entries.length}>
       <div className="wb-assistant-start__head">
         <strong>不知道怎么开口？</strong>
-        <small>点一句会先填进输入框，你确认后再发送</small>
+        <small>点一句会先填进输入框，你确认后再发送；内容只在这台设备解锁后可见</small>
       </div>
       {entries.length > 1 && (
         <div className="wb-assistant-start__choices" aria-label="选择助手">
