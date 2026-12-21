@@ -69,6 +69,9 @@ const ACCOUNT_METADATA_KEYS = new Set(["id", "service", "label", "cred_path"]);
  * 调用方已先过 CRED_FILE_RE（纯文件名），这里是纵深防御。
  */
 export function resolveCredentialPath(credDir: string, credPath: string): string {
+  if (typeof credDir !== "string" || credDir.trim().length === 0 || credDir.includes("\0")) {
+    throw new Error("invalid_cred_dir");
+  }
   if (typeof credPath !== "string" || !CRED_FILE_RE.test(credPath)) {
     throw new Error("invalid_cred_path");
   }
@@ -192,7 +195,7 @@ export class AccountStore {
   constructor(file: string, options: { maxAccounts?: number } = {}) {
     this.file = file;
     this.maxAccounts = options.maxAccounts ?? DEFAULT_MAX_ACCOUNTS;
-    if (!Number.isInteger(this.maxAccounts) || this.maxAccounts <= 0) throw new Error("invalid_account_store_limit");
+    if (!Number.isSafeInteger(this.maxAccounts) || this.maxAccounts <= 0) throw new Error("invalid_account_store_limit");
   }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
@@ -268,6 +271,7 @@ export class AccountStore {
   }
 
   async remove(id: string): Promise<boolean> {
+    if (typeof id !== "string" || id.length === 0) return false;
     return this.enqueue(async () => {
       const idx = this.items.findIndex((i) => i.id === id);
       if (idx === -1) return false;
