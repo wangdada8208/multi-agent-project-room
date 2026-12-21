@@ -605,9 +605,13 @@ async def test_s3_seat_peers_rejects_unstorable_room_id(db: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_redis_db15_live_connectivity_and_cleanup():
-    redis_url = os.environ.get("MAPR_REDIS_URL") or os.environ.get("REDIS_URL")
+    redis_url = (
+        os.environ.get("MAPR_TEST_REDIS_URL")
+        or os.environ.get("MAPR_REDIS_URL")
+        or os.environ.get("REDIS_URL")
+    )
     if not redis_url:
-        pytest.skip("MAPR_REDIS_URL not configured")
+        pytest.skip("MAPR_TEST_REDIS_URL / MAPR_REDIS_URL not configured")
     import redis.asyncio as aioredis
 
     client = aioredis.from_url(redis_url, socket_timeout=1.0, decode_responses=True)
