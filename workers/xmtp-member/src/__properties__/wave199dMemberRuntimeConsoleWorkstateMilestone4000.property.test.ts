@@ -826,14 +826,21 @@ test("w199d process: createMemberShutdown swallows throwing emitWorkState/trigge
 test("w199d process: createMemberShutdown bounds hanging cleanup with timeout", async () => {
   const lease = createSeatLease("");
   const start = Date.now();
-  const stop = createMemberShutdown({
-    lease,
-    shutdownTimeoutMs: 25,
-    agent: { stop: () => new Promise(() => {}) },
-    inbound: () => undefined,
-  });
-  await stop();
-  assert.ok(Date.now() - start < 2000);
+  let releaseStop!: () => void;
+  const keepAlive = setTimeout(() => {}, 5_000);
+  try {
+    const stop = createMemberShutdown({
+      lease,
+      shutdownTimeoutMs: 25,
+      agent: { stop: () => new Promise<void>((resolve) => { releaseStop = resolve; }) },
+      inbound: () => undefined,
+    });
+    await stop();
+    assert.ok(Date.now() - start < 2000);
+  } finally {
+    clearTimeout(keepAlive);
+    releaseStop?.();
+  }
 });
 test("w199d process: createMemberShutdown handles rejecting approval promise safely", async () => {
   const lease = createSeatLease("");
