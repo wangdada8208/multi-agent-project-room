@@ -33,6 +33,7 @@ def _service(room_id: str) -> GitService:
         or not room_id
         or len(room_id) > 120
         or room_id in {".", ".."}
+        or room_id != room_id.strip()
         or any(ch in room_id for ch in ("\x00", "/", "\\"))
         or any(ord(ch) < 32 or ord(ch) == 127 for ch in room_id)
         or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)

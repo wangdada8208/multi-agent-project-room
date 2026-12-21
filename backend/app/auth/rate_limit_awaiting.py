@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import bisect
+from collections import OrderedDict
 import dis
 import inspect
 from typing import Any
@@ -9,7 +10,7 @@ from typing import Any
 # Await detection (dual async/sync dispatch)
 # ---------------------------------------------------------------------------
 
-_CODE_INSTRUCTIONS_CACHE: dict[Any, list[tuple[int, str]]] = {}
+_CODE_INSTRUCTIONS_CACHE: OrderedDict[Any, list[tuple[int, str]]] = OrderedDict()
 _CODE_INSTRUCTIONS_CACHE_LIMIT = 512
 
 
@@ -28,14 +29,16 @@ def _caller_is_awaiting() -> bool:
         caller = frame.f_back.f_back
         code = caller.f_code
         instructions = _CODE_INSTRUCTIONS_CACHE.get(code)
-        if instructions is None:
+        if instructions is not None:
+            _CODE_INSTRUCTIONS_CACHE.move_to_end(code)
+        else:
             instructions = [
                 (instruction.offset, instruction.opname)
                 for instruction in dis.get_instructions(code)
                 if not instruction.opname.startswith("CACHE")
             ]
-            if len(_CODE_INSTRUCTIONS_CACHE) >= _CODE_INSTRUCTIONS_CACHE_LIMIT:
-                _CODE_INSTRUCTIONS_CACHE.clear()
+            while len(_CODE_INSTRUCTIONS_CACHE) >= _CODE_INSTRUCTIONS_CACHE_LIMIT:
+                _CODE_INSTRUCTIONS_CACHE.popitem(last=False)
             _CODE_INSTRUCTIONS_CACHE[code] = instructions
         if not isinstance(caller.f_lasti, int) or isinstance(caller.f_lasti, bool) or caller.f_lasti < 0:
             return False

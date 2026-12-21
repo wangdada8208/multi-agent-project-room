@@ -1,3 +1,6 @@
+import unicodedata
+
+
 class PlaintextStorageForbidden(Exception):
     """加密房间的正文不能写入 Hub。"""
 
@@ -6,4 +9,12 @@ class PlaintextStorageForbidden(Exception):
         super().__init__(room_id)
 
     def safe_display(self) -> str:
-        return "".join(ch if ch.isprintable() else "_" for ch in str(self.room_id)[:128])
+        return "".join(
+            ch
+            if (
+                ch.isprintable()
+                and unicodedata.category(ch) not in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+            )
+            else "_"
+            for ch in str(self.room_id)[:128]
+        )

@@ -5,6 +5,7 @@ Field names must match workers/xmtp-member/src/helper/types.ts and frontend/src/
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime
 from typing import Annotated, Literal, Optional, Union
 
@@ -12,6 +13,17 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr, fie
 
 from app.core.text import has_invisible_identity_chars, normalize_visible_name
 from app.core.timestamps import validate_client_timestamp
+
+
+def _room_id(value: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for ch in value)
+    ):
+        raise ValueError("invalid room_id")
+    return value
 
 AgentKind = Literal["claude-code", "codex", "gemini-cli", "cli-agent", "openai-compatible", "webhook", "http-model", "cloud-agent"]
 GroupStatus = Literal["pending", "added", "removed"]
@@ -84,6 +96,7 @@ class JoinTicketRequest(_Strict):
 
     _check_key = field_validator("agent_key")(_agent_key)
     _check_address = field_validator("owner_xmtp_address")(_address)
+    _check_room_id = field_validator("room_id")(_room_id)
 
 
 class JoinTicketResponse(_Strict):
@@ -181,6 +194,8 @@ class CreateSeatViaTicket(_SeatCommon):
 class CreateSeatViaLocal(_SeatCommon):
     via: Literal["local"]
     room_id: str = Field(min_length=1, max_length=36)
+
+    _check_room_id = field_validator("room_id")(_room_id)
 
 
 CreateSeatRequest = Union[CreateSeatViaTicket, CreateSeatViaLocal]
