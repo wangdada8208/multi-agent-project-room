@@ -79,7 +79,7 @@ def has_invisible_identity_chars(value: str) -> bool:
         or ch in _VISUALLY_BLANK_CHARS
         or (unicodedata.category(ch) in ("Cf", "Cc") and ch not in _MEANINGFUL_JOINERS)
         for ch in value
-    )
+    ) or any(unicodedata.category(ch) in ("Cs", "Zl", "Zp") for ch in value)
 
 
 def has_invisible_metadata_chars(value: str) -> bool:

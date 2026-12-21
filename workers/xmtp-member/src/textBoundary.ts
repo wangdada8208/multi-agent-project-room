@@ -59,6 +59,7 @@ const PRINTABLE_ASCII_TEXT_RE = /^[\x21-\x7E]+$/;
 
 /** True only for non-empty printable ASCII without whitespace or Unicode; suitable for bearer tokens. */
 export function isPrintableAsciiText(value: unknown, maxLength = 2048): value is string {
+  if (!Number.isInteger(maxLength) || maxLength < 0) return false;
   return typeof value === "string" && value.length <= maxLength && PRINTABLE_ASCII_TEXT_RE.test(value);
 }
 

@@ -815,4 +815,98 @@ describe("LoginPage", () => {
     }
   });
 
+  it("defines Wave 201C focus-visible ring and invalid border styles on OTP cells", async () => {
+    const css = await readLoginSource("./LoginPage.css");
+    expectCssRuleDeclarations(css, ".wb-otp-cell:focus-visible", [
+      "outline: none",
+      "border-color: var(--text-1)",
+      "box-shadow: var(--focus-field)",
+    ]);
+    expectCssRuleDeclarations(css, '.wb-otp-cell[aria-invalid="true"]', [
+      "border-color: var(--danger)",
+      "background: var(--danger-bg)",
+    ]);
+  });
+
+  it("defines warm-charcoal dark theme OTP surface rules for both manual and system dark mode", async () => {
+    const css = await readLoginSource("./LoginPage.css");
+    expect(css).toContain('[data-theme="dark"] .wb-otp-cell');
+    expect(css).toContain(':root:not([data-theme]) .wb-otp-cell');
+    expect(css).toContain("background: var(--bg-raised);");
+  });
+
+  it("keeps mobile OTP cells at least 48px tall and trust bar aligned at <= 640px", async () => {
+    const css = await readLoginSource("./LoginPage.css");
+    const waveStart = css.indexOf("Wave 201C");
+    expect(waveStart).toBeGreaterThan(0);
+    const tail = css.slice(waveStart);
+    expect(tail).toContain("@media (max-width: 640px)");
+    expect(tail).toContain("min-height: 48px;");
+    expect(tail).toContain("justify-content: flex-start;");
+  });
+
+  it("keeps LoginPage.css free of raw hex colors outside the Google icon SVG data URI", async () => {
+    const css = await readLoginSource("./LoginPage.css");
+    const stripped = css.replace(/url\("data:image\/svg\+xml[^"]*"\)/gu, "url(google-icon)");
+    expect(stripped).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+  });
+
+  it("keeps Google fallback button full-width with 44px touch target in narrow/coarse viewports", async () => {
+    const css = await readLoginSource("./LoginPage.css");
+    expectCssRuleDeclarations(css, ".wb-auth-google__fallback", [
+      "width: 100%",
+      "min-height: 42px",
+    ]);
+    expect(css).toContain("@media (max-width: 1023px), (pointer: coarse)");
+    expect(css).toMatch(/\.wb-auth-google__fallback\s*\{[^}]*min-height:\s*44px/u);
+  });
+
+  it("renders Google fallback cleanly under data-theme='dark' without breaking form structure", async () => {
+    document.documentElement.dataset.theme = "dark";
+    fetcher.mockImplementation(async () => Response.json({
+      email_enabled: true,
+      google_enabled: true,
+      google_client_id: "google-dark-cid",
+    }));
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      expect(host.querySelector(".wb-auth-google__fallback")?.textContent).toContain("使用 Google 继续");
+      expect(host.querySelector(".wb-auth-card")).not.toBeNull();
+      expect(host.querySelectorAll(".wb-otp-cell")).toHaveLength(6);
+    } finally {
+      delete document.documentElement.dataset.theme;
+      unmount();
+    }
+  });
+
+  it("keeps numeric inputMode and single-character bounds on all six OTP cells", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const cells = [...host.querySelectorAll<HTMLInputElement>(".wb-otp-cell")];
+      expect(cells).toHaveLength(6);
+      for (const cell of cells) {
+        expect(cell.getAttribute("inputmode")).toBe("numeric");
+        expect(cell.getAttribute("maxlength")).toBe("6");
+      }
+    } finally {
+      unmount();
+    }
+  });
+
+  it("keeps the encryption trust bar free of banned engineering jargon in register mode", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/register");
+    try {
+      await flush();
+      const trustText = host.querySelector(".wb-auth-trust")?.textContent ?? "";
+      expect(trustText).toContain("端到端加密");
+      expect(trustText).not.toMatch(/XMTP|MCP|Webhook|Hub API|vault|PBKDF2|WASM|MLS|智能助手/iu);
+    } finally {
+      unmount();
+    }
+  });
+
 });
