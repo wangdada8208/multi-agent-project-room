@@ -69,3 +69,14 @@ it("keeps full identifier hidden outside the advanced details section", () => {
   expect(html).toContain("<details");
   expect(html).toContain("高级：完整标识");
 });
+
+it("keeps checked timestamp and advanced text on AA text-2 token", async () => {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const processLike = (globalThis as { process?: { cwd(): string } }).process;
+  if (!processLike) throw new Error("missing node process");
+  const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/ReassuranceCard.css`, "utf8");
+  expect(css).toMatch(/\.wb-reassurance__checked\s*\{[^}]*color:\s*var\(--text-2\)/u);
+  expect(css).toMatch(/\.wb-reassurance__advanced p\s*\{[^}]*color:\s*var\(--text-2\)/u);
+  expect(css).toContain(".wb-reassurance__advanced summary:hover");
+});

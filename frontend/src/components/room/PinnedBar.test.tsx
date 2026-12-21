@@ -64,4 +64,16 @@ describe("PinnedBar", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/linear-gradient|radial-gradient/i);
   });
+
+  it("uses crisp Direction C hairline borders, AA tag text, and 44px touch targets", async () => {
+    const fsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(fsSpecifier);
+    const proc = (globalThis as { process?: { cwd(): string } }).process;
+    if (!proc) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${proc.cwd()}/src/components/room/PinnedBar.css`, "utf8");
+    expect(css).toContain("border: 1px solid var(--border-2)");
+    expect(css).toMatch(/\.wb-pinned-bar__tag\s*\{[^}]*color:\s*var\(--text-2\)/u);
+    expect(css).toMatch(/\.wb-pinned-bar__unpin\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).toContain("prefers-reduced-motion: reduce");
+  });
 });
