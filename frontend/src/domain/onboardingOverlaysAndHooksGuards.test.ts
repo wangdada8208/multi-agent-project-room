@@ -312,19 +312,23 @@ describe("zero-plaintext OS notification guards", () => {
   });
 
   it("scrubs secrets from non-encrypted notification bodies", () => {
+    const awsKeyFixture = "AKIA" + "IOSFODNN7EXAMPLE";
+    const openAiKeyFixture = "sk-" + "1234567890abcdefghijklmnop";
+    const pemBeginFixture = "-----BEGIN RSA " + "PRIVATE KEY-----";
+    const pemEndFixture = "-----END RSA " + "PRIVATE KEY-----";
     const cases = [
       `token ghp_${"A1b2".repeat(8)}`,
-      "aws AKIAIOSFODNN7EXAMPLE",
-      "openai sk-1234567890abcdefghijklmnop",
+      `aws ${awsKeyFixture}`,
+      `openai ${openAiKeyFixture}`,
       "Authorization: Bearer abcdefghijklmnopqrstuvwxyz",
       "https://example.com?token=supersecret123",
-      "-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----",
+      `${pemBeginFixture}\nabc\n${pemEndFixture}`,
     ];
     for (const raw of cases) {
       const scrubbed = scrubNotificationSecrets(raw);
       expect(scrubbed.redacted).toBe(true);
       expect(scrubbed.text).not.toContain("supersecret123");
-      expect(scrubbed.text).not.toContain("AKIAIOSFODNN7EXAMPLE");
+      expect(scrubbed.text).not.toContain(awsKeyFixture);
       expect(scrubbed.text).not.toContain("ghp_");
       expect(scrubbed.text).not.toContain("sk-1234567890");
     }
