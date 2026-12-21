@@ -1,3 +1,9 @@
+import {
+  formatPlainErrorMessage,
+  isPlainObject,
+  sanitizeUserFacingJargon,
+  stripPrototypeKeys,
+} from "../../domain/roomHooksAndApiResilience";
 import type { AuthUser } from "../../stores/authStore";
 import { apiFetch } from "./io";
 
@@ -17,16 +23,18 @@ async function _parseAuthError(response: Response, fallbackMsg: string): Promise
   const errorText = await response.text();
   if (!errorText.trim()) return fallbackMsg;
   try {
-    const errorJson = JSON.parse(errorText) as { detail?: unknown; error?: unknown };
+    const parsed: unknown = JSON.parse(errorText);
+    const errorJson = (isPlainObject(parsed) ? stripPrototypeKeys(parsed) : {}) as { detail?: unknown; error?: unknown };
     if (Array.isArray(errorJson.detail)) {
-      const msgs = errorJson.detail.map((d: any) => {
-        const loc: string[] = Array.isArray(d?.loc) ? d.loc : [];
+      const msgs = errorJson.detail.map((entry: unknown) => {
+        const d = isPlainObject(entry) ? entry : {};
+        const loc: string[] = Array.isArray(d?.loc) ? d.loc.filter((item): item is string => typeof item === "string") : [];
         if (loc.includes("password")) return "密码长度至少需要 8 位，请重新输入";
         if (loc.includes("username")) return "用户名格式不符合要求";
         if (loc.includes("email")) return "请输入有效的邮箱地址";
         if (loc.includes("code")) return "请输入 6 位数字验证码";
         return typeof d?.msg === "string" ? d.msg : "输入格式不符合要求";
-      });
+      }).map((msg) => sanitizeUserFacingJargon(msg) || "输入格式不符合要求");
       return msgs.join("；");
     }
     if (typeof errorJson.detail === "string" && errorJson.detail.trim()) {
@@ -38,7 +46,7 @@ async function _parseAuthError(response: Response, fallbackMsg: string): Promise
   } catch {
     // Non-JSON response body
   }
-  return errorText;
+  return formatPlainErrorMessage(new Error(errorText), fallbackMsg, response.status >= 400 ? response.status : undefined);
 }
 
 export async function fetchAuthProviders(): Promise<AuthProviders> {
@@ -46,7 +54,15 @@ export async function fetchAuthProviders(): Promise<AuthProviders> {
   if (!response.ok) {
     return { email_enabled: false, google_enabled: false, google_client_id: "" };
   }
-  return response.json();
+  const payload: unknown = await response.json().catch(() => null);
+  if (!isPlainObject(payload)) {
+    return { email_enabled: false, google_enabled: false, google_client_id: "" };
+  }
+  return {
+    email_enabled: payload.email_enabled === true,
+    google_enabled: payload.google_enabled === true,
+    google_client_id: typeof payload.google_client_id === "string" ? payload.google_client_id : "",
+  };
 }
 
 export async function register(input: {
