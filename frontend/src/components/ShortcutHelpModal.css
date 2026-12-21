@@ -150,9 +150,9 @@
   align-items: center;
   gap: 2px;
   padding: 3px;
+  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   background: var(--bg-subtle);
-  box-shadow: var(--ring-hair);
 }
 
 .shortcut-help__platform-btn {
@@ -196,9 +196,9 @@
 .shortcut-help__group {
   min-width: 0;
   padding: var(--s-3) var(--s-3) var(--s-2);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   background: var(--bg-canvas);
-  box-shadow: var(--ring-hair);
 }
 
 .shortcut-help__group-title {
@@ -258,10 +258,11 @@
   min-width: 24px;
   padding: 2px 7px;
   border: 1px solid var(--border-2);
+  border-bottom-width: 2px;
   border-radius: var(--r-xs);
   background: var(--bg-surface);
-  box-shadow: 0 1px 0 var(--border-2);
   color: var(--text-1);
+  font-family: var(--font-mono-compact);
   font-size: var(--fs-micro);
   line-height: var(--lh-micro);
   font-weight: var(--fw-medium);
@@ -279,9 +280,9 @@
   align-items: center;
   gap: var(--s-3);
   padding: var(--s-8) var(--s-4);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
   background: var(--bg-canvas);
-  box-shadow: var(--ring-hair);
   text-align: center;
 }
 
@@ -336,6 +337,14 @@
 }
 
 @media (max-width: 640px) {
+  .shortcut-help .lg-modal-bar.shortcut-help__header {
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .shortcut-help .lg-modal-card:has(> .shortcut-help__header) .lg-modal-body.shortcut-help__body {
+    padding: var(--s-3) var(--s-4);
+  }
+
   .shortcut-help__groups {
     grid-template-columns: minmax(0, 1fr);
   }

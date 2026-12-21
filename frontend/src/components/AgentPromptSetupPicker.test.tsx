@@ -162,4 +162,95 @@ describe("AgentPromptSetupPicker", () => {
     expect(command).toContain("-Pair 'mpc test''code'");
     expect(command).toContain("npm install -g @google/gemini-cli && gemini");
   });
+
+  it("moves cloud client first in mobile layout and shows desktop guidance for local clients", () => {
+    mountPicker({ mobile: true, defaultClient: "codex" });
+    try {
+      const radios = [...container.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+      expect(radios[0]?.textContent).toContain("Grok Bot / 云端助手");
+      expect(container.textContent).toContain("这个助手需要在电脑上运行");
+      act(() => radios[0]?.click());
+      expect(container.textContent).not.toContain("这个助手需要在电脑上运行");
+    } finally {
+      unmountPicker();
+    }
+  });
+
+  it("applies compact modifier class when compact is enabled", () => {
+    mountPicker({ compact: true });
+    try {
+      expect(container.querySelector(".agent-prompt-setup--compact")).not.toBeNull();
+    } finally {
+      unmountPicker();
+    }
+  });
+
+  it("skips pairing code line when localPaired is true", () => {
+    const prompt = buildAgentPrompt({
+      clientId: "claude-code",
+      origin: "https://parlor.example",
+      roomName: "主房间",
+      localPaired: true,
+    });
+    expect(prompt).toContain("本机助手已配对，可直接加入目标房间");
+    expect(prompt).not.toContain("配对码：");
+  });
+
+  it("disables copy button and shows refresh action when managed pairing is expired", () => {
+    const ensurePairing = vi.fn();
+    mountPicker({
+      pairing: {
+        pairing: { code: "mpc_old", remainingSeconds: 0, expiresAt: "", command: "" },
+        pairingError: null,
+        ensurePairing,
+      } as never,
+    });
+    try {
+      expect(buttonByText("复制专属提示词").disabled).toBe(true);
+      const regen = buttonByText("重新生成配对码");
+      act(() => regen.click());
+      expect(ensurePairing).toHaveBeenCalledWith(true);
+    } finally {
+      unmountPicker();
+    }
+  });
+
+  it("shows preparing status while managed pairing code is loading", () => {
+    mountPicker({
+      pairing: {
+        pairing: null,
+        pairingError: null,
+        ensurePairing: vi.fn(),
+      } as never,
+    });
+    try {
+      expect(container.textContent).toContain("正在准备配对码…");
+      expect(buttonByText("复制专属提示词").disabled).toBe(true);
+    } finally {
+      unmountPicker();
+    }
+  });
+
+  it("keeps fallback command hidden on mobile for local clients while visible for cloud clients", () => {
+    mountPicker({ mobile: true, defaultClient: "claude-code" });
+    try {
+      expect(container.querySelector(".agent-prompt-setup__fallback")).toBeNull();
+      act(() => buttonByText("Grok Bot / 云端助手").click());
+      expect(container.querySelector(".agent-prompt-setup__fallback")).not.toBeNull();
+    } finally {
+      unmountPicker();
+    }
+  });
+
+  it("uses crisp Direction C borders and zero bare hex/gradients in AgentPromptSetupPicker.css", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const css: unknown = fs.readFileSync("src/components/AgentPromptSetupPicker.css", "utf8");
+    if (typeof css !== "string") throw new Error("could not read AgentPromptSetupPicker.css");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/i);
+    expect(css).toMatch(/\.agent-prompt-setup\s*\{[^}]*border:\s*1px solid var\(--border-2\)/u);
+    expect(css).toContain("@media (max-width: 1023px)");
+    expect(css).toContain("min-height: 44px;");
+  });
 });
