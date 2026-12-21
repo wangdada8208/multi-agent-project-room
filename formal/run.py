@@ -386,6 +386,8 @@ import model147_frontend_api_client_contracts_bounds as m147_frontend  # noqa: E
 import model147_backend_core_rooms_approval_bounds as m147_backend  # noqa: E402
 import model148_frontend_domain_invariants_bounds as m148_frontend  # noqa: E402
 import model148_member_helper_runtime_bounds as m148_member  # noqa: E402
+import model149_frontend_domain_triage_a11y_bounds as m149_dom  # noqa: E402
+import model149_frontend_e2ee_crypto_storage_bounds as m149_e2ee  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -777,6 +779,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m147_backend.run_checks(mutate=mutate))
     checks.extend(m148_frontend.run_checks(mutate=mutate))
     checks.extend(m148_member.run_checks(mutate=mutate))
+    checks.extend(m149_dom.run_checks(mutate=mutate))
+    checks.extend(m149_e2ee.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
