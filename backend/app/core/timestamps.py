@@ -57,8 +57,11 @@ def _check_ts_args(value: object, field: str, now: datetime | None) -> None:
         raise ValueError("now must be a datetime")
     try:
         if now is not None:
+            now_offset = now.utcoffset()
+            if now_offset is not None and not isinstance(now_offset, timedelta):
+                raise ValueError("now is outside the supported datetime range")
             as_utc(now)
-    except (OverflowError, ValueError):
+    except (OverflowError, ValueError, TypeError):
         raise ValueError("now is outside the supported datetime range") from None
     if isinstance(value, datetime) and value.tzinfo is not None:
         try:

@@ -43,8 +43,20 @@ class AgentDiscovery:
         *, agent_user_id: str | None = None
     ) -> dict:
         """Register or update an agent. Upserts by agent_name + card_url."""
-        if not _is_storable_id(agent_name):
+        if not _is_storable_id(agent_name) or len(agent_name) > 128 or any(ord(ch) < 32 or ord(ch) == 127 for ch in agent_name):
             raise ValueError("Invalid agent name")
+        if capabilities is not None and (
+            not isinstance(capabilities, list)
+            or len(capabilities) > 64
+            or any(
+                not isinstance(c, str)
+                or not c
+                or len(c) > 128
+                or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in c)
+                for c in capabilities
+            )
+        ):
+            raise ValueError("Invalid agent capabilities")
         # Verify and pin the agent card URL against SSRF policy before outbound request
         validated = validate_agent_card_url(card_url)
 
@@ -140,6 +152,8 @@ class AgentDiscovery:
         """
         if not _is_storable_id(agent_name):
             return None
+        if len(agent_name) > 128 or any(ord(ch) < 32 or ord(ch) == 127 for ch in agent_name):
+            return None
         async with async_session() as db:
             stmt = (
                 select(AgentCardRecord)
@@ -168,6 +182,8 @@ class AgentDiscovery:
     async def list_available(capability: str | None = None) -> list[dict]:
         """List active agents, optionally filtered by capability."""
         if capability is not None and not _is_storable_id(capability):
+            return []
+        if capability is not None and (len(capability) > 128 or any(ord(ch) < 32 or ord(ch) == 127 for ch in capability)):
             return []
         async with async_session() as db:
             stmt = select(AgentCardRecord).where(

@@ -37,19 +37,34 @@ from app.models.user import User
 
 # ── Dialogue auto-run ──────────────────────────────────
 
+def _bad_remote_url(u: object) -> bool:
+    return (
+        not isinstance(u, str)
+        or not u.strip()
+        or u.strip().lower().startswith("local://")
+        or len(u) > 2048
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in u)
+    )
+
+
 async def _send_to_agent(agent_name: str, prompt: str) -> str:
     """Send a prompt to a registered agent via its A2A task endpoint.
 
     Uses the standard client and its pinned-IP egress policy.
     """
+    if (
+        not isinstance(agent_name, str)
+        or not agent_name.strip()
+        or len(agent_name) > MAX_DIALOGUE_AGENT_NAME_CHARS
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in agent_name)
+    ):
+        return "[invalid-agent] 未配置可调用的标准远端，尚未取得真实回复。"
     agents = await _server_module().AgentDiscovery.list_available()
     agents = [a for a in agents if isinstance(a, dict) and isinstance(a.get("name"), str)]
     target = next(
         (a for a in agents if a["name"].lower() == agent_name.lower()), None
     )
-    if target is not None and isinstance(target.get("url"), str) and target["url"].strip().lower().startswith("local://"):
-        return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
-    if not target or not isinstance(target.get("url"), str) or not target["url"].strip():
+    if target is not None and _bad_remote_url(target.get("url")):
         return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
     if not target or not target.get("url") or target["url"].startswith("local://"):
         return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
@@ -69,11 +84,12 @@ async def _send_to_agent(agent_name: str, prompt: str) -> str:
             first = artifacts[0]
             if isinstance(first, dict):
                 parts = first.get("parts", [])
-                texts = [part.get("text") for part in parts if isinstance(part, dict) and isinstance(part.get("text"), str)]
-                if texts:
-                    return "\n".join(texts)
-                if parts and isinstance(parts[0], str):
-                    return parts[0]  # Keep legacy caller-facing artifact compatibility.
+                if isinstance(parts, list):
+                    texts = [part.get("text") for part in parts if isinstance(part, dict) and isinstance(part.get("text"), str)]
+                    if texts:
+                        return "\n".join(texts)
+                    if parts and isinstance(parts[0], str):
+                        return parts[0]  # Keep legacy caller-facing artifact compatibility.
         return f"[{agent_name}] 已处理任务（无文本返回）"
     except Exception:
         logger.warning("Failed to reach agent %s; unsafe or unavailable endpoint", agent_name)
@@ -247,6 +263,8 @@ async def _run_dialogue_loop(dialogue_id: str, *, _reserved: bool = False):
 @rpc_method("dialogues/run")
 async def rpc_dialogues_run(params: dict, user: User) -> dict:
     """Start an auto-running dialogue loop between two or more agents."""
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=400, detail="params must be an object")
     room_id = _validate_dialogue_room_id(_bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id"))
     initiator = _bounded_text(params.get("initiator_agent", ""), MAX_DIALOGUE_AGENT_NAME_CHARS, "initiator_agent") or "hub"
     participants = [
