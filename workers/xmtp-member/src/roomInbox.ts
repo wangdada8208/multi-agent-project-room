@@ -582,6 +582,7 @@ export class RoomInbox {
       this.ids.set(id, record);
     }
     this.baseCursor = this.messages[0]?.seq ?? this.nextCursor;
+    if (this.acknowledged > this.delivered || this.delivered > this.nextCursor) throw new Error("corrupt_room_inbox");
     this.trimRetention();
   }
 
@@ -744,6 +745,7 @@ export class RoomInbox {
   // History fills gaps in the inbox. It never runs a model or sends a reply.
   restore(messages: RoomMessage[], options: { syncCursor?: RoomInboxSyncCursor } = {}): Promise<void> {
     return this.serial(async () => {
+      assertPlainRoomMessages(messages);
       if (messages.length > MAX_RESTORE_BATCH) throw new Error("invalid_room_inbox_restore_batch");
       const fresh: RoomMessage[] = [];
       const seen = new Set<string>();
@@ -840,5 +842,13 @@ export class RoomInbox {
         this.listeners.delete(notify);
       }
     }
+  }
+}
+
+function assertPlainRoomMessages(messages: unknown): asserts messages is RoomMessage[] {
+  if (!Array.isArray(messages)) throw new Error("invalid_room_inbox_restore_batch");
+  if (messages.length > MAX_RESTORE_BATCH) throw new Error("invalid_room_inbox_restore_batch");
+  for (const message of messages) {
+    if (!isRecord(message) || !isRecord(message.source)) throw new Error("invalid_room_message");
   }
 }
