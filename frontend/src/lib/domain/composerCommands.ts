@@ -1,3 +1,10 @@
+import {
+  clampSafeInt,
+  MAX_PALETTE_QUERY_CHARS,
+  normalizeBoundedQuery,
+  stripControlAndZeroWidthChars,
+} from "../../domain/coreDomainAndClientGuards";
+
 export type ComposerIntent = "chat" | "handoff";
 
 export interface RecipientRef {
@@ -159,13 +166,14 @@ export interface ComposerActionQuery {
 }
 
 export function parseComposerActionQuery(text: string, cursor = text.length): ComposerActionQuery | null {
+  cursor = clampSafeInt(cursor, 0, text.length, text.length);
   const match = /(?:^|\n)\/([^\s/]*)$/u.exec(text.slice(0, cursor));
   if (!match) return null;
   return { query: match[1], start: cursor - match[1].length - 1, end: cursor };
 }
 
 export function filterComposerCommandActions(query: string): ComposerCommandAction[] {
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = normalizeBoundedQuery(query, MAX_PALETTE_QUERY_CHARS);
   if (!needle) return [...COMPOSER_COMMAND_ACTIONS];
   return COMPOSER_COMMAND_ACTIONS.filter((action) => (
     action.label.toLocaleLowerCase().includes(needle)
@@ -188,7 +196,7 @@ export function serializeComposerSubmission(submission: ComposerSubmission): str
       seen.add(recipient.key);
       return true;
     })
-    .map((recipient) => `@${recipient.label} `)
+    .map((recipient) => `@${stripControlAndZeroWidthChars(recipient.label)} `)
     .join("");
   const body = submission.intent === "handoff" ? handoffText(submission.text) : submission.text;
   return `${prefix}${body}`;

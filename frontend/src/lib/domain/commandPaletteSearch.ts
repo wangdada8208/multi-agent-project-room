@@ -4,6 +4,15 @@
  * 组件只负责渲染与执行，排序/截断/环绕规则都收在这里便于属性测试。
  */
 
+import {
+  capInputLength,
+  clampSafeInt,
+  isDangerousPrototypeKey,
+  MAX_PALETTE_QUERY_CHARS,
+  normalizeBoundedQuery,
+  stripControlAndZeroWidthChars,
+} from "../../domain/coreDomainAndClientGuards";
+
 export const COMMAND_PALETTE_RECENTS_STORAGE_KEY = "mapr-command-palette-recents";
 export const COMMAND_PALETTE_RECENTS_LIMIT = 8;
 export const COMMAND_PALETTE_PRIVACY_NOTE =
@@ -31,11 +40,12 @@ export function containsEngineeringTerm(text: string): boolean {
 
 /** 搜索词规范化：全角转半角、统一小写、去掉所有空白，方便拼音与中文混输。 */
 export function normalizePaletteQuery(value: string): string {
+  value = capInputLength(stripControlAndZeroWidthChars(value), MAX_PALETTE_QUERY_CHARS);
   return value.normalize("NFKC").toLowerCase().replace(/\s+/gu, "");
 }
 
 function normalizeHaystack(value: string): string {
-  return normalizePaletteQuery(value);
+  return normalizeBoundedQuery(value, MAX_PALETTE_QUERY_CHARS * 4);
 }
 
 /**
@@ -62,15 +72,19 @@ export function scorePaletteFuzzyMatch(text: string, normalizedQuery: string): n
 export function cleanRoomId(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const cleaned = value.trim();
+  const stripped = stripControlAndZeroWidthChars(cleaned).trim();
+  if (!stripped || isDangerousPrototypeKey(stripped)) return null;
   return cleaned.length > 0 ? cleaned : null;
 }
 
 /** 把外部存下来的「最近房间」解析成可信列表：去重、去空、限长。 */
 export function parsePaletteRecentRoomIds(raw: unknown, limit = COMMAND_PALETTE_RECENTS_LIMIT): string[] {
+  limit = clampSafeInt(limit, 0, 100, COMMAND_PALETTE_RECENTS_LIMIT);
   const parsed: unknown = typeof raw === "string"
     ? safeParseJson(raw)
     : raw;
   if (!Array.isArray(parsed)) return [];
+  if (limit === 0) return [];
   const seen = new Set<string>();
   const result: string[] = [];
   for (const candidate of parsed) {
@@ -141,30 +155,22 @@ export function isRecentRoom(roomId: string, recentRoomIds: readonly string[]): 
 }
 
 /** ↑/↓ 环绕：count 为 0 时没有选中项（-1）；单项时永远停在 0。 */
+const finInt = (n: number, fb: number) => (Number.isFinite(n) ? Math.trunc(n) : fb);
 export function movePaletteActiveIndex(currentIndex: number, delta: number, count: number): number {
+  count = finInt(count, 0); delta = finInt(delta, 0); currentIndex = finInt(currentIndex, -1);
   if (count <= 0) return -1;
   const base = currentIndex >= 0 && currentIndex < count ? currentIndex : delta < 0 ? 0 : -1;
   return ((base + delta) % count + count) % count;
 }
-
-export function paletteHomeIndex(count: number): number {
-  return count > 0 ? 0 : -1;
-}
-
-export function paletteEndIndex(count: number): number {
-  return count > 0 ? count - 1 : -1;
-}
-
-/** 列表变短后把旧选中位置收回到合法范围，避免 aria-activedescendant 悬空。 */
+export function paletteHomeIndex(count: number): number { return count > 0 ? 0 : -1; }
+export function paletteEndIndex(count: number): number { return count > 0 ? count - 1 : -1; }
 export function resolvePaletteActiveIndex(currentIndex: number, count: number): number {
+  count = finInt(count, 0); currentIndex = finInt(currentIndex, -1);
   if (count <= 0) return -1;
   if (currentIndex < 0) return 0;
   return Math.min(currentIndex, count - 1);
 }
-
-export function paletteOptionDomId(index: number): string | null {
-  return index >= 0 ? `command-palette-option-${index}` : null;
-}
+export function paletteOptionDomId(index: number): string | null { return index >= 0 ? `command-palette-option-${index}` : null; }
 
 export type PaletteSearchGroupId = "rooms" | "attention" | "assistants" | "actions";
 
@@ -221,6 +227,7 @@ export interface PaletteEmptyStateModel {
 const EMPTY_STATE_QUERY_LIMIT = 24;
 
 function cleanPaletteQueryFull(value: string): string {
+  value = capInputLength(value, MAX_PALETTE_QUERY_CHARS).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/gu, "");
   return value
     .normalize("NFKC")
     .replace(/\s+/gu, " ")
