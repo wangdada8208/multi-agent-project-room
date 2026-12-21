@@ -5,6 +5,10 @@ import { AGENT_KINDS, type AgentKind, type EngineConfig, type ReplyEngine } from
 
 export type { AgentKind, EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
 
+function assertEnvString(env: NodeJS.ProcessEnv, name: string): void {
+  if (env[name] !== undefined && typeof env[name] !== "string") throw new Error(`invalid ${name}`);
+}
+
 const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_TIMEOUT_MS = 15 * 60_000;
 const MAX_ENV_VALUE_CHARS = 4_096;
@@ -48,6 +52,15 @@ function parseTimeoutMs(env: NodeJS.ProcessEnv): number {
   return value;
 }
 
+function assertAllEngineEnvStrings(env: NodeJS.ProcessEnv): void {
+  for (const key of [
+    "MEMBER_AGENT_KIND", "MEMBER_AGENT_TIMEOUT_MS", "MEMBER_MODEL_URL", "MEMBER_MODEL_API_KEY",
+    "MEMBER_AGENT_BIN", "MEMBER_AGENT_SANDBOX_DIR", "MEMBER_AGENT_MODEL", "MEMBER_AGENT_KEY",
+    "MEMBER_AGENT_BASE_URL", "MEMBER_AGENT_API_KEY", "MEMBER_AGENT_WEBHOOK_URL",
+    "MEMBER_AGENT_WEBHOOK_SECRET", "MEMBER_AGENT_BWRAP_RO", "MEMBER_AGENT_BWRAP_RW",
+  ]) assertEnvString(env, key);
+}
+
 /**
  * 从成员进程设置项读取引擎配置。
  *
@@ -62,6 +75,8 @@ function parseTimeoutMs(env: NodeJS.ProcessEnv): number {
  * 种类未知或必填项缺失时抛错，让进程启动失败，不得静默降级。
  */
 export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null {
+  if (!env || typeof env !== "object") throw new Error("invalid engine env");
+  assertAllEngineEnvStrings(env);
   boundedEnvValue("MEMBER_AGENT_KIND", env.MEMBER_AGENT_KIND || "");
   boundedEnvValue("MEMBER_AGENT_TIMEOUT_MS", env.MEMBER_AGENT_TIMEOUT_MS || "");
   const rawKind = (env.MEMBER_AGENT_KIND || "").trim();
@@ -90,6 +105,9 @@ export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null
     for (const entry of entries) {
       if (!path.isAbsolute(entry)) throw new Error(`invalid ${name}`);
     }
+    for (const entry of entries) {
+      if (entry.split(/[\\/]+/).includes("..")) throw new Error(`invalid ${name}`);
+    }
     return entries;
   };
 
@@ -109,15 +127,18 @@ export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null
         ...(rwDirs ? { bwrapRwDirs: rwDirs } : {}),
       };
     }
-    case "cli-agent":
+    case "cli-agent": {
+      const agentKey = requiredEnv(env, "MEMBER_AGENT_KEY");
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(agentKey)) throw new Error("invalid MEMBER_AGENT_KEY");
       return {
         kind,
-        agentKey: requiredEnv(env, "MEMBER_AGENT_KEY"),
+        agentKey,
         binaryPath: requireAbsolutePath(env, "MEMBER_AGENT_BIN"),
         sandboxDir: requireAbsolutePath(env, "MEMBER_AGENT_SANDBOX_DIR"),
         timeoutMs,
         model: optionalEnv(env, "MEMBER_AGENT_MODEL"),
       };
+    }
     case "openai-compatible":
       return {
         kind,
@@ -144,6 +165,7 @@ export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null
 }
 
 export function createReplyEngine(config: EngineConfig): ReplyEngine {
+  if (!config || typeof config !== "object") throw new Error("invalid engine config");
   switch (config.kind) {
     case "claude-code":
       return claudeCodeEngine(config);
@@ -175,10 +197,15 @@ export function engineToComplete(
   timeoutMs: number,
   parentSignal?: AbortSignal
 ): (prompt: string) => Promise<string> {
+  if (!engine || typeof engine.reply !== "function") throw new Error("invalid_reply_engine");
   if (!Number.isInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_TIMEOUT_MS) {
     throw new Error("invalid MEMBER_AGENT_TIMEOUT_MS");
   }
+  if (parentSignal !== undefined && !(parentSignal instanceof AbortSignal)) {
+    throw new Error("invalid_parent_signal");
+  }
   return (prompt: string) => {
+    if (typeof prompt !== "string") throw new Error("invalid_engine_prompt");
     const signals = [AbortSignal.timeout(timeoutMs), ...(parentSignal ? [parentSignal] : [])];
     return engine.reply({ prompt, signal: AbortSignal.any(signals) });
   };

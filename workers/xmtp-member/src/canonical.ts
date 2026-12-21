@@ -4,6 +4,15 @@
  * paramsShapeOk 防深层/超宽参数让 JSON.stringify 或哈希计算变成投递面。
  */
 
+function okP(v: unknown): boolean {
+  return (typeof v !== "number" || Number.isFinite(v)) && typeof v !== "bigint" && typeof v !== "function" && typeof v !== "symbol";
+}
+
+function assertPlainCanonicalObject(container: object): void {
+  const proto = Object.getPrototypeOf(container);
+  if (proto !== Object.prototype && proto !== null) unsupportedCanonicalValue();
+}
+
 const MAX_CANONICAL_DEPTH = 32;
 const MAX_CANONICAL_ARRAY_ITEMS = 4096;
 const MAX_CANONICAL_NODES = 8192;
@@ -49,6 +58,7 @@ export function canonicalStringify(value: unknown): string {
         leaveCanonicalContainer(value);
       }
     }
+    assertPlainCanonicalObject(value);
     enterCanonicalContainer(value, Object.keys(value).length);
     try {
       const fields: string[] = [];
@@ -80,7 +90,13 @@ export function jsonUtf8Bytes(value: unknown): number | null {
 
 /** scope/action 一律小写去空白后才进裁决与持久化，杜绝 "PAYMENT.send"/" payment.x" 绕过。 */
 export function normalizeScope(scope: string): string {
+  if (typeof scope !== "string") throw new Error("invalid_scope");
   return scope.trim().toLowerCase();
+}
+
+function isDisallowedParamPrimitive(value: unknown): boolean {
+  return (typeof value === "number" && !Number.isFinite(value)) ||
+    typeof value === "bigint" || typeof value === "function" || typeof value === "symbol";
 }
 
 export const MAX_PARAM_DEPTH = 8;
@@ -97,12 +113,9 @@ export function paramsShapeOk(value: unknown): boolean {
 
 function checkShape(value: unknown, depth: number, budget: { keys: number }, nodes = { left: 1024 }): boolean {
   if (depth > MAX_PARAM_DEPTH) return false;
-  if (value === null || typeof value !== "object") return true;
+  if (value === null || typeof value !== "object") return okP(value);
   if (--nodes.left < 0) return false;
-  if (Array.isArray(value)) {
-    if (value.length > MAX_PARAM_ARRAY) return false;
-    return value.every((v) => checkShape(v, depth + 1, budget, nodes));
-  }
+  if (Array.isArray(value)) { if (value.length > MAX_PARAM_ARRAY) return false; return value.every((v) => checkShape(v, depth + 1, budget, nodes)); }
   const keys = Object.keys(value as Record<string, unknown>);
   budget.keys -= keys.length;
   if (budget.keys < 0) return false;
