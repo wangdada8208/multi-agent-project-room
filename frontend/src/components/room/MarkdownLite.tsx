@@ -5,6 +5,7 @@ import { summarizeCodeBlock } from "../../lib/domain/codeBlockSummary";
 import { describeEnvelope } from "../../lib/envelopeView";
 import { useCopyFeedback } from "./useCopyFeedback";
 import { splitTextMatches } from "../../lib/textHighlight";
+import { hasUnsafeControlOrBidiChars } from "../../domain/roomStreamAndCreationUx";
 
 type InlineNode =
   | { kind: "text"; text: string }
@@ -42,6 +43,7 @@ type SafeLink = { href: string; external: boolean };
 function safeLinkUrl(raw: string): SafeLink | null {
   const href = raw.trim();
   if (!href || WHITESPACE.test(href) || CONTROL_CHARACTER.test(href) || href.includes("\\")) return null;
+  if (hasUnsafeControlOrBidiChars(href)) return null;
   if (/^https?:\/\//iu.test(href)) {
     try {
       const url = new URL(href);
