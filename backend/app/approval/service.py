@@ -512,8 +512,9 @@ async def decide_batch(
     claimed_transports: dict[str, str | None] = {}
     side_effects: list[tuple[str, str, dict, str, str | None]] = []
     try:
-        batch_states = await _load_decision_states_batch(db, process_ids, decider_id, room_by_id)
-        db.info["approval.decide_batch_states"] = batch_states
+        if len(process_ids) > 1:
+            batch_states = await _load_decision_states_batch(db, process_ids, decider_id, room_by_id)
+            db.info["approval.decide_batch_states"] = batch_states
         for approval_id in process_ids:
             result = await decide_approval(
                 db=db, approval=approval_id, decider_id=decider_id, decision=decision,

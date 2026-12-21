@@ -617,7 +617,7 @@ async def test_task_manager_list_room_tasks_rejects_bad_limit(bad_limit):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("bad_timeout", [True, False, 0, -1, -0.01, float("nan"), float("inf"), float("-inf"), "30"])
+@pytest.mark.parametrize("bad_timeout", [True, False, -1, -0.01, float("nan"), float("inf"), float("-inf"), "30"])
 async def test_task_manager_expire_stale_tasks_rejects_bad_timeout(bad_timeout):
     with pytest.raises(ValueError):
         await task_manager.expire_stale_tasks(timeout_seconds=bad_timeout)
@@ -1836,7 +1836,7 @@ async def test_activity_routes_current_agent_accepts_agent():
 @seed(196011)
 @hyp_settings(**_HYP_KW)
 @given(
-    timeout=st.one_of(st.booleans(), st.floats(allow_nan=True, allow_infinity=True).filter(lambda x: not (0 < x < float("inf")))),
+    timeout=st.one_of(st.booleans(), st.floats(allow_nan=True, allow_infinity=True).filter(lambda x: not (0 <= x < float("inf")))),
 )
 def test_hyp_task_manager_expire_rejects_invalid_timeouts(timeout):
     with pytest.raises(ValueError):

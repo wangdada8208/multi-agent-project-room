@@ -274,8 +274,8 @@ async def cancel_task(task_id: str) -> dict:
 async def expire_stale_tasks(timeout_seconds: int | None = None, room_id: str | None = None) -> dict:
     """Mark submitted/working tasks as failed after the configured timeout."""
     if timeout_seconds is not None:
-        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not (0 < timeout_seconds < float("inf")):
-            raise ValueError("timeout_seconds must be a positive finite number")
+        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not (0 <= timeout_seconds < float("inf")):
+            raise ValueError("timeout_seconds must be a non-negative finite number")
     if room_id is not None and (not isinstance(room_id, str) or not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)):
         raise ValueError("Invalid room_id")
     timeout = settings.a2a_task_timeout_seconds if timeout_seconds is None else timeout_seconds
