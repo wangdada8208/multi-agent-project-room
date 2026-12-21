@@ -1517,7 +1517,10 @@ async def test_knowledge_create_doc_rejects_bad_text(title, content):
 @given(st.text(alphabet=st.characters(min_codepoint=0, max_codepoint=0x1F), min_size=1, max_size=8))
 def test_hyp_ctrl_chars_rejected_across_boundaries(ctrl: str):
     assert file_storage._is_safe_temp_suffix(f"f{ctrl}x") is False
-    assert invites_support.scope_is_forbidden(f"room.{ctrl}") is True
+    if any(ch not in "\n\r\t" for ch in ctrl):
+        assert invites_support.scope_is_forbidden(f"room.{ctrl}") is True
+    with pytest.raises(HTTPException):
+        invites_support.validate_scope_list([f"room.{ctrl}"])
     with pytest.raises(ValueError):
         agent_card._validated_public_url(f"https://example.com/{ctrl}")
     with pytest.raises(ValueError):
@@ -1587,7 +1590,13 @@ def test_hyp_knowledge_snippet_length_bound(size: int):
 def test_matrix_c0_del_rejected_in_storage_and_scopes(ch_ord: int):
     ch = chr(ch_ord)
     assert file_storage._is_safe_temp_suffix(f"ok{ch}txt") is False
-    assert invites_support.scope_is_forbidden(f"room{ch}read") is True
+    if ch in "\n\r\t":
+        assert invites_support.scope_is_forbidden(f"# Team{ch}Rule") is False
+        with pytest.raises(HTTPException) as exc:
+            invites_support.validate_scope_list([f"room{ch}read"])
+        assert exc.value.status_code == 422
+    else:
+        assert invites_support.scope_is_forbidden(f"room{ch}read") is True
 
 
 @pytest.mark.parametrize("ch_ord", list(range(0x80, 0xA0)))

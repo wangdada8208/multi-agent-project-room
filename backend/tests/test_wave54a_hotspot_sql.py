@@ -218,7 +218,8 @@ async def test_redemption_approval_sql_counts_are_exact_for_human_and_agent(clie
         )
 
     assert human_response.status_code == 200, human_response.text
-    assert len(human_statements) == 8
+    # Wave 200B merged _ensure_member_permission active-revocation check into 1 SELECT (8 -> 7).
+    assert len(human_statements) == 7
     assert human_response.json()["redemption"]["status"] == "consumed"
     permission = (await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == human_fixture.room.id,

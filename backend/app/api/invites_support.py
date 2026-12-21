@@ -36,7 +36,7 @@ PENDING_REDEMPTION_TTL = timedelta(days=7)
 def scope_is_forbidden(scope: str) -> bool:
     if not isinstance(scope, str): return True
     s = (scope or "").strip().lower()
-    return s in FORBIDDEN_SCOPES or any(s.startswith(p) for p in FORBIDDEN_SCOPE_PREFIXES) or any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in scope)
+    return s in FORBIDDEN_SCOPES or any(s.startswith(p) for p in FORBIDDEN_SCOPE_PREFIXES) or any((ord(c) < 32 and c not in "\n\r\t") or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in scope)
 
 def _chk_sl(s, f):
     if not isinstance(s, list):
@@ -50,6 +50,8 @@ def validate_scope_list(scopes: List[str], *, field: str = "proposed_scopes") ->
     cleaned: list[str] = []
     for raw in scopes:
         if not isinstance(raw, str) or "\x00" in raw or any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw):
+            raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
             raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")
         s = (raw or "").strip().lower()
         if not _SCOPE_RE.match(s):
