@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 from eth_account import Account
 from eth_account.messages import encode_defunct
 from fastapi import HTTPException
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.timestamps import as_utc
@@ -78,6 +78,12 @@ def recover_signer(message: str, signature: str) -> str:
         raise HTTPException(status_code=422, detail="Invalid signature format")
     if not isinstance(message, str) or not isinstance(signature, str):
         raise HTTPException(status_code=422, detail="Invalid signature format")
+    raw_sig = bytes.fromhex(signature[2:])
+    r = int.from_bytes(raw_sig[:32], "big")
+    s = int.from_bytes(raw_sig[32:64], "big")
+    v = raw_sig[64]
+    if not (1 <= r < SECP256K1_N and 1 <= s <= SECP256K1_HALF_N and v in (0, 1, 27, 28)):
+        raise HTTPException(status_code=422, detail="Invalid signature")
     try:
         recovered = Account.recover_message(encode_defunct(text=message), signature=signature)
     except Exception:
@@ -110,25 +116,27 @@ async def issue_nonce(
         digest = hashlib.sha256(f"{action}\0{normalized}".encode("utf-8")).digest()
         lock_id = int.from_bytes(digest[:8], "big", signed=True)
         await db.execute(select(func.pg_advisory_xact_lock(lock_id)))
-    # Keep consumed challenges until expiry so replays still return 409.
-    await db.execute(
-        delete(XmtpAuthNonce)
-        .where(
-            XmtpAuthNonce.address == normalized,
-            XmtpAuthNonce.expires_at <= now,
+        live = await _sweep_and_count_live_pg(db, action, normalized, now)
+    else:
+        # Keep consumed challenges until expiry so replays still return 409.
+        await db.execute(
+            delete(XmtpAuthNonce)
+            .where(
+                XmtpAuthNonce.address == normalized,
+                XmtpAuthNonce.expires_at <= now,
+            )
+            .execution_options(synchronize_session=False)
         )
-        .execution_options(synchronize_session=False)
-    )
-    live = await db.scalar(
-        select(func.count())
-        .select_from(XmtpAuthNonce)
-        .where(
-            XmtpAuthNonce.action == action,
-            XmtpAuthNonce.address == normalized,
-            XmtpAuthNonce.consumed_at.is_(None),
-            XmtpAuthNonce.expires_at > now,
+        live = await db.scalar(
+            select(func.count())
+            .select_from(XmtpAuthNonce)
+            .where(
+                XmtpAuthNonce.action == action,
+                XmtpAuthNonce.address == normalized,
+                XmtpAuthNonce.consumed_at.is_(None),
+                XmtpAuthNonce.expires_at > now,
+            )
         )
-    )
     if live and live >= MAX_LIVE_NONCES_PER_ADDRESS:
         raise HTTPException(status_code=429, detail="Too many open signature challenges")
     nonce = secrets.token_urlsafe(32)
@@ -207,3 +215,26 @@ async def require_signed_nonce(
 def _vm(*values: object) -> None:
     if any(not isinstance(v, str) or any(c in v for c in "\r\n\0") for v in values):
         raise HTTPException(status_code=422, detail="Invalid nonce message field")
+
+
+SECP256K1_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+SECP256K1_HALF_N = SECP256K1_N // 2
+
+
+async def _sweep_and_count_live_pg(
+    db: AsyncSession, action: str, normalized: str, now: datetime
+) -> int:
+    return (
+        await db.execute(
+            text(
+                "WITH deleted AS ("
+                "DELETE FROM xmtp_auth_nonces "
+                "WHERE address = :address AND expires_at <= :now"
+                ") "
+                "SELECT count(*) FROM xmtp_auth_nonces "
+                "WHERE action = :action AND address = :address "
+                "AND consumed_at IS NULL AND expires_at > :now"
+            ),
+            {"action": action, "address": normalized, "now": now},
+        )
+    ).scalar_one()

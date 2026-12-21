@@ -122,13 +122,9 @@ class SSEGlobalQuota:
     """Policy instance; configured TTL must be the same on every PG Hub."""
     def __init__(self, *, lease_seconds=LEASE_SECONDS, renew_seconds=RENEW_SECONDS,
                  db_timeout=3.0, sqlite_clock: Callable[[], datetime] | None = None):
-        if any(
-            isinstance(value, bool) or not isinstance(value, (int, float))
-            for value in (lease_seconds, renew_seconds, db_timeout)
-        ):
+        if any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in (lease_seconds, renew_seconds, db_timeout)):
             raise ValueError("Invalid quota timing")
-        if any(not math.isfinite(value) or value <= 0 for value in
-               (lease_seconds, renew_seconds, db_timeout)) or renew_seconds >= lease_seconds or lease_seconds > 86400 or db_timeout > 30:
+        if any(not math.isfinite(value) or value <= 0 for value in (lease_seconds, renew_seconds, db_timeout)) or renew_seconds >= lease_seconds or lease_seconds > 86400 or db_timeout > 30:
             raise ValueError("Invalid quota timing")
         self.lease_seconds = lease_seconds
         self.renew_seconds = renew_seconds  # Integration scheduler's recommended interval.
@@ -181,10 +177,10 @@ class SSEGlobalQuota:
     async def acquire(self, db: AsyncSession, user_id: str, task_id: str, hub_id: str) -> Lease:
         _id(user_id), _id(task_id), _id(hub_id)
         async with self._transaction(db) as now:
-            await db.execute(delete(LEASE_TABLE).where(LEASE_TABLE.c.expires_at <= now))
-            total, personal = (await db.execute(select(
-                func.count(), func.count().filter(LEASE_TABLE.c.user_id == user_id)
-            ).select_from(LEASE_TABLE).where(LEASE_TABLE.c.expires_at > now))).one()
+            if (await db.connection()).dialect.name == "postgresql": total, personal = await _acquire_counts_pg(db, now, user_id)
+            else:
+                await db.execute(delete(LEASE_TABLE).where(LEASE_TABLE.c.expires_at <= now))
+                total, personal = (await db.execute(select(func.count(), func.count().filter(LEASE_TABLE.c.user_id == user_id)).select_from(LEASE_TABLE).where(LEASE_TABLE.c.expires_at > now))).one()
             if total >= MAX_STREAMS or personal >= MAX_USER_STREAMS:
                 raise QuotaExceeded()
             values = {"lease_id": str(uuid.uuid4()), "user_id": user_id,
@@ -251,3 +247,16 @@ async def release(db: AsyncSession, lease_id: str, hub_id: str) -> bool:
 
 async def sweep(db: AsyncSession, *, limit: int = 256) -> int:
     return await _default.sweep(db, limit=limit)
+
+
+async def _acquire_counts_pg(db: AsyncSession, now: datetime, user_id: str) -> tuple[int, int]:
+    return (await db.execute(
+        text(
+            "WITH expired AS ("
+            "DELETE FROM sse_stream_leases WHERE expires_at <= :now"
+            ") "
+            "SELECT count(*), count(*) FILTER (WHERE user_id = :user_id) "
+            "FROM sse_stream_leases WHERE expires_at > :now"
+        ),
+        {"now": now, "user_id": user_id},
+    )).one()
