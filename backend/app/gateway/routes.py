@@ -24,6 +24,8 @@ def _safe_public_url(raw_url: str) -> str:
     stripped = raw_url.strip()
     if _url_text_has_invisible_or_whitespace_chars(stripped):
         return ""
+    if len(stripped) > 2048:
+        return ""
     if "\\" in stripped:
         return ""
     try:

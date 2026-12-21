@@ -23,10 +23,21 @@ class RoomInviteView(BaseModel):
     revoked_at: datetime | None
     created_at: datetime | None
 
+    @field_validator("max_uses", "use_count", mode="before")
+    @classmethod
+    def reject_negative_or_bool_counts(cls, value):
+        if type(value) is not int or value < 0:
+            raise ValueError("count fields must be non-negative integers")
+        return value
+
     @field_validator("proposed_scopes", mode="before")
     @classmethod
     def default_scopes(cls, value: list[str] | None) -> list[str]:
-        return value or []
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            raise ValueError("proposed_scopes must be a list")
+        return value
 
     @field_serializer("expires_at", "used_at", "revoked_at", "created_at")
     def serialize_timestamp(self, value: datetime | None) -> str | None:

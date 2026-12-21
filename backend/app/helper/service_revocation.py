@@ -20,6 +20,8 @@ async def _active_revocation(db: AsyncSession, target_key: str) -> RevocationInt
 
 
 async def active_revocation_for_seat(db: AsyncSession, seat: AgentSeat) -> RevocationIntent | None:
+    if seat is None or not _is_storable_id(seat.id):
+        return None
     return await _active_revocation(db, f"seat:{seat.id}")
 
 
@@ -60,6 +62,8 @@ async def next_revocation_generation(db: AsyncSession, target_key: str) -> int:
 
 
 async def insert_revocation_intent(db: AsyncSession, row: RevocationIntent) -> RevocationIntent:
+    if not _is_storable_id(row.target_key):
+        raise HTTPException(409, "Revocation intent conflict")
     try:
         async with db.begin_nested():
             db.add(row)

@@ -92,7 +92,14 @@ async function readEnvVars(file: string): Promise<Map<string, string>> {
     if (eq <= 0) continue;
     vars.set(t.slice(0, eq).trim(), t.slice(eq + 1).trim());
   }
+  scrubInvalidEnvKeys(vars);
   return vars;
+}
+
+function scrubInvalidEnvKeys(vars: Map<string, string>): void {
+  for (const key of vars.keys()) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || MAGIC_JOIN_SCOPE_KEYS.has(key)) vars.delete(key);
+  }
 }
 
 const JOIN_ENV_ORDER = [

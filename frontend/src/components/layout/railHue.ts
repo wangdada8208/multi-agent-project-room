@@ -1,13 +1,9 @@
-const roomNameSegments = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+import { computeRailHueBucket, extractRailInitial } from "../../lib/domain/roomKeyboardAccessibility";
 
 export function railHue(roomId: string): number {
-  let hash = 2166136261;
-  for (const byte of new TextEncoder().encode(roomId)) {
-    hash = Math.imul(hash ^ byte, 16777619);
-  }
-  return (hash >>> 0) % 7;
+  return computeRailHueBucket(roomId);
 }
 
 export function railInitial(name: string): string {
-  return roomNameSegments.segment(name.trim())[Symbol.iterator]().next().value?.segment.toUpperCase() ?? "";
+  return extractRailInitial(name);
 }

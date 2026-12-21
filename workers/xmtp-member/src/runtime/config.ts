@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { appendJsonLineBounded } from "../boundedJsonl.ts";
+import { assertNoSymlinkedPathComponents } from "../secureFile.ts";
 import type { OwnerNote } from "../ownerNote.ts";
 import { parseAllowedSenders } from "../senderPolicy.ts";
 import { HUB_REQUEST_TIMEOUT_MS, closeResponseBody, hubRequestInit, isHttpOrigin } from "../hubHttp.ts";
@@ -136,6 +137,7 @@ export async function appendOwnerNote(
   filePath: string,
   note: OwnerNote
 ): Promise<void> {
+  await assertNoSymlinkedPathComponents(path.dirname(filePath), () => new Error("unsafe_owner_note_directory"));
   await mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
   await appendJsonLineBounded(filePath, note);
 }

@@ -61,6 +61,7 @@ export class GmailReceiptConnector implements Connector {
 
   constructor(options: GmailReceiptConnectorOptions) {
     this.id = options.accountId ? `gmail-receipt:${options.accountId}` : "gmail-receipt";
+    assertValidGmailCredentialPath(options?.credentialPath);
     this.credentialPath = options.credentialPath;
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.timeoutMs = normalizeConnectorTimeoutMs(options.timeoutMs);
@@ -112,9 +113,7 @@ export class GmailReceiptConnector implements Connector {
     const msgData: any = await readJsonResponseBounded(msgRes, GMAIL_MESSAGE_RESPONSE_MAX_BYTES);
 
     const headers = Array.isArray(msgData?.payload?.headers) ? msgData.payload.headers : [];
-    const subjectHeader = headers.find(
-      (h: any) => typeof h?.name === "string" && h.name.toLowerCase() === "subject"
-    );
+    const subjectHeader = headers.find((h: any) => isOwnSubjectHeader(h));
     const subject = typeof subjectHeader?.value === "string" ? subjectHeader.value : "无主题";
 
     const rawInternalDate = msgData?.internalDate;
@@ -198,4 +197,17 @@ export class GmailReceiptConnector implements Connector {
       body_excerpt: excerpt(rawBody, 500),
     };
   }
+}
+
+function assertValidGmailCredentialPath(credentialPath: unknown): void {
+  if (typeof credentialPath !== "string" || credentialPath.trim().length === 0 || hasUnicodeControlText(credentialPath)) {
+    throw new Error("Invalid credential file path");
+  }
+}
+
+function isOwnSubjectHeader(h: unknown): h is { name: string; value?: unknown } {
+  return Boolean(
+    h && typeof h === "object" && Object.hasOwn(h, "name") && Object.hasOwn(h, "value") &&
+    typeof (h as { name: unknown }).name === "string" && (h as { name: string }).name.toLowerCase() === "subject"
+  );
 }

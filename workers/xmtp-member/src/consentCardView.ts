@@ -128,6 +128,7 @@ function sanitizePurpose(rawPurpose: unknown, rawScope: unknown): string {
   cleaned = redactPurposeExtras(cleaned, scope).replace(/ {2,}/g, " ").trim();
   if (cleaned.length > PURPOSE_MAX_CHARS) cleaned = `${cleaned.slice(0, PURPOSE_MAX_CHARS - 1)}…`;
   cleaned = cleaned.replace(/[\uD800-\uDBFF](?=…$)/u, "");
+  cleaned = redactFormatSplitSecrets(rawPurpose, scope, cleaned);
   return cleaned;
 }
 
@@ -260,4 +261,15 @@ function redactPurposeExtras(cleaned: string, scope: string): string {
     out = out.replace(new RegExp(scope.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "（已隐藏范围）");
   }
   return out;
+}
+
+function redactFormatSplitSecrets(rawPurpose: string, rawScope: string, current: string): string {
+  if (!/\p{Cf}/u.test(rawPurpose) && !/\p{Cf}/u.test(rawScope)) return current;
+  const collapsedPurpose = rawPurpose.replace(/\p{Cf}/gu, "");
+  const collapsedScope = rawScope.replace(/\p{Cf}/gu, "").trim();
+  let out = collapsedPurpose.replace(CONTROL_CHARS_RE, " ").replace(BARE_ADDRESS_RE, "（已隐藏地址）");
+  if (collapsedScope.length >= 4) out = out.split(collapsedScope).join("（已隐藏范围）");
+  out = redactPurposeExtras(out, collapsedScope).replace(/ {2,}/g, " ").trim();
+  if (out.length > PURPOSE_MAX_CHARS) out = `${out.slice(0, PURPOSE_MAX_CHARS - 1)}…`;
+  return out.replace(/[\uD800-\uDBFF](?=…$)/u, "");
 }

@@ -29,7 +29,7 @@ from app.auth.rate_limit_state import (
 
 def _rate_limit_keys(endpoint: str, ip: str, identifier: str | None) -> list[str]:
     keys = [f"{endpoint}:ip:{ip}"]
-    if identifier and identifier.strip():
+    if isinstance(identifier, str) and identifier.strip():
         keys.append(f"{endpoint}:acc:{identifier.strip().casefold()}")
     return keys
 
@@ -71,9 +71,13 @@ def _entry_timestamp(entry: object) -> float:
         return 0.0
     if isinstance(entry, (int, float)):
         value = float(entry)
+        if value < 0.0:
+            return 0.0
         return value if math.isfinite(value) else 0.0
     try:
         value = float(str(entry).split(":", 1)[0])
+        if value < 0.0:
+            return 0.0
         return value if math.isfinite(value) else 0.0
     except (TypeError, ValueError):
         return 0.0

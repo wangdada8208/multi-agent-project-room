@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import asyncio
 import ipaddress
 import logging
+import math
 import os
 import socket
 import unicodedata
@@ -260,6 +261,8 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     card_url = card_url.strip()
     if not card_url:
         raise SSRFValidationError("Card URL cannot be empty")
+    if len(card_url) > 2048:
+        raise SSRFValidationError("Card URL exceeds maximum length")
 
     # Reject embedded whitespace/control characters: urlsplit silently
     # strips tabs/newlines (mutating the host/path a downstream client would
@@ -567,6 +570,15 @@ async def _bounded_materialized_request(
         raise SSRFValidationError("Agent response exceeded total time budget") from None
 
 
+def _validated_timeout(value: float, upper: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise SSRFValidationError("Invalid request timeout")
+    number = float(value)
+    if not math.isfinite(number):
+        raise SSRFValidationError("Invalid request timeout")
+    return min(max(number, 0.1), upper)
+
+
 async def safe_probe_agent_url(
     target: ValidatedTarget,
     probe_path: str,
@@ -584,7 +596,7 @@ async def safe_probe_agent_url(
     transport = create_pinned_transport(
         target.pinned_ip, target.port, target.original_host, target.scheme
     )
-    timeout_val = min(max(timeout, 0.1), 5.0)
+    timeout_val = _validated_timeout(timeout, 5.0)
     total_timeout = min(MAX_AGENT_REQUEST_TOTAL_SECONDS, timeout_val * 2 + 1.0)
 
     async with httpx.AsyncClient(
@@ -660,16 +672,16 @@ async def safe_agent_http_request(
 
     # Enforce strict bounded timeouts
     if connect_timeout is not None:
-        conn_to = min(max(float(connect_timeout), 0.1), 5.0)
+        conn_to = _validated_timeout(connect_timeout, 5.0)
     else:
-        conn_to = min(max(float(timeout), 0.1), 5.0)
+        conn_to = _validated_timeout(timeout, 5.0)
 
     if read_timeout is not None:
-        rd_to = min(max(float(read_timeout), 0.1), 60.0)
+        rd_to = _validated_timeout(read_timeout, 60.0)
     elif method_upper == "POST":
-        rd_to = 60.0 if timeout == 5.0 else min(max(float(timeout), 0.1), 60.0)
+        rd_to = 60.0 if timeout == 5.0 else _validated_timeout(timeout, 60.0)
     else:
-        rd_to = min(max(float(timeout), 0.1), 5.0)
+        rd_to = _validated_timeout(timeout, 5.0)
 
     httpx_timeout = httpx.Timeout(
         connect=conn_to,

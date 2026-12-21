@@ -74,6 +74,9 @@ export async function syncSeatActivityToHub(
     for (const [seatId, seq] of cursors.entries()) {
       if (typeof seq !== "number" || !Number.isInteger(seq) || seq < 0) cursors.delete(seatId);
     }
+    for (const [seatId, seq] of cursors.entries()) {
+      if (seq > HUB_POSTGRES_INTEGER_MAX) cursors.delete(seatId);
+    }
   }
   for (const rec of seats) {
     if (!rec.roomId || rec.roomId.length > 36 || /\s/u.test(rec.roomId) || hasUnicodeControlText(rec.roomId) || !SEAT_ID_RE.test(rec.seatId)) continue;
@@ -143,6 +146,7 @@ const LEDGER_ENTRY_HASH_RE = /^[0-9a-f]{64}$/;
 
 function optionalActivitySubject(value: unknown): string | null {
   if (typeof value !== "string" || value.length === 0) return null;
+  if (hasUnicodeControlText(value)) return null;
   const bounded = truncateUtf16PreserveSurrogate(value, 64);
   return bounded.length > 0 && !HIDDEN_IDENTIFIER_RE.test(bounded) ? bounded : null;
 }
