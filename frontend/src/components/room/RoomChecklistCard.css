@@ -54,6 +54,7 @@
   gap: 6px;
   margin: 6px 0;
   padding: 8px;
+  border: 1px solid var(--border-1);
   border-radius: var(--r-md);
   background: var(--bg-subtle);
   color: var(--text-2);
@@ -70,6 +71,11 @@
   background: var(--bg-raised);
   color: var(--text-1);
   font-size: 13px;
+}
+.wb-checklist-card__editor input:focus-visible {
+  outline: none;
+  border-color: var(--border-3);
+  box-shadow: var(--focus-field);
 }
 .wb-checklist-card__primary, .wb-checklist-card__secondary {
   display: inline-flex;
@@ -115,7 +121,7 @@
 .wb-checklist-item:hover, .wb-checklist-item--highlighted { background: var(--bg-hover); }
 .wb-checklist-item__main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .wb-checklist-item__main strong { display: block; font-size: 13.5px; font-weight: var(--fw-medium); }
-.wb-checklist-item__main small { color: var(--text-3); font-size: 12px; }
+.wb-checklist-item__main small { color: var(--text-2); font-size: 12px; }
 .wb-checklist-item--done strong { color: var(--text-3); text-decoration: line-through; }
 .wb-checklist-item__action {
   display: grid;

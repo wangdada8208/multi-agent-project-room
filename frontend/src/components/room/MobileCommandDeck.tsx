@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { CheckCircle2, ChevronRight, Gavel, LockKeyhole, MessageCircle, TriangleAlert } from "lucide-react";
 import { selectVisibleMobileCommands } from "../../lib/domain/messageStreamPresence";
+import { mobileCommandStatusLabel, mobileCommandTone } from "../../lib/domain/mobileDeckHeaderLayout";
 import "./MobileCommandDeck.css";
 
 export type MobileCommandKind = "unlock" | "decide" | "review" | "blocked" | "reply";
@@ -84,6 +85,8 @@ export function MobileCommandDeck({ actions }: { actions: readonly MobileCommand
   const queued = total > 1;
   const remaining = total - 1;
   const hasFooter = Boolean(active.secondary) || queued;
+  const tone = mobileCommandTone(active.kind);
+  const statusLabel = mobileCommandStatusLabel(active.kind);
   const labelParts = [active.label, active.hint, queued ? `还有 ${remaining} 件待处理` : undefined]
     .filter((part): part is string => Boolean(part));
 
@@ -99,6 +102,10 @@ export function MobileCommandDeck({ actions }: { actions: readonly MobileCommand
   return <div className={`wb-mobile-command-deck${hasFooter ? " wb-mobile-command-deck--with-footer" : ""}`}
     data-action={active.kind} role="region" aria-label="房间待办操作">
     <div className="wb-mobile-command-deck__content" key={active.id}>
+      {tone !== "neutral" && <div className={`wb-mobile-command-deck__meta wb-mobile-command-deck__meta--${tone}`} aria-hidden="true">
+        <span className="wb-mobile-command-deck__dot" />
+        <span>{statusLabel}</span>
+      </div>}
       <button type="button" className="wb-mobile-command-deck__button" onClick={(event) => activate(event, active.onPress)}
         aria-label={labelParts.join("，")}>
         <span className="wb-mobile-command-deck__icon">{actionIcon(active.kind)}</span>

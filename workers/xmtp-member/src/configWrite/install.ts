@@ -6,6 +6,7 @@ import type { ConfigTarget, PersonalAgentSpec } from "../personalAgents/types.ts
 import { targetPathFor } from "../personalAgents/types.ts";
 import { resolveWhitelistedPath } from "../personalAgents/detect.ts";
 import { assertNoSymlinkWithin, atomicEditTextFile } from "./atomic.ts";
+import { hasConfigControlChars } from "./controlChars.ts";
 import { upsertJsonServer } from "./jsonConfig.ts";
 import { upsertYamlServer } from "./yamlConfig.ts";
 import { upsertTomlServer } from "./tomlConfig.ts";
@@ -14,6 +15,7 @@ import { ConfigWriteError, type ConfigWriteOutcome, type McpConnection } from ".
 
 const connectionSchema = z.object({ url: z.string().url(), token: z.string().regex(/^[a-f0-9]{64}$/) });
 export async function readMcpConnection(stateDir: string, seatId: string): Promise<McpConnection> {
+  assertSafeMcpStateDir(stateDir);
   const file = path.join(stateDir, "mcp.json");
   let handle;
   try {
@@ -23,6 +25,7 @@ export async function readMcpConnection(stateDir: string, seatId: string): Promi
     if (st.nlink !== 1) throw new Error("unsafe");
     const parsed = connectionSchema.safeParse(JSON.parse(await handle.readFile("utf8")));
     if (!parsed.success || !/^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\d+\/mcp$/.test(parsed.data.url)) throw new Error("bad");
+    await chkUtf8(handle);
     const portText = /:(\d+)\/mcp$/.exec(parsed.data.url)?.[1] ?? "";
     const port = Number(portText);
     if ((portText.length > 1 && portText.startsWith("0")) || !Number.isSafeInteger(port) || port < 1 || port > 65_535) throw new Error("bad");
@@ -60,4 +63,17 @@ export async function installMcpConfiguration(input: {
     return next === current ? { action: "noop" } : { action: "write", text: next };
   });
   return { changed: edited.changed, targetId: target.id, configLabel: target.label };
+}
+
+function assertSafeMcpStateDir(stateDir: unknown): asserts stateDir is string {
+  if (typeof stateDir !== "string" || stateDir.trim().length === 0 || hasConfigControlChars(stateDir)) {
+    throw new ConfigWriteError("mcp_connection_unavailable");
+  }
+}
+
+async function chkUtf8(handle: Awaited<ReturnType<typeof open>>): Promise<void> {
+  const st = await handle.stat();
+  const buf = Buffer.alloc(Math.min(st.size, 4097));
+  const { bytesRead } = await handle.read(buf, 0, buf.length, 0);
+  new TextDecoder("utf-8", { fatal: true }).decode(buf.subarray(0, bytesRead));
 }
