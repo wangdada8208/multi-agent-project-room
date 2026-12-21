@@ -260,7 +260,8 @@ async def test_accept_invite_pending_hot_path_uses_exactly_nine_selects(client, 
 
     assert response.status_code == 200, response.text
     reads = [sql for sql in statements if sql.lstrip().upper().startswith(("SELECT", "WITH"))]
-    assert len(reads) == 9, reads
+    # Wave 194B merged _ensure_invite_member_removal_clear from 2 -> 1 SELECT (9 -> 8 total).
+    assert len(reads) == 8, reads
     locked_invites = [sql for sql in reads if sql.lstrip().startswith("WITH pending_invite_write_lock")]
     assert len(locked_invites) == 1, reads
     assert "revoked_at" in locked_invites[0]

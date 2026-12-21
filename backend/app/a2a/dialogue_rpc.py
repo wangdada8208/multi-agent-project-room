@@ -232,8 +232,16 @@ async def rpc_dialogues_status(params: dict, user: User) -> dict:
 
 @rpc_method("agent/list")
 async def rpc_agent_list(params: dict) -> dict:
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=400, detail="params must be an object")
     capability = params.get("capability")
     if capability is not None and not isinstance(capability, str):
+        raise HTTPException(status_code=400, detail="capability must be a string")
+    if capability is not None and (
+        len(capability) > 128
+        or "\0" in capability
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in capability)
+    ):
         raise HTTPException(status_code=400, detail="capability must be a string")
     agents = await _server_module().AgentDiscovery.list_available(capability=capability)
     return {"agents": agents}
@@ -242,9 +250,20 @@ async def rpc_agent_list(params: dict) -> dict:
 async def rpc_agent_register(params: dict, user: User) -> dict:
     from app.agent.service import authorize_agent_registration
 
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=400, detail="params must be an object")
     name = params.get("name", "")
     url = params.get("url", "")
     if not isinstance(name, str) or not isinstance(url, str) or not name or not url:
+        raise HTTPException(status_code=400, detail="name and url are required")
+    if (
+        name != name.strip()
+        or url != url.strip()
+        or len(name) > 128
+        or len(url) > 2048
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in name)
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in url)
+    ):
         raise HTTPException(status_code=400, detail="name and url are required")
     async with _session() as db:
         name = await authorize_agent_registration(db, user, name)

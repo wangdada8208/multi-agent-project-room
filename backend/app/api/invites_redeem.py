@@ -190,6 +190,8 @@ def _consumed_redeem_response(
     *,
     redeemed_at: Optional[str] = None,
 ) -> dict:
+    if redeemed_at is None and redemption.decided_at is None and redemption.created_at is None:
+        redeemed_at = datetime.now(timezone.utc).isoformat()
     return {
         "room_id": room_id,
         "xmtp_group_id": room.xmtp_group_id,

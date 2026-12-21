@@ -36,7 +36,11 @@ class MultipartUploadStream:
     """Incrementally expose only the ``file`` part of a multipart request."""
 
     def __init__(self, request: Request, *, max_file_bytes: int) -> None:
+        if type(max_file_bytes) is not int or max_file_bytes < 0:
+            raise ValueError("max_file_bytes must be a non-negative integer")
         self._request = request
+        if hasattr(request.headers, "getlist") and len(request.headers.getlist("content-length")) > 1:
+            raise HTTPException(status_code=400, detail="Invalid content length")
         self._max_scan_bytes = max_file_bytes + _MULTIPART_OVERHEAD_BYTES
         content_length = request.headers.get("content-length")
         if content_length:
