@@ -281,3 +281,48 @@ it("maps short-password backend error to the new password field", async () => {
   expect(container.querySelector("#settings-new-password-error")?.textContent).toContain("至少需要 8 位");
   expect(document.activeElement).toBe(container.querySelector("#settings-new-password"));
 });
+
+it("keeps SettingsPage CSS purely tokenized with zero hardcoded hex colors", async () => {
+  const nodeFs = await import(["node", "fs"].join(":"));
+  const css: string = nodeFs.readFileSync("src/pages/SettingsPage.css", "utf8");
+  expect(css).not.toMatch(/#[0-9a-f]{3,8}/iu);
+  expect(css).toContain("background: var(--bg-subtle);");
+  expect(css).toContain("border-radius: var(--r-lg);");
+});
+
+it("keeps the three privacy promises visible inside the encryption posture card", async () => {
+  await renderSettings();
+  const list = container.querySelector(".settings-posture__promises");
+  expect(list?.textContent).toContain("口令只留在这台设备");
+  expect(list?.textContent).toContain("服务器看不到明文");
+  expect(list?.textContent).toContain("重设只影响当前设备");
+});
+
+it("uses calm tabular metrics inside the posture card summary band", async () => {
+  await renderSettings();
+  const metrics = container.querySelectorAll(".settings-posture__metrics > div");
+  expect(metrics).toHaveLength(3);
+  expect(container.querySelector(".settings-posture__metrics")?.textContent).toContain("房间锁");
+  expect(container.querySelector(".settings-posture__metrics")?.textContent).toContain("当前会话");
+  expect(container.querySelector(".settings-posture__metrics")?.textContent).toContain("恢复演练");
+});
+
+it("folds additional room-lock details behind a native disclosure element", async () => {
+  await renderSettings();
+  const details = container.querySelector<HTMLDetailsElement>(".settings-advanced");
+  expect(details).toBeTruthy();
+  expect(details?.open).toBe(false);
+  expect(details?.querySelector("summary")?.textContent).toContain("更多关于房间锁的说明");
+});
+
+it("renders the section navigation with five plain-language anchor links", async () => {
+  await renderSettings();
+  const links = [...container.querySelectorAll(".settings-section-nav__link")];
+  expect(links).toHaveLength(5);
+  expect(links.map((l) => l.textContent)).toEqual(["账号", "外观", "登录密码", "加密保护", "登录设备"]);
+});
+
+it("renders zero engineering jargon anywhere in default Settings copy", async () => {
+  await renderSettings();
+  expect(container.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|Webhook|Hub API|scope|token|endpoint)\b|0x[0-9a-fA-F]{4,}/i);
+});

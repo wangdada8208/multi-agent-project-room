@@ -1,6 +1,7 @@
 """Bounded SSE lease expiry housekeeping; no credentials or SQL in logs."""
 import asyncio
 import logging
+import math
 from app.a2a.sse_global_quota import SSEGlobalQuota
 
 logger = logging.getLogger(__name__)
@@ -8,6 +9,14 @@ logger = logging.getLogger(__name__)
 
 class SSEQuotaSweeper:
     def __init__(self, sessions, interval=10.0):
+        if (
+            isinstance(interval, bool)
+            or not isinstance(interval, (int, float))
+            or not math.isfinite(interval)
+            or interval <= 0
+            or interval > 86400
+        ):
+            raise ValueError("Invalid sweeper interval")
         self.sessions = sessions
         self.interval = interval
         self.policy = SSEGlobalQuota()

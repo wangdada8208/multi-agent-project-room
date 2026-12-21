@@ -100,10 +100,12 @@
 
 .helper-page__steps li.is-current {
   border-color: var(--text-1);
+  box-shadow: var(--sh-lift);
 }
 
 .helper-page__steps li.is-done {
   border-color: var(--jade-border);
+  background: var(--bg-surface);
 }
 
 .helper-page__steps li > span {
@@ -204,6 +206,13 @@
   align-items: center;
   justify-content: center;
   text-decoration: none;
+}
+
+.helper-page__download-first .ui-button:focus-visible,
+.helper-page__footer .ui-button:focus-visible,
+.helper-page__next a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .helper-page__card-head {

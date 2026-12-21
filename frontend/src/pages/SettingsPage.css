@@ -196,11 +196,12 @@
 .settings-posture__metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
   margin: 0;
-  padding: 12px 0;
-  border-top: 1px solid var(--border-1);
-  border-bottom: 1px solid var(--border-1);
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-1);
+  background: var(--bg-subtle);
 }
 
 .settings-posture__metrics > div {
@@ -229,7 +230,7 @@
   flex-wrap: wrap;
   gap: 8px 20px;
   margin: 0;
-  padding: 0;
+  padding: 2px 2px 0;
   list-style: none;
 }
 
@@ -563,6 +564,7 @@
   color: var(--text-1);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .settings-reset-preview {
@@ -833,6 +835,7 @@
   .settings-posture__metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 12px;
+    padding: 12px;
   }
 
   .settings-posture__metrics > div:last-child {

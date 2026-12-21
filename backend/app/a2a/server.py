@@ -10,6 +10,7 @@ Protocol routes:
 from __future__ import annotations
 
 import json
+from typing import Literal
 
 import pydantic
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -46,20 +47,34 @@ from app.ws.connection_manager import connection_manager
 
 settings = get_settings()
 router = APIRouter(prefix="/a2a", tags=["a2a-dialogue"])
+def _validate_rpc_method(v: str) -> str:
+    if "\0" in v or any(0xD800 <= ord(c) <= 0xDFFF for c in v) or v != v.strip():
+        raise ValueError("Invalid JSON-RPC method")
+    return v
+
+
+def _reject_bool_rpc_id(v):
+    if isinstance(v, bool):
+        raise ValueError("Invalid JSON-RPC id")
+    return v
+
+
+class DialogueRequest(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+    jsonrpc: Literal["2.0"] = "2.0"
+    method: str = pydantic.Field(min_length=1, max_length=128)
+    params: dict = {}
+    id: str | int | None = None
+    _m = pydantic.field_validator("method")(_validate_rpc_method)
+    _i = pydantic.field_validator("id", mode="before")(_reject_bool_rpc_id)
+
+
 DIALOGUE_RPC_MAX_BYTES = 65536
 DIALOGUE_RPC_MAX_JSON_DEPTH = 32
 
 
-class DialogueRequest(pydantic.BaseModel):
-    jsonrpc: str = "2.0"
-    method: str
-    params: dict = {}
-    id: str | int | None = None
-
-
 @router.post("/dialogue-rpc")
 async def handle_dialogue_jsonrpc(raw_request: Request, current_user: User = Depends(get_current_user)):
-    """Dialogue-specific and agent-discovery JSON-RPC methods."""
     chunks = bytearray()
     async for chunk in raw_request.stream():
         chunks.extend(chunk)

@@ -31,6 +31,8 @@ MAX_DIALOGUE_SENDER_CHARS = 128
 _DIALOGUE_ROOM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$")
 
 def _validate_dialogue_room_id(room_id: str) -> str:
+    if not isinstance(room_id, str):
+        raise HTTPException(status_code=400, detail="room_id has an unsafe storage shape")
     if not _DIALOGUE_ROOM_ID_RE.fullmatch(room_id):
         raise HTTPException(status_code=400, detail="room_id has an unsafe storage shape")
     return room_id
@@ -311,6 +313,8 @@ def rpc_method(name: str):
 
 
 def _schedule_dialogue_cleanup(dialogue_id: str, delay_seconds: int = 60) -> None:
+    if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, (int, float)) or delay_seconds < 0:
+        raise ValueError("delay_seconds must be non-negative")
     async def _delayed_cleanup(did=dialogue_id):
         await asyncio.sleep(delay_seconds)
         DIALOGUES.pop(did, None)

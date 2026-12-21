@@ -192,4 +192,97 @@ describe("CodeChangeReview", () => {
     expect(tour[1]?.reason).toContain("确认没人再用它");
     expect(tour[1]?.anchorId).toBe("code-change-file-1");
   });
+
+  it("copies patch text and reports plain-language success feedback", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    renderReview();
+    const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "复制改动");
+    expect(button).toBeDefined();
+    await act(async () => button?.click());
+    await flush();
+    expect(writeText).toHaveBeenCalledWith(patchText);
+    expect(host.querySelector('[role="status"]')?.textContent).toBe("已复制改动内容。");
+    expect(host.textContent).toContain("已复制");
+  });
+
+  it("shows graceful failure feedback when clipboard is unavailable", async () => {
+    vi.stubGlobal("navigator", { ...navigator, clipboard: undefined });
+    renderReview();
+    const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "复制改动");
+    await act(async () => button?.click());
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("当前浏览器无法复制，请手动选择内容。");
+  });
+
+  it("shows graceful failure feedback when clipboard write rejects", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    renderReview();
+    const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "复制改动");
+    await act(async () => button?.click());
+    await flush();
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("复制失败，请手动选择内容。");
+  });
+
+  it("omits copy button when patchText is whitespace-only", () => {
+    renderReview({ patchText: "   \n  ", files: [] });
+    const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent?.includes("复制"));
+    expect(button).toBeUndefined();
+  });
+
+  it("renders binary file placeholder instead of a comparison table", () => {
+    renderReview({
+      files: [{
+        kind: "modified_file",
+        oldPath: "assets/logo.png",
+        newPath: "assets/logo.png",
+        displayPath: "assets/logo.png",
+        addedCount: 0,
+        deletedCount: 0,
+        hunks: [],
+        isBinary: true,
+        truncated: false,
+        omittedLineCount: 0,
+      }],
+    });
+    expect(host.textContent).toContain("这种文件不能逐行对照");
+    expect(host.querySelector("table")).toBeNull();
+  });
+
+  it("shows existing checklist item message and link callback", async () => {
+    const openChecklist = vi.fn();
+    const onAddToChecklist = vi.fn(() => ({ state: "existing" as const, openChecklist }));
+    renderReview({ onAddToChecklist });
+    const add = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "加入核对清单");
+    await act(async () => add?.click());
+    await flush();
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("已在核对清单中。");
+    const openLink = host.querySelector<HTMLButtonElement>(".code-change-review__open-checklist");
+    act(() => openLink?.click());
+    expect(openChecklist).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports failure when request-changes callback throws", async () => {
+    const onRequestChanges = vi.fn(() => { throw new Error("boom"); });
+    renderReview({ onRequestChanges });
+    const button = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "打回修改");
+    await act(async () => button?.click());
+    await flush();
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("还没有记下，请稍后再试。");
+  });
+
+  it("marks added, removed, and changed rows with distinct data-tone attributes", () => {
+    const mixedPatch = `--- a/src/a.ts
++++ b/src/a.ts
+@@ -1,3 +1,3 @@
+ const keep = 1;
+-const old = 2;
++const next = 3;
++const extra = 4;
+`;
+    const parsed = parseUnifiedPatch(mixedPatch);
+    renderReview({ patchText: mixedPatch, files: parsed.files });
+    const tones = [...host.querySelectorAll("tbody tr")].map((tr) => tr.getAttribute("data-tone"));
+    expect(tones).toEqual(["same", "changed", "added"]);
+  });
 });
