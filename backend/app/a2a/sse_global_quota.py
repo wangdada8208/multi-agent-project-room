@@ -133,6 +133,8 @@ class SSEGlobalQuota:
         self.lease_seconds = lease_seconds
         self.renew_seconds = renew_seconds  # Integration scheduler's recommended interval.
         self.db_timeout = db_timeout
+        if sqlite_clock is not None and not callable(sqlite_clock):
+            raise ValueError("Invalid quota clock")
         self._sqlite_clock = sqlite_clock or (lambda: datetime.now(timezone.utc))
 
     @asynccontextmanager

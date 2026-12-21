@@ -179,8 +179,12 @@ async def offer(db, delivery):
     return await _offer_locked(db, delivery, task, agent, source)
 
 async def authorize(db, agent_id, raw):
+    if not isinstance(raw, dict):
+        raise DeliveryDenied()
     raw_delivery_id = raw.get("delivery_id", "")
     delivery_id = raw_delivery_id if isinstance(raw_delivery_id, str) else str(raw_delivery_id)
+    if not delivery_id:
+        raise DeliveryDenied()
     if "\x00" in delivery_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in delivery_id):
         raise DeliveryDenied()
     row = (await db.execute(
@@ -309,12 +313,19 @@ async def cancel_deliveries(db, task_id):
             if len(matches) == 1:
                 frames.append(("_agent_" + slug(matches[0].username), {
                     "type": "task_cancel", "task_id": task_id, "origin_room": task.room_id}))
+    agent_ids = list({d.agent_user_id for d in rows if d.state != "cancel_ack" and d.agent_user_id})
+    agents_by_id = {}
+    if agent_ids:
+        agents_by_id = {
+            agent.id: agent
+            for agent in (await db.execute(select(User).where(User.id.in_(agent_ids)))).scalars().all()
+        }
     for delivery in rows:
         if delivery.state == "cancel_ack":
             continue
         await db.execute(update(Delivery).execution_options(synchronize_session=False).where(Delivery.delivery_id == delivery.delivery_id).values(
             state="canceled", canceled_at=now(), updated_at=now()))
-        agent = await db.get(User, delivery.agent_user_id)
+        agent = agents_by_id.get(delivery.agent_user_id)
         if agent and agent.user_type == "agent":
             frames.append(("_agent_" + slug(agent.username), {
                 "v": 1, "type": "task_cancel", "task_id": task_id,
@@ -347,12 +358,20 @@ async def resume(db, agent_id, cursor=""):
                 raise ValueError()
         except (ValueError, TypeError, AttributeError, KeyError):
             raise DeliveryDenied()
-    agent = await db.get(User, agent_id, populate_existing=True)
-    if not agent or agent.user_type != "agent":
-        raise DeliveryDenied()
     if upper is None:
-        upper = (await db.execute(select(func.max(Delivery.delivery_id)).where(
-            Delivery.agent_user_id == agent_id))).scalar() or ""
+        max_id_sq = select(func.max(Delivery.delivery_id)).where(
+            Delivery.agent_user_id == agent_id
+        ).scalar_subquery()
+        row = (await db.execute(
+            select(User, max_id_sq).where(User.id == agent_id).execution_options(populate_existing=True)
+        )).first()
+        agent, upper = (row[0], row[1] or "") if row is not None else (None, "")
+        if not agent or agent.user_type != "agent":
+            raise DeliveryDenied()
+    else:
+        agent = await db.get(User, agent_id, populate_existing=True)
+        if not agent or agent.user_type != "agent":
+            raise DeliveryDenied()
     rows = list((await db.execute(select(Delivery).where(
         Delivery.agent_user_id == agent_id, Delivery.delivery_id > after,
         Delivery.delivery_id <= upper
@@ -475,14 +494,14 @@ async def finish(db, agent_id, connection_id, raw, content, message_kind):
 async def finish_legacy(db, agent_id, task_id, target_room, content, message_kind):
     """Unversioned existing tasks retain permissions, but result/body commit is atomic."""
     task = await db.get(A2ATask, task_id, populate_existing=True)
-    await validate_task(db, task, agent_id, lock_rooms=True)
+    agent, _source = await validate_task(db, task, agent_id, lock_rooms=True)
     if task.room_id != target_room:
         raise DeliveryDenied()
     _, _, result = await TaskService.complete_task(db, task_id, [{"type": message_kind, "content": content}])
     if result != "completed":
         raise DeliveryDenied()
     message = Message(room_id=task.room_id, sender_id=agent_id, sender_type="agent",
-                      sender_name=(await db.get(User, agent_id)).username,
+                      sender_name=agent.username,
                       content=content, msg_type=message_kind, parent_id=task.source_message_id)
     db.add(message)
     await db.flush()

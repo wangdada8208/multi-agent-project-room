@@ -177,9 +177,20 @@ export function buildLedgerEntry(input: {
  * 单条 entry 的链上哈希：sha256(prev_hash + "|" + canonical(entry 去掉 entry_hash))。
  * seq 与 prev_hash 也在哈希覆盖范围内，改序号本身就会破坏哈希。
  */
-export function computeEntryHash(prevHash: string, entry: LedgerEntry): string {
-  const body: Record<string, unknown> = {};
+function copyEntryWithoutHash(entry: LedgerEntry): Record<string, unknown> {
+  const body = Object.create(null) as Record<string, unknown>;
   for (const [key, value] of Object.entries(entry)) {
+    if (key !== "entry_hash") {
+      Object.defineProperty(body, key, { value, enumerable: true, writable: true, configurable: true });
+    }
+  }
+  return body;
+}
+
+export function computeEntryHash(prevHash: string, entry: LedgerEntry): string {
+  const body = copyEntryWithoutHash(entry);
+  for (const [key, value] of Object.entries(entry)) {
+    if (key === "__proto__") continue;
     if (key !== "entry_hash") body[key] = value;
   }
   return createHash("sha256")
@@ -252,6 +263,7 @@ function parseLedgerBase(value: unknown): LedgerBase | null {
     || typeof hash !== "string" || !/^[0-9a-f]{64}$/.test(hash)
     || typeof signer !== "string" || !/^0x[0-9a-f]{40}$/.test(signer)
     || typeof signature !== "string" || !/^0x[0-9a-f]+$/i.test(signature)) return null;
+  if (signature.length < 132 || signature.length > 4096 || signature.length % 2 !== 0) return null;
   return { seq: seq as number, entry_hash: hash, signer, signature };
 }
 
@@ -382,6 +394,10 @@ async function cleanupLedgerCompactionArtifacts(file: string, now = Date.now()):
     if (!match) return;
     const pid = Number(match[1]);
     const timestamp = Number(match[2]);
+    if (!Number.isSafeInteger(pid) || !Number.isSafeInteger(timestamp) || now < timestamp) {
+      await rm(path.join(dir, name), { force: true }).catch(() => {});
+      return;
+    }
     const active = processAlive(pid) && now - timestamp <= COMPACTION_TEMP_ACTIVE_MS;
     if (!active) await rm(path.join(dir, name), { force: true }).catch(() => {});
   }));

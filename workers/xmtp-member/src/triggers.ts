@@ -84,6 +84,25 @@ function fail(reason: string): TriggerValidation {
   return { ok: false, reason };
 }
 
+const UNSAFE_TEMPLATE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function hasUnsafeTemplateKey(value: unknown, depth = 0, seen = new Set<object>()): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (depth > 8) return true;
+  if (seen.has(value)) return true;
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) return value.some((item) => hasUnsafeTemplateKey(item, depth + 1, seen));
+    for (const key of Object.keys(value)) {
+      if (UNSAFE_TEMPLATE_KEYS.has(key)) return true;
+      if (hasUnsafeTemplateKey(Reflect.get(value, key), depth + 1, seen)) return true;
+    }
+    return false;
+  } finally {
+    seen.delete(value);
+  }
+}
+
 /** 触发器配置形状校验（不查账户存在性与规则——那属于 checkTriggerCreation）。 */
 export function validateTriggerConfig(raw: any): TriggerValidation {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return fail("not_object");
@@ -101,7 +120,7 @@ export function validateTriggerConfig(raw: any): TriggerValidation {
     return fail("invalid_template");
   }
   const templateBytes = jsonUtf8Bytes(template);
-  if (templateBytes === null || templateBytes > MAX_PARAM_BYTES || !paramsShapeOk(template)) {
+  if (templateBytes === null || templateBytes > MAX_PARAM_BYTES || !paramsShapeOk(template) || hasUnsafeTemplateKey(template)) {
     return fail("invalid_template");
   }
   const maxPerHour = raw.max_per_hour;
@@ -150,7 +169,13 @@ function renderTemplate(
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      out[k] = renderTemplate(v, ctx, depth + 1);
+      if (UNSAFE_TEMPLATE_KEYS.has(k)) continue;
+      Object.defineProperty(out, k, {
+        value: renderTemplate(v, ctx, depth + 1),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
     }
     return out;
   }
@@ -352,6 +377,7 @@ export class TriggerStore {
       if (idx === -1) return;
       const previous = this.items[idx];
       const updated = { ...previous, ...patch };
+      updated.id = previous.id;
       this.items[idx] = updated;
       try {
         await writeJsonSecure(this.file, this.items);
@@ -672,7 +698,9 @@ export class TriggerEngine {
     const seen = new Set(state.seen_ids);
 
     let windowStart = state.window_start ? Date.parse(state.window_start) : NaN;
-    let windowCount = state.window_count ?? 0;
+    let windowCount = typeof state.window_count === "number" && Number.isSafeInteger(state.window_count) && state.window_count >= 0
+      ? state.window_count
+      : 0;
     if (!Number.isFinite(windowStart) || now.getTime() - windowStart >= HOUR_MS) {
       windowStart = now.getTime();
       windowCount = 0;

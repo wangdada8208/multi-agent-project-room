@@ -7,6 +7,10 @@ import { hasUnicodeControlText } from "../textBoundary.ts";
 
 export type PersonalAgentDetectDeps = Pick<DetectDeps, "findOnPath" | "readVersion" | "exists"> & { platform?: NodeJS.Platform };
 
+function validBinaryPath(value: string): boolean {
+  return value.trim().length > 0 && !/[\x00-\x1f\x7f]/.test(value) && !hasUnicodeControlText(value);
+}
+
 async function probeOr<T>(probe: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await probe();
@@ -28,6 +32,7 @@ export async function detectOnePersonalAgent(spec: PersonalAgentSpec, deps: Pers
   let binaryPath: string | null = null;
   for (const name of spec.binaries) {
     binaryPath = await probeOr(() => deps.findOnPath(name), null);
+    if (binaryPath && !validBinaryPath(binaryPath)) binaryPath = null;
     if (binaryPath) { binaryName = name; break; }
   }
   let markerHit = false;
@@ -45,6 +50,10 @@ export async function detectOnePersonalAgent(spec: PersonalAgentSpec, deps: Pers
     )) ?? undefined;
     version = spec.verificationProbe.argv[0] === "--version" ? sanitizeDiscoveredText(probeOutput) : undefined;
     probeState = probeOutput ? "passed" : "failed";
+    if (typeof probeOutput !== "string" || probeOutput.trim().length === 0) {
+      version = undefined;
+      probeState = "failed";
+    }
   }
   const detected = spec.requiresEvidenceMarker ? Boolean((markerHit || hasConfig) && binaryPath) : Boolean(binaryPath || markerHit || hasConfig);
   return {
@@ -64,6 +73,9 @@ export async function detectPersonalAgents(deps: PersonalAgentDetectDeps): Promi
 }
 
 export function resolveWhitelistedPath(homeDir: string, target: ConfigTarget, platform: NodeJS.Platform): string {
+  if (typeof homeDir !== "string" || !target || typeof target !== "object") {
+    throw new Error("unsafe_config_path");
+  }
   const rel = targetPathFor(target, platform);
   if (!rel || /[\x00-\x1f\x7f]/.test(rel) || /[\x00-\x1f\x7f]/.test(homeDir)) {
     throw new Error("unsafe_config_path");
@@ -73,6 +85,9 @@ export function resolveWhitelistedPath(homeDir: string, target: ConfigTarget, pl
   }
   const ops = platform === "win32" ? path.win32 : path.posix;
   if (ops.isAbsolute(rel) || (platform === "win32" && /^[A-Za-z]:/.test(rel))) {
+    throw new Error("unsafe_config_path");
+  }
+  if (rel.split(/[\\/]+/).includes("..") || (platform === "win32" && rel.includes(":"))) {
     throw new Error("unsafe_config_path");
   }
   const home = ops.resolve(homeDir);

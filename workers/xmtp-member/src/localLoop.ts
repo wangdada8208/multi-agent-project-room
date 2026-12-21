@@ -55,11 +55,20 @@ export interface LocalLoopState {
   status: "active";
 }
 
+function copyLoopParticipants(input: { participants: string[]; selfName: string; turnIndex?: number }) {
+  return {
+    ...input,
+    participants: Array.isArray(input.participants) ? [...input.participants] : [],
+    turnIndex: normalizeNonNegSafeInt(input.turnIndex ?? 0),
+  };
+}
+
 export function createLocalLoop(input: {
   participants: string[];
   selfName: string;
   turnIndex?: number;
 }): LocalLoopState {
+  input = copyLoopParticipants(input);
   return {
     participants: input.participants,
     selfName: input.selfName,

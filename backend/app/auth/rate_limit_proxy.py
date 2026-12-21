@@ -152,6 +152,11 @@ def _client_ip(request: Request) -> str:
         for hop in forwarded.split(",")
         if hop.strip()
     ]
+    hops = [
+        hop
+        for hop in hops[-64:]
+        if not any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in hop)
+    ]
     if not hops:
         return _rate_limit_bucket_key(client_host)
     for hop in reversed(hops):

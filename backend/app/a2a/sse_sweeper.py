@@ -17,8 +17,10 @@ class SSEQuotaSweeper:
             or interval > 86400
         ):
             raise ValueError("Invalid sweeper interval")
+        if not callable(sessions):
+            raise ValueError("Invalid sweeper sessions")
         self.sessions = sessions
-        self.interval = interval
+        self.interval = float(interval)
         self.policy = SSEGlobalQuota()
         self.task = None
 

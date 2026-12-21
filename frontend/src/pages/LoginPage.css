@@ -648,3 +648,84 @@
   .wb-auth-intro__facts strong { color: var(--text-2); font-weight: var(--fw-medium); }
   .wb-auth-intro__facts span { display: none; }
 }
+
+/* ---- Wave 201C 方案 C：OTP 聚焦环、加密信任条与手机端触控精雕 ---- */
+.wb-otp-cell:focus-visible {
+  outline: none;
+  border-color: var(--text-1);
+  background: var(--bg-surface);
+  box-shadow: var(--focus-field);
+}
+
+.wb-otp-cell[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.wb-auth-trust {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--jade-bg);
+  border: 1px solid var(--jade-border);
+  color: var(--jade);
+  letter-spacing: 0.01em;
+}
+
+.wb-auth-card {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.wb-auth-card__content {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .wb-auth-card__content {
+    padding: 22px 16px 20px;
+  }
+
+  .wb-auth-form {
+    gap: 12px;
+  }
+
+  .wb-otp-grid {
+    gap: 6px;
+  }
+
+  .wb-otp-cell {
+    min-height: 48px;
+  }
+
+  .wb-auth-trust {
+    padding: 10px 12px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+}
+
+[data-theme="dark"] .wb-otp-cell {
+  background: var(--bg-subtle);
+  border-color: var(--border-2);
+}
+
+[data-theme="dark"] .wb-otp-cell[data-filled="true"],
+[data-theme="dark"] .wb-otp-cell:focus {
+  background: var(--bg-raised);
+  border-color: var(--text-1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wb-otp-cell {
+    background: var(--bg-subtle);
+    border-color: var(--border-2);
+  }
+
+  :root:not([data-theme]) .wb-otp-cell[data-filled="true"],
+  :root:not([data-theme]) .wb-otp-cell:focus {
+    background: var(--bg-raised);
+    border-color: var(--text-1);
+  }
+}

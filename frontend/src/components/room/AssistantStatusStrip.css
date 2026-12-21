@@ -46,6 +46,22 @@
   color: var(--text-1);
 }
 
+.wb-assistant-strip .wb-assistant-strip__row--blocked:hover {
+  border-color: var(--attn);
+  background: var(--attn-bg);
+  color: var(--text-1);
+}
+
+.wb-assistant-strip .wb-assistant-strip__row--needs_review:hover {
+  border-color: var(--jade);
+  background: var(--jade-bg);
+  color: var(--text-1);
+}
+
+.wb-assistant-strip :is(.wb-assistant-strip__row, .wb-assistant-strip__more):active {
+  background: var(--bg-pressed);
+}
+
 .wb-assistant-strip :is(.wb-assistant-strip__row, .wb-assistant-strip__more):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

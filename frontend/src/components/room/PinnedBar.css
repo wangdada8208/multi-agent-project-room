@@ -6,10 +6,15 @@
   min-width: 0;
   padding: 6px 10px 6px 12px;
   margin: 0 12px 8px;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-lg);
   background: var(--bg-surface);
-  box-shadow: var(--elev-raised);
-  transition: box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+  box-shadow: var(--sh-card);
+  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.wb-pinned-bar:hover {
+  border-color: var(--border-3);
 }
 
 .wb-pinned-bar__jump {
@@ -64,9 +69,10 @@
 .wb-pinned-bar__tag {
   flex: none;
   padding: 2px 7px;
+  border: 1px solid var(--border-1);
   border-radius: var(--r-full);
   background: var(--bg-subtle);
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-micro);
   line-height: var(--lh-micro);
   font-weight: var(--fw-medium);
@@ -77,19 +83,19 @@
   flex: none;
   min-height: 44px;
   padding: 6px 12px;
-  border: 0;
+  border: 1px solid var(--border-2);
   border-radius: var(--r-full);
-  box-shadow: var(--ring-hair-strong);
   background: var(--bg-surface);
   color: var(--text-2);
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
 .wb-pinned-bar__unpin:hover {
+  border-color: var(--border-3);
   background: var(--bg-hover);
   color: var(--text-1);
 }

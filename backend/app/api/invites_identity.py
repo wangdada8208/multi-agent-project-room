@@ -25,6 +25,8 @@ from app.api.invites_support import _ensure_member_permission
 def _agent_username_for_address(address: str) -> str:
     if not _is_storable_id(address) or address != address.strip() or any(ch.isspace() for ch in address):
         raise ValueError("invalid agent address")
+    if len(address) > 128 or any(ord(ch) < 32 or ord(ch) == 127 for ch in address):
+        raise ValueError("invalid agent address")
     return f"agent-xmtp-{address}"
 
 async def _get_or_create_xmtp_agent(

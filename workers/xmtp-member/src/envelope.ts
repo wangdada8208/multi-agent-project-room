@@ -518,6 +518,7 @@ export function decodeEnvelope(text: string): Envelope | null {
       const paramBytes = jsonUtf8Bytes(raw.params);
       if (paramBytes === null || paramBytes > MAX_PARAM_BYTES) return null;
       if (!paramsShapeOk(raw.params)) return null;
+      if (exceedsParamDepth(raw.params, 8)) return null;
       if (hasProtoPollutionKey(raw.params)) return null;
       return {
         kind: "action_request",
@@ -588,6 +589,19 @@ export function decodeEnvelope(text: string): Envelope | null {
     }
     default:
       return null;
+  }
+}
+
+function exceedsParamDepth(value: unknown, maxDepth: number, depth = 0, seen = new Set<object>()): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (depth > maxDepth) return true;
+  if (seen.has(value)) return true;
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) return value.some((item) => exceedsParamDepth(item, maxDepth, depth + 1, seen));
+    return Object.keys(value).some((key) => exceedsParamDepth(Reflect.get(value, key), maxDepth, depth + 1, seen));
+  } finally {
+    seen.delete(value);
   }
 }
 

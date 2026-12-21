@@ -1,31 +1,53 @@
 import { useEffect, type RefObject } from "react";
 import { isEditableShortcutTarget } from "../../hooks/useGlobalShortcuts";
+import {
+  isRoomShortcutBlockedByModal,
+  resolveNextSectionIndex,
+} from "../../lib/domain/roomKeyboardAccessibility";
 
 const tabbable = 'a[href], button, input, select, textarea, summary, [tabindex]';
 const openModal = 'dialog[open], [role="dialog"][aria-modal="true"], [vaul-drawer][data-state="open"]';
+
+function isElementVisible(element: HTMLElement, options?: CheckVisibilityOptions): boolean {
+  if (typeof element.checkVisibility === "function") {
+    return element.checkVisibility(options);
+  }
+  return !element.hidden && !element.closest('[hidden], [inert], [aria-hidden="true"]');
+}
 
 function firstFocusable(containers: Iterable<HTMLElement>, exclude?: HTMLElement) {
   for (const container of containers) {
     for (const element of container.querySelectorAll<HTMLElement>(tabbable)) {
       if (exclude?.contains(element) || element.matches(':disabled, [aria-disabled="true"]') || element.tabIndex < 0) continue;
-      if (!element.closest('[inert], [hidden], [aria-hidden="true"]') && element.checkVisibility({ visibilityProperty: true })) return element;
+      if (!element.closest('[inert], [hidden], [aria-hidden="true"]') && isElementVisible(element, { visibilityProperty: true })) {
+        return element;
+      }
     }
   }
   return undefined;
 }
 
 export function nextSection(current: number, count: number, reverse: boolean): number {
-  if (!count) return -1;
-  if (current < 0) return reverse ? count - 1 : 0;
-  return (current + (reverse ? -1 : 1) + count) % count;
+  return resolveNextSectionIndex(current, count, reverse);
 }
 
 export function useSectionFocus(shellRef: RefObject<HTMLDivElement | null>, navOpen: boolean) {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== "F6" || event.defaultPrevented || event.isComposing || event.keyCode === 229
-        || event.ctrlKey || event.altKey || event.metaKey || navOpen || isEditableShortcutTarget(event.target)
-        || isEditableShortcutTarget(document.activeElement) || document.querySelector(openModal)) return;
+      if (
+        event.key !== "F6"
+        || event.defaultPrevented
+        || event.isComposing
+        || event.keyCode === 229
+        || event.ctrlKey
+        || event.altKey
+        || event.metaKey
+        || isEditableShortcutTarget(event.target)
+        || isEditableShortcutTarget(document.activeElement)
+        || isRoomShortcutBlockedByModal(Boolean(document.querySelector(openModal)), navOpen)
+      ) {
+        return;
+      }
       const shell = shellRef.current;
       if (!shell) return;
       const rail = shell.querySelector<HTMLElement>("[data-section=nav]");
@@ -34,7 +56,7 @@ export function useSectionFocus(shellRef: RefObject<HTMLDivElement | null>, navO
       const railSearch = rail?.querySelector<HTMLElement>(".app-rail__quick-jump");
       const mobileNav = shell.querySelector<HTMLElement>(".app-mobile-tabs");
       const zones = [
-        { root: rail, target: railSearch?.checkVisibility() ? railSearch : undefined },
+        { root: rail, target: railSearch && isElementVisible(railSearch) ? railSearch : undefined },
         { root: mobileNav, target: mobileNav ? firstFocusable([mobileNav]) : undefined },
         { root: main, target: main ? firstFocusable([main], panel ?? undefined) : undefined },
         { root: panel, target: panel ? firstFocusable([panel]) : undefined },

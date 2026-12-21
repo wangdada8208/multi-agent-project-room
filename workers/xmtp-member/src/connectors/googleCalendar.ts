@@ -40,6 +40,7 @@ export class GoogleCalendarConnector implements Connector {
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.timeoutMs = normalizeConnectorTimeoutMs(options.timeoutMs);
     this.accountId = options.accountId;
+    assertValidCalendarOptions(options);
   }
 
   async fetch(scope: string, constraints: unknown): Promise<FreeBusyPayload> {
@@ -78,6 +79,7 @@ export class GoogleCalendarConnector implements Connector {
     if (!calendar || calendar.errors?.length || !Array.isArray(calendar.busy)) {
       throw new Error("Google Calendar query failed; availability is unknown");
     }
+    assertOwnCalendarShape(calendar);
     if (calendar.errors != null && !Array.isArray(calendar.errors)) {
       throw new Error("Google Calendar query failed; availability is unknown");
     }
@@ -88,6 +90,7 @@ export class GoogleCalendarConnector implements Connector {
 
     const busy = busyRaw
       .map((b: any) => {
+        assertOwnBusySlot(b);
         if (!validBusyInstant(b?.start) || !validBusyInstant(b?.end)) {
           throw new Error("Google Calendar busy slot is malformed");
         }
@@ -100,6 +103,8 @@ export class GoogleCalendarConnector implements Connector {
         };
       })
       .sort((a: { start: string }, b: { start: string }) => a.start.localeCompare(b.start));
+    busy.sort((a: { start: string; end: string }, b: { start: string; end: string }) =>
+      a.start < b.start ? -1 : a.start > b.start ? 1 : a.end < b.end ? -1 : a.end > b.end ? 1 : 0);
 
     return {
       scope: "calendar.free_busy",
@@ -107,5 +112,39 @@ export class GoogleCalendarConnector implements Connector {
       date_to: range.date_to,
       busy,
     };
+  }
+}
+
+function assertOwnCalendarShape(calendar: Record<string, unknown>): void {
+  if (!Object.hasOwn(calendar, "busy") || (Object.hasOwn(calendar, "errors") && Array.isArray(calendar.errors) && calendar.errors.length > 0)) {
+    throw new Error("Google Calendar query failed; availability is unknown");
+  }
+}
+
+function assertOwnBusySlot(b: unknown): void {
+  if (!b || typeof b !== "object" || Array.isArray(b) || !Object.hasOwn(b, "start") || !Object.hasOwn(b, "end")) {
+    throw new Error("Google Calendar busy slot is malformed");
+  }
+}
+
+function assertValidCalendarOptions(options: GoogleCalendarConnectorOptions): void {
+  if (typeof options.credentialPath !== "string" || options.credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(options.credentialPath)) {
+    throw new Error("invalid_credential_path");
+  }
+  assertValidCalendarAccountId(options.accountId);
+}
+
+function assertValidCalendarAccountId(accountId: string | undefined): void {
+  if (accountId === undefined) return;
+  if (
+    typeof accountId !== "string" ||
+    accountId.trim().length === 0 ||
+    accountId !== accountId.trim() ||
+    accountId === "." ||
+    accountId === ".." ||
+    accountId.includes("..") ||
+    /[/\\\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(accountId)
+  ) {
+    throw new Error("invalid_account_id");
   }
 }

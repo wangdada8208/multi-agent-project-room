@@ -79,7 +79,7 @@ _PATH_SECRET_SEGMENT = re.compile(
 )
 # Credentials smuggled into a query string: ?token= / &access_token= / ...
 _QUERY_SECRET = re.compile(
-    r"(?i)([?&](?:token|access_token|refresh_token|invite_token|invite|key|api_key|secret|client_secret|password|code|otp|session|signature|auth)=)[^&\s\"']+"
+    r"(?i)([?&](?:token|access_token|refresh_token|id_token|refresh|invite_token|helper_token|pair_code|join_ticket|ticket|invite|key|api_key|secret|client_secret|password|code|otp|session|signature|auth|jwt|credential)=)[^&\s\"']+"
 )
 # A bare capability token: no scheme, no ``key=`` context, just the value. It
 # shows up as a bound SQL parameter (``('generated in 0.0004s', ('<token>',))``),
@@ -477,12 +477,20 @@ class Metrics:
     )
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
+    def __post_init__(self) -> None:
+        if type(self.max_samples_per_timing) is not int or self.max_samples_per_timing < 1:
+            raise ValueError("max_samples_per_timing must be a positive integer")
+        if type(self.max_series) is not int or self.max_series < 1:
+            raise ValueError("max_series must be a positive integer")
+
     @staticmethod
     def _bounded_text(value: Any, limit: int) -> str:
         return "".join(char if char.isprintable() else "_" for char in str(value)[:limit])
 
     @staticmethod
     def _finite(value: float) -> float | None:
+        if isinstance(value, bool):
+            return None
         try:
             number = float(value)
         except (TypeError, ValueError, OverflowError):

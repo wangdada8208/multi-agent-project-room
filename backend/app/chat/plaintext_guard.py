@@ -4,3 +4,6 @@ class PlaintextStorageForbidden(Exception):
     def __init__(self, room_id: str):
         self.room_id = room_id
         super().__init__(room_id)
+
+    def safe_display(self) -> str:
+        return "".join(ch if ch.isprintable() else "_" for ch in str(self.room_id)[:128])

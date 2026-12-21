@@ -2,6 +2,9 @@ import { readCredentialFileNoFollow } from "../accounts.ts";
 import { isPrintableAsciiText } from "../textBoundary.ts";
 
 export async function readGoogleCredentials(credentialPath: string): Promise<Record<string, unknown>> {
+  if (typeof credentialPath !== "string" || credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(credentialPath)) {
+    throw new Error("Invalid credential path");
+  }
   let text: string;
   try {
     text = await readCredentialFileNoFollow(credentialPath);

@@ -107,3 +107,53 @@ it("uses a full-card touch target with an independent visible checkbox box", asy
   expect(scope?.querySelector(".remote-mcp-scope__box")?.getAttribute("aria-hidden")).toBe("true");
   expect(scope?.querySelector(".remote-mcp-scope__copy")?.textContent).toContain("读取");
 });
+
+it("prompts the user to pick a room when roomId is empty", async () => {
+  vi.mocked(useRemoteMcpTokens).mockReturnValue(hookResult({ issuedToken: null, tokens: [] }));
+  await act(async () => root.render(<RemoteMcpSection roomId="" hubOrigin="https://hub.example" />));
+  expect(container.textContent).toContain("先在页面顶部选择房间，再生成接入密钥。");
+});
+
+it("hides the encrypted warning for plain non-encrypted rooms", async () => {
+  await render(hookResult({ issuedToken: null }), { transport: "http", xmtp_group_id: null });
+  expect(container.querySelector(".remote-mcp-e2ee")).toBeNull();
+});
+
+it("filters out revoked tokens from the active token list", async () => {
+  const revoked: RemoteMcpTokenView = { ...metadata, id: "tok-revoked", name: "Old Phone", revoked_at: "2026-01-03T00:00:00Z" };
+  await render(hookResult({ tokens: [metadata, revoked], issuedToken: null }));
+  expect(container.textContent).toContain("Phone");
+  expect(container.textContent).not.toContain("Old Phone");
+});
+
+it("renders empty-state guidance when no active keys exist", async () => {
+  await render(hookResult({ tokens: [], issuedToken: null }));
+  expect(container.textContent).toContain("还没有接入密钥。生成后可在这里查看连接状态并一键吊销。");
+});
+
+it("renders an alert when revoking a key fails", async () => {
+  await render(hookResult({ revokeError: new Error("revoke boom"), issuedToken: null }));
+  expect(container.querySelector('.remote-mcp-error[role="alert"]')).not.toBeNull();
+});
+
+it("keeps Direction C CSS contract across RemoteMcpSection, Agents, PairingPhone, and PermissionReceipt", async () => {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  for (const rel of [
+    "src/components/agents/remote/RemoteMcpSection.css",
+    "src/components/agents/Agents.css",
+    "src/components/agents/PairingPhone.css",
+    "src/components/agents/PermissionReceipt.css",
+  ]) {
+    const css: unknown = fs.readFileSync(rel, "utf8");
+    if (typeof css !== "string") throw new Error(`could not read ${rel}`);
+    expect(css, rel).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css, rel).not.toMatch(/linear-gradient|radial-gradient/i);
+  }
+  const agentsCss: string = fs.readFileSync("src/components/agents/Agents.css", "utf8");
+  expect(agentsCss).toContain(".wb-agents-page__content { padding: calc(16px + var(--safe-top)) 16px calc(88px + var(--safe-bottom));");
+  expect(agentsCss).toContain(".wb-agents-page .input:not(.wb-target select):disabled");
+  const remoteCss: string = fs.readFileSync("src/components/agents/remote/RemoteMcpSection.css", "utf8");
+  expect(remoteCss).toContain("@media (max-width: 1023px)");
+  expect(remoteCss).toContain("@media (prefers-reduced-motion: reduce)");
+});
