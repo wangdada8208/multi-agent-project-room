@@ -1,4 +1,11 @@
 import type { HomePlainStatusKind } from "../../components/home/plainStatus";
+import {
+  clampNonNegativeInt,
+  stableSortByRank,
+  toSafeNonNegativeIntOrNull,
+  truncateCodePointsSafe,
+  wrapCyclicIndex,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 export const COMPOSER_MAX_PENDING_ATTACHMENTS = 5;
 export const COMPOSER_MAX_SINGLE_ATTACHMENT_BYTES = 10 * 1024 * 1024;
@@ -98,8 +105,7 @@ export type AttachmentEnqueueResult =
   | { kind: "invalid"; queue: PendingAttachmentEntry[]; totalBytes: number; reason: string };
 
 function normalizedByteSize(value: number): number | null {
-  if (!Number.isFinite(value) || value < 0) return null;
-  return Math.floor(value);
+  return toSafeNonNegativeIntOrNull(value);
 }
 
 function sumBytes(items: readonly PendingAttachmentEntry[]): number {
@@ -180,10 +186,7 @@ export function filterComposerMenuOptions<T extends MenuFilterOption>(
 }
 
 export function wrapMenuIndex(index: number, length: number): number {
-  if (!Number.isFinite(length) || length <= 0) return -1;
-  const size = Math.floor(length);
-  const current = Number.isFinite(index) ? Math.trunc(index) : 0;
-  return ((current % size) + size) % size;
+  return wrapCyclicIndex(index, length);
 }
 
 export type MenuStepDirection = "next" | "previous" | "first" | "last";
@@ -263,7 +266,7 @@ export function truncateDiffLineSafe(text: string, maxChars = DIFF_LINE_PREVIEW_
   const limit = Math.max(1, Math.floor(Number.isFinite(maxChars) ? maxChars : DIFF_LINE_PREVIEW_MAX_CHARS));
   const codePoints = Array.from(text);
   if (codePoints.length <= limit) return { text, truncated: false };
-  return { text: `${codePoints.slice(0, limit).join("")}…`, truncated: true };
+  return truncateCodePointsSafe(text, limit);
 }
 
 export interface RailRoomBadgeEntry {
@@ -286,10 +289,7 @@ export function railBadgePriority(entry: Pick<RailRoomBadgeEntry, "status" | "pi
 }
 
 export function sortRailRoomEntries<T extends RailRoomBadgeEntry>(entries: readonly T[]): T[] {
-  return entries
-    .map((entry, index) => ({ entry, index, priority: railBadgePriority(entry) }))
-    .sort((left, right) => left.priority - right.priority || left.index - right.index)
-    .map(({ entry }) => entry);
+  return stableSortByRank(entries, railBadgePriority);
 }
 
 export interface RailBadgeCounts {
@@ -311,7 +311,7 @@ export function summarizeRailBadgeCounts(entries: readonly RailRoomBadgeEntry[])
     if (entry.status === "decide") decideCount += 1;
     else if (entry.status === "review") reviewCount += 1;
     else if (entry.status === "working") workingCount += 1;
-    const safeUnread = Number.isFinite(entry.unread) && entry.unread > 0 ? Math.floor(entry.unread) : 0;
+    const safeUnread = clampNonNegativeInt(entry.unread);
     if (safeUnread > 0) {
       unreadRoomCount += 1;
       totalUnreadMessages += safeUnread;

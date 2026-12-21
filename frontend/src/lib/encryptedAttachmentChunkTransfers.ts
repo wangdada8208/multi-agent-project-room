@@ -16,6 +16,15 @@ import {
   type ChunkedAttachmentSendProgress,
   ChunkedAttachmentError,
 } from "./encryptedAttachmentChunkFormat";
+import { MAX_ENCRYPTED_ATTACHMENT_BYTES } from "./xmtpAttachments";
+import {
+  clampNonNegativeInt,
+  isSafeStorageToken,
+  isValidChunkByteSize,
+  isValidChunkCiphertextLength,
+  isValidChunkCount,
+  isValidChunkIndex,
+} from "../domain/e2eeStorageAndTriageInvariants";
 
 export interface ReceptionEntry {
   chunks: Map<number, Uint8Array>;
@@ -48,11 +57,11 @@ function receptionSnapshot(entry: ReceptionEntry | undefined): ChunkedAttachment
 }
 
 function emitReception(): void {
-  for (const listener of receptionListeners) listener();
+  for (const listener of [...receptionListeners]) listener();
 }
 
 function emitSendProgress(): void {
-  for (const listener of sendProgressListeners) listener();
+  for (const listener of [...sendProgressListeners]) listener();
 }
 
 function totalInboundCiphertextBytes(): number {
@@ -69,8 +78,9 @@ function evictInboundIfNeeded(): void {
     let oldestId: string | null = null;
     let oldest = Number.POSITIVE_INFINITY;
     for (const [id, entry] of receptionByAttachmentId) {
-      if (entry.updatedAt < oldest) {
-        oldest = entry.updatedAt;
+      const updated = Number.isFinite(entry.updatedAt) ? entry.updatedAt : 0;
+      if (updated < oldest) {
+        oldest = updated;
         oldestId = id;
       }
     }
@@ -80,7 +90,10 @@ function evictInboundIfNeeded(): void {
 }
 
 function ingestChunkCiphertext(attachmentId: string, index: number, ciphertext: Uint8Array): boolean {
+  if (!isSafeStorageToken(attachmentId, 96)) return false;
+  if (!isValidChunkIndex(index, MAX_CHUNKED_ATTACHMENT_CHUNKS)) return false;
   if (index < 0 || index >= MAX_CHUNKED_ATTACHMENT_CHUNKS) return false;
+  if (!isValidChunkCiphertextLength(ciphertext.byteLength, CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES, AES_GCM_TAG_BYTES)) return false;
   if (ciphertext.byteLength < AES_GCM_TAG_BYTES || ciphertext.byteLength > CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES + AES_GCM_TAG_BYTES) return false;
   let entry = receptionByAttachmentId.get(attachmentId);
   if (!entry) {
@@ -142,6 +155,9 @@ export function registerOutboundChunkedAttachment(input: {
   byteSize: number;
   chunks: readonly Uint8Array[];
 }): void {
+  if (!isSafeStorageToken(input.attachmentId, 96)) throw invalidInput("附件编号格式不对，无法处理。");
+  if (!isValidChunkByteSize(input.byteSize, MAX_ENCRYPTED_ATTACHMENT_BYTES)) throw invalidInput("附件大小不对，无法处理。");
+  if (!isValidChunkCount(input.chunks.length, MAX_CHUNKED_ATTACHMENT_CHUNKS)) throw invalidInput("附件分块数量不对，无法处理。");
   if (!input.attachmentId.trim() || input.attachmentId.length > 96) throw invalidInput("附件编号格式不对，无法处理。");
   if (input.chunks.length > MAX_CHUNKED_ATTACHMENT_CHUNKS) throw invalidInput("附件分块数量不对，无法处理。");
   let changed = false;
@@ -177,8 +193,10 @@ function pruneTerminalSendProgress(): void {
 }
 
 function writeSendProgress(attachmentId: string, progress: ChunkedAttachmentSendProgress): void {
+  const totalChunks = clampNonNegativeInt(progress.totalChunks, MAX_CHUNKED_ATTACHMENT_CHUNKS);
+  const sentChunks = clampNonNegativeInt(progress.sentChunks, totalChunks);
   sendProgressByAttachmentId.delete(attachmentId);
-  sendProgressByAttachmentId.set(attachmentId, progress);
+  sendProgressByAttachmentId.set(attachmentId, { ...progress, sentChunks, totalChunks });
   pruneTerminalSendProgress();
   emitSendProgress();
 }

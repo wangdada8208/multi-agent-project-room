@@ -1,3 +1,5 @@
+import { stripControlCharacters } from "../../domain/e2eeStorageAndTriageInvariants";
+
 export type XmtpErrorReason = "connect" | "bind" | "stream";
 
 export type XmtpSession =
@@ -11,6 +13,12 @@ export type XmtpSessionEvent =
   | { type: "failed"; message: string; reason?: XmtpErrorReason };
 
 export const lockedXmtpSession: XmtpSession = { kind: "locked" };
+
+export function sanitizeXmtpSessionMessage(message: unknown, fallback = "加密连接遇到问题，请重试。"): string {
+  if (typeof message !== "string") return fallback;
+  const cleaned = stripControlCharacters(message, false).trim();
+  return cleaned || fallback;
+}
 
 export function xmtpSessionReducer(state: XmtpSession, event: XmtpSessionEvent): XmtpSession {
   if (event.type === "lock") return lockedXmtpSession;
