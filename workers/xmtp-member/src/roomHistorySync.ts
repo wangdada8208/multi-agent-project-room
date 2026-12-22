@@ -67,11 +67,6 @@ function isPoisonTs(error: unknown): boolean {
   return error instanceof Error && error.message === "invalid_history_message_timestamp";
 }
 
-/**
- * 毒时间戳的确定性游标候选：优先可解析的 sentAtNs，否则 sentAt 毫秒投影，
- * 两者皆不可用时返回 null（游标不因该条前进，靠后续合法条或有界 maxPages 收敛）。
- * 本函数永不抛错、永不回传条目正文或原始时间戳原文。
- */
 function historyTimestampCandidateNs(item: HistoryMessageLike): bigint | null {
   try {
     const raw = item.sentAtNs;
@@ -80,13 +75,9 @@ function historyTimestampCandidateNs(item: HistoryMessageLike): bigint | null {
     if (typeof raw === "string" && /^\d{1,32}$/.test(raw)) return BigInt(raw);
     const ms = item.sentAt.getTime();
     if (Number.isFinite(ms) && ms >= 0) return BigInt(Math.floor(ms)) * 1_000_000n;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
   return null;
 }
-
-/** 单条毒时间戳的游标推进决策：返回确定性候选 ns（无则 null）。 */
 function poisonCursorNs(item: HistoryMessageLike, pageMaxNs: bigint | null, nowMs: number): bigint | null {
   if (!Number.isFinite(nowMs)) return pageMaxNs;
   const candidate = historyTimestampCandidateNs(item);
@@ -94,15 +85,7 @@ function poisonCursorNs(item: HistoryMessageLike, pageMaxNs: bigint | null, nowM
   if (candidate === null) return pageMaxNs;
   return pageMaxNs === null || candidate >= pageMaxNs ? candidate : pageMaxNs;
 }
-
-/** wave132d P0-2：毒条目入去重集并返回推进后的游标（计数由调用方记）。 */
-function notePoison(
-  item: HistoryMessageLike,
-  seenIds: Set<string>,
-  pageMaxNs: bigint | null,
-  pageMaxId: string,
-  nowMs: number,
-): { pageMaxNs: bigint | null; pageMaxId: string } {
+function notePoison(item: HistoryMessageLike, seenIds: Set<string>, pageMaxNs: bigint | null, pageMaxId: string, nowMs: number): { pageMaxNs: bigint | null; pageMaxId: string } {
   seenIds.add(item.id);
   const advanced = poisonCursorNs(item, pageMaxNs, nowMs);
   return { pageMaxNs: advanced, pageMaxId: advanced === pageMaxNs ? pageMaxId : item.id };
@@ -124,6 +107,7 @@ function malformedHistoryCursorId(value: unknown): string {
 }
 
 function historyCursorItem(rawItem: HistoryMessageLike): { item: HistoryMessageLike; validMessageId: boolean } {
+  if (!rawItem || typeof rawItem !== "object") return nonObjectCursorItem(rawItem);
   const validMessageId = validHistoryMessageId(rawItem.id);
   return {
     item: validMessageId ? rawItem : { ...rawItem, id: malformedHistoryCursorId(rawItem.id) },
@@ -142,6 +126,7 @@ async function fetchHistoryPage(
   afterNs: bigint | undefined,
 ): Promise<HistoryMessageLike[]> {
   const batch = await deps.conversation.messages({ limit:fetchLimit, direction:0, sentAfterNs:afterNs });
+  if (!Array.isArray(batch)) throw new Error("invalid_history_batch_size");
   deps.signal?.throwIfAborted();
   return batch;
 }
@@ -168,6 +153,7 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
   const pageLimit = deps.pageLimit ?? 200;
   const maxPages = deps.maxPages ?? 20;
   validateHistoryPageBounds(pageLimit, maxPages);
+  assertHistoryDepsExtra(deps);
   const nowMs=deps.now?.()??Date.now();
   const prior = deps.inbox.syncCursor;
   let afterNs = prior ? BigInt(prior.sentAtNs) - 1n : undefined;
@@ -219,4 +205,20 @@ export async function syncRoomHistory(deps: RoomHistorySyncDeps): Promise<RoomHi
 function chkTs(item: HistoryMessageLike, nowMs: number): bigint {
   if (!(item.sentAt instanceof Date)) throw new Error("invalid_history_message_timestamp");
   return sentAtNs(item, nowMs);
+}
+
+function nonObjectCursorItem(rawItem: unknown): { item: HistoryMessageLike; validMessageId: boolean } {
+  const bad: HistoryMessageLike = { id: malformedHistoryCursorId(rawItem), senderInboxId: "", content: null, sentAt: new Date(NaN) };
+  return { item: bad, validMessageId: false };
+}
+
+function assertHistoryDepsExtra(deps?: RoomHistorySyncDeps): void {
+  if (deps?.now) {
+    const nowMs = deps.now();
+    if (Number.isFinite(nowMs) && nowMs < 0) throw new Error("invalid_history_clock");
+  }
+  const prior = deps?.inbox?.syncCursor;
+  if (prior && (typeof prior.sentAtNs !== "string" || !/^\d{1,32}$/.test(prior.sentAtNs))) {
+    throw new Error("invalid_history_sync_cursor");
+  }
 }
