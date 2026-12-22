@@ -1,3 +1,10 @@
+import {
+  dedupeByKey,
+  isDangerousPrototypeKey,
+  normalizeTokenKey,
+  safeRecordLookup,
+} from "../domain/coreDomainAndClientGuards";
+
 export interface DetectedAssistant {
   key: string;
   displayName: string;
@@ -48,7 +55,7 @@ const CANONICAL_ASSISTANTS: readonly CanonicalAssistant[] = [
 ];
 
 function normalizeToken(value: string): string {
-  return value.trim().toLowerCase().replace(/[_.\s]+/gu, "-");
+  return normalizeTokenKey(value);
 }
 
 function canonicalFor(value: string): CanonicalAssistant | undefined {
@@ -59,7 +66,9 @@ function canonicalFor(value: string): CanonicalAssistant | undefined {
 }
 
 function objectEntries(value: object): [string, unknown][] {
-  return Object.entries(value as Record<string, unknown>);
+  return Object.entries(value as Record<string, unknown>).filter(
+    ([key]) => !isDangerousPrototypeKey(key),
+  );
 }
 
 function detectionContainer(value: unknown): unknown {
@@ -67,7 +76,7 @@ function detectionContainer(value: unknown): unknown {
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
   for (const key of ["detected_assistants", "detectedAssistants", "assistants"]) {
-    const nested = record[key];
+    const nested = safeRecordLookup(record, key);
     if (Array.isArray(nested) || (typeof nested === "object" && nested !== null)) return nested;
   }
   return null;
@@ -108,7 +117,7 @@ export function parseDetectedAssistants(value: unknown): DetectedAssistant[] {
   }
 
   const byKey = new Map<string, DetectedAssistant>();
-  for (const raw of rawEntries) {
+  for (const raw of dedupeByKey(rawEntries, (item) => (item.detected ? normalizeToken(item.keyText) : null))) {
     if (!raw.detected) continue;
     const canonical = canonicalFor(raw.keyText);
     if (!canonical || byKey.has(canonical.key)) continue;

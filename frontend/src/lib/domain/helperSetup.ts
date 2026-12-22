@@ -1,3 +1,5 @@
+import { safeOwnGet, sanitizeHttpOrigin } from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export type HelperPlatformId = "mac" | "windows" | "linux" | "mobile";
 export type HelperOnboardingPhase = "download" | "pair" | "ready";
 export type HelperStepStatus = "done" | "current" | "pending";
@@ -106,6 +108,7 @@ export function detectHelperPlatform(
 }
 
 export function getHelperPlatformMeta(platform: HelperPlatformId): HelperPlatformMeta {
+  if (!safeOwnGet(PLATFORM_META, platform)) return PLATFORM_META.linux;
   return PLATFORM_META[platform];
 }
 
@@ -205,6 +208,7 @@ export function isSafeHelperDownloadUrl(url: string): boolean {
 
 export function formatHelperOriginLabel(origin: string): string {
   if (typeof origin !== "string" || !origin.trim()) return "当前站点";
+  if (!sanitizeHttpOrigin(origin)) return "当前站点";
   try {
     const parsed = new URL(origin.trim());
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "当前站点";

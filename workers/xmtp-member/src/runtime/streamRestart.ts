@@ -17,10 +17,12 @@ export function streamRestartDelayMs(
   options: StreamRestartOptions = {}
 ): number {
   failure = Number.isFinite(failure) ? Math.max(1, failure) : 1;
+  options = options && typeof options === "object" ? options : {};
   const baseInput = options.baseDelayMs ?? 1_000;
   const capInput = options.capDelayMs ?? 30_000;
   const base = Number.isFinite(baseInput) && baseInput > 0 ? baseInput : 1;
   const cap = Number.isFinite(capInput) && capInput >= 1 ? capInput : Math.max(1, base);
+  random = typeof random === "function" ? random : () => 0.5;
   let rawRandom = 0.5;
   try {
     rawRandom = random();
@@ -82,6 +84,7 @@ export function createStreamRestartSupervisor(deps: StreamRestartSupervisorDeps)
     : 60_000;
 
   const armStableReset = () => {
+    if (stopped || deps.isStopped()) return;
     if (stableTimer) clearTimeout(stableTimer);
     stableTimer = setTimeout(() => {
       failures = 0;

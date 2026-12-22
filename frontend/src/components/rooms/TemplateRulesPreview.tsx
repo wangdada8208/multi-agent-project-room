@@ -13,6 +13,10 @@ import {
   templateBadgeLabel,
 } from "../../lib/domain/roomCreationRoutines";
 import {
+  buildTemplateRecommendationMeta,
+  summarizeHouseRuleCounts,
+} from "../../domain/roomStreamAndCreationUx";
+import {
   HOUSE_RULE_DECISION_LABEL,
   parseTemplateRoles,
   SCOPE_LABELS,
@@ -73,10 +77,12 @@ export function TemplateRulesPreview({
   const hasAdvancedDetails = roles.length > 0 || scopeEntries.length > 0 || notes.length > 0;
   const askCount = scopeEntries.filter(([, decision]) => decision === "ask").length;
   const cannotCount = scopeEntries.filter(([, decision]) => decision === "cannot").length;
+  const counts = summarizeHouseRuleCounts(scopeEntries);
   const archetypeLabel = templateBadgeLabel(template);
+  const recommendation = buildTemplateRecommendationMeta(template);
 
   return (
-    <div className="wb-preview-box pd-card">
+    <div className="wb-preview-box pd-card" data-audience-hint={recommendation.audienceHint} data-risk-summary={counts.riskSummary}>
       <header className="wb-preview-box__head">
         <ListChecks size={14} strokeWidth={1.9} aria-hidden="true" />
         <span>房间规则预览</span>

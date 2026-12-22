@@ -129,7 +129,7 @@ export function MentionPicker({ id, groups, activeId, onChoose, seatWorkStates }
           ),
         )}
       </div>
-      {items.length === 0 && <p className="composer-menu__empty" role="status">没找到可提及的人或助手</p>}
+      {items.length === 0 && <p className="composer-menu__empty" role="status" aria-live="polite">没找到可提及的人或助手</p>}
       {busyHint && (
         <div className="wb-mentions__busy">
           <span role="status">{busyHint.text}</span>

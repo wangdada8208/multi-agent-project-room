@@ -35,3 +35,9 @@ export {
   subscribeChunkedAttachmentReception,
   subscribeChunkedAttachmentSendProgress,
 } from "./encryptedAttachmentChunkTransfers";
+export {
+  isValidChunkByteSize,
+  isValidChunkCiphertextLength,
+  isValidChunkCount,
+  isValidChunkIndex,
+} from "../domain/e2eeStorageAndTriageInvariants";

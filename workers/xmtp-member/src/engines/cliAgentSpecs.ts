@@ -9,6 +9,8 @@
  * 时追加到末尾；stdin 时写进子进程 stdin）。
  * 每个 CLI 的参数均以该机真实 --help 或官方文档核对过，见各条注释。
  */
+import { hasUnicodeControlText } from "../textBoundary.ts";
+
 type LoginMarkerPlatform = NodeJS.Platform | "posix";
 export type LoginMarker = string | { path: string; minBytes?: number; platforms?: readonly LoginMarkerPlatform[] };
 
@@ -298,6 +300,6 @@ deepFreeze(PROVIDER_ENV_KEYS);
 deepFreeze(CLI_AGENT_SPECS);
 
 export function cliAgentSpec(key: string): CliAgentSpec | undefined {
-  if (typeof key !== "string" || key.length === 0 || key.length > 64 || /[\x00-\x1F\x7F]/.test(key)) return undefined;
+  if (typeof key !== "string" || key.length === 0 || key.length > 64 || key !== key.trim() || /[\x00-\x1F\x7F]/.test(key) || hasUnicodeControlText(key)) return undefined;
   return CLI_AGENT_SPECS.find((s) => s.key === key);
 }

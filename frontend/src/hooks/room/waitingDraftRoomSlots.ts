@@ -5,6 +5,7 @@ import {
   rememberFirstUnlockDraft,
 } from "../../lib/xmtpUnlockSession";
 import { useAuthStore } from "../../stores/authStore";
+import { normalizeWaitingDraftKey, sanitizeWaitingDraftText } from "../../domain/xmtpE2eeAndSeatSyncGuards";
 
 const inactiveWaitingDrafts = new Map<string, string>();
 let activeWaitingDraftRoomId: string | null = null;
@@ -17,7 +18,8 @@ function discardInactiveWaitingDraftsIfVaultWasReset(): void {
 }
 
 function writeActiveWaitingDraft(text: string): void {
-  if (text) rememberFirstUnlockDraft(text);
+  const safeText = sanitizeWaitingDraftText(text);
+  if (safeText) rememberFirstUnlockDraft(safeText);
   else clearFirstUnlockDraft();
 }
 
@@ -36,7 +38,9 @@ function takeInactiveWaitingDraft(roomId: string): string {
 
 export function activateWaitingDraftRoom(roomId: string): void {
   discardInactiveWaitingDraftsIfVaultWasReset();
-  if (!roomId || activeWaitingDraftRoomId === roomId) return;
+  const id = normalizeWaitingDraftKey(roomId);
+  if (!id || activeWaitingDraftRoomId === id) return;
+  roomId = id;
   captureActiveWaitingDraft();
   activeWaitingDraftRoomId = roomId;
   writeActiveWaitingDraft(takeInactiveWaitingDraft(roomId));
@@ -44,7 +48,8 @@ export function activateWaitingDraftRoom(roomId: string): void {
 
 export function deactivateWaitingDraftRoom(roomId: string): void {
   discardInactiveWaitingDraftsIfVaultWasReset();
-  if (!roomId || activeWaitingDraftRoomId !== roomId) return;
+  const safeRoomId = normalizeWaitingDraftKey(roomId);
+  if (!safeRoomId || activeWaitingDraftRoomId !== safeRoomId) return;
   captureActiveWaitingDraft();
   activeWaitingDraftRoomId = null;
   clearFirstUnlockDraft();
@@ -63,16 +68,18 @@ export function restoreWaitingDraftAfterRelock(): void {
 
 export function peekWaitingDraftForRoom(roomId: string): string {
   discardInactiveWaitingDraftsIfVaultWasReset();
-  if (!roomId) return "";
-  if (activeWaitingDraftRoomId === roomId) return currentFirstUnlockDraft();
-  return inactiveWaitingDrafts.get(roomId) ?? "";
+  const safeRoomId = normalizeWaitingDraftKey(roomId);
+  if (!safeRoomId) return "";
+  if (activeWaitingDraftRoomId === safeRoomId) return currentFirstUnlockDraft();
+  return inactiveWaitingDrafts.get(safeRoomId) ?? "";
 }
 
 export function discardWaitingDraftForRoom(roomId: string): void {
   discardInactiveWaitingDraftsIfVaultWasReset();
-  if (!roomId) return;
-  inactiveWaitingDrafts.delete(roomId);
-  if (activeWaitingDraftRoomId === roomId) clearFirstUnlockDraft();
+  const safeRoomId = normalizeWaitingDraftKey(roomId);
+  if (!safeRoomId) return;
+  inactiveWaitingDrafts.delete(safeRoomId);
+  if (activeWaitingDraftRoomId === safeRoomId) clearFirstUnlockDraft();
 }
 
 export function clearWaitingDraftRoomSlots(): void {

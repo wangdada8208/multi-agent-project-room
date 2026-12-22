@@ -1,3 +1,8 @@
+import {
+  plainEncryptionLockStatus,
+  plainPermissionErrorMessage,
+  summarizeSeatCounts,
+} from "../../domain/shellPanelsAndPermissionsUx";
 import { useCallback, useEffect, useState } from "react";
 import type { RoomPermissionMember as RoomMember } from "../../hooks/room/useRoomData";
 import { ApiError } from "../../lib/apiError";
@@ -286,12 +291,19 @@ export function usePermissionsMembership({
     } catch (err) {
       setBindFeedback({
         kind: "err",
-        text: err instanceof Error ? err.message : "绑定加密地址失败，请重试",
+        text: err instanceof Error ? err.message : plainPermissionErrorMessage(null, "绑定加密地址失败，请重试"),
       });
     } finally {
       setBindingAddress(false);
     }
   }
+
+  const encryptionLockStatus = plainEncryptionLockStatus({
+    isEncrypted,
+    boundAddress,
+    unlockedAddress,
+  });
+  const seatSummary = summarizeSeatCounts(members);
 
   return {
     inviteUsername,
@@ -301,6 +313,8 @@ export function usePermissionsMembership({
     message,
     removeError,
     members,
+    seatSummary,
+    encryptionLockStatus,
     effectiveIsOwner,
     activeRevocations,
     revocationUi,

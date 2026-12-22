@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { ScrollText, X } from "lucide-react";
 import type { HouseRuleDecision } from "../../lib/api";
+import { detectHouseRuleConflicts } from "../../lib/domain/commandPaletteAndPermissions";
 import {
   plainScopeLabel,
   summarizeHouseRules,
@@ -24,6 +25,7 @@ export function PermissionsRulesSection({
 }: PermissionsRulesSectionProps) {
   const validation = useMemo(() => validateHouseRuleDraft(hrScopes, hrNotes), [hrScopes, hrNotes]);
   const summaryPoints = useMemo(() => summarizeHouseRules(hrScopes, hrNotes), [hrScopes, hrNotes]);
+  const conflictReport = useMemo(() => detectHouseRuleConflicts(hrScopes), [hrScopes]);
 
   return (
     <section className="permissions-section-card" aria-labelledby="permissions-rules-heading">
@@ -61,6 +63,12 @@ export function PermissionsRulesSection({
       {validation.warningText && (
         <p className="permissions-section-card__warn" role="status">
           {validation.warningText}
+        </p>
+      )}
+
+      {conflictReport.summaryText && (
+        <p className="permissions-section-card__warn" role="status" data-rule-conflicts={conflictReport.conflicts.length}>
+          {conflictReport.summaryText}
         </p>
       )}
 

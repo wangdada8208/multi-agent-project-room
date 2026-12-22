@@ -1,3 +1,12 @@
+import {
+  clampUnitRatio,
+  isAllowedBucketSize,
+  isPlainRecord,
+  isSafeNonNegativeInt,
+  isValidBase64UrlToken,
+  isValidSha256Hex,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
+
 export const MAX_ENCRYPTED_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 export const ATTACHMENT_CIPHERTEXT_SIZE_BUCKETS = Object.freeze([
   4 * 1024,
@@ -92,7 +101,7 @@ function throwIfAborted(signal?: AbortSignal): void {
 
 function reportProgress(onProgress: XmtpAttachmentProgress | undefined, signal: AbortSignal | undefined, ratio: number): void {
   throwIfAborted(signal);
-  if (onProgress) onProgress(Math.min(1, Math.max(0, ratio)));
+  if (onProgress) onProgress(clampUnitRatio(ratio));
   throwIfAborted(signal);
 }
 
@@ -141,7 +150,7 @@ function base64UrlLength(byteLength: number): number {
 }
 
 function base64UrlDecodedLength(value: string): number | null {
-  if (!BASE64URL_PATTERN.test(value) || value.length % 4 === 1) return null;
+  if (!BASE64URL_PATTERN.test(value) || value.length % 4 === 1 || !isValidBase64UrlToken(value)) return null;
   const remainder = value.length % 4;
   return Math.floor(value.length / 4) * 3 + (remainder === 0 ? 0 : remainder - 1);
 }
@@ -169,8 +178,8 @@ function base64UrlToBytes(value: string): Uint8Array | null {
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
+  if (!isPlainRecord(value)) return null;
+  return value;
 }
 
 function ciphertextLayout(bucket: number): { plaintextLength: number; chunkCount: number } | null {
@@ -252,7 +261,7 @@ async function sha256Hex(subtle: SubtleCrypto, bytes: Uint8Array): Promise<strin
 }
 
 export function parseXmtpAttachmentKey(value: unknown): XmtpAttachmentKey {
-  if (typeof value !== "string") {
+  if (typeof value !== "string" || !isValidBase64UrlToken(value)) {
     throw new XmtpAttachmentError("invalid_key", "附件密钥格式不对，无法解密。");
   }
   const decoded = base64UrlToBytes(value);
@@ -281,8 +290,9 @@ export function parseXmtpAttachmentEnvelope(input: unknown): XmtpAttachmentEnvel
   if (typeof bucket !== "number" || !ATTACHMENT_CIPHERTEXT_SIZE_BUCKETS.some((candidate) => candidate === bucket)) {
     throw invalidEnvelope();
   }
+  if (!isAllowedBucketSize(bucket)) throw invalidEnvelope();
   const digest = record.ciphertextSha256;
-  if (typeof digest !== "string" || !/^[0-9a-fA-F]{64}$/u.test(digest)) throw invalidEnvelope();
+  if (typeof digest !== "string" || !/^[0-9a-fA-F]{64}$/u.test(digest) || !isValidSha256Hex(digest)) throw invalidEnvelope();
   const metadata = asRecord(record.encryptedMetadata);
   if (!metadata) throw invalidEnvelope();
   const iv = metadata.iv;
@@ -404,6 +414,7 @@ export async function encryptXmtpAttachment(input: {
   reportProgress(input.onProgress, input.signal, 0);
   const subtle = requireSubtleCrypto();
   const content = normalizeBytes(input.bytes);
+  if (!isSafeNonNegativeInt(content.byteLength)) throw tooLarge();
   if (content.byteLength > MAX_ENCRYPTED_ATTACHMENT_BYTES) throw tooLarge();
   if (typeof input.fileName !== "string") throw invalidInput("附件文件名格式不对，无法处理。");
   const mimeType = input.mimeType ?? "";

@@ -1,3 +1,12 @@
+import {
+  clampNonNegativeInt,
+  dedupeByKey,
+  isDangerousPrototypeKey,
+  MAX_CODE_BLOCK_SUMMARY_LINES,
+  safeRecordLookup,
+  stripControlAndZeroWidthChars,
+} from "../../domain/coreDomainAndClientGuards";
+
 export interface CodeBlockSummary {
   isDiff: boolean;
   label: string;
@@ -46,13 +55,15 @@ const LANGUAGE_LABELS: Readonly<Record<string, string>> = {
 const LARGE_BLOCK_LINE_THRESHOLD = 14;
 
 export function plainLanguageLabel(language: string): string {
-  const trimmed = language.trim();
+  const trimmed = stripControlAndZeroWidthChars(language).trim();
   if (!trimmed) return "代码";
+  const key = trimmed.toLowerCase();
+  if (isDangerousPrototypeKey(key) || !safeRecordLookup(LANGUAGE_LABELS, key)) return trimmed;
   return LANGUAGE_LABELS[trimmed.toLowerCase()] ?? trimmed;
 }
 
 export function isDiffBlockContent(language: string, lines: readonly string[]): boolean {
-  const normalized = language.trim().toLowerCase();
+  const normalized = stripControlAndZeroWidthChars(language).trim().toLowerCase();
   if (normalized === "diff" || normalized === "patch") return true;
   const hasHunk = lines.some((line) => line.startsWith("@@"));
   const hasFilePair = lines.some((line) => line.startsWith("--- ")) && lines.some((line) => line.startsWith("+++ "));
@@ -64,7 +75,7 @@ export function isDiffBlockContent(language: string, lines: readonly string[]): 
 }
 
 function cleanDiffPath(raw: string): string {
-  const trimmed = raw.trim().replace(/^["']|["']$/gu, "");
+  const trimmed = stripControlAndZeroWidthChars(raw).trim().replace(/^["']|["']$/gu, "");
   if (!trimmed || trimmed === "/dev/null" || trimmed === "a/dev/null" || trimmed === "b/dev/null") return "";
   return trimmed.replace(/^(?:a|b)\//u, "");
 }
@@ -101,7 +112,7 @@ function extractDiffFiles(lines: readonly string[]): string[] {
       addFile(line.slice(4));
     }
   }
-  return files;
+  return dedupeByKey(files, (f) => f || null);
 }
 
 export function summarizeCodeBlock(
@@ -109,7 +120,7 @@ export function summarizeCodeBlock(
   code: string,
   lineCount: number,
 ): CodeBlockSummary {
-  const safeLineCount = Math.max(0, Math.floor(lineCount));
+  const safeLineCount = clampNonNegativeInt(lineCount, MAX_CODE_BLOCK_SUMMARY_LINES);
   const rawLines = safeLineCount === 0
     ? []
     : code.length === 0

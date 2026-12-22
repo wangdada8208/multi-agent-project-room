@@ -9,8 +9,13 @@ export function buildRequestEnvelope(
   input: { to: unknown; scope: unknown; purpose: unknown; date_from: unknown; date_to: unknown },
   selfAddress: string
 ): BuildRequestResult {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { ok: false, reason: "bad_address" };
+  }
+  const normalizedSelf = typeof selfAddress === "string" ? selfAddress.trim().toLowerCase() : "";
   const to = typeof input.to === "string" ? input.to.trim().toLowerCase() : "";
   if (!isAddress(to)) return { ok: false, reason: "bad_address" };
+  selfAddress = typeof selfAddress === "string" ? selfAddress.trim() : "";
   if (to === selfAddress.toLowerCase()) return { ok: false, reason: "self_request" };
   const scope = typeof input.scope === "string" ? input.scope : "";
   if (!(KNOWN_SCOPES as readonly string[]).includes(scope)) return { ok: false, reason: "unknown_scope" };

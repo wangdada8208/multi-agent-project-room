@@ -31,7 +31,8 @@ export function defaultPolicy(): Policy {
 export function normalizePolicy(raw: any): Policy {
   const allow: Record<string, string[]> = {};
   const seen = new Set<string>();
-  if (raw && typeof raw.allow === "object" && raw.allow !== null) {
+  if (raw && typeof raw === "object" && !Array.isArray(raw) && Object.prototype.hasOwnProperty.call(raw, "allow")
+    && typeof raw.allow === "object" && raw.allow !== null && !Array.isArray(raw.allow)) {
     for (const [address, scopes] of Object.entries(raw.allow)) {
       const actor = address.toLowerCase();
       if (!/^0x[0-9a-f]{40}$/.test(actor)) continue;
@@ -47,6 +48,14 @@ export function normalizePolicy(raw: any): Policy {
       }
     }
   }
+  const rawDays = raw && typeof raw === "object" && Object.prototype.hasOwnProperty.call(raw, "max_range_days")
+    ? raw.max_range_days
+    : undefined;
+  raw = {
+    allow,
+    max_range_days: typeof rawDays === "number" ? rawDays : typeof rawDays === "string" && rawDays.trim() !== "" ? rawDays : undefined,
+    rules: raw && typeof raw === "object" && Object.prototype.hasOwnProperty.call(raw, "rules") ? raw.rules : undefined,
+  };
   const days = Number(raw?.max_range_days);
   // 低于合法下限不能回弹到更宽的默认窗口；高于上限才回到保守默认。
   const max_range_days = !Number.isFinite(days) ? 14 : days < 1 ? 1 : days <= 31 ? Math.max(1, Math.floor(days)) : 14;
@@ -55,6 +64,7 @@ export function normalizePolicy(raw: any): Policy {
 }
 
 export async function loadPolicy(file: string): Promise<Policy> {
+  if (typeof file !== "string" || !file || file.includes("\0")) throw new Error("invalid_policy_path");
   const text = await readStateFileNoFollow(file, "Policy", MAX_POLICY_BYTES);
   if (text === null) return defaultPolicy();
   return normalizePolicy(JSON.parse(text));
@@ -74,9 +84,11 @@ export function checkScopeConstraints(
     return { ok: true };
   }
   if (!Number.isSafeInteger(policy.max_range_days) || policy.max_range_days < 1 || policy.max_range_days > 31) return denied;
+  if (typeof request.constraints !== "object" || Array.isArray(request.constraints)) return denied;
   if (!request.constraints) return denied;
 
   if (scope === "email.receipt") {
+    if (!Object.prototype.hasOwnProperty.call(request.constraints, "query")) return denied;
     if (
       typeof request.constraints.query !== "string" ||
       request.constraints.query.trim().length === 0 ||
@@ -88,6 +100,8 @@ export function checkScopeConstraints(
     }
   }
 
+  if (!Object.prototype.hasOwnProperty.call(request.constraints, "date_from")
+    || !Object.prototype.hasOwnProperty.call(request.constraints, "date_to")) return denied;
   const from = parseStrictUtcDate(request.constraints.date_from);
   const to = parseStrictUtcDate(request.constraints.date_to);
   if (from === null || to === null || to < from) return denied;

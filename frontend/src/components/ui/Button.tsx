@@ -1,4 +1,5 @@
 import { Button as GlisseButton } from "glisse";
+import { resolveButtonAriaBusy } from "../../domain/uiPrimitivesAndRoomTabsUx";
 import "./glisseCompat";
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
@@ -124,6 +125,7 @@ export function Button({
   const showingSuccess = phase === "success";
   const hidingLabel = showingSpinner || showingSuccess;
   const classes = `ui-glisse-button ui-button ui-button--${variant} ui-button--${size} ${className}`;
+  const ariaBusy = resolveButtonAriaBusy(isBusy);
 
   const content = (
     <span className="ui-button__content">
@@ -153,7 +155,7 @@ export function Button({
         {...props}
         type={type}
         disabled={disabled || isBusy}
-        aria-busy={isBusy || undefined}
+        aria-busy={ariaBusy}
         data-status={effectiveStatus}
         data-phase={phase}
         className={classes}
@@ -170,7 +172,7 @@ export function Button({
       destructive={variant === "danger"}
       loading={false}
       disabled={disabled || isBusy}
-      aria-busy={isBusy || undefined}
+      aria-busy={ariaBusy}
       data-loading={isBusy ? "" : undefined}
       data-status={effectiveStatus}
       data-phase={phase}

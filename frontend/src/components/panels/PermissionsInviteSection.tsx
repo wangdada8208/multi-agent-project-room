@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyRound, Link2, Shield } from "lucide-react";
 import {
+  classifyInviteHealth,
+} from "../../lib/domain/commandPaletteAndPermissions";
+import {
   countActiveInvites,
   plainScopeLabel,
   summarizeInvite,
@@ -174,8 +177,15 @@ export function PermissionsInviteSection({
           <div className="permissions-invite__existing-list">
             {invites.map((inv) => {
               const summary = summarizeInvite(inv);
+              const health = classifyInviteHealth({
+                maxUses: inv.max_uses,
+                useCount: inv.use_count,
+                expiresAt: inv.expires_at,
+                isExpired: inv.is_expired,
+                revokedAt: inv.revoked_at,
+              });
               return (
-                <div key={inv.token} className="permissions-invite__existing-card">
+                <div key={inv.token} className="permissions-invite__existing-card" data-invite-health={health.kind}>
                   <div className="permissions-invite__existing-info">
                     <div className="permissions-invite__existing-top">
                       <span
@@ -190,7 +200,7 @@ export function PermissionsInviteSection({
                       )}
                       <span className="permissions-invite__existing-mask">{summary.tokenMask}</span>
                     </div>
-                    <span className="permissions-invite__existing-detail">{summary.detailText}</span>
+                    <span className="permissions-invite__existing-detail" title={health.detail}>{summary.detailText}</span>
                   </div>
                   {summary.canRevoke && (
                     <Button

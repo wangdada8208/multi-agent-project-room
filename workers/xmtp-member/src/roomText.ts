@@ -70,6 +70,10 @@ function wellFormedUtf16(value: string): boolean {
 function validInlineAttachment(value: unknown): boolean {
   const attachment = asRecord(value);
   if (!attachment) return false;
+  if (!Object.hasOwn(attachment, "id") || !Object.hasOwn(attachment, "fileName") || !Object.hasOwn(attachment, "mimeType") ||
+      !Object.hasOwn(attachment, "byteSize") || !Object.hasOwn(attachment, "envelope") || !Object.hasOwn(attachment, "key")) {
+    return false;
+  }
   if (typeof attachment.id !== "string" || !attachment.id.trim() || attachment.id.length > 96) return false;
   if (typeof attachment.fileName !== "string" || !attachment.fileName.trim() || attachment.fileName.length > 512) return false;
   if (typeof attachment.mimeType !== "string" || attachment.mimeType.length > 200) return false;
@@ -95,7 +99,8 @@ function validInlineAttachment(value: unknown): boolean {
 
 function validInlinePayload(value: unknown): boolean {
   const frame = asRecord(value);
-  return !!frame && typeof frame.text === "string" && wellFormedUtf16(frame.text) && validInlineAttachment(frame.attachment);
+  return !!frame && Object.hasOwn(frame, "v") && Object.hasOwn(frame, "kind") && Object.hasOwn(frame, "text") && Object.hasOwn(frame, "attachment") &&
+    typeof frame.text === "string" && wellFormedUtf16(frame.text) && validInlineAttachment(frame.attachment);
 }
 
 /**
@@ -104,6 +109,7 @@ function validInlinePayload(value: unknown): boolean {
  * 控制帧其余字段不得进入房间收件箱、模型提示词、桥接输出或日志。
  */
 export function roomTextForProcessing(content: string): RoomTextForProcessing {
+  if (typeof content !== "string") return { text: "", hasAttachment: false };
   // MAPRA1C 是 10 MiB 分块附件的密文片。成员端不组装、不缓存、不投递：
   // 无论帧是否完整，都不能把大块密文当成房间正文写入收件箱或模型提示词。
   if (content.startsWith(CHUNKED_ATTACHMENT_FRAME_PREFIX)) return { text: "", hasAttachment: true };

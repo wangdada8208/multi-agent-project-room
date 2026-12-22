@@ -162,6 +162,7 @@
   font-size: var(--fs-micro);
   line-height: var(--lh-micro);
   font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-recovery-drill__steps li[data-state="current"] .wb-recovery-drill__mark {

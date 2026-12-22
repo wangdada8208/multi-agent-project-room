@@ -95,6 +95,17 @@ function assertSafeCliPathFlags(command: string, subCommand: string | undefined,
   if (command === "start" && hasUnicodeControlText(flags.env || ".env")) {
     throw new Error("invalid_env_path");
   }
+  if (command === "agent-mcp") {
+    if (flags.dir && hasUnicodeControlText(flags.dir)) throw new Error("invalid_dir");
+    if (flags.home && hasUnicodeControlText(flags.home)) throw new Error("invalid_home_dir");
+    if (flags.agent && hasUnicodeControlText(flags.agent)) throw new Error("invalid_agent_key");
+    if (flags.seat && hasUnicodeControlText(flags.seat)) throw new Error("invalid_seat_id");
+  }
+  if (command === "mcp-approve-send") {
+    if (flags.dir && hasUnicodeControlText(flags.dir)) throw new Error("invalid_dir");
+    if (flags.room && hasUnicodeControlText(flags.room)) throw new Error("invalid_room_id");
+    if (flags.text && hasUnicodeControlText(flags.text)) throw new Error("invalid_send_text");
+  }
 }
 
 export async function runCliCommand(input: CliCommandInput): Promise<number> {

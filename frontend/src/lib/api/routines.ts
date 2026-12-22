@@ -1,4 +1,9 @@
 import { apiFetch } from "./io";
+import {
+  normalizeSafeTimestampMs,
+  pruneDangerousPrototypeKeysInPlace,
+  stripControlAndZeroWidthChars,
+} from "../../domain/coreDomainAndClientGuards";
 
 /**
  * 房间例行（Wave 128B 后端）前端客户端：
@@ -171,6 +176,7 @@ export function toRoutineDefinition(item: RoutineDefinition): RoutineDefinition 
 /** 合并写回：保留设置里已有的其他键（规则建议、模板键等），只替换 routines。 */
 export function routinesSettings(base: Record<string, unknown> | null | undefined, routines: readonly RoutineDefinition[]): Record<string, unknown> {
   const next: Record<string, unknown> = { ...(base ?? {}) };
+  pruneDangerousPrototypeKeysInPlace(next);
   next.routines = routines.map(toRoutineDefinition);
   return next;
 }
@@ -188,8 +194,8 @@ export function routineRunStatusLabel(status: string | null | undefined): string
 
 /** 把 ISO 时间说成人话：刚刚 / X 分钟前 / 今天 HH:mm / 日期。 */
 export function formatRoutineTime(iso: string | null | undefined, now: number = Date.now()): string {
-  if (!iso) return "还没有";
-  const at = Date.parse(iso);
+  if (!iso || !Number.isFinite(now)) return "还没有";
+  const at = normalizeSafeTimestampMs(iso) ?? Number.NaN;
   if (!Number.isFinite(at)) return "还没有";
   const diffMs = now - at;
   if (diffMs >= 0 && diffMs < 60_000) return "刚刚";
@@ -209,7 +215,9 @@ function routineError(response: Response, fallback: string): Error {
 async function readDetail(response: Response): Promise<string | null> {
   try {
     const body = (await response.json()) as { detail?: unknown };
-    if (typeof body?.detail === "string" && body.detail.trim()) return body.detail.slice(0, 200);
+    if (typeof body?.detail === "string" && body.detail.trim()) {
+      return stripControlAndZeroWidthChars(body.detail).slice(0, 200);
+    }
     return null;
   } catch {
     return null;

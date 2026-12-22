@@ -22,7 +22,20 @@ export interface InboxEntry {
   payload: DisclosurePayload | ActionResultRecord;
 }
 
+const INBOX_MAGIC_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function hasMagicOwnKey(value: Record<string, unknown>): boolean {
+  return Object.keys(value).some((key) => INBOX_MAGIC_KEYS.has(key));
+}
+
 function hasOnlyKeys(value: Record<string, unknown>, keys: string[]): boolean {
+  if (hasMagicOwnKey(value)) return false;
   return Object.keys(value).length === keys.length && keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 }
 
@@ -31,7 +44,7 @@ function isBoundedIdText(value: unknown, maxChars: number): value is string {
 }
 
 function normalizeActionResultPayload(value: unknown): ActionResultRecord | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (!isPlainObject(value)) return null;
   const raw = value as Record<string, unknown>;
   if (!hasOnlyKeys(raw, ["kind", "status", "receipt", "summary"])
     && !hasOnlyKeys(raw, ["kind", "status", "receipt"])
@@ -65,15 +78,15 @@ function hasInboxRequiredFields(entry: Record<string, unknown>): entry is Record
 }
 
 function normalizeInboxEntry(value: unknown): InboxEntry | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (!isPlainObject(value)) return null;
   const entry = value as Record<string, unknown>;
   if (!hasInboxRequiredFields(entry) || !hasOnlyKeys(entry, ["received_at", "from", "request_id", "grant_id", "payload"])) return null;
   if (strictIsoTimestampMs(entry.received_at) === null || !isAddress(entry.from)
     || !isBoundedIdText(entry.request_id, 64) || !isBoundedIdText(entry.grant_id, 256)) return null;
 
   const payload = entry.payload;
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
-  if (Reflect.get(payload, "kind") === "action_result") {
+  if (!isPlainObject(payload) || hasMagicOwnKey(payload)) return null;
+  if (Object.prototype.hasOwnProperty.call(payload, "kind") && Reflect.get(payload, "kind") === "action_result") {
     const actionResult = normalizeActionResultPayload(payload);
     if (!actionResult) return null;
     return {
@@ -84,7 +97,7 @@ function normalizeInboxEntry(value: unknown): InboxEntry | null {
       payload: actionResult,
     };
   }
-  const scope = Reflect.get(payload, "scope");
+  const scope = Object.prototype.hasOwnProperty.call(payload, "scope") ? Reflect.get(payload, "scope") : undefined;
   if (!isDisclosurePayload(payload, scope)) return null;
   return {
     received_at: entry.received_at,
@@ -100,6 +113,9 @@ function isInboxEntry(value: unknown): value is InboxEntry {
 }
 
 export async function readInbox(file: string): Promise<InboxEntry[]> {
+  if (typeof file !== "string" || !file || file.includes("\0")) {
+    throw new Error("invalid_inbox_path");
+  }
   const text = await readStateFileNoFollow(file, "Inbox");
   if (text === null) return [];
   let raw: unknown;
@@ -112,11 +128,15 @@ export async function readInbox(file: string): Promise<InboxEntry[]> {
     throw new Error("Inbox is corrupt; refusing to load");
   }
   const grantIds = new Set<string>();
+  const normalized: InboxEntry[] = [];
   for (const entry of raw as InboxEntry[]) {
     if (grantIds.has(entry.grant_id)) throw new Error("Inbox is corrupt; refusing to load");
+    const clean = normalizeInboxEntry(entry);
+    if (!clean) throw new Error("Inbox is corrupt; refusing to load");
     grantIds.add(entry.grant_id);
+    normalized.push(clean);
   }
-  return raw;
+  return normalized;
 }
 
 const appendChains = new Map<string, Promise<void>>();
@@ -128,6 +148,7 @@ export async function appendInboxOnce(
   entry: InboxEntry,
   options: { maxEntries?: number } = {},
 ): Promise<boolean> {
+  if (typeof file !== "string" || !file || file.includes("\0")) throw new Error("invalid_inbox_path");
   const maxEntries = options.maxEntries ?? DEFAULT_MAX_INBOX_ENTRIES;
   if (!Number.isInteger(maxEntries) || maxEntries <= 0) throw new Error("invalid_inbox_max_entries");
   if (maxEntries > DEFAULT_MAX_INBOX_ENTRIES) throw new Error("invalid_inbox_max_entries");

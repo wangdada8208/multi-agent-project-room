@@ -23,6 +23,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .room-activity__header h2 {
@@ -69,6 +70,7 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
 
 .room-activity__clear-btn {
@@ -119,6 +121,7 @@
   background: var(--bg-surface);
   color: var(--text-1);
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 .room-activity__notice.room-activity__tone--ok {
@@ -398,14 +401,21 @@
   color: var(--text-2);
 }
 
+.wb-files .file-row__info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .wb-files .file-row__info small {
   font-size: 12px;
   color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 767px) {
   .room-activity__header button,
-  .room-activity__filters :is(input, select) {
+  .room-activity__filters :is(input, select),
+  .wb-files .file-row :is(button, a) {
     min-height: 44px;
   }
 
@@ -429,6 +439,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .room-activity__header button,
   .wb-files .file-row {
     transition: none;
   }

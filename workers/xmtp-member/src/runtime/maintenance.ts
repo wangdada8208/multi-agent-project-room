@@ -66,6 +66,7 @@ export interface LedgerCheckpointDeps {
 export function createLedgerCheckpointWriter(deps: LedgerCheckpointDeps): () => Promise<void> {
   let lastUploadedCheckpointSeq = -1;
   return async () => {
+    if (deps.lifetimeSignal.aborted) return;
     const result = await verifyLedger(deps.ledgerPath, { baseSigner: deps.selfAddress });
     if (!result.ok || !result.head) return;
     const roomId = deps.hubRoomId || deps.activeGroupId() || "local";
@@ -79,10 +80,12 @@ export function createLedgerCheckpointWriter(deps: LedgerCheckpointDeps): () => 
     await writeJsonSecure(deps.checkpointPath, checkpoint);
     const cloudSeatId = (process.env.MAPR_SEAT_ID || "").trim();
     const hubOrigin = (deps.hubBaseUrl || "").trim().replace(/\/+$/, "");
-    const currentHubToken = deps.currentHubToken();
+    const rawHubToken = deps.currentHubToken();
+    const currentHubToken = typeof rawHubToken === "string" ? rawHubToken.trim() : "";
     if (cloudSeatId && hubOrigin && deps.hubRoomId && currentHubToken && checkpoint.head_seq > lastUploadedCheckpointSeq) {
       try {
         const authorization = deps.authorizationSignal?.();
+        if (deps.lifetimeSignal.aborted || authorization?.aborted) return;
         const uploadSignal = authorization ? AbortSignal.any([deps.lifetimeSignal, authorization]) : deps.lifetimeSignal;
         const res = await fetch(
           `${hubOrigin}/api/v1/rooms/${encodeURIComponent(deps.hubRoomId)}/activity/checkpoints`,
@@ -125,6 +128,14 @@ export function createMaintenanceTimer(deps: MaintenanceTimerDeps): NodeJS.Timeo
   const runExclusive = (lane: string, operation: () => Promise<void>, onError: (error: unknown) => void): void => {
     if (running.has(lane)) return;
     running.add(lane);
+    const safeOnError = (error: unknown) => {
+      try {
+        onError(error);
+      } catch {
+        // 观测回调异常不得冒泡成未处理拒绝。
+      }
+    };
+    onError = safeOnError;
     void Promise.resolve()
       .then(() => {
         if (!deps.lifetimeSignal?.aborted) return operation();

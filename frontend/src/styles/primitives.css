@@ -54,7 +54,7 @@
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: var(--r-full);
-  animation: ui-spin var(--motion-spinner-duration, 800ms) var(--ease-linear, linear) infinite;
+  animation: ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite;
 }
 @keyframes ui-spin { to { transform: rotate(1turn); } }
 
@@ -73,12 +73,7 @@
   gap: var(--s-2);
 }
 .ui-button__label {
-  transition: opacity var(--motion-duration-fast, var(--motion-swap-duration, var(--dur-1, 150ms))) var(--motion-swap-ease, var(--ease-in-out, ease-in-out));
-}
-.ui-glisse-button.ui-button[data-phase="spinner"]:disabled,
-.ui-glisse-button.ui-button[data-phase="pending-quiet"]:disabled {
-  opacity: 0.9;
-  cursor: wait;
+  transition: opacity var(--motion-swap-duration) var(--motion-swap-ease);
 }
 .ui-button[data-phase="spinner"] .ui-button__label,
 .ui-button[data-phase="success"] .ui-button__label {
@@ -89,14 +84,14 @@
   pointer-events: none;
 }
 .ui-button__overlay--spinner {
-  animation: ui-button-fade-in var(--motion-duration-micro, var(--duration-quick, var(--dur-1, 150ms))) var(--motion-control-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1))) both;
+  animation: ui-button-fade-in var(--motion-control-duration) var(--motion-control-ease) both;
 }
 .ui-button__overlay--success {
   color: var(--jade);
-  animation: ui-button-fade-in var(--motion-duration-fast, var(--duration-fast, var(--dur-2, 180ms))) var(--motion-control-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1))) both;
+  animation: ui-button-fade-in var(--duration-fast) var(--motion-control-ease) both;
 }
 .ui-button--primary .ui-button__overlay--success {
-  color: color-mix(in srgb, var(--jade-glow, var(--jade)) 55%, var(--accent-fg));
+  color: color-mix(in srgb, var(--jade-glow) 55%, var(--accent-fg));
 }
 .ui-button__success-label {
   font-weight: var(--fw-medium);
@@ -115,7 +110,7 @@
 @keyframes ui-button-fade-in {
   from {
     opacity: 0;
-    transform: scale(var(--scale-small, 0.98));
+    transform: scale(var(--scale-small));
   }
   to {
     opacity: 1;
@@ -136,7 +131,7 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  animation: t-success-check-draw var(--motion-duration-fast, var(--duration-fast, var(--dur-2, 240ms))) var(--motion-control-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1))) var(--motion-duration-micro, var(--duration-micro, 60ms)) forwards;
+  animation: t-success-check-draw var(--duration-fast) var(--motion-control-ease) var(--duration-micro) forwards;
 }
 @keyframes t-success-check-draw {
   to { stroke-dashoffset: 0; }
@@ -146,24 +141,24 @@
   will-change: transform;
 }
 .t-error-shake.is-shaking {
-  animation: t-error-shake calc(var(--motion-duration-micro, var(--duration-micro, var(--dur-1, 80ms))) * 4.5) var(--motion-control-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)));
+  animation: t-error-shake calc(var(--duration-micro) * 4.5) var(--motion-control-ease);
 }
 @keyframes t-error-shake {
   0%, 100% { transform: translateX(0); }
-  18% { transform: translateX(calc(var(--distance-small, 6px) * -1)); }
-  36% { transform: translateX(var(--distance-small, 6px)); }
-  54% { transform: translateX(calc(var(--distance-micro, 4px) * -1)); }
-  72% { transform: translateX(var(--distance-micro, 4px)); }
-  88% { transform: translateX(calc(var(--distance-micro, 4px) * -0.5)); }
+  18% { transform: translateX(calc(var(--distance-small) * -1)); }
+  36% { transform: translateX(var(--distance-small)); }
+  54% { transform: translateX(calc(var(--distance-micro) * -1)); }
+  72% { transform: translateX(var(--distance-micro)); }
+  88% { transform: translateX(calc(var(--distance-micro) * -0.5)); }
 }
 
 .t-alert-reveal {
-  animation: t-alert-reveal var(--motion-duration-fast, var(--duration-fast, var(--dur-2, 180ms))) var(--motion-control-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1))) both;
+  animation: t-alert-reveal var(--duration-fast) var(--motion-control-ease) both;
 }
 @keyframes t-alert-reveal {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--distance-micro, 4px) * -1));
+    transform: translateY(calc(var(--distance-micro) * -1));
   }
   to {
     opacity: 1;

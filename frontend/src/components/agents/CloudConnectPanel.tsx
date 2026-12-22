@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCloudInvite } from "../../hooks/agents/useCloudInvite";
 import type { CloudAgentPreset } from "../../lib/agentPresets";
+import { computeCloudConnectProgress } from "../../lib/domain/panelShellAndCloudConnect";
 import { deriveCloudConnectSteps } from "../../lib/domain/quickCommandConnect";
 import { formatConnectionError } from "../../lib/localHelper";
 import type { Room } from "../../types/chat";
@@ -65,8 +66,15 @@ function CloudSteps({ preset, roomId, hubOrigin, defaultApproval, wizard }: Para
     seatReady: Boolean(seat),
     flowKind: flow.kind,
   });
+  const progress = computeCloudConnectProgress({
+    hasCommand: Boolean(command),
+    hasPendingRequest: invite.requests.length > 0,
+    seatReady: Boolean(seat),
+    flowKind: flow.kind,
+  });
 
   return <div className="wb-connect-steps">
+    <p className="wb-muted" role="status" aria-live="polite">{progress.headline}</p>
     <section className="wb-connect-step">
       <h4>{wizard ? "一次性接入指令" : <><span>1</span>设置邀请</>}</h4>
       {!wizard && <><div className="wb-invite-summary">

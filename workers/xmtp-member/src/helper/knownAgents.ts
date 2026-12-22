@@ -157,6 +157,7 @@ export function parseMagpieLs(lines: string[]): { name: string; model: string | 
     // "provider —" 这类「用回自家服务商」的写法也算未托管；模型 id 本身不含空格。
     spec = spec.split(/\s+/)[0];
     const model = spec === "—" || spec === "-" || spec === "provider" || !spec || spec.length > MAGPIE_MAX_MODEL_CHARS ? null : spec;
+    if (/[\p{Cc}\p{Cf}\p{Cs}]/u.test(name)) continue;
     rows.push({ name, model });
   }
   return rows;
@@ -405,8 +406,9 @@ export async function detectLocalAgents(
   const out = detected.filter((agent): agent is LocalAgent => agent !== null);
 
   for (const row of magpie.rows) {
+    const lowerName = row.name.toLowerCase();
     const agentKey = MAGPIE_NAME_TO_AGENT_KEY[row.name.toLowerCase()];
-    if (agentKey) {
+    if (agentKey && Object.hasOwn(MAGPIE_NAME_TO_AGENT_KEY, lowerName)) {
       // 被托管的 CLI Agent：模型经 Magpie 写好的配置走网关，不再要求自己的服务商登录态。
       // 本体已探测到就用本体席位（比纯网关应答能力完整），不再重复发 magpie: 条目。
       if (row.model !== null) {
@@ -432,7 +434,10 @@ export async function detectLocalAgents(
     });
   }
 
+  const seenManualKeys = new Set<string>();
   for (const manual of config?.manualAgents ?? []) {
+    if (!manual || typeof manual.key !== "string" || !manual.key || seenManualKeys.has(manual.key)) continue;
+    seenManualKeys.add(manual.key);
     out.push({
       key: manual.key,
       kind: manual.kind,

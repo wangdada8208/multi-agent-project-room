@@ -1,3 +1,9 @@
+import {
+  clampPositiveInt,
+  stripControlCharacters,
+  toSafePositiveTimestamp,
+} from "../../domain/e2eeStorageAndTriageInvariants";
+
 export type EncryptionPostureLevel = "unlocked" | "locked" | "unset";
 export type EncryptionPostureTone = "ok" | "attn" | "neutral";
 
@@ -146,6 +152,7 @@ export function classifyPasswordChangeError(rawMessage: unknown): {
   field: "current" | "next" | "form";
   message: string;
 } {
+  if (typeof rawMessage === "string") rawMessage = stripControlCharacters(rawMessage, false);
   const cleaned = typeof rawMessage === "string" ? rawMessage.trim() : "";
   const safeMessage = cleaned && !hasPrivacyJargon(cleaned) ? cleaned : "修改密码失败，请重试。";
   if (safeMessage.includes("当前密码")) return { field: "current", message: safeMessage };
@@ -167,6 +174,7 @@ export function assessPassphraseStrength(
   value: string,
   minLength = MIN_ROOM_LOCK_PASSPHRASE_LENGTH,
 ): PassphraseStrength {
+  minLength = clampPositiveInt(minLength, MIN_ROOM_LOCK_PASSPHRASE_LENGTH, 1);
   if (value.length === 0) {
     return {
       score: 0,
@@ -221,6 +229,7 @@ export function assessPassphraseStrength(
 }
 
 export function formatRecoveryTimestampLabel(atMs: number | null | undefined): string {
+  atMs = toSafePositiveTimestamp(atMs);
   if (typeof atMs !== "number" || !Number.isFinite(atMs) || atMs <= 0) {
     return "尚未完成演练";
   }
@@ -231,6 +240,7 @@ export function formatRecoveryTimestampLabel(atMs: number | null | undefined): s
 
 export function sanitizeAccountLabel(raw: string | null | undefined, fallback: string): string {
   if (typeof raw !== "string") return fallback;
+  raw = stripControlCharacters(raw, false);
   const normalized = raw.replace(/\s+/g, " ").trim();
   if (!normalized || hasPrivacyJargon(normalized)) return fallback;
   return normalized;
