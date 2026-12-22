@@ -1,3 +1,9 @@
+import {
+  encodePathSegment,
+  mapApiErrorToPlainChinese,
+  sanitizeUserFacingJargon,
+  toSafeRecord,
+} from "../../domain/roomHooksAndApiResilience";
 import type { RoomPermissionMember, SeatView } from "../../hubContracts.generated";
 import { apiFetch, isRecord } from "./io";
 
@@ -101,20 +107,24 @@ function parseRoomBootstrapResponse(value: unknown): RoomBootstrapResponse {
 
 async function roomBootstrapError(response: Response): Promise<RoomBootstrapError> {
   const payload = await response.json().catch(() => undefined);
-  const body = isRecord(payload) ? payload : {};
-  const detail = isRecord(body.detail) ? body.detail : {};
+  const body = toSafeRecord(payload);
+  const detail = toSafeRecord(body.detail);
   const code = detail.code ?? body.code;
   const message = detail.message ?? body.detail ?? body.message ?? body.error;
+  const safeMessage = typeof message === "string" && message.trim()
+    ? sanitizeUserFacingJargon(message)
+    : "";
   return new RoomBootstrapError(
     response.status,
     typeof code === "string" ? code : `HTTP_${response.status}`,
-    typeof message === "string" && message.trim() ? message : response.statusText || `HTTP ${response.status}`,
+    safeMessage || mapApiErrorToPlainChinese({ status: response.status }).message,
   );
 }
 
 /** GET /api/v1/rooms/{room_id}/bootstrap：单房首屏只读聚合快照，不含聊天正文。 */
 export async function fetchRoomBootstrap(roomId: string): Promise<RoomBootstrapResponse> {
-  const response = await apiFetch(`/api/v1/rooms/${encodeURIComponent(roomId)}/bootstrap`, { cache: "no-store" });
+  const safeRoomId = encodePathSegment(roomId, "房间编号");
+  const response = await apiFetch(`/api/v1/rooms/${safeRoomId}/bootstrap`, { cache: "no-store" });
   if (!response.ok) throw await roomBootstrapError(response);
   return parseRoomBootstrapResponse(await response.json());
 }
