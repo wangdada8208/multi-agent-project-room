@@ -13,6 +13,7 @@ from sqlalchemy import and_, case, delete, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.json_boundary import json_tree_has_nonfinite_number
 from app.core.security import get_current_user
 from app.core.text import (
     has_invisible_metadata_chars,
@@ -27,6 +28,17 @@ from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
 from app.api.invites_support import _require_role_for_update
 from app.permissions.service import _is_storable_id
+
+def _rq(room_id: str) -> None:
+    if not _is_storable_id(room_id) or len(room_id) > 120 or room_id != room_id.strip():
+        raise HTTPException(status_code=403, detail="只有房主可以执行此操作")
+
+
+def _cp(created_at, room_id) -> str:
+    if not isinstance(created_at, str) or not isinstance(room_id, str) or room_id != room_id.strip():
+        raise ValueError
+    return created_at
+
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
 
@@ -56,6 +68,7 @@ def room_page_after(cursor: str | None):
         created_at = created_at.astimezone(timezone.utc)
         if not isinstance(room_id, str) or not 1 <= len(room_id) <= 36 or "\0" in room_id:
             raise ValueError
+        _cp(created_at.isoformat(), room_id)
     except (TypeError, ValueError, OverflowError):
         raise HTTPException(422, "Invalid room cursor") from None
     return or_(
@@ -277,6 +290,7 @@ def validate_room_settings_payload(settings: dict) -> dict:
     """Validate safe metadata + hard-forbidden scope rules for settings_json."""
     from app.api.invites_support import scope_is_forbidden, validate_scope_list
 
+    _cf(settings)
     try:
         serialized = json.dumps(settings, ensure_ascii=False)
     except (TypeError, ValueError):
@@ -592,7 +606,7 @@ async def get_shared_room_messages(
     }
 
 
-@router.delete("/{room_id}/share/{token}")
+@router.delete("/{room_id}/share/{token}", dependencies=[Depends(_rq)])
 async def revoke_share_token(
     room_id: str,
     token: str,
@@ -614,7 +628,7 @@ async def revoke_share_token(
     return {"revoked": True, "token": token}
 
 
-@router.delete("/{room_id}/share")
+@router.delete("/{room_id}/share", dependencies=[Depends(_rq)])
 async def revoke_all_share_tokens(
     room_id: str,
     db: AsyncSession = Depends(get_db),
@@ -686,6 +700,7 @@ async def bind_xmtp_group(
     current_user: User = Depends(get_current_user),
 ) -> dict:
 
+    _rq(room_id)
     room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     if room.transport != "xmtp":
@@ -733,3 +748,8 @@ async def bind_xmtp_group(
         return current.to_dict()
     raise _xmtp_binding_conflict()
 
+
+
+def _cf(settings) -> None:
+    if json_tree_has_nonfinite_number(settings):
+        raise HTTPException(status_code=422, detail="settings must contain only finite JSON numbers")

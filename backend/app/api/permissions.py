@@ -21,9 +21,23 @@ from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.permissions.schemas import RoomPermissionMember, RoomPermissionView
-from app.permissions.service import ensure_room_role, get_room_access, get_room_permission, require_role
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role, get_room_access, get_room_permission, require_role
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["permissions"])
+
+
+def _sr(room_id: str) -> None:
+    if not _is_storable_id(room_id) or len(room_id) > 120 or room_id != room_id.strip():
+        raise PermissionDenied("No access to this room")
+
+
+def _sm(user_id: str) -> None:
+    if not _is_storable_id(user_id) or len(user_id) > 128 or user_id != user_id.strip():
+        raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
+
+
+_R = [Depends(_sr)]
+_RM = [Depends(_sr), Depends(_sm)]
 
 
 async def _lock_room_for_owner_transition(db: AsyncSession, room_id: str) -> None:
@@ -33,6 +47,8 @@ async def _lock_room_for_owner_transition(db: AsyncSession, room_id: str) -> Non
     concurrency; the PostgreSQL-only regression test covers this path.
     """
     stmt = select(Room.id).where(Room.id == room_id)
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
     if db.get_bind().dialect.name == "postgresql":
         stmt = stmt.with_for_update()
     await db.execute(stmt)
@@ -115,6 +131,8 @@ class RevocationConfirmRequest(BaseModel):
             validate_xmtp_group_id(value)
         return value
 
+    _ta = field_validator("target_xmtp_address")(lambda v: _opt_clean(v))
+
 
 def _revocation_view(row: RevocationIntent) -> dict:
     return {
@@ -136,7 +154,7 @@ def _revocation_view(row: RevocationIntent) -> dict:
     }
 
 
-@router.get("/{room_id}/permissions")
+@router.get("/{room_id}/permissions", dependencies=_R)
 async def list_permissions(
     room_id: str,
     db: AsyncSession = Depends(get_db),
@@ -163,7 +181,7 @@ async def list_permissions(
     return {"members": members}
 
 
-@router.get("/{room_id}/revocations")
+@router.get("/{room_id}/revocations", dependencies=_R)
 async def list_revocations(
     room_id: str,
     db: AsyncSession = Depends(get_db),
@@ -215,7 +233,7 @@ async def confirm_revocation(
     return {"ok": True, "revocation": _revocation_view(row)}
 
 
-@router.post("/{room_id}/invite")
+@router.post("/{room_id}/invite", dependencies=_R)
 async def invite_member(
     room_id: str,
     payload: InviteRequest,
@@ -255,7 +273,7 @@ async def invite_member(
     return {"permission": RoomPermissionView.model_validate(perm).model_dump()}
 
 
-@router.put("/{room_id}/role")
+@router.put("/{room_id}/role", dependencies=_R)
 async def update_role(
     room_id: str,
     payload: UpdateRoleRequest,
@@ -288,7 +306,7 @@ async def update_role(
     return {"permission": RoomPermissionView.model_validate(perm).model_dump()}
 
 
-@router.delete("/{room_id}/members/{user_id}")
+@router.delete("/{room_id}/members/{user_id}", dependencies=_RM)
 async def remove_member(
     room_id: str,
     user_id: str,
@@ -398,6 +416,8 @@ async def bind_my_xmtp_address(
     # bind racing an owner removal could resurrect the just-deleted
     # membership row, and two concurrent binds could silently overwrite
     # each other.
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
     if db.get_bind().dialect.name == "postgresql":
         room_side = (
             select(Room)
@@ -448,3 +468,7 @@ def _clean_perm_field(value: str) -> str:
 
 def _bad_rev_id(room_id: str, revocation_id: str) -> bool:
     return not room_id or not revocation_id or len(room_id) > 120 or len(revocation_id) > 128 or not metadata_text_is_clean(revocation_id) or not metadata_text_is_clean(room_id)
+
+
+def _opt_clean(v: str | None) -> str | None:
+    return _clean_perm_field(v) if v is not None else None

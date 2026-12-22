@@ -15,6 +15,7 @@ from app.permissions.service import PermissionDenied, _is_storable_id
 def _snippet(content: str, query: str, size: int = 120) -> str:
     if not isinstance(content, str) or not isinstance(query, str) or type(size) is not int or size <= 0:
         return ""
+    size = min(size, 4096)
     index = content.lower().find(query.lower())
     if index < 0:
         return content[:size]
@@ -86,6 +87,8 @@ async def list_docs(
         return [], False
     if type(limit) is not int or limit < 1 or type(offset) is not int or offset < 0:
         raise ValueError("limit must be >= 1 and offset must be >= 0")
+    if offset > 2**63 - 1:
+        return [], False
     result = await db.execute(
         select(KnowledgeDoc)
         .where(KnowledgeDoc.room_id == room_id)
@@ -111,6 +114,8 @@ async def get_doc(db: AsyncSession, room_id: str, doc_id: str) -> KnowledgeDoc |
 
 async def search_docs(db: AsyncSession, room_id: str, query: str) -> list[dict]:
     if not _is_storable_id(room_id) or not _is_storable_id(query):
+        return []
+    if len(query) > 256 or any(ord(ch) < 32 or ord(ch) == 127 for ch in query):
         return []
     escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     result = await db.execute(

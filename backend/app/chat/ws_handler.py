@@ -61,6 +61,14 @@ from app.chat.models import Message
 logger = logging.getLogger(__name__)
 
 
+def _clean_delivery_id(value):
+    if value is None or not isinstance(value, str):
+        return None
+    if any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+        return None
+    return value
+
+
 MAX_FRAME_BYTES = 65536
 MAX_FRAME_RATE_PER_SECOND = 10.0
 MAX_FRAME_BURST = 240
@@ -96,7 +104,9 @@ class FrameRejected(ValueError):
 
 
 def delivery_denied_frame(raw):
+    if not isinstance(raw, dict): raw = {}
     frame = {"type": "error", "code": "delivery_denied", "delivery_id": raw.get("delivery_id")}
+    frame["delivery_id"] = _clean_delivery_id(frame["delivery_id"])
     attempt = raw.get("attempt")
     if type(attempt) is int and 0 < attempt <= 2147483647:
         frame["attempt"] = attempt
@@ -494,19 +504,21 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
     user = None
     role = None
     async with async_session() as db:
-        user = await db.get(User, authenticated_user_id)
-        if user is None or token_user_type != user.user_type or not getattr(user, "is_active", True):
-            await websocket.close(code=4003, reason="User identity is not authorized")
-            return
-
         if is_agent_channel:
             requested_slug = _agent_slug(room_id[len("_agent_"):])
+            if not requested_slug or "\0" in authenticated_user_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in authenticated_user_id):
+                await websocket.close(code=4003, reason="User identity is not authorized")
+                return
             stmt = select(User).where(
                 (func.lower(User.username) == requested_slug)
                 | (func.lower(func.replace(User.username, " ", "_")) == requested_slug)
-                | (User.id == user.id)
+                | (User.id == authenticated_user_id)
             )
             matches = (await db.execute(stmt)).scalars().all()
+            user = next((candidate for candidate in matches if candidate.id == authenticated_user_id), None)
+            if user is None or token_user_type != user.user_type or not getattr(user, "is_active", True):
+                await websocket.close(code=4003, reason="User identity is not authorized")
+                return
             matching_users = [candidate for candidate in matches
                               if _agent_slug(candidate.username) == requested_slug]
             if (user.user_type != "agent" or not requested_slug
@@ -518,6 +530,10 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
             if resolved:
                 room_id = resolved.id
         else:
+            user = await db.get(User, authenticated_user_id)
+            if user is None or token_user_type != user.user_type or not getattr(user, "is_active", True):
+                await websocket.close(code=4003, reason="User identity is not authorized")
+                return
             resolved = await chat_service.resolve_room(db, room_id)
             if resolved is None or not resolved.is_active:
                 await websocket.close(code=4003, reason="Room not found")
@@ -575,23 +591,21 @@ async def handle_chat(websocket: WebSocket, room_id: str, token: str = Query(def
                 return result
             async with async_session() as db:
                 if is_agent_channel:
-                    users = (await db.execute(
-                        select(User).where(User.id.in_(user_ids)).execution_options(populate_existing=True)
-                    )).scalars().all()
-                    actors = {actor.id: actor for actor in users}
+                    requested_slug = room_id[len("_agent_"):]
+                    user_id_set = set(user_ids)
+                    stmt = select(User).where(
+                        (func.lower(User.username) == requested_slug)
+                        | (func.lower(func.replace(User.username, " ", "_")) == requested_slug)
+                        | (User.id.in_(user_ids))
+                    ).execution_options(populate_existing=True)
+                    identities = (await db.execute(stmt)).scalars().all()
+                    actors = {actor.id: actor for actor in identities if actor.id in user_id_set}
                     active_ws = {}
                     for ws, claims in claims_by_ws.items():
                         actor = actors.get(str(claims["sub"]))
                         if (actor and getattr(actor, "is_active", True)
                                 and actor.user_type == claims.get("typ")):
                             active_ws[ws] = actor
-                    requested_slug = room_id[len("_agent_"):]
-                    stmt = select(User).where(
-                        (func.lower(User.username) == requested_slug)
-                        | (func.lower(func.replace(User.username, " ", "_")) == requested_slug)
-                        | (User.id.in_([actor.id for actor in active_ws.values()] or [""]))
-                    )
-                    identities = (await db.execute(stmt)).scalars().all()
                     matching = [item for item in identities if _agent_slug(item.username) == requested_slug]
                     for ws, actor in active_ws.items():
                         result[ws] = bool(

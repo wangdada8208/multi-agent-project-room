@@ -18,6 +18,16 @@ from app.models.agent_task_delivery import AgentTaskDelivery as Delivery
 logger = logging.getLogger(__name__)
 
 
+def _sanitize_progress_payload(payload):
+    if not isinstance(payload, dict):
+        return {}
+    if "percent" in payload:
+        pct = payload["percent"]
+        if isinstance(pct, bool) or not isinstance(pct, (int, float)) or not math.isfinite(pct):
+            return {k: v for k, v in payload.items() if k != "percent"}
+    return payload
+
+
 class TaskReconciler:
     def __init__(self, sessions, manager, database_url, interval=1.0, batch=50, room_sync=None):
         if (
@@ -104,6 +114,12 @@ class TaskReconciler:
 
     async def _repair_offer(self, delivery_id, expected_attempt):
         """True dispatch only when no live offer exists, never on each wake/replay."""
+        if (
+            not isinstance(delivery_id, str)
+            or not delivery_id
+            or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in delivery_id)
+        ):
+            return None
         async with self.sessions() as db:
             row = await db.get(Delivery, delivery_id)
             if not row:
@@ -234,6 +250,7 @@ class TaskReconciler:
                             event_seq, payload = event
                             if not isinstance(payload, dict):
                                 payload = {}
+                            payload = _sanitize_progress_payload(payload)
                             frames.append({"v": 1, "type": "task_progress", "task_id": task.id,
                                 "event_seq": event_seq, **{k: payload[k] for k in ("phase", "percent") if k in (payload or {})}})
                     last_id = rows[-1].id if rows else ""

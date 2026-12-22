@@ -132,6 +132,8 @@ async def agent_report_activity(
 ):
     if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
         raise HTTPException(status_code=403, detail="Agent is not a member of this room")
+    if len(room_id) > 120 or room_id != room_id.strip():
+        raise HTTPException(status_code=403, detail="Agent is not a member of this room")
     accepted, duplicates = await service.ingest_events_for_agent(
         db, agent, room_id, payload.events
     )
@@ -151,6 +153,8 @@ async def agent_report_checkpoints(
     agent: User = Depends(_current_agent),
 ):
     if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
+        raise HTTPException(status_code=403, detail="Agent is not a member of this room")
+    if len(room_id) > 120 or room_id != room_id.strip():
         raise HTTPException(status_code=403, detail="Agent is not a member of this room")
     accepted, duplicates = await service.ingest_checkpoints_for_agent(
         db, agent, room_id, payload.checkpoints
@@ -179,6 +183,8 @@ async def room_activity_feed(
     carries zero title/description/query/payload — encrypted-room content
     never enters the Hub activity stream."""
     if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
+        raise HTTPException(status_code=403, detail="No access to this room")
+    if len(room_id) > 120 or room_id != room_id.strip():
         raise HTTPException(status_code=403, detail="No access to this room")
     if not canonical_integer_query_value(request.query_params.getlist("limit"), limit):
         raise HTTPException(status_code=422, detail="Invalid pagination")

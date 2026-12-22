@@ -33,21 +33,18 @@ def temp_name_for(stored_name: str) -> str:
     _ck(stored_name); return f"{TEMP_PREFIX}{uuid.uuid4().hex}-{stored_name}"
 def stored_name_from_temp(name: str) -> str | None:
     if not isinstance(name, str): return None
-    if not name.startswith(TEMP_PREFIX):
-        return None
+    if not name.startswith(TEMP_PREFIX): return None
     token_end = len(TEMP_PREFIX) + _TEMP_TOKEN_LENGTH
     token = name[len(TEMP_PREFIX):token_end]
-    if len(token) != _TEMP_TOKEN_LENGTH or any(c not in "0123456789abcdef" for c in token):
-        return None
-    if len(name) <= token_end or name[token_end] != "-":
-        return None
+    if len(token) != _TEMP_TOKEN_LENGTH or any(c not in "0123456789abcdef" for c in token): return None
+    if len(name) <= token_end or name[token_end] != "-": return None
     suffix = name[token_end + 1:]
     if not _is_safe_temp_suffix(suffix): return None
     return suffix or None
 
 
 def _is_safe_temp_suffix(suffix: str) -> bool:
-    return bool(suffix) and suffix not in (".", "..") and "/" not in suffix and "\\" not in suffix and "\0" not in suffix and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in suffix)
+    return bool(suffix) and suffix not in (".", "..") and "/" not in suffix and "\\" not in suffix and "\0" not in suffix and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in suffix) and _nc(suffix)
 
 
 def _fsync_directory(path: Path) -> None:
@@ -133,6 +130,10 @@ def _check_upload_max_bytes(max_bytes: int) -> None:
 def _ck(name: str) -> None:
     if not isinstance(name, str) or not _is_safe_temp_suffix(name):
         raise ValueError("invalid stored filename")
+
+
+def _nc(s: str) -> bool:
+    return len(s) <= 255 and not any(ord(c) < 32 or ord(c) == 127 for c in s)
 
 
 def safe_child_path(root: Path, *parts: str) -> Path | None:

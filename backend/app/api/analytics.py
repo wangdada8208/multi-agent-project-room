@@ -107,5 +107,10 @@ async def track_event(
 
 
 def _check_meta_text(m):
-    if m is not None and (not isinstance(m, str) or "\0" in m):
+    if m is not None and (
+        not isinstance(m, str)
+        or len(m) > 4096
+        or "\0" in m
+        or any(0xD800 <= ord(ch) <= 0xDFFF for ch in m)
+    ):
         raise HTTPException(400, "metadata too large")

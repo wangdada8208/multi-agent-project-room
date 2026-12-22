@@ -35,6 +35,8 @@ from app.api.invites_support import (
 def _g(room_id: str) -> None:
     if not _is_storable_id(room_id):
         raise PermissionDenied("No access to this room")
+    if room_id != room_id.strip():
+        raise PermissionDenied("No access to this room")
 
 
 async def create_room_invite(
@@ -100,6 +102,8 @@ async def get_invite_info(
 ) -> dict:
     """Public read endpoint to check invite status (multi-use semantics)."""
     if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    if token != token.strip():
         raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
     invite = await _get_invite_or_404(db, token)
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import weakref
 
 import anyio
@@ -15,8 +16,20 @@ from app.chat.pg_wakeup import PgWakeup
 logger = logging.getLogger(__name__)
 
 
+def _validate_wakeup_timeout(timeout: float) -> float:
+    if (
+        isinstance(timeout, bool)
+        or not isinstance(timeout, (int, float))
+        or not math.isfinite(timeout)
+        or timeout < 0
+    ):
+        raise ValueError("timeout must be a non-negative finite number")
+    return float(timeout)
+
+
 class NullWakeupSubscription:
     async def wait(self, timeout: float) -> bool:
+        timeout = _validate_wakeup_timeout(timeout)
         await asyncio.sleep(timeout)
         return False
 
@@ -32,6 +45,7 @@ class WakeupSubscription:
             pass
 
     async def wait(self, timeout: float) -> bool:
+        timeout = _validate_wakeup_timeout(timeout)
         try:
             await asyncio.wait_for(self._queue.get(), timeout)
             return True
@@ -71,6 +85,8 @@ class A2ASSEWakeupBus:
                 await self._wakeup.stop()
 
     async def _on_hint(self, hint) -> None:
+        if hint is None or not hasattr(hint, "kind") or not _is_valid_wakeup_room_id(getattr(hint, "id", None)):
+            return
         if hint.kind != "room":
             return
         async with self._lock:
@@ -136,4 +152,8 @@ async def task_wakeup_subscription(database_url, room_id):
 
 
 def _is_valid_wakeup_room_id(room_id) -> bool:
-    return isinstance(room_id, str) and bool(room_id) and "\0" not in room_id and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)
+    return (
+        isinstance(room_id, str)
+        and bool(room_id)
+        and not any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)
+    )

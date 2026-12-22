@@ -15,11 +15,12 @@ def _validated_public_url(public_url: str) -> str:
     if (
         not isinstance(public_url, str)
         or not public_url
+        or len(public_url) > 2048
         or public_url != public_url.strip()
         or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in public_url)
     ):
         raise ValueError("Invalid A2A public URL")
-    if "\\" in public_url or any(0x80 <= ord(ch) <= 0x9F for ch in public_url):
+    if "\\" in public_url or any(0x80 <= ord(ch) <= 0x9F for ch in public_url) or any(ch.isspace() for ch in public_url):
         raise ValueError("Invalid A2A public URL")
     try:
         parsed = urlsplit(public_url)

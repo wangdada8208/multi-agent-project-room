@@ -85,6 +85,7 @@ def expand_casefold_candidates(username: str, max_candidates: int = 64) -> set[s
         return set()
     if isinstance(max_candidates, bool) or not isinstance(max_candidates, int) or max_candidates <= 0:
         return set()
+    max_candidates = min(max_candidates, 1024)
 
     raw = username
     stripped = username.strip()

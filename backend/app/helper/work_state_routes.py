@@ -76,6 +76,8 @@ async def _work_state_actor(
 
 
 def _is_storable_path_id(value: str) -> bool:
+    if not isinstance(value, str):
+        return False
     return bool(value) and "\0" not in value and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
 
 

@@ -214,6 +214,8 @@ async def notify_task(session, task_id, room_id: str | None = None):
     callers keep the lookup.
     """
     from app.chat.pg_wakeup import signal_in_transaction
+    if not _ok_tid(task_id):
+        return
     if room_id is None:
         room_id = session.info.get(f"mapr_room:{task_id}") or _peek_room_id(session, task_id)
     if room_id is None:
@@ -300,6 +302,8 @@ class TaskService:
     @staticmethod
     async def pause_task(session: AsyncSession, task_id: str, reason: str) -> None:
         """Interrupt active work for owner review without claiming an execution outcome."""
+        if not _ok_tid(task_id):
+            return
         paused = (await session.execute(
             update(A2ATask)
             .where(
@@ -330,6 +334,12 @@ class TaskService:
     ) -> tuple[A2ATask, TaskEvent]:
         """Create a new task and record its initial task_created event."""
         _validate_create_task_ids(task_id, room_id, source_message_id, approval_id, context_id)
+        if not _is_storable_task_text(query):
+            raise ValueError("Invalid query")
+        if not _is_storable_task_text(source_agent) or not source_agent:
+            raise ValueError("Invalid source_agent")
+        if target_agent is not None and not _is_storable_task_text(target_agent):
+            raise ValueError("Invalid target_agent")
         if initial_status not in VALID_STATUSES:
             raise ValueError(f"Invalid initial task status: {initial_status}")
 
@@ -684,6 +694,8 @@ class TaskService:
         limit = min(limit, 10000) if type(limit) is int and limit >= 1 else 50
         if type(offset) is not int or offset < 0:
             offset = (page - 1) * limit
+        if offset > 2**63 - 1:
+            return []
         if type(status) is not str:
             status = None
         elif status and not _is_storable_task_text(status):
@@ -712,6 +724,8 @@ class TaskService:
         """List tasks for a room with optional status filter."""
         page = page if type(page) is int and page >= 1 else 1
         limit = min(limit, 10000) if type(limit) is int and limit >= 1 else 50
+        if (page - 1) * limit > 2**63 - 1:
+            return []
         if not _is_storable_task_text(room_id) or not room_id:
             return []
         if type(status) is not str:

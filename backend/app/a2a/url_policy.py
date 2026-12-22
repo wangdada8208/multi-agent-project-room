@@ -480,6 +480,7 @@ def build_pinned_request(
 ) -> tuple[str, dict[str, str], dict[str, str]]:
     """Build the outbound request parameters with pinned IP, Host header, and TLS SNI."""
     if probe_path:
+        _validate_probe_path(probe_path)
         if not probe_path.startswith("/"):
             probe_path = "/" + probe_path
         base_path_only, sep, base_query = target.base_path.partition("?")
@@ -653,6 +654,8 @@ async def safe_agent_http_request(
     Returns:
         httpx.Response from the pre-verified endpoint.
     """
+    if not isinstance(method, str) or not method or not method.isascii() or not method.isalpha():
+        raise SSRFValidationError("Invalid HTTP method")
     method_upper = method.upper()
 
     # Re-validate target URL on every call (prevent TOCTOU / unverified endpoints)
@@ -751,3 +754,15 @@ async def safe_agent_http_stream(
                 raise SSRFValidationError('Agent did not return an event stream')
             _require_sse_media_type(response.headers)
             yield response
+
+
+def _validate_probe_path(probe_path: str) -> None:
+    if (
+        not isinstance(probe_path, str)
+        or "\\" in probe_path
+        or any(
+            ch.isspace() or unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"}
+            for ch in probe_path
+        )
+    ):
+        raise SSRFValidationError("Probe path contains invalid characters")

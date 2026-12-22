@@ -42,6 +42,8 @@ from app.models.user import User
 
 
 def _is_storable_id(value: str) -> bool:
+    if not isinstance(value, str):
+        return False
     return bool(value) and "\0" not in value and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
 
 
@@ -167,6 +169,8 @@ async def set_seat_paused(db: AsyncSession, user: User, room_id: str, seat_id: s
     through HeartbeatResponse.seats_to_pause; resume only revives seats that
     were explicitly paused. Idempotent.
     """
+    if type(paused) is not bool:
+        raise HTTPException(422, "Invalid paused flag")
     seat = await _room_seat_or_404(db, room_id, seat_id)
     if not await _can_manage_seat(db, seat, user):
         raise HTTPException(403, "Requires seat owner or room owner")

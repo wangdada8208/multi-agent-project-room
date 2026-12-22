@@ -182,6 +182,8 @@ class GitService:
 
     @staticmethod
     def _bounded_field(value: str, limit: int) -> str:
+        if limit <= 0:
+            return ""
         return value.rstrip(" ")[:limit]
 
     def branch(self) -> dict:
@@ -235,10 +237,12 @@ class GitService:
         lines, truncated = self._complete_lines(output)
         changes = []
         for line in lines:
-            if len(line) < 3:
+            if len(line) < 4:
                 continue
             status = line[:2].strip() or "modified"
             path = line[3:]
+            if not path:
+                continue
             changes.append({"path": path, "status": status})
         return changes, truncated
 
@@ -248,7 +252,7 @@ class GitService:
         files = []
         for line in lines:
             parts = line.split("\t", 1)
-            if len(parts) == 2:
+            if len(parts) == 2 and parts[1]:
                 files.append({"status": parts[0], "path": parts[1]})
         patch_output = self._git_output("diff", "--stat")
         return {

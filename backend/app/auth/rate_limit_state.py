@@ -31,6 +31,11 @@ class _BoundedLRUDict(OrderedDict):
         self.move_to_end(key)
         return value
 
+    def get(self, key: Any, default: Any = None) -> Any:
+        if key in self:
+            return self[key]
+        return default
+
     def setdefault(self, key: Any, default: Any = None) -> Any:
         if key in self:
             return self[key]

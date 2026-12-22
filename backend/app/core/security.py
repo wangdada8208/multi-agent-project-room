@@ -270,6 +270,7 @@ def register_session(user_id: str, sid: str, issued_at: float, expires_at: float
     exp = _finite_number(expires_at)
     if not user_id or not sid or iat is None or exp is None:
         return False
+    if not _valid_pair(user_id, sid): return False
     now = time.time()
     if exp <= now:
         return True
@@ -377,8 +378,7 @@ def _write_revoke_other_memory(user_id: str, keep_sid: str, cutoff: float) -> fl
 
 
 def revoke_other_sessions(user_id: str, keep_sid: str) -> bool:
-    if not user_id or not keep_sid:
-        return False
+    if not _valid_pair(user_id, keep_sid): return False
     cutoff = time.time()
     wrote_shared = False
     client = _get_redis_sync()
@@ -439,7 +439,7 @@ def revoke_session(sid: str, expires_at: int | float) -> bool:
     The memory copy is a development/test fallback and a same-process mirror.
     Production returns False when the shared revoke write is uncertain.
     """
-    if not isinstance(sid, str) or not sid or len(sid) > 128 or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in sid):
+    if not _clean_auth_identifier(sid):
         return False
     expiry = _finite_number(expires_at)
     if expiry is None:
@@ -583,6 +583,12 @@ def create_access_token(subject: str, user_type: str = "human", *, session_id: s
         raise ValueError("Invalid token subject")
     if not isinstance(user_type, str) or not user_type or "\0" in user_type:
         raise ValueError("Invalid token user_type")
+    if not _clean_auth_identifier(subject, max_len=256):
+        raise ValueError("Invalid token subject")
+    if not _clean_auth_identifier(user_type, max_len=64):
+        raise ValueError("Invalid token user_type")
+    if session_id is not None and not _clean_auth_identifier(session_id):
+        raise ValueError("Invalid token session_id")
     settings = get_settings()
     ttl_minutes = settings.auth_token_ttl_minutes
     if user_type == "agent":
@@ -673,3 +679,14 @@ def _require_pbkdf2_rounds(rounds: str) -> int:
     if not 1 <= count <= 1_000_000:
         raise ValueError("rounds out of range")
     return count
+
+
+def _clean_auth_identifier(value: object, *, allow_space: bool = False, max_len: int = 128) -> bool:
+    if not isinstance(value, str) or not value or len(value) > max_len:
+        return False
+    min_ord = 32 if allow_space else 33
+    return not any(ord(ch) < min_ord or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+
+
+def _valid_pair(user_id: object, sid: object) -> bool:
+    return _clean_auth_identifier(user_id, max_len=256) and _clean_auth_identifier(sid)

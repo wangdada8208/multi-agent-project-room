@@ -24,6 +24,7 @@ import re
 import threading
 import time
 import types
+import unicodedata
 from collections import OrderedDict, deque
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -103,7 +104,7 @@ def is_sensitive_key(key: Any) -> bool:
     """True when a mapping key name must never have its value logged verbatim."""
     if not isinstance(key, str):
         return False
-    lowered = key.casefold()
+    lowered = key.casefold().replace("-", "_")
     return any(part in lowered for part in SENSITIVE_KEY_PARTS)
 
 
@@ -190,7 +191,7 @@ def _deep_scrub(value: Any, *, _depth: int = 0) -> Any:
         return [_deep_scrub(item, _depth=_depth + 1) for item in list(value)[:_MAX_ITEMS]]
     partial_render = _render_partial(value)
     if partial_render is not None:
-        return partial_render
+        return scrub_text(partial_render)
     opaque = _render_opaque_container(value, _depth=_depth)
     if opaque is not None:
         return opaque
@@ -313,6 +314,8 @@ def redact(value: Any, *, _depth: int = 0) -> Any:
         return tuple(items) if isinstance(value, tuple) else items
     if isinstance(value, str):
         return scrub_text(value)
+    if isinstance(value, (bytes, bytearray)):
+        return scrub_text(value.decode("utf-8", "replace"))
     return value
 
 
@@ -487,6 +490,14 @@ class Metrics:
     def _bounded_text(value: Any, limit: int) -> str:
         return "".join(char if char.isprintable() else "_" for char in str(value)[:limit])
 
+    @classmethod
+    def _clean_metric_text(cls, value: Any, limit: int) -> str:
+        text = cls._bounded_text(value, limit)
+        return "".join(
+            "_" if unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} else ch
+            for ch in text
+        )
+
     @staticmethod
     def _finite(value: float) -> float | None:
         if isinstance(value, bool):
@@ -510,7 +521,8 @@ class Metrics:
         return metric_name, tuple(sorted(normalized.items())[:3])
 
     def increment(self, name: str, value: float = 1, **labels: Any) -> None:
-        key = self._series_key(name, labels)
+        safe_name, safe_labels = self._clean_series_inputs(name, labels)
+        key = self._series_key(safe_name, safe_labels)
         number = self._finite(value)
         if key is None or number is None:
             return
@@ -524,7 +536,8 @@ class Metrics:
                 self._counters[key] = number
 
     def observe(self, name: str, seconds: float, **labels: Any) -> None:
-        key = self._series_key(name, labels)
+        safe_name, safe_labels = self._clean_series_inputs(name, labels)
+        key = self._series_key(safe_name, safe_labels)
         number = self._finite(seconds)
         if key is None or number is None or number < 0:
             return
@@ -584,6 +597,16 @@ class Metrics:
         with self._lock:
             self._counters.clear()
             self._timings.clear()
+
+    @classmethod
+    def _clean_series_inputs(cls, name: Any, labels: dict[str, Any]) -> tuple[str, dict[str, str]]:
+        return (
+            cls._clean_metric_text(name, 64),
+            {
+                cls._clean_metric_text(k, 16): cls._clean_metric_text(v, 32)
+                for k, v in labels.items()
+            },
+        )
 
 
 metrics = Metrics()
