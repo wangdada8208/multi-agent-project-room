@@ -71,10 +71,12 @@
 
 .agent-prompt-setup__check {
   position: absolute;
-  top: var(--s-2);
+  top: 50%;
   right: var(--s-2);
-  display: grid;
-  place-items: center;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   height: 20px;
   border-radius: var(--r-full);
@@ -87,13 +89,12 @@
   font-size: var(--fs-sm);
   line-height: var(--lh-sm);
   font-weight: var(--fw-semibold);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  word-break: keep-all;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.agent-prompt-setup__client--active strong {
-  padding-right: var(--s-5);
+.agent-prompt-setup__client--active {
+  padding-right: calc(var(--s-3) + 24px);
 }
 
 .agent-prompt-setup__access {
@@ -175,9 +176,11 @@
   transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.agent-prompt-setup .copy-btn:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .agent-prompt-setup .copy-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .agent-prompt-setup .copy-btn.copied {
@@ -195,10 +198,12 @@
   box-shadow: var(--key-shadow);
 }
 
-.agent-prompt-setup__detail-head .copy-btn:hover {
-  color: var(--accent-fg);
-  background: var(--key-bg-hover);
-  box-shadow: var(--key-shadow);
+@media (hover: hover) {
+  .agent-prompt-setup__detail-head .copy-btn:hover:not(:disabled) {
+    color: var(--accent-fg);
+    background: var(--key-bg-hover);
+    box-shadow: var(--key-shadow);
+  }
 }
 
 .agent-prompt-setup__detail-head .copy-btn.copied {
@@ -210,18 +215,40 @@
 
 .agent-prompt-setup__prompt-details,
 .agent-prompt-setup__fallback {
-  border-radius: var(--r-md);
+  border-top: 1px solid var(--border-1);
+  border-radius: 0;
 }
 
 .agent-prompt-setup__prompt-details > summary,
 .agent-prompt-setup__fallback > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
   min-height: 40px;
   padding: 9px 10px;
   border-radius: var(--r-md);
+  list-style: none;
   cursor: pointer;
   color: var(--text-1);
   font-weight: var(--fw-medium);
   transition: background-color var(--dur-1) var(--ease-standard);
+}
+
+.agent-prompt-setup__prompt-details > summary::-webkit-details-marker,
+.agent-prompt-setup__fallback > summary::-webkit-details-marker {
+  display: none;
+}
+
+.agent-prompt-setup__chevron {
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.agent-prompt-setup__prompt-details[open] > summary .agent-prompt-setup__chevron,
+.agent-prompt-setup__fallback[open] > summary .agent-prompt-setup__chevron {
+  transform: rotate(90deg);
+  color: var(--text-1);
 }
 
 .agent-prompt-setup__prompt-details > summary:hover,
@@ -231,6 +258,7 @@
 
 .agent-prompt-setup__prompt-details[open] > summary,
 .agent-prompt-setup__fallback[open] > summary {
+  margin-bottom: var(--s-2);
   box-shadow: inset 0 -1px 0 var(--border-1);
 }
 
@@ -372,6 +400,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .agent-prompt-setup__client,
+  .agent-prompt-setup__chevron,
   .agent-prompt-setup__next-step {
     animation: none;
     transition: none;

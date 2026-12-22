@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, CheckCircle2, Plane, Receipt, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Plane, Receipt, ShieldCheck } from "lucide-react";
 import { ParlorBadge } from "../components/BrandMark";
 import { AgentPromptSetupPicker } from "../components/AgentPromptSetupPicker";
 import { ConnectButton } from "../components/ConnectButton";
@@ -22,7 +22,8 @@ export function ConnectDemoPage() {
         </Link>
         <span className="topbar__spacer" />
         <Link to="/home" className="ui-button ui-button--ghost ui-button--sm">
-          返回房间
+          <ArrowLeft size={14} strokeWidth={1.9} aria-hidden="true" />
+          <span>返回房间</span>
         </Link>
       </header>
 

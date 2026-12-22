@@ -1,5 +1,5 @@
 import { SegmentedControl } from "glisse";
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
   resolveNextRovingIndex,
   resolveRovingTabIndex,
@@ -19,19 +19,25 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
     return acc;
   }, []);
 
-  useEffect(() => {
-    const buttons = rootRef.current?.querySelectorAll<HTMLButtonElement>("button");
-    if (!buttons) return;
-    buttons.forEach((button, index) => {
-      button.tabIndex = resolveRovingTabIndex(index, activeIndex);
-      if (options[index]?.disabled) {
-        button.disabled = true;
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const scopedButtons = root.querySelectorAll<HTMLButtonElement>(".lg-tab-labels:not(.lg-tab-lensed) > button.lg-tab");
+    const buttons = scopedButtons.length > 0 ? scopedButtons : root.querySelectorAll<HTMLButtonElement>("button");
+    options.forEach((option, index) => {
+      const button = buttons[index];
+      if (!button) return;
+      const isDisabled = Boolean(option.disabled);
+      button.disabled = isDisabled;
+      if (isDisabled) {
         button.setAttribute("aria-disabled", "true");
+        button.tabIndex = -1;
       } else {
         button.removeAttribute("aria-disabled");
+        button.tabIndex = resolveRovingTabIndex(index, activeIndex);
       }
     });
-  }, [activeIndex, options]);
+  }, [activeIndex, options, value]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const nextIndex = resolveNextRovingIndex({
@@ -48,7 +54,9 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
     if (!nextOption || nextOption.disabled) return;
     event.preventDefault();
     onChange(nextOption.value);
-    const buttons = rootRef.current?.querySelectorAll<HTMLButtonElement>("button");
+    const root = rootRef.current;
+    const scopedButtons = root?.querySelectorAll<HTMLButtonElement>(".lg-tab-labels:not(.lg-tab-lensed) > button.lg-tab");
+    const buttons = scopedButtons && scopedButtons.length > 0 ? scopedButtons : root?.querySelectorAll<HTMLButtonElement>("button");
     buttons?.[nextIndex]?.focus();
   }
 
@@ -58,7 +66,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
       aria-label={label}
       className="ui-segmented"
       size="lg"
-      items={options.map((option) => ({ value: option.value, label: option.label }))}
+      items={options.map((option) => ({ value: option.value, label: option.label, disabled: option.disabled }))}
       value={value}
       onKeyDown={handleKeyDown}
       onValueChange={(next) => {

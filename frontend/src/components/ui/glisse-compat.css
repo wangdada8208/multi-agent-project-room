@@ -240,6 +240,12 @@
 }
 
 /* Glisse control floor: menu rows and segmented tabs follow the product-wide 40/44px touch ratchet. */
+.ui-segmented .lg-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .lg-menu-item {
   min-height: 40px;
 }
