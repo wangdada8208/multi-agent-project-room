@@ -84,6 +84,8 @@ class TaskServiceTaskStore(TaskStore):
     async def get(
         self, task_id: str, context: Optional[ServerCallContext] = None
     ) -> Optional[Task]:
+        if not isinstance(task_id, str) or not task_id or len(task_id) > 128 or not metadata_text_is_clean(task_id):
+            return None
         async with _session() as session:
             db_task = await _server_module().TaskService.get_task(session, task_id)
             if not db_task:
@@ -210,6 +212,8 @@ class TaskServiceTaskStore(TaskStore):
     async def delete(
         self, task_id: str, context: Optional[ServerCallContext] = None
     ) -> None:
+        if not isinstance(task_id, str) or not task_id or len(task_id) > 128 or not metadata_text_is_clean(task_id):
+            return
         async with _session() as session:
             await _server_module().TaskService.cancel_task(
                 session, task_id, reason="deleted_via_task_store"

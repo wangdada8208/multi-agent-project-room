@@ -52,9 +52,7 @@ class RoutineRunner:
         return lock
 
     async def run_once(self, now: datetime | None = None) -> dict:
-        stamp = now or datetime.now(timezone.utc)
-        if stamp.tzinfo is None:
-            stamp = stamp.replace(tzinfo=timezone.utc)
+        stamp = _normalize_stamp(now)
         summary = {"rooms": 0, "dispatched": 0, "quiet": 0, "capped": 0,
                    "skipped": 0, "duplicate": 0, "expired": 0, "errors": 0}
         async with self.session_factory() as db:
@@ -67,6 +65,8 @@ class RoutineRunner:
         seen = {room_id for room_id, _v in rows}
         for stale in [rid for rid in self._cache if rid not in seen]:
             del self._cache[stale]
+        for stale in [rid for rid in self._room_locks if rid not in seen and not self._room_locks[rid].locked()]:
+            del self._room_locks[stale]
 
         for room_id, _version in rows:
             frames: list = []
@@ -165,3 +165,10 @@ class RoutineRunner:
         if task:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+
+
+def _normalize_stamp(now: datetime | None) -> datetime:
+    if now is not None and not isinstance(now, datetime):
+        raise ValueError("Invalid routine runner timestamp")
+    stamp = now or datetime.now(timezone.utc)
+    return stamp.replace(tzinfo=timezone.utc) if stamp.tzinfo is None else stamp

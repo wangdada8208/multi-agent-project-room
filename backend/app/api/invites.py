@@ -64,6 +64,8 @@ async def _consume_invite_use(
     legacy_now: Optional[datetime] = None,
 ) -> bool:
     """The ONE capacity check: conditional UPDATE judged by rowcount."""
+    if not isinstance(token, str) or not _is_storable_id(token):
+        return False
     now = datetime.now(timezone.utc)
     values = {"use_count": RoomInvite.use_count + 1}
     if legacy_address is not None:

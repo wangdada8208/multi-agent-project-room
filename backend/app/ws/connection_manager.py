@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 from collections import OrderedDict, defaultdict
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
@@ -62,7 +63,7 @@ def _freeze_json_value(value):
     if isinstance(value, int):
         return ("int", value)
     if isinstance(value, float):
-        return ("float", value)
+        return ("float", value) if math.isfinite(value) else (_raise_nf())
     if isinstance(value, (list, tuple)):
         return ("array", tuple(_freeze_json_value(item) for item in value))
     if isinstance(value, dict):
@@ -245,6 +246,7 @@ class ConnectionManager:
         entry = self.online.get(websocket)
         if not entry:
             return False
+        if _bt(self, entry[0], websocket): return False
         try:
             encoded = self._encode_once(payload)
             async def send():
@@ -304,6 +306,8 @@ class ConnectionManager:
         websocket: WebSocket,
         participant: dict,
     ) -> dict:
+        if not isinstance(participant, dict):
+            raise ValueError("participant must be a dict")
         existing = self._participants[room_id].get(websocket)
         normalized = {
             "sender_id": str(participant.get("sender_id") or "anonymous"),
@@ -342,6 +346,9 @@ class ConnectionManager:
             return
         entries = {websocket: self.online.get(websocket) for websocket in targets}
 
+        if _effective_timeout_value(self.send_timeout) == 0.0 and self.send_timeout != 0:
+            await asyncio.gather(*(_close_invalid_timeout_on(self, room_id, ws, entries[ws]) for ws in targets))
+            return
         async def close_failed(websocket):
             if self.online.get(websocket, entries[websocket]) is not entries[websocket]:
                 return
@@ -417,6 +424,8 @@ connection_manager = ConnectionManager()
 
 
 def _json_depth_within_limit(value: object, max_depth: int = 32) -> bool:
+    if type(max_depth) is not int or max_depth < 0:
+        raise ValueError("max_depth must be a non-negative integer")
     stack: list[tuple[object, int]] = [(value, 0)]
     while stack:
         node, depth = stack.pop()
@@ -429,3 +438,30 @@ def _json_depth_within_limit(value: object, max_depth: int = 32) -> bool:
                 stack.append((key, depth + 1))
                 stack.append((item, depth + 1))
     return True
+
+
+def _effective_timeout_value(raw) -> float:
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw) or raw < 0:
+        return 0.0
+    return min(float(raw), 3.0)
+
+
+async def _close_invalid_timeout_on(manager: ConnectionManager, room_id: str, websocket: WebSocket, entry) -> None:
+    if manager.online.get(websocket, entry) is not entry:
+        return
+    manager.disconnect(room_id, websocket)
+    try:
+        await asyncio.wait_for(websocket.close(code=1011), timeout=1.0)
+    except Exception:
+        pass
+
+
+def _raise_nf():
+    raise ValueError("non-finite JSON number")
+
+
+def _bt(manager: ConnectionManager, room_id: str, websocket: WebSocket) -> bool:
+    if _effective_timeout_value(manager.send_timeout) == 0.0 and manager.send_timeout != 0:
+        manager.disconnect(room_id, websocket)
+        return True
+    return False
