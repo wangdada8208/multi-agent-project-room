@@ -1,4 +1,5 @@
 import { useEffect, useRef, type AriaAttributes, type RefObject } from "react";
+import "./ButtonAsync.css";
 
 const SHAKE_CLEANUP_MS = 420;
 

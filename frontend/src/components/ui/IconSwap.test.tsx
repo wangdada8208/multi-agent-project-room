@@ -35,13 +35,14 @@ describe("IconSwap and shell micro-interaction contracts", () => {
     expect(baseCss).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*::view-transition-old\(root\)[\s\S]*animation:\s*none !important/u);
   });
 
-  it("defines desktop-gated avatar stack spread/lift and icon swap cross-fade with reduced-motion guards in primitives.css", async () => {
-    const primitivesCss = await readCss("../../styles/primitives.css");
-    expect(primitivesCss).toMatch(/@media \(hover: hover\) and \(pointer: fine\)[\s\S]*\.ui-avatar-stack:hover > \* \+ \* \{ margin-inline-start: 2px; \}/u);
-    expect(primitivesCss).toContain(".ui-avatar-stack > *:hover { z-index: 2; transform: translateY(-2px) scale(1.06); }");
-    expect(primitivesCss).toContain(".ui-icon-swap__item");
-    expect(primitivesCss).toContain("filter: blur(var(--blur-small, 2px))");
-    expect(primitivesCss).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.ui-icon-swap__item \{ transition: none; filter: none; \}/u);
+  it("defines desktop-gated avatar stack spread/lift in AvatarStack.css and icon swap cross-fade in IconSwap.css with reduced-motion guards", async () => {
+    const avatarStackCss = await readCss("./AvatarStack.css");
+    const iconSwapCss = await readCss("./IconSwap.css");
+    expect(avatarStackCss).toMatch(/@media \(hover: hover\) and \(pointer: fine\)[\s\S]*\.ui-avatar-stack:hover > \* \+ \* \{ margin-inline-start: 2px; \}/u);
+    expect(avatarStackCss).toContain(".ui-avatar-stack > *:hover { z-index: 2; transform: translateY(-2px) scale(1.06); }");
+    expect(iconSwapCss).toContain(".ui-icon-swap__item");
+    expect(iconSwapCss).toContain("filter: blur(var(--blur-small, 2px))");
+    expect(iconSwapCss).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.ui-icon-swap__item \{ transition: none; filter: none; \}/u);
   });
 
   it("defines pure-CSS pop animations for nav badges, status pills, and summary chips in AppShell.css", async () => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "./IconSwap.css";
 
 export function IconSwap({
   swapped,

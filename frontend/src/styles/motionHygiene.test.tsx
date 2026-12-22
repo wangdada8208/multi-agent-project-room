@@ -181,13 +181,13 @@ describe("Core control microinteraction contracts", () => {
       expect(button.querySelector(".ui-button__label")?.textContent).toBe("保存");
       expect(button.getAttribute("aria-busy")).toBeNull();
 
-      act(() => root.render(<Button loading={true} spinnerDelayMs={0}>保存</Button>));
+      act(() => root.render(<Button loading={true} spinnerDelayMs={0} minSpinnerMs={0}>保存</Button>));
       expect(button.getAttribute("aria-busy")).toBe("true");
       expect(button.disabled).toBe(true);
       expect(button.querySelector(".ui-button__label")?.getAttribute("aria-hidden")).toBe("true");
       expect(button.querySelector(".ui-button__overlay--spinner .ui-spinner")).not.toBeNull();
 
-      act(() => root.render(<Button loading={false}>保存</Button>));
+      act(() => root.render(<Button loading={false} minSpinnerMs={0}>保存</Button>));
       expect(button.getAttribute("aria-busy")).toBeNull();
     } finally {
       act(() => root.unmount());

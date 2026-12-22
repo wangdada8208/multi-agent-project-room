@@ -93,8 +93,8 @@ a {
 .loading-center--full .spinner {
   opacity: 0;
   animation:
-    ui-spin var(--motion-spinner-duration, 800ms) var(--ease-linear, linear) infinite,
-    loading-spinner-reveal var(--motion-overlay-enter, var(--duration-fast, 250ms)) var(--ease-out, ease-out) 180ms forwards;
+    ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite,
+    loading-spinner-reveal var(--dur-3) var(--ease-out) 180ms forwards;
 }
 
 @keyframes loading-spinner-reveal {

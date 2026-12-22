@@ -7,6 +7,7 @@ import {
   type AvatarPresenceKind,
 } from "../../domain/uiPrimitivesAndRoomTabsUx";
 import { NamedBrandIcon } from "./BrandIcon";
+import "./Avatar.css";
 
 export interface AvatarProps {
   actor: ActorKind;
