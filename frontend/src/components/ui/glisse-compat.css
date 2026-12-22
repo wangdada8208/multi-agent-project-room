@@ -93,6 +93,21 @@
   box-shadow: none;
 }
 
+.ui-glisse-button.ui-button[data-loading]:disabled {
+  opacity: 0.92;
+  cursor: wait;
+}
+
+.ui-glisse-button.ui-button--primary[data-variant="filled"][data-loading]:disabled {
+  color: var(--accent-fg);
+  background-color: var(--key-bg);
+}
+
+.ui-glisse-button.ui-button--danger[data-destructive][data-loading]:disabled {
+  color: var(--lg-destructive-fg);
+  background-color: var(--danger);
+}
+
 .ui-icon-button.ui-glisse-button,
 .ui-icon-button.ui-glisse-button.ui-button--sm {
   width: 40px;

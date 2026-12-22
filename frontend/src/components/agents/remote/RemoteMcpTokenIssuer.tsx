@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { validateRemoteTokenDraft } from "../../../lib/domain/panelShellAndCloudConnect";
-import { Button } from "../../ui/Button";
+import { Button, type ButtonStatus } from "../../ui/Button";
 import { formatRemoteMcpError, REMOTE_MCP_SCOPES, type RemoteMcpScope } from "../../../lib/remoteMcp";
 import type { RemoteMcpTokenIssueInput } from "../../../hooks/agents/useRemoteMcpTokens";
 
@@ -23,11 +23,13 @@ export function RemoteMcpTokenIssuer({ roomSelected, unavailable, disabled, issu
   const [scopes, setScopes] = useState<RemoteMcpScope[]>(["read", "write"]);
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [validationError, setValidationError] = useState("");
+  const [issuedOk, setIssuedOk] = useState(false);
   const inFlightRef = useRef(false);
   const blocked = disabled || unavailable || !roomSelected || !scopes.length;
 
   function toggle(scope: RemoteMcpScope) {
     setValidationError("");
+    setIssuedOk(false);
     setScopes((current) => current.includes(scope)
       ? current.filter((item) => item !== scope)
       : [...current, scope]);
@@ -42,11 +44,15 @@ export function RemoteMcpTokenIssuer({ roomSelected, unavailable, disabled, issu
       return;
     }
     setValidationError("");
+    setIssuedOk(false);
     inFlightRef.current = true;
     void onIssue(validated.draft)
-      .catch(() => {})
+      .then(() => setIssuedOk(true))
+      .catch(() => setIssuedOk(false))
       .finally(() => { inFlightRef.current = false; });
   }
+
+  const buttonStatus: ButtonStatus = issuing ? "loading" : issuedOk ? "success" : error ? "error" : "idle";
 
   return <form className="remote-mcp-issuer" onSubmit={submit}>
     <div className="remote-mcp-issuer__grid">
@@ -75,12 +81,12 @@ export function RemoteMcpTokenIssuer({ roomSelected, unavailable, disabled, issu
       </label>)}
     </fieldset>
     <div className="remote-mcp-issuer__actions">
-      <Button type="submit" loading={issuing} disabled={blocked}>
+      <Button type="submit" status={buttonStatus} disabled={blocked}>
         {!roomSelected ? "先选择房间" : unavailable ? "通道准备中" : "生成接入密钥"}
       </Button>
       <p>密钥只显示一次。复制后如果丢失，请吊销并重新生成。</p>
     </div>
-    {validationError ? <p className="remote-mcp-error" role="alert">{validationError}</p> : null}
-    {error ? <p className="remote-mcp-error" role="alert">{formatRemoteMcpError(error, "生成接入密钥失败，请重试")}</p> : null}
+    {validationError ? <p className="remote-mcp-error t-alert-reveal" role="alert">{validationError}</p> : null}
+    {error ? <p className="remote-mcp-error t-alert-reveal" role="alert">{formatRemoteMcpError(error, "生成接入密钥失败，请重试")}</p> : null}
   </form>;
 }

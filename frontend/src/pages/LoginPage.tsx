@@ -15,7 +15,8 @@ import {
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { countFilledOtpSlots, formatOtpProgressHint } from "../lib/domain/onboardingFlow";
 import "../components/ui/glisseCompat";
-import { fieldErrorId, fieldErrorProps } from "../components/ui/formErrors";
+import { Button } from "../components/ui/Button";
+import { fieldErrorId, fieldErrorProps, useErrorShake } from "../components/ui/formErrors";
 import { useAuthStore } from "../stores/authStore";
 import "./LoginPage.css";
 
@@ -227,7 +228,7 @@ function errorProps(inputId: string, message?: string) {
 function AuthFieldError({ inputId, message }: { inputId: string; message?: string }) {
   if (!message) return null;
   return (
-    <p className="wb-auth-field-error" id={fieldErrorId(inputId)} role="alert">
+    <p className="wb-auth-field-error t-alert-reveal" id={fieldErrorId(inputId)} role="alert">
       {message}
     </p>
   );
@@ -253,6 +254,7 @@ function AuthTextField({
   placeholder,
   autoComplete,
   error,
+  shakeKey = 0,
   type,
   autoFocus,
 }: {
@@ -263,23 +265,27 @@ function AuthTextField({
   placeholder: string;
   autoComplete: string;
   error?: string;
+  shakeKey?: number;
   type?: string;
   autoFocus?: boolean;
 }) {
+  const shakeRef = useErrorShake(Boolean(error), shakeKey);
   return (
     <div className="wb-auth-field">
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        className="wb-auth-input"
-        type={type}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        autoFocus={autoFocus}
-        {...errorProps(id, error)}
-      />
+      <div ref={shakeRef} className="t-error-shake">
+        <input
+          id={id}
+          className="wb-auth-input"
+          type={type}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          autoFocus={autoFocus}
+          {...errorProps(id, error)}
+        />
+      </div>
       <AuthFieldError inputId={id} message={error} />
     </div>
   );
@@ -293,6 +299,7 @@ function PasswordInput({
   placeholder,
   autoComplete,
   error,
+  shakeKey = 0,
 }: {
   id: string;
   label: string;
@@ -301,12 +308,14 @@ function PasswordInput({
   placeholder: string;
   autoComplete: string;
   error?: string;
+  shakeKey?: number;
 }) {
   const [visible, setVisible] = useState(false);
+  const shakeRef = useErrorShake(Boolean(error), shakeKey);
   return (
     <div className="wb-auth-field">
       <label htmlFor={id}>{label}</label>
-      <div className="wb-auth-password">
+      <div ref={shakeRef} className="wb-auth-password t-error-shake">
         <input
           id={id}
           className="wb-auth-input wb-auth-password__input"
@@ -356,6 +365,8 @@ export function LoginPage() {
 
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
+  const [shakeKey, setShakeKey] = useState(0);
+  const otpShakeRef = useErrorShake(Boolean(fieldErrors.code), shakeKey);
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
@@ -550,21 +561,25 @@ export function LoginPage() {
     const message = friendlyAuthError(err, fallback);
     if (message.includes("账号或密码错误")) {
       setFieldErrors({ password: message });
+      setShakeKey((count) => count + 1);
       focusInvalidField("password");
       return;
     }
     if (message.includes("用户名已被注册") || message.includes("用户名格式")) {
       setFieldErrors({ identifier: message });
+      setShakeKey((count) => count + 1);
       focusInvalidField("identifier");
       return;
     }
     if (message.includes("邮箱")) {
       setFieldErrors({ email: message });
+      setShakeKey((count) => count + 1);
       focusInvalidField("email");
       return;
     }
     if (message.includes("密码")) {
       setFieldErrors({ password: message });
+      setShakeKey((count) => count + 1);
       focusInvalidField("password");
       return;
     }
@@ -583,6 +598,7 @@ export function LoginPage() {
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
       setError("");
       setFieldErrors((current) => ({ ...current, email: "请先输入有效的邮箱地址" }));
+      setShakeKey((count) => count + 1);
       focusInvalidField("email");
       return;
     }
@@ -609,6 +625,7 @@ export function LoginPage() {
     setNotice("");
     const invalidField = validateForm();
     if (invalidField) {
+      setShakeKey((count) => count + 1);
       focusInvalidField(invalidField);
       return;
     }
@@ -690,7 +707,9 @@ export function LoginPage() {
               : "获取验证码"}
         </button>
       </div>
-      <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} inputId={inputId} error={fieldErrors.code} />
+      <div ref={otpShakeRef} className="t-error-shake">
+        <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} inputId={inputId} error={fieldErrors.code} />
+      </div>
       {countFilledOtpSlots(code) > 0 && !fieldErrors.code && (
         <p className="wb-auth-otp-hint" aria-live="polite">
           {formatOtpProgressHint(code)}
@@ -711,6 +730,7 @@ export function LoginPage() {
       autoComplete="email"
       autoFocus={focusFirstField}
       error={fieldErrors.email}
+      shakeKey={shakeKey}
     />
   );
 
@@ -734,6 +754,7 @@ export function LoginPage() {
       placeholder="至少 8 位字符"
       autoComplete="new-password"
       error={fieldErrors.password}
+      shakeKey={shakeKey}
     />
   );
 
@@ -845,6 +866,7 @@ export function LoginPage() {
                       autoComplete="username"
                       autoFocus={focusFirstField}
                       error={fieldErrors.identifier}
+                      shakeKey={shakeKey}
                     />
 
                     <PasswordInput
@@ -855,6 +877,7 @@ export function LoginPage() {
                       placeholder="输入密码"
                       autoComplete="current-password"
                       error={fieldErrors.password}
+                      shakeKey={shakeKey}
                     />
                   </>
                 )}
@@ -882,6 +905,7 @@ export function LoginPage() {
                       autoComplete="username"
                       autoFocus={focusFirstField}
                       error={fieldErrors.identifier}
+                      shakeKey={shakeKey}
                     />
 
                     {renderDisplayNameField("auth-user-display-name")}
@@ -897,22 +921,21 @@ export function LoginPage() {
                 )}
 
                 {error && (
-                  <div className="wb-auth-error" role="alert">
+                  <div className="wb-auth-error t-alert-reveal" role="alert">
                     {error}
                   </div>
                 )}
 
-                <button
+                <Button
                   type="submit"
-                  className="ui-button ui-button--primary ui-button--lg wb-auth-submit"
-                  aria-busy={submitting}
-                  disabled={submitting}
+                  variant="primary"
+                  size="lg"
+                  className="wb-auth-submit"
+                  status={submitting ? "loading" : "idle"}
+                  loadingLabel={mode === "login" ? "正在登录…" : "正在创建账户…"}
                 >
-                  {submitting && <span className="ui-spinner" aria-hidden="true" />}
-                  {submitting
-                    ? mode === "login" ? "正在登录…" : "正在创建账户…"
-                    : mode === "login" ? "登录" : "创建账户并继续"}
-                </button>
+                  {mode === "login" ? "登录" : "创建账户并继续"}
+                </Button>
               </form>
 
               <div className="wb-auth-links">
