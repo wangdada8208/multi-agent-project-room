@@ -1,4 +1,5 @@
 import { applicantIdentityFrom } from "../../hooks/useApprovalCenter";
+import { describeRedemptionRequest } from "../../lib/domain/commandPaletteAndPermissions";
 import type { PermissionsPanelController } from "./usePermissionsPanelController";
 
 type PermissionsRedemptionsSectionProps = PermissionsPanelController;
@@ -30,8 +31,13 @@ export function PermissionsRedemptionsSection({
               ? "云端助手"
               : (applicant?.name ?? "协作者");
         const formattedTime = formatRequestTime(red.created_at);
+        const plainRequest = describeRedemptionRequest({
+          kind: red.kind,
+          name: applicantName,
+          username: applicant?.username,
+        });
         return (
-          <div key={red.id} className="permissions-redemptions__row">
+          <div key={red.id} className="permissions-redemptions__row" title={plainRequest.plainSummary}>
             <span className="permissions-pill permissions-pill--warn">
               {red.kind === "agent" ? "云端助手" : "真人"}
             </span>
