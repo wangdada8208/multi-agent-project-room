@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { CircleAlert, Paperclip, X } from "lucide-react";
 import { Progress } from "glisse";
 import "../ui/glisseCompat";
@@ -25,6 +25,7 @@ import {
   sanitizeDisplayFileName,
 } from "../../domain/roomWorkstreamAndAttachmentUx";
 import { Button } from "../ui/Button";
+import { renderBodyPortal, useAnchoredOverlay } from "./roomOverlayPortal";
 import "./ComposerAttachmentDock.css";
 
 export interface PreparedEncryptedAttachment {
@@ -66,6 +67,8 @@ function encryptionErrorMessage(error: unknown): string {
 }
 
 export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }: ComposerAttachmentDockProps) {
+  const dockRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
   const generationRef = useRef(0);
@@ -76,6 +79,30 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
     () => preparedId ? getChunkedAttachmentSendProgress(preparedId) : null,
     () => null,
   );
+
+  const encrypting = state.kind === "encrypting";
+  const sending = sendProgress && (sendProgress.status === "sending" || sendProgress.status === "cancelling")
+    ? sendProgress
+    : null;
+  const hasCard = encrypting || Boolean(sending) || state.kind === "error";
+
+  const syncCardPosition = useCallback((anchor: HTMLElement, card: HTMLElement) => {
+    const isMobile = window.innerWidth <= 767;
+    const reference = (isMobile ? anchor.closest<HTMLElement>(".wb-room-dock") : anchor.closest<HTMLElement>(".wb-composer")) ?? anchor;
+    const rect = reference.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+    const gap = isMobile ? 8 : 10;
+    const bottom = Math.max(12, Math.round(window.innerHeight - rect.top + gap));
+    card.style.setProperty("--wb-attachment-card-bottom", `${bottom}px`);
+    if (!isMobile) {
+      const anchorRect = anchor.getBoundingClientRect();
+      const maxLeft = Math.max(12, window.innerWidth - 356);
+      const left = Math.max(12, Math.min(maxLeft, Math.round(anchorRect.left)));
+      card.style.setProperty("--wb-attachment-card-left", `${left}px`);
+    }
+  }, []);
+
+  useAnchoredOverlay(hasCard, dockRef, cardRef, syncCardPosition);
 
   useEffect(() => () => {
     generationRef.current += 1;
@@ -196,8 +223,57 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
     ? sendProgress
     : null;
 
+  const card = state.kind === "encrypting" ? (
+    <div ref={cardRef} className="composer-attachment-dock__card composer-attachment-dock__card--portaled" role="status" aria-live="polite" data-trust-badge={encTrust?.badge}>
+      <div className="composer-attachment-dock__card-head">
+        <strong>正在本机加密附件</strong>
+        <span>{formatSafeByteSize(state.byteSize)}</span>
+      </div>
+      <p className="composer-attachment-dock__card-meta" title={encName}>{encName} · {encTrust?.badge}</p>
+      <Progress aria-label="附件加密进度" value={state.progress} />
+      <div className="composer-attachment-dock__card-foot">
+        <span>{Math.round(state.progress * 100)}%</span>
+        <Button variant="secondary" icon={<X aria-hidden />} onClick={cancelEncryption}>取消</Button>
+      </div>
+    </div>
+  ) : sending ? (
+    <div ref={cardRef} className="composer-attachment-dock__card composer-attachment-dock__card--portaled" role="status" aria-live="polite">
+      <div className="composer-attachment-dock__card-head">
+        <strong>{sending.status === "cancelling" ? "正在停止发送" : "正在发送加密附件"}</strong>
+        <span>已发出 {sending.sentChunks}/{sending.totalChunks} 块</span>
+      </div>
+      <Progress aria-label="附件发送进度" value={sending.totalChunks === 0 ? 1 : sending.sentChunks / sending.totalChunks} />
+      <div className="composer-attachment-dock__card-foot">
+        <span>{sending.totalChunks === 0 ? 100 : Math.round((sending.sentChunks / sending.totalChunks) * 100)}%</span>
+        <Button variant="secondary" icon={<X aria-hidden />} disabled={sending.status === "cancelling"} onClick={() => {
+          restoreTriggerFocus();
+          if (preparedId) void cancelOutboundChunkedAttachmentSend(preparedId);
+        }}>取消</Button>
+      </div>
+    </div>
+  ) : state.kind === "error" ? (
+    <div ref={cardRef} className="composer-attachment-dock__card composer-attachment-dock__card--error composer-attachment-dock__card--portaled" role="alert">
+      <div className="composer-attachment-dock__error-copy">
+        <CircleAlert size={17} aria-hidden />
+        <div>
+          <p>{state.message}</p>
+          <div className="composer-attachment-dock__error-actions">
+            {state.retryFile && <button type="button" className="composer-attachment-dock__error-action" onClick={retryEncryption}>重试加密</button>}
+            <button type="button" className="composer-attachment-dock__error-action" onClick={chooseAgain}>{state.retryFile ? "换一个文件" : "选择其他文件"}</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" className="composer-attachment-dock__dismiss" aria-label="关闭附件提示" onClick={() => {
+        setState({ kind: "idle" });
+        restoreTriggerFocus();
+      }}>
+        <X size={15} aria-hidden />
+      </button>
+    </div>
+  ) : null;
+
   return (
-    <div className="composer-attachment-dock" data-state={state.kind}>
+    <div ref={dockRef} className="composer-attachment-dock" data-state={state.kind}>
       <input
         ref={inputRef}
         className="composer-attachment-dock__input"
@@ -220,59 +296,7 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
         <Paperclip size={17} strokeWidth={2} aria-hidden />
       </button>
       <span id="composer-attachment-limit-note" className="composer-attachment-dock__note">最大 10 MB · 端到端加密直传</span>
-
-      {state.kind === "encrypting" && (
-        <div className="composer-attachment-dock__card" role="status" aria-live="polite" data-trust-badge={encTrust?.badge}>
-          <div className="composer-attachment-dock__card-head">
-            <strong>正在本机加密附件</strong>
-            <span>{formatSafeByteSize(state.byteSize)}</span>
-          </div>
-          <p className="composer-attachment-dock__card-meta" title={encName}>{encName} · {encTrust?.badge}</p>
-          <Progress aria-label="附件加密进度" value={state.progress} />
-          <div className="composer-attachment-dock__card-foot">
-            <span>{Math.round(state.progress * 100)}%</span>
-            <Button variant="secondary" icon={<X aria-hidden />} onClick={cancelEncryption}>取消</Button>
-          </div>
-        </div>
-      )}
-
-      {sending && (
-        <div className="composer-attachment-dock__card" role="status" aria-live="polite">
-          <div className="composer-attachment-dock__card-head">
-            <strong>{sending.status === "cancelling" ? "正在停止发送" : "正在发送加密附件"}</strong>
-            <span>已发出 {sending.sentChunks}/{sending.totalChunks} 块</span>
-          </div>
-          <Progress aria-label="附件发送进度" value={sending.totalChunks === 0 ? 1 : sending.sentChunks / sending.totalChunks} />
-          <div className="composer-attachment-dock__card-foot">
-            <span>{sending.totalChunks === 0 ? 100 : Math.round((sending.sentChunks / sending.totalChunks) * 100)}%</span>
-            <Button variant="secondary" icon={<X aria-hidden />} disabled={sending.status === "cancelling"} onClick={() => {
-              restoreTriggerFocus();
-              if (preparedId) void cancelOutboundChunkedAttachmentSend(preparedId);
-            }}>取消</Button>
-          </div>
-        </div>
-      )}
-
-      {state.kind === "error" && (
-        <div className="composer-attachment-dock__card composer-attachment-dock__card--error" role="alert">
-          <div className="composer-attachment-dock__error-copy">
-            <CircleAlert size={17} aria-hidden />
-            <div>
-              <p>{state.message}</p>
-              <div className="composer-attachment-dock__error-actions">
-                {state.retryFile && <button type="button" className="composer-attachment-dock__error-action" onClick={retryEncryption}>重试加密</button>}
-                <button type="button" className="composer-attachment-dock__error-action" onClick={chooseAgain}>{state.retryFile ? "换一个文件" : "选择其他文件"}</button>
-              </div>
-            </div>
-          </div>
-          <button type="button" className="composer-attachment-dock__dismiss" aria-label="关闭附件提示" onClick={() => {
-            setState({ kind: "idle" });
-            restoreTriggerFocus();
-          }}>
-            <X size={15} aria-hidden />
-          </button>
-        </div>
-      )}
+      {card && renderBodyPortal(card)}
     </div>
   );
 }

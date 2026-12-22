@@ -70,7 +70,7 @@ describe("RoomMembersDrawer", () => {
   }
 
   function buttonByLabel(label: string): HTMLButtonElement {
-    const button = [...host.querySelectorAll<HTMLButtonElement>("button")]
+    const button = [...document.body.querySelectorAll<HTMLButtonElement>("button")]
       .find((candidate) => candidate.getAttribute("aria-label") === label);
     if (!button) throw new Error(`missing button ${label}`);
     return button;
@@ -78,99 +78,102 @@ describe("RoomMembersDrawer", () => {
 
   it("renders nothing when closed", () => {
     act(() => root.render(<RoomMembersDrawer open={false} humans={[]} assistants={[]} onClose={vi.fn()} />));
-    expect(host.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
     expect(host.textContent).toBe("");
   });
 
-  it("opens as a modal dialog labelled 房间成员与助手", () => {
+  it("opens as a modal dialog portaled to document.body labelled 房间成员与助手", () => {
     render();
-    const dialog = host.querySelector('[role="dialog"]');
+    const overlay = document.body.querySelector(".wb-members-drawer__overlay");
+    const dialog = document.body.querySelector('[role="dialog"]');
+    expect(overlay?.parentElement).toBe(document.body);
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
     expect(dialog?.getAttribute("aria-modal")).toBe("true");
-    expect(host.textContent).toContain("房间成员与助手");
+    expect(document.body.textContent).toContain("房间成员与助手");
     expect(dialog?.getAttribute("aria-labelledby")).toBeTruthy();
   });
 
   it("summarises human and assistant counts in the header line", () => {
     render({ assistants: [assistant("a1"), assistant("a2", { origin: "cloud", originLabel: "云端助手" })] });
-    expect(host.querySelector(".wb-members-drawer__summary")?.textContent).toContain("3 位真人 · 2 位助手");
+    expect(document.body.querySelector(".wb-members-drawer__summary")?.textContent).toContain("3 位真人 · 2 位助手");
   });
 
   it("adds a working count when an assistant is working", () => {
     render({ assistants: [assistant("a1", { workState: "working" })] });
-    expect(host.querySelector(".wb-members-drawer__summary")?.textContent).toContain("1 位正在干活");
+    expect(document.body.querySelector(".wb-members-drawer__summary")?.textContent).toContain("1 位正在干活");
   });
 
   it("adds a needs-attention count for blocked and review assistants", () => {
     render({ assistants: [assistant("a1", { workState: "blocked" }), assistant("a2", { workState: "needs_review" })] });
-    expect(host.querySelector(".wb-members-drawer__summary")?.textContent).toContain("2 件等你处理");
+    expect(document.body.querySelector(".wb-members-drawer__summary")?.textContent).toContain("2 件等你处理");
   });
 
   it("marks the owner and the current user on human rows", () => {
     render();
-    expect(host.textContent).toContain("房主");
-    expect(host.querySelector(".wb-members-drawer__me")?.textContent).toBe("你");
+    expect(document.body.textContent).toContain("房主");
+    expect(document.body.querySelector(".wb-members-drawer__me")?.textContent).toBe("你");
   });
 
   it("shows online for online humans and the me row", () => {
     render();
-    expect(host.textContent).toContain("在线");
+    expect(document.body.textContent).toContain("在线");
   });
 
   it("shows offline plus the plain role for an offline observer", () => {
     render();
-    expect(host.textContent).toContain("离线 · 观察者");
-    expect(host.textContent).toContain("协作者");
+    expect(document.body.textContent).toContain("离线 · 观察者");
+    expect(document.body.textContent).toContain("协作者");
   });
 
   it("shows a plain empty line when there are no humans", () => {
     render({ humans: [] });
-    expect(host.textContent).toContain("暂无成员信息");
-    expect(host.textContent).toContain("真人成员 0");
+    expect(document.body.textContent).toContain("暂无成员信息");
+    expect(document.body.textContent).toContain("真人成员 0");
   });
 
   it("shows a plain empty line when there are no assistants", () => {
     render({ assistants: [] });
-    expect(host.textContent).toContain("还没有助手，邀请后会在这里显示。");
+    expect(document.body.textContent).toContain("还没有助手，邀请后会在这里显示。");
   });
 
   it("labels an idle assistant as 空闲", () => {
     render({ assistants: [assistant("a1", { workState: "idle" })] });
-    expect(host.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("空闲");
+    expect(document.body.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("空闲");
   });
 
   it("labels a working assistant as 正在干活", () => {
     render({ assistants: [assistant("a1", { workState: "working" })] });
-    expect(host.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("正在干活");
+    expect(document.body.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("正在干活");
   });
 
   it("labels a blocked assistant as 等你拍板", () => {
     render({ assistants: [assistant("a1", { workState: "blocked" })] });
-    expect(host.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("等你拍板");
+    expect(document.body.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("等你拍板");
   });
 
   it("labels a review assistant as 等你验收", () => {
     render({ assistants: [assistant("a1", { workState: "needs_review" })] });
-    expect(host.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("等你验收");
+    expect(document.body.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("等你验收");
   });
 
   it("paused overrides the work state label", () => {
     render({ assistants: [assistant("a1", { workState: "working", paused: true })] });
-    expect(host.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("已暂停");
+    expect(document.body.querySelector("[data-status-label]")?.getAttribute("data-status-label")).toBe("已暂停");
   });
 
   it("uses the ok tone only for needs_review", () => {
     render({ assistants: [assistant("a1", { workState: "needs_review" })] });
-    expect(host.querySelector(".wb-members-drawer__status")?.classList.contains("wb-members-drawer__status--ok")).toBe(true);
+    expect(document.body.querySelector(".wb-members-drawer__status")?.classList.contains("wb-members-drawer__status--ok")).toBe(true);
   });
 
   it("uses the warn tone for blocked assistants", () => {
     render({ assistants: [assistant("a1", { workState: "blocked" })] });
-    expect(host.querySelector(".wb-members-drawer__status")?.classList.contains("wb-members-drawer__status--warn")).toBe(true);
+    expect(document.body.querySelector(".wb-members-drawer__status")?.classList.contains("wb-members-drawer__status--warn")).toBe(true);
   });
 
   it("uses the paused tone for paused assistants", () => {
     render({ assistants: [assistant("a1", { paused: true })] });
-    expect(host.querySelector(".wb-members-drawer__status")?.classList.contains("wb-members-drawer__status--paused")).toBe(true);
+    expect(document.body.querySelector(".wb-members-drawer__status")?.classList.contains("wb-members-drawer__status--paused")).toBe(true);
   });
 
   it("shows cloud and local origins and the pending marker in plain words", () => {
@@ -180,24 +183,24 @@ describe("RoomMembersDrawer", () => {
         assistant("l1", { pending: true }),
       ],
     });
-    expect(host.textContent).toContain("云端助手");
-    expect(host.textContent).toContain("电脑端助手 · 待入房");
+    expect(document.body.textContent).toContain("云端助手");
+    expect(document.body.textContent).toContain("电脑端助手 · 待入房");
   });
 
   it("shows the latest activity summary on the assistant row", () => {
     render({ assistants: [assistant("a1", { activitySummary: "刚交回一页说明" })] });
-    expect(host.textContent).toContain("最近：刚交回一页说明");
+    expect(document.body.textContent).toContain("最近：刚交回一页说明");
   });
 
   it("hides the activity summary behind the locked wording while encrypted", () => {
     render({ assistants: [assistant("a1", { activitySummary: "刚交回一页说明", activityLocked: true })] });
-    expect(host.textContent).toContain("最近：解锁后查看最近摘要");
-    expect(host.textContent).not.toContain("刚交回一页说明");
+    expect(document.body.textContent).toContain("最近：解锁后查看最近摘要");
+    expect(document.body.textContent).not.toContain("刚交回一页说明");
   });
 
   it("falls back to 还没有看到回复 when there is no activity", () => {
     render({ assistants: [assistant("a1")] });
-    expect(host.textContent).toContain("最近：还没有看到回复");
+    expect(document.body.textContent).toContain("最近：还没有看到回复");
   });
 
   it("mention fills @name into the composer via onMention", async () => {
@@ -234,16 +237,16 @@ describe("RoomMembersDrawer", () => {
     });
     await act(async () => buttonByLabel("查看 甲助手 的说明").click());
     expect(buttonByLabel("收起 甲助手 的说明").getAttribute("aria-expanded")).toBe("true");
-    expect(host.textContent).toContain("正在处理你交代的事");
-    expect(host.querySelectorAll(".wb-members-drawer__detail")).toHaveLength(1);
+    expect(document.body.textContent).toContain("正在处理你交代的事");
+    expect(document.body.querySelectorAll(".wb-members-drawer__detail")).toHaveLength(1);
     await act(async () => buttonByLabel("收起 甲助手 的说明").click());
-    expect(host.querySelectorAll(".wb-members-drawer__detail")).toHaveLength(0);
+    expect(document.body.querySelectorAll(".wb-members-drawer__detail")).toHaveLength(0);
   });
 
   it("adds the loop-guard reassurance inside the detail", async () => {
     render({ assistants: [assistant("a1", { name: "话痨助手", loopGuardPaused: true })] });
     await act(async () => buttonByLabel("查看 话痨助手 的说明").click());
-    expect(host.textContent).toContain("已自动停下，你发消息后会恢复");
+    expect(document.body.textContent).toContain("已自动停下，你发消息后会恢复");
   });
 
   it("pause button delegates the assistant to onTogglePause", async () => {
@@ -257,7 +260,7 @@ describe("RoomMembersDrawer", () => {
   it("paused assistants offer resume instead of pause", () => {
     render({ assistants: [assistant("a1", { name: "乙助手", paused: true })], onTogglePause: vi.fn() });
     expect(buttonByLabel("恢复 乙助手").textContent).toContain("恢复");
-    expect([...host.querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "暂停 乙助手")).toBe(false);
+    expect([...document.body.querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "暂停 乙助手")).toBe(false);
   });
 
   it("hides pause and remove for assistants the user cannot edit", () => {
@@ -266,8 +269,8 @@ describe("RoomMembersDrawer", () => {
       onTogglePause: vi.fn(),
       onRemove: vi.fn(),
     });
-    expect([...host.querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "暂停 别人的助手")).toBe(false);
-    expect([...host.querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "移出 别人的助手")).toBe(false);
+    expect([...document.body.querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "暂停 别人的助手")).toBe(false);
+    expect([...document.body.querySelectorAll("button")].some((b) => b.getAttribute("aria-label") === "移出 别人的助手")).toBe(false);
   });
 
   it("remove needs an inline confirmation before calling onRemove", async () => {
@@ -275,8 +278,8 @@ describe("RoomMembersDrawer", () => {
     render({ assistants: [assistant("a1", { name: "甲助手" })], onRemove });
     await act(async () => buttonByLabel("移出 甲助手").click());
     expect(onRemove).not.toHaveBeenCalled();
-    expect(host.textContent).toContain("移出后，甲助手 就不能再看新消息了。");
-    const confirm = [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "移出房间");
+    expect(document.body.textContent).toContain("移出后，甲助手 就不能再看新消息了。");
+    const confirm = [...document.body.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "移出房间");
     await act(async () => confirm?.click());
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
@@ -285,10 +288,10 @@ describe("RoomMembersDrawer", () => {
     const onRemove = vi.fn();
     render({ assistants: [assistant("a1", { name: "甲助手" })], onRemove });
     await act(async () => buttonByLabel("移出 甲助手").click());
-    const keep = [...host.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "留下");
+    const keep = [...document.body.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === "留下");
     await act(async () => keep?.click());
     expect(onRemove).not.toHaveBeenCalled();
-    expect(host.textContent).not.toContain("移出后，甲助手");
+    expect(document.body.textContent).not.toContain("移出后，甲助手");
   });
 
   it("shows busy wording and disables actions for the busy assistant", () => {
@@ -305,7 +308,7 @@ describe("RoomMembersDrawer", () => {
 
   it("renders the parent error as an alert", () => {
     render({ error: "没能暂停，稍后再试。" });
-    const alert = host.querySelector('[role="alert"]');
+    const alert = document.body.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain("没能暂停，稍后再试。");
   });
 
@@ -327,7 +330,7 @@ describe("RoomMembersDrawer", () => {
 
   it("closes when the overlay itself is pressed", async () => {
     const { onClose } = render();
-    const overlay = host.querySelector<HTMLElement>(".wb-members-drawer__overlay");
+    const overlay = document.body.querySelector<HTMLElement>(".wb-members-drawer__overlay");
     await act(async () => {
       overlay?.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
     });
@@ -336,7 +339,7 @@ describe("RoomMembersDrawer", () => {
 
   it("does not close when pressing inside the panel", async () => {
     const { onClose } = render();
-    const panel = host.querySelector<HTMLElement>(".wb-members-drawer");
+    const panel = document.body.querySelector<HTMLElement>(".wb-members-drawer");
     await act(async () => {
       panel?.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
     });
@@ -411,13 +414,13 @@ describe("RoomMembersDrawer", () => {
 
   it("states who can see messages in the footer", () => {
     render();
-    expect(host.querySelector(".wb-members-drawer__foot")?.textContent)
+    expect(document.body.querySelector(".wb-members-drawer__foot")?.textContent)
       .toContain("只有这里列出的成员和已批准的助手能看到房间里的消息。");
   });
 
   it("keeps engineering jargon out of all drawer chrome", () => {
     render({ assistants: [assistant("a1", { name: "小助手" })], onMention: vi.fn(), onTogglePause: vi.fn(), onRemove: vi.fn() });
-    expect(host.textContent).not.toMatch(/XMTP|MLS|groupId|seat[_ ]?id|windsock|cipher|0x[0-9a-f]{6,}/iu);
+    expect(document.body.textContent).not.toMatch(/XMTP|MLS|groupId|seat[_ ]?id|windsock|cipher|0x[0-9a-f]{6,}/iu);
   });
 
   it("assistantWorkLabel covers every work state in plain words", () => {
@@ -572,7 +575,7 @@ describe("RoomMembersDrawer", () => {
         assistant("a3", { paused: true }),
       ],
     });
-    const pills = host.querySelector(".wb-members-drawer__pills")?.textContent ?? "";
+    const pills = document.body.querySelector(".wb-members-drawer__pills")?.textContent ?? "";
     expect(pills).toContain("2 人在线");
     expect(pills).toContain("1 件待处理");
     expect(pills).toContain("1 位待入房");
@@ -581,7 +584,7 @@ describe("RoomMembersDrawer", () => {
 
   it("hides summary pills completely when no humans or assistants exist", () => {
     render({ humans: [], assistants: [] });
-    expect(host.querySelector(".wb-members-drawer__pills")).toBeNull();
+    expect(document.body.querySelector(".wb-members-drawer__pills")).toBeNull();
   });
 
   it("orders owner first and needs-attention assistants ahead of idle or paused", () => {
@@ -593,14 +596,14 @@ describe("RoomMembersDrawer", () => {
         assistant("blocked", { name: "拍板丙", workState: "blocked" }),
       ],
     });
-    const assistantRows = [...host.querySelectorAll<HTMLElement>(".wb-members-drawer__row--assistant")];
+    const assistantRows = [...document.body.querySelectorAll<HTMLElement>(".wb-members-drawer__row--assistant")];
     expect(assistantRows.map((row) => row.getAttribute("data-work-state"))).toEqual(["blocked", "idle", "idle"]);
     expect(assistantRows[2]?.getAttribute("data-paused")).toBe("true");
-    const firstHuman = host.querySelector(".wb-members-drawer__row strong")?.textContent ?? "";
+    const firstHuman = document.body.querySelector(".wb-members-drawer__row strong")?.textContent ?? "";
     expect(firstHuman).toContain("房主");
   });
 
-  it("uses no bare hex colors in RoomMembersDrawer.css", async () => {
+  it("uses no bare hex colors or hardcoded off-token z-index in RoomMembersDrawer.css", async () => {
     const fsSpecifier = ["node", "fs"].join(":");
     const fs = await import(fsSpecifier);
     const proc = (globalThis as { process?: { cwd(): string } }).process;
@@ -609,6 +612,8 @@ describe("RoomMembersDrawer", () => {
     if (typeof css !== "string") throw new Error("could not read drawer css");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/linear-gradient|radial-gradient/i);
+    expect(css).toMatch(/\.wb-members-drawer__overlay\s*\{[^}]*z-index:\s*var\(--z-drawer\)/);
+    expect(css).not.toMatch(/z-index:\s*90\b/);
     expect(css).toMatch(/\.wb-members-drawer__overlay\s*\{[^}]*pointer-events:\s*auto/);
   });
 });

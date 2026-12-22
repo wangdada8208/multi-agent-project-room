@@ -297,6 +297,27 @@
   width: min(360px, 100%);
 }
 
+.composer-command-menu-shell--portaled {
+  position: fixed;
+  left: var(--wb-composer-overlay-left, 12px);
+  bottom: var(--wb-composer-overlay-bottom, calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px) + 8px));
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  width: min(400px, var(--wb-composer-overlay-width, calc(100vw - 24px)));
+  max-height: calc(100dvh - var(--wb-composer-overlay-bottom, 144px) - var(--safe-top) - 12px);
+  overflow: hidden;
+}
+
+.composer-command-menu-shell--portaled.wb-mentions-shell {
+  width: min(360px, var(--wb-composer-overlay-width, calc(100vw - 24px)));
+}
+
+.composer-command-menu-shell--portaled .composer-menu__options {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
 .composer-menu__options {
   max-height: min(545px, 67dvh, calc(100dvh - var(--kb, 0px) - 220px - var(--safe-bottom)));
   overflow: auto;
@@ -646,6 +667,15 @@
     bottom: calc(100% + 6px);
     width: auto;
     max-width: none;
+  }
+
+  .composer-command-menu-shell--portaled,
+  .composer-command-menu-shell--portaled.wb-mentions-shell {
+    left: var(--wb-composer-overlay-left, 10px);
+    right: auto;
+    bottom: var(--wb-composer-overlay-bottom, calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px) + 6px));
+    width: var(--wb-composer-overlay-width, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
   }
 
   .composer-command-menu-shell > footer {

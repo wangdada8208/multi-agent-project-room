@@ -543,11 +543,11 @@ describe("room security and state integration", () => {
     expect(document.activeElement).toBe(input);
     expect(input.value).toBe("/");
     expect(input.selectionStart).toBe(1);
-    expect(container.querySelector('[role="listbox"][aria-label="可用动作"]')).not.toBeNull();
+    expect(document.body.querySelector('[role="listbox"][aria-label="可用动作"]')).not.toBeNull();
     expect(press(".", { ctrlKey: true })).toBe(false);
     expect(press("Escape")).toBe(true);
     expect(document.activeElement).toBe(input);
-    expect(container.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.body.querySelector('[role="listbox"]')).toBeNull();
     act(() => input.blur());
 
     expect(press("/")).toBe(true);
@@ -556,7 +556,7 @@ describe("room security and state integration", () => {
     expect(press("@", { shiftKey: true })).toBe(true);
     expect(document.activeElement).toBe(input);
     expect(input.value).toBe("/ @");
-    expect(container.querySelector('[role="listbox"][aria-label="提及候选"]')).not.toBeNull();
+    expect(document.body.querySelector('[role="listbox"][aria-label="提及候选"]')).not.toBeNull();
     act(() => input.blur());
 
     const dialog = document.createElement("div");

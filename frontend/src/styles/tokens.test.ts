@@ -107,4 +107,18 @@ describe("Wave 162C design tokens", () => {
     }
     expect(tokens).toContain("@media (prefers-reduced-motion: reduce)");
   });
+
+  it("defines a complete semantic z-index scale with drawer between popover and toast", async () => {
+    const tokens = await readSource("./tokens.css");
+    const zValue = (name: string): number => {
+      const match = new RegExp(`${name}:\\s*(\\d+)`, "u").exec(tokens);
+      if (!match) throw new Error(`missing ${name}`);
+      return Number(match[1]);
+    };
+
+    expect(zValue("--z-sticky")).toBeLessThan(zValue("--z-header"));
+    expect(zValue("--z-header")).toBeLessThan(zValue("--z-popover"));
+    expect(zValue("--z-popover")).toBeLessThan(zValue("--z-drawer"));
+    expect(zValue("--z-drawer")).toBeLessThan(zValue("--z-toast"));
+  });
 });

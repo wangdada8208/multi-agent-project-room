@@ -9,6 +9,7 @@ import type { SeatWorkState } from "../../lib/seatWorkStates";
 import { Avatar } from "../ui/Avatar";
 import { IconButton } from "../ui/IconButton";
 import { Tag } from "../ui/Tag";
+import { renderBodyPortal } from "./roomOverlayPortal";
 import "./RoomMembersDrawer.css";
 
 /**
@@ -128,6 +129,7 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
 
   useEffect(() => {
     if (!open) return undefined;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setExpandedId(null);
     setConfirmingId(null);
     document.body.style.overflow = "hidden";
@@ -144,7 +146,10 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
       cancelAnimationFrame(frame);
       document.body.style.overflow = "";
       document.removeEventListener("keydown", onKeyDown, true);
-      document.querySelector<HTMLButtonElement>('button[aria-label="打开成员"]')?.focus({ preventScroll: true });
+      const restoreTarget = document.querySelector<HTMLButtonElement>('button[aria-label="打开成员"]')
+        ?? (opener && opener.isConnected ? opener : null)
+        ?? document.querySelector<HTMLButtonElement>('button[aria-label="更多房间功能"]');
+      restoreTarget?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -166,7 +171,7 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
     + (summary.working > 0 ? ` · ${summary.working} 位正在干活` : "")
     + (summary.needsAttention > 0 ? ` · ${summary.needsAttention} 件等你处理` : "");
 
-  return <div className="wb-members-drawer__overlay" data-state={state} data-testid="room-members-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget && open) onClose(); }}>
+  return renderBodyPortal(<div className="wb-members-drawer__overlay" data-state={state} data-testid="room-members-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget && open) onClose(); }}>
     <section className="wb-members-drawer" data-state={state} role="dialog" aria-modal="true" aria-labelledby={headingId} ref={panelRef} onAnimationEnd={(event) => { if (event.target === event.currentTarget && !open) setRendered(false); }}>
       <div className="wb-members-drawer__header">
         <div className="wb-members-drawer__head-copy"><h2 id={headingId}>房间成员与助手</h2><p className="wb-members-drawer__summary" aria-live="polite">{summaryText}</p><DrawerSummaryPills counts={roleCounts} /></div>
@@ -264,7 +269,7 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
       </div>
       <p className="wb-members-drawer__foot">只有这里列出的成员和已批准的助手能看到房间里的消息。</p>
     </section>
-  </div>;
+  </div>);
 }
 
 function DrawerSummaryPills({ counts }: { counts: ReturnType<typeof countRoomMembersByRole> }) {

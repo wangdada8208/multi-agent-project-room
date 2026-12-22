@@ -271,7 +271,7 @@
   --fade-edge: 1.5rem;
 
   /* ---- 层级 ---- */
-  --z-sticky: 10; --z-header: 20; --z-popover: 70; --z-toast: 80;
+  --z-sticky: 10; --z-header: 20; --z-popover: 70; --z-drawer: 75; --z-toast: 80;
 
   /* ---- 安全区 ---- */
   --safe-top: env(safe-area-inset-top, 0px);

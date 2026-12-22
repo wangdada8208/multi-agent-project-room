@@ -74,7 +74,7 @@ it("cycles through visible enabled options in both menus and keeps Escape dismis
             Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(input, token);
             input.dispatchEvent(new Event("input", { bubbles: true }));
           });
-          const options = Array.from(host.querySelectorAll('[role="option"]:not(:disabled)'), (option) => option.id);
+          const options = Array.from(document.body.querySelectorAll('[role="option"]:not(:disabled)'), (option) => option.id);
           let index = 0;
           expect(input.getAttribute("aria-activedescendant")).toBe(options[index] ?? null);
           for (const arrow of arrows) {
@@ -88,7 +88,7 @@ it("cycles through visible enabled options in both menus and keeps Escape dismis
           expect(press("Escape")).toBe(true);
           render();
           expect(press("Escape")).toBe(false);
-          expect(host.querySelector('[role="listbox"]')).toBeNull();
+          expect(document.body.querySelector('[role="listbox"]')).toBeNull();
           expect(input.getAttribute("aria-activedescendant")).toBeNull();
           expect(document.activeElement).toBe(input);
           expect(input.value).toBe(token);

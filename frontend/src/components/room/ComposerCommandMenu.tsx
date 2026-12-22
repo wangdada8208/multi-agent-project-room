@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import {
   ClipboardCheck,
   ClipboardPlus,
@@ -12,6 +12,7 @@ import {
 import { scrollComposerOptionIntoView } from "./composerMenuScroll";
 import { composerMenuHint } from "./composerMenuKeys";
 import { composerActionGroup, type ComposerMenuAction, type ComposerMenuActionId } from "./composerMenuActions";
+import { renderBodyPortal, useAnchoredOverlay } from "./roomOverlayPortal";
 
 const icons: Record<ComposerMenuActionId, typeof Search> = {
   progress: MessagesSquare,
@@ -39,20 +40,38 @@ function groupComposerActions(items: readonly ComposerMenuAction[]) {
   return groups;
 }
 
-export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
+export function ComposerCommandMenu({ id, items, activeId, onChoose, anchorRef }: {
   id: string;
   items: readonly ComposerMenuAction[];
   activeId?: string;
   onChoose: (action: ComposerMenuAction) => void;
+  anchorRef?: RefObject<HTMLElement | null>;
 }) {
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const portaled = Boolean(anchorRef);
+
+  const syncPosition = useCallback((anchor: HTMLElement, overlay: HTMLElement) => {
+    const rect = anchor.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+    const gap = window.innerWidth <= 767 ? 6 : 8;
+    const bottom = Math.max(8, Math.round(window.innerHeight - rect.top + gap));
+    const width = Math.max(200, Math.min(window.innerWidth - 16, Math.round(rect.width)));
+    const left = Math.max(8, Math.min(Math.max(8, window.innerWidth - width - 8), Math.round(rect.left)));
+    overlay.style.setProperty("--wb-composer-overlay-left", `${left}px`);
+    overlay.style.setProperty("--wb-composer-overlay-bottom", `${bottom}px`);
+    overlay.style.setProperty("--wb-composer-overlay-width", `${width}px`);
+  }, []);
+
+  useAnchoredOverlay(portaled, anchorRef, shellRef, syncPosition);
+
   useEffect(() => {
     if (!activeId) return;
     const option = document.getElementById(composerCommandOptionId(id, activeId));
     if (option) scrollComposerOptionIntoView(option);
   }, [activeId, id]);
 
-  return (
-    <div className="composer-command-menu-shell">
+  const shell = (
+    <div ref={shellRef} className={`composer-command-menu-shell${portaled ? " composer-command-menu-shell--portaled" : ""}`}>
       <div className="composer-command-menu composer-menu__options" id={id} role="listbox" aria-label="可用动作">
         {groupComposerActions(items).map(({ label, items }, index) => (
           <div key={index} role="group" aria-label={label}>
@@ -86,4 +105,6 @@ export function ComposerCommandMenu({ id, items, activeId, onChoose }: {
       <footer>{composerMenuHint}</footer>
     </div>
   );
+
+  return portaled ? renderBodyPortal(shell) : shell;
 }

@@ -156,6 +156,7 @@ export function Composer({
   const [sending, setSending] = useState(false);
   const [recovery, setRecovery] = useState<ComposerRecovery>(() => navigator.onLine ? { kind: "none" } : { kind: "offline" });
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
   const attachmentTriggerRef = useRef<HTMLButtonElement | null>(null);
   const draftRef = useRef<ReturnType<typeof openEncryptedDraft>>(null);
   const draftTextRef = useRef("");
@@ -827,11 +828,15 @@ export function Composer({
         </div>
       )}
 
-      <div className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}>
+      <div
+        ref={composerRef}
+        className={`wb-composer${intent === "handoff" ? " wb-composer--handoff" : ""}`}
+        data-composer-menu-open={hasCommandMenu || hasPicker ? "true" : undefined}
+      >
         {hasCommandMenu && (
-          <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
+          <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} anchorRef={composerRef} />
         )}
-        {hasPicker && <MentionPicker id={pickerId} groups={mentionGroups} activeId={active?.id} onChoose={choose} seatWorkStates={seatWorkStates} />}
+        {hasPicker && <MentionPicker id={pickerId} groups={mentionGroups} activeId={active?.id} onChoose={choose} seatWorkStates={seatWorkStates} anchorRef={composerRef} />}
         <textarea
           ref={inputRef}
           className="wb-composer__input"
