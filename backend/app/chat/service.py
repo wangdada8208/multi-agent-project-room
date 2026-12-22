@@ -40,6 +40,8 @@ async def save_message(
     room_lock_held: bool = False,
 ) -> Message:
     """Persist a message and return it."""
+    if not isinstance(room_id, str) or not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
+        raise ValueError("Invalid room_id")
     room = await db.get(Room, room_id)
     if room is not None and room.transport == "xmtp":
         raise PlaintextStorageForbidden(room_id)
@@ -117,6 +119,8 @@ async def list_messages(
         raise ValueError("Invalid page")
     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
         raise ValueError("Invalid limit")
+    if (page - 1) * limit > 2**63 - 1:
+        raise ValueError("Invalid page")
     stmt = (
         select(Message)
         .where(

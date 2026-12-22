@@ -81,6 +81,10 @@ class GoogleIdentity:
 async def _fetch_google_jwks(settings: Settings) -> dict[str, dict]:
     jwks_url = (settings.google_jwks_url or "").strip() or "https://www.googleapis.com/oauth2/v3/certs"
     proxy = (settings.oauth_http_proxy or "").strip() or None
+    if any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in jwks_url):
+        raise HTTPException(status_code=503, detail="Google 登录公钥获取失败，请稍后重试")
+    if proxy and any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in proxy):
+        raise HTTPException(status_code=503, detail="Google 登录公钥获取失败，请稍后重试")
     try:
         async with httpx.AsyncClient(timeout=5.0, proxy=proxy, trust_env=False) as client:
             resp = await client.get(jwks_url)
@@ -146,6 +150,8 @@ async def _fetch_google_jwks(settings: Settings) -> dict[str, dict]:
 
 
 async def _get_jwk_for_kid(kid: str, settings: Settings) -> dict:
+    if not isinstance(kid, str) or not kid or len(kid) > 255 or not _claim_text_is_clean(kid):
+        raise HTTPException(status_code=401, detail="无效的 Google 签名密钥标识")
     jwks_url = (settings.google_jwks_url or "").strip() or "https://www.googleapis.com/oauth2/v3/certs"
     now = time.monotonic()
     cached_url = _jwks_cache.get("url")

@@ -92,7 +92,7 @@ from app.helper.service_work_states import (
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role, require_role
+from app.permissions.service import PermissionDenied, _ids_ok, _is_storable_id, ensure_room_role, require_role
 
 
 async def ensure_revocation_intent(
@@ -113,6 +113,8 @@ async def ensure_revocation_intent(
     Reusing an active target intent makes owner retries idempotent; a new intent
     gets the next generation only after the previous generation was confirmed.
     """
+    if not _is_storable_id(room_id) or not _is_storable_id(target_key):
+        return None
     room = await db.get(Room, room_id)
     if room is None or room.transport != "xmtp":
         return None
@@ -220,8 +222,27 @@ def _seat_view(seat: AgentSeat, owner_user_id: str, agent_display_name: str) -> 
     )
 
 
+async def _preload_seat_rooms(db: AsyncSession, live: list[AgentSeat]) -> list[Room]:
+    """Batch-load and canonically lock all live seats' rooms in one SELECT."""
+    room_ids = sorted({seat.room_id for seat in live if _is_storable_id(seat.room_id)})
+    if not room_ids:
+        return []
+    stmt = select(Room).where(Room.id.in_(room_ids)).order_by(Room.id)
+    if db.get_bind().dialect.name == "postgresql":
+        stmt = stmt.with_for_update()
+    rooms = list((await db.execute(stmt.execution_options(populate_existing=True))).scalars().all())
+    if db.get_bind().dialect.name == "postgresql":
+        tx = db.sync_session.get_transaction()
+        cache = db.info.get("_wave197b_locked_rooms")
+        if cache is None or cache[0] is not tx:
+            db.info["_wave197b_locked_rooms"] = (tx, set(room_ids))
+        else:
+            cache[1].update(room_ids)
+    return rooms
+
+
 async def revoke_helper(db: AsyncSession, owner_user_id: str, helper_id: str) -> None:
-    """Sets revoked_at and marks all its seats removed. Next heartbeat returns revoked=true."""
+    if not _ids_ok(owner_user_id, helper_id): raise HTTPException(404, "Helper not found")
     helper = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if helper is None or helper.owner_user_id != owner_user_id:
         raise HTTPException(404, "Helper not found")
@@ -231,6 +252,7 @@ async def revoke_helper(db: AsyncSession, owner_user_id: str, helper_id: str) ->
     live = (await db.execute(select(AgentSeat).where(
         AgentSeat.helper_id == helper.id, AgentSeat.removed_at.is_(None))
         .order_by(AgentSeat.room_id, AgentSeat.created_at, AgentSeat.id))).scalars().all()
+    _rooms = await _preload_seat_rooms(db, live) if len(live) > 1 else []
     for seat in live:
         await _retire_seat(db, seat, requested_by=owner_user_id, reason="helper_revoked")
     await db.commit()
@@ -238,6 +260,8 @@ async def revoke_helper(db: AsyncSession, owner_user_id: str, helper_id: str) ->
 
 async def list_room_seats(db: AsyncSession, user: User, room_id: str) -> list[SeatView]:
     """Any room member may list. The room page auto-adds only seats whose owner_user_id is the viewer."""
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
     rows = (await db.execute(
         select(
             Room,
@@ -307,7 +331,7 @@ async def require_seat_write_room(db: AsyncSession, room_id: str, user: User) ->
 
 
 async def remove_seat_by_human(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:
-    """Seat owner or room owner. Deletes the agent's RoomPermission row and sets removed_at."""
+    if not _ids_ok(room_id, seat_id): raise HTTPException(404, "Seat not found")
     seat = await db.get(AgentSeat, seat_id)
     if seat is None or seat.room_id != room_id:
         raise HTTPException(404, "Seat not found")
@@ -318,6 +342,8 @@ async def remove_seat_by_human(db: AsyncSession, user: User, room_id: str, seat_
 
 
 async def delete_seat_by_helper(db: AsyncSession, helper: HelperDevice, seat_id: str) -> None:
+    if not _is_storable_id(seat_id):
+        raise HTTPException(404, "Seat not found")
     seat = await db.get(AgentSeat, seat_id)
     if seat is None or seat.helper_id != helper.id:
         raise HTTPException(404, "Seat not found")

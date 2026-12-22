@@ -80,6 +80,8 @@ def _has_forbidden_control(value: str, *, allow_newline: bool = False) -> bool:
 
 
 def _is_clean_identifier(value, max_chars: int) -> bool:
+    if isinstance(max_chars, bool) or not isinstance(max_chars, int) or max_chars < 1:
+        return False
     return (
         isinstance(value, str)
         and bool(value.strip())
@@ -202,5 +204,7 @@ _PROMPT_PLACEHOLDER_RE = re.compile(r"\{(?:room_name|date)\}")
 
 def render_prompt(template: str, *, room_name: str, slot_date: str) -> str:
     """Render only {date}/{room_name} in a single pass; substituted values stay literal."""
+    if not all(isinstance(v, str) for v in (template, room_name, slot_date)):
+        raise ValueError("render_prompt inputs must be strings")
     replacements = {"{room_name}": room_name, "{date}": slot_date}
     return _PROMPT_PLACEHOLDER_RE.sub(lambda m: replacements[m.group(0)], template)

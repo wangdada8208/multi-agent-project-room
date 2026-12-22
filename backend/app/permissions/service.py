@@ -20,6 +20,7 @@ async def get_room_permission(
     user: User,
     db: AsyncSession,
 ) -> RoomPermission | None:
+    if user is None: return None
     if not _ids_ok(room_id, user.id): return None
     stmt = select(RoomPermission).where(
         RoomPermission.room_id == room_id,
@@ -34,6 +35,7 @@ async def get_room_access(
     user: User,
     db: AsyncSession,
 ) -> tuple[Room | None, RoomPermission | None]:
+    if user is None: return None, None
     if not _ids_ok(room_id, user.id): return None, None
     row = (await db.execute(
         select(Room, RoomPermission)
@@ -66,7 +68,7 @@ def ensure_room_role(
     """
     if permission is None or permission.role not in _ROLE_HIERARCHY or not room or not room.is_active:
         raise PermissionDenied("No access to this room")
-    if min_role not in _ROLE_HIERARCHY:
+    if not isinstance(min_role, str) or min_role not in _ROLE_HIERARCHY:
         raise PermissionDenied(f"Requires {min_role} role")
     if _ROLE_HIERARCHY[permission.role] < _ROLE_HIERARCHY.get(min_role, 0):
         raise PermissionDenied(f"Requires {min_role} role")
@@ -75,7 +77,7 @@ def ensure_room_role(
 
 
 def roles_at_least(min_role: str) -> tuple[str, ...]:
-    if min_role not in _ROLE_HIERARCHY:
+    if not isinstance(min_role, str) or min_role not in _ROLE_HIERARCHY:
         return ()
     minimum = _ROLE_HIERARCHY[min_role]
     return tuple(role for role, rank in _ROLE_HIERARCHY.items() if rank >= minimum)
