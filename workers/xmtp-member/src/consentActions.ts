@@ -70,6 +70,7 @@ function normalizeConnectorReceipt(raw: unknown): ActionReceipt {
 }
 
 export async function approveConsent(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
+  if (typeof requestId !== "string" || !requestId) return { ok: false, reason: "not_pending" };
   const pending = deps.queue.get(requestId);
   const checkedAt = deps.now();
   if (pending?.status === "pending" && !Number.isFinite(checkedAt.getTime())) {
@@ -429,6 +430,7 @@ async function resendReceiptOnce(requestId: string, deps: ConsentActionDeps): Pr
     return { ok: false, reason: "no_outbox" };
   }
   if (deps.isRequesterRevoked?.(item.requester, item.conversation_id)) return { ok: false, reason: "requester_revoked" };
+  if (!Number.isInteger(item.resend_count ?? 0) || (item.resend_count ?? 0) < 0) return { ok: false, reason: "resend_cap" };
   if ((item.resend_count ?? 0) >= MAX_RECEIPT_RESENDS) {
     return { ok: false, reason: "resend_cap" };
   }
@@ -554,9 +556,14 @@ export async function denyConsent(
   reason: "owner_denied" | "expired",
   deps: ConsentActionDeps
 ): Promise<ActionResult> {
+  if (typeof requestId !== "string" || !requestId) return { ok: false, reason: "not_pending" };
+  const rawNow = deps.now();
+  if (!(rawNow instanceof Date) || !Number.isFinite(rawNow.getTime())) {
+    return denyConsent(requestId, reason, { ...deps, now: () => new Date(0) });
+  }
   const item = await deps.queue.claim(requestId, reason === "expired" ? "expired" : "denied", deps.now());
   if (!item) return { ok: false, reason: "not_pending" };
-  const now = deps.now();
+  const now = rawNow;
   // 本机触发来源没有接收方可通知——状态已落定，只记账本。
   if (item.conversation_id !== "") {
     try {
