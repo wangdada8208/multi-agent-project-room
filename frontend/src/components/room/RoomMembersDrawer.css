@@ -2,7 +2,7 @@
 .wb-members-drawer__overlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: var(--z-drawer);
   pointer-events: auto;
   background: var(--bg-overlay);
   display: flex;

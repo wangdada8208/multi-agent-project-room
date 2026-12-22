@@ -56,7 +56,15 @@
   position: absolute;
   left: 0;
   bottom: calc(100% + 10px);
+  z-index: var(--z-popover);
   display: grid;
+}
+
+.composer-attachment-dock__card--portaled {
+  position: fixed;
+  left: var(--wb-attachment-card-left, 12px);
+  bottom: var(--wb-attachment-card-bottom, calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px) + 10px));
+  z-index: var(--z-popover);
 }
 
 .composer-attachment-dock__card-head,
@@ -180,6 +188,13 @@
     width: auto;
   }
 
+  .composer-attachment-dock__card--portaled {
+    left: 12px;
+    right: 12px;
+    bottom: var(--wb-attachment-card-bottom, calc(var(--wb-composer-clearance, 136px) + var(--kb, 0px) + 8px));
+    width: auto;
+  }
+
   .composer-attachment-dock__note {
     display: none;
   }
@@ -201,6 +216,7 @@
 
 
 .composer-attachment-dock .lg-progress,
+.composer-attachment-dock__card .lg-progress,
 .encrypted-attachment-preview .lg-progress {
   width: 100%;
   max-width: none;
@@ -211,6 +227,7 @@
 }
 
 .composer-attachment-dock .lg-progress-fill,
+.composer-attachment-dock__card .lg-progress-fill,
 .encrypted-attachment-preview .lg-progress-fill {
   border-radius: inherit;
   background: var(--accent);

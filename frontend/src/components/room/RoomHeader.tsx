@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import {
   isRoomQuietActive,
   ROOM_QUIET_ONE_HOUR_MS,
@@ -14,6 +14,21 @@ import { AvatarStack } from "../ui/AvatarStack";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
 import { E2eeBadge } from "./E2eeBadge";
+import { renderBodyPortal, useAnchoredOverlay } from "./roomOverlayPortal";
+
+function syncRoomHeaderMenuPosition(anchor: HTMLElement, menu: HTMLElement) {
+  const rect = anchor.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return;
+  const isMobile = window.innerWidth <= 767;
+  const topPx = Math.round(rect.bottom + 6);
+  const topExpr = isMobile
+    ? `max(calc(var(--mobile-bar-h) + var(--safe-top) + 6px), ${topPx}px)`
+    : `max(calc(var(--safe-top) + 6px), ${topPx}px)`;
+  const maxEnd = Math.max(12, window.innerWidth - 276);
+  const endPx = Math.max(12, Math.min(maxEnd, Math.round(window.innerWidth - rect.right)));
+  menu.style.setProperty("--wb-quiet-menu-top", topExpr);
+  menu.style.setProperty("--wb-quiet-menu-end", `${endPx}px`);
+}
 
 export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, searchEnabled = true, quietUntil = null, membersOpen, onQuietUntilChange, onSearch, onNotify, onInvite, onMembers, onInspector }: {
   name: string;
@@ -39,8 +54,14 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
   const [quietMenuOpen, setQuietMenuOpen] = useState(false);
   const [compactHeader, setCompactHeader] = useState(false);
   const quietMenuRef = useRef<HTMLDivElement | null>(null);
+  const quietPanelRef = useRef<HTMLDivElement | null>(null);
   const quietActive = isRoomQuietActive(quietUntil, Date.now());
   const quietMode = quietActive ? roomQuietModeLabel(quietUntil) : "";
+
+  const syncQuietMenu = useCallback((anchor: HTMLElement, menu: HTMLElement) => {
+    syncRoomHeaderMenuPosition(anchor, menu);
+  }, []);
+  useAnchoredOverlay(quietMenuOpen, quietMenuRef, quietPanelRef, syncQuietMenu);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -54,13 +75,19 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
   useEffect(() => {
     if (!quietMenuOpen) return undefined;
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && quietMenuRef.current && !quietMenuRef.current.contains(event.target)) {
+      if (!(event.target instanceof Node)) return;
+      const insideTrigger = quietMenuRef.current?.contains(event.target) ?? false;
+      const insidePanel = quietPanelRef.current?.contains(event.target) ?? false;
+      if (!insideTrigger && !insidePanel) {
         setQuietMenuOpen(false);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
-      if (event.key === "Escape") setQuietMenuOpen(false);
+      if (event.key === "Escape") {
+        setQuietMenuOpen(false);
+        quietMenuRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -111,8 +138,8 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
                 >
                   <PaperIcon name="moon" />
                 </IconButton>
-                {quietMenuOpen && (
-                  <div className="wb-room-quiet__menu" role="menu" aria-label="房间安静">
+                {quietMenuOpen && renderBodyPortal(
+                  <div className="wb-room-quiet__menu" ref={quietPanelRef} role="menu" aria-label="房间安静">
                     {quietActive && <p className="wb-room-quiet__state">正在{quietMode}，普通提醒先不打扰；等你拍板的高风险事项仍会提醒。</p>}
                     <button type="button" role="menuitem" className="wb-room-quiet__item" aria-current={quietActive && quietUntil !== ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined} onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}>安静 1 小时</button>
                     <button type="button" role="menuitem" className="wb-room-quiet__item" aria-current={quietActive && quietUntil === ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined} onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}>安静到我打开它</button>
@@ -169,17 +196,29 @@ function CompactHeaderOverflow({
 }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  const syncOverflowMenu = useCallback((anchor: HTMLElement, menu: HTMLElement) => {
+    syncRoomHeaderMenuPosition(anchor, menu);
+  }, []);
+  useAnchoredOverlay(open, menuRef, panelRef, syncOverflowMenu);
 
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && menuRef.current && !menuRef.current.contains(event.target)) {
+      if (!(event.target instanceof Node)) return;
+      const insideTrigger = menuRef.current?.contains(event.target) ?? false;
+      const insidePanel = panelRef.current?.contains(event.target) ?? false;
+      if (!insideTrigger && !insidePanel) {
         setOpen(false);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -205,8 +244,8 @@ function CompactHeaderOverflow({
       >
         <MoreHorizontal size={18} aria-hidden="true" />
       </IconButton>
-      {open && (
-        <div className="wb-room-quiet__menu" role="menu" aria-label="更多房间功能">
+      {open && renderBodyPortal(
+        <div className="wb-room-quiet__menu" ref={panelRef} role="menu" aria-label="更多房间功能">
           <button type="button" role="menuitem" className="wb-room-quiet__item"
             onClick={() => { setOpen(false); onMembers(); }}>
             打开成员{avatarCount > 0 ? `（${avatarCount}）` : ""}

@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { AtSign } from "lucide-react";
 import { scrollComposerOptionIntoView } from "./composerMenuScroll";
 import { composerMenuHint } from "./composerMenuKeys";
 import type { MentionCandidate } from "../../lib/domain/mentions";
 import type { RecipientRef } from "../../lib/domain/composerCommands";
 import { Avatar } from "../ui/Avatar";
+import { renderBodyPortal, useAnchoredOverlay } from "./roomOverlayPortal";
 
 const groups = [
   { label: "快捷", matches: (item: MentionCandidate) => item.actor === "shortcut" },
@@ -81,13 +82,31 @@ export function mentionBusyHint(
   };
 }
 
-export function MentionPicker({ id, groups, activeId, onChoose, seatWorkStates }: {
+export function MentionPicker({ id, groups, activeId, onChoose, seatWorkStates, anchorRef }: {
   id: string;
   groups: ReturnType<typeof groupMentionCandidates>;
   activeId?: string;
   onChoose: (item: MentionCandidate) => void;
   seatWorkStates?: MentionWorkStateMap;
+  anchorRef?: RefObject<HTMLElement | null>;
 }) {
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const portaled = Boolean(anchorRef);
+
+  const syncPosition = useCallback((anchor: HTMLElement, overlay: HTMLElement) => {
+    const rect = anchor.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+    const gap = window.innerWidth <= 767 ? 6 : 8;
+    const bottom = Math.max(8, Math.round(window.innerHeight - rect.top + gap));
+    const width = Math.max(200, Math.min(window.innerWidth - 16, Math.round(rect.width)));
+    const left = Math.max(8, Math.min(Math.max(8, window.innerWidth - width - 8), Math.round(rect.left)));
+    overlay.style.setProperty("--wb-composer-overlay-left", `${left}px`);
+    overlay.style.setProperty("--wb-composer-overlay-bottom", `${bottom}px`);
+    overlay.style.setProperty("--wb-composer-overlay-width", `${width}px`);
+  }, []);
+
+  useAnchoredOverlay(portaled, anchorRef, shellRef, syncPosition);
+
   useEffect(() => {
     if (!activeId) return;
     const option = document.getElementById(mentionOptionId(id, activeId));
@@ -98,8 +117,8 @@ export function MentionPicker({ id, groups, activeId, onChoose, seatWorkStates }
   const busyHint = mentionBusyHint(items.find((item) => item.id === activeId), items, seatWorkStates);
   const substitute = busyHint?.substitute;
 
-  return (
-    <div className="composer-command-menu-shell wb-mentions-shell">
+  const shell = (
+    <div ref={shellRef} className={`composer-command-menu-shell wb-mentions-shell${portaled ? " composer-command-menu-shell--portaled" : ""}`}>
       <div className="wb-mentions composer-menu__options" id={id} role="listbox" aria-label="提及候选">
         {groups.map(({ label, items: group }) =>
           group.length > 0 && (
@@ -145,4 +164,6 @@ export function MentionPicker({ id, groups, activeId, onChoose, seatWorkStates }
       <footer>{composerMenuHint}</footer>
     </div>
   );
+
+  return portaled ? renderBodyPortal(shell) : shell;
 }

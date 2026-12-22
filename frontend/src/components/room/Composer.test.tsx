@@ -623,7 +623,7 @@ describe("Composer 2.0 pills intents and actions", () => {
     });
     try {
       typeText(input, "@Codex");
-      expect(host.querySelector('.wb-mentions [role="option"][disabled]')?.textContent).toContain("已暂停");
+      expect(document.body.querySelector('.wb-mentions [role="option"][disabled]')?.textContent).toContain("已暂停");
       expect(input.getAttribute("aria-activedescendant")).toBeNull();
 
       await act(async () => key(input, "Enter"));
@@ -641,11 +641,11 @@ describe("Composer 2.0 pills intents and actions", () => {
     try {
       input.focus();
       typeText(input, "@");
-      expect(host.querySelector(".wb-mentions")).not.toBeNull();
+      expect(document.body.querySelector(".wb-mentions")).not.toBeNull();
 
       act(() => key(input, "Escape"));
 
-      expect(host.querySelector(".wb-mentions")).toBeNull();
+      expect(document.body.querySelector(".wb-mentions")).toBeNull();
       expect(document.activeElement).toBe(input);
     } finally {
       act(() => root.unmount());
@@ -657,18 +657,21 @@ describe("Composer 2.0 pills intents and actions", () => {
     const { host, root, input, send } = renderComposer();
     try {
       typeText(input, "/");
-      const menuText = host.querySelector(".composer-command-menu")?.textContent ?? "";
+      const menuShell = document.body.querySelector(".composer-command-menu-shell");
+      expect(menuShell?.parentElement).toBe(document.body);
+      expect(host.querySelector(".composer-command-menu-shell")).toBeNull();
+      const menuText = document.body.querySelector(".composer-command-menu")?.textContent ?? "";
       expect(input.getAttribute("role")).toBeNull();
       expect(input.getAttribute("aria-autocomplete")).toBe("list");
       expect(input.getAttribute("aria-haspopup")).toBe("listbox");
-      expect(input.getAttribute("aria-controls")).toBe(host.querySelector(".composer-command-menu")?.id);
-      expect(input.getAttribute("aria-activedescendant")).toBe(host.querySelector('.composer-command-menu [aria-selected="true"]')?.id);
+      expect(input.getAttribute("aria-controls")).toBe(document.body.querySelector(".composer-command-menu")?.id);
+      expect(input.getAttribute("aria-activedescendant")).toBe(document.body.querySelector('.composer-command-menu [aria-selected="true"]')?.id);
       expect(menuText).toContain("叫所有助手报进度");
       expect(menuText).toContain("打开核对清单");
       expect(menuText).toContain("传加密文件");
       expect(menuText).toContain("切到交办模式");
       expect(menuText).toContain("记为待办");
-      expect(host.querySelector(".composer-command-menu-shell .lg-drawn")).toBeNull();
+      expect(document.body.querySelector(".composer-command-menu-shell .lg-drawn")).toBeNull();
       expect(host.querySelector(".wb-composer__hint")?.textContent).toContain("/ 快捷动作 · @ 喊助手 · Enter 发送");
       act(() => key(input, "Enter", { ctrlKey: true }));
       expect(input.value).toBe("/");
@@ -678,12 +681,12 @@ describe("Composer 2.0 pills intents and actions", () => {
       for (let index = 0; index < 5; index += 1) act(() => key(input, "ArrowDown"));
       act(() => key(input, "Enter"));
       expect(input.value).toBe("/搜索 ");
-      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).toBeNull();
 
       typeText(input, "/");
       input.focus();
       act(() => key(input, "Escape"));
-      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).toBeNull();
       expect(input.getAttribute("aria-controls")).toBeNull();
       expect(input.getAttribute("aria-activedescendant")).toBeNull();
       expect(document.activeElement).toBe(input);
@@ -720,23 +723,23 @@ describe("Composer 2.0 pills intents and actions", () => {
     window.addEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocus);
     try {
       typeText(input, "/清单");
-      const openChecklist = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu [role=option]")]
+      const openChecklist = [...document.body.querySelectorAll<HTMLButtonElement>(".composer-command-menu [role=option]")]
         .find((button) => button.textContent?.includes("打开核对清单"));
       await act(async () => openChecklist?.click());
       expect(input.value).toBe("");
       expect(focuses).toEqual([{ roomId: "room-slash" }]);
-      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).toBeNull();
 
       const trigger = host.querySelector<HTMLButtonElement>(".composer-attachment-dock__trigger");
       const triggerClicks = vi.fn();
       trigger?.addEventListener("click", triggerClicks);
       typeText(input, "/文件");
-      const attachment = [...host.querySelectorAll<HTMLButtonElement>(".composer-command-menu [role=option]")]
+      const attachment = [...document.body.querySelectorAll<HTMLButtonElement>(".composer-command-menu [role=option]")]
         .find((button) => button.textContent?.includes("传加密文件"));
       await act(async () => attachment?.click());
       expect(input.value).toBe("");
       expect(triggerClicks).toHaveBeenCalledTimes(1);
-      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).toBeNull();
     } finally {
       window.removeEventListener(ROOM_CHECKLIST_FOCUS_EVENT, onFocus);
       act(() => root.unmount());
@@ -979,16 +982,16 @@ describe("Composer Wave118C keyboard polish", () => {
     const { host, root, input } = render118();
     try {
       typeText(input, "/");
-      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).not.toBeNull();
       act(() => key118(input, "Escape"));
-      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).toBeNull();
       // A plain re-render without a text/cursor change must not reopen it.
       act(() => root.render(<Composer disabled={false} onlineAgents={[]} candidates={[
         { id: "muse", name: "Muse", actor: "cloud", disabled: false },
       ]} onSend={vi.fn(() => true)} />));
-      expect(host.querySelector(".composer-command-menu")).toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).toBeNull();
       typeText(input, "/搜");
-      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).not.toBeNull();
     } finally { act(() => root.unmount()); host.remove(); }
   });
 
@@ -1020,7 +1023,7 @@ describe("Composer Wave118C keyboard polish", () => {
       act(() => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true })));
       expect(input.value).toBe(before);
       expect(send).not.toHaveBeenCalled();
-      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).not.toBeNull();
     } finally { act(() => root.unmount()); host.remove(); }
   });
 
@@ -1111,7 +1114,7 @@ describe("Composer Wave188C capsules and attachment strip", () => {
       expect(input.value).toBe("@");
       expect(mentionBtn?.getAttribute("aria-expanded")).toBe("true");
       expect(mentionBtn?.dataset.active).toBe("true");
-      expect(mentionBtn?.getAttribute("aria-controls")).toBe(host.querySelector(".wb-mentions")?.id);
+      expect(mentionBtn?.getAttribute("aria-controls")).toBe(document.body.querySelector(".wb-mentions")?.id);
       expect(host.querySelector(".wb-action-trigger")?.getAttribute("aria-expanded")).toBe("false");
     } finally { act(() => root.unmount()); host.remove(); }
   });
@@ -1125,7 +1128,7 @@ describe("Composer Wave188C capsules and attachment strip", () => {
       expect(input.value).toBe("先保留这段讨论内容\n/");
       expect(actionBtn?.getAttribute("aria-expanded")).toBe("true");
       expect(actionBtn?.dataset.active).toBe("true");
-      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).not.toBeNull();
     } finally { act(() => root.unmount()); host.remove(); }
   });
 
@@ -1136,7 +1139,7 @@ describe("Composer Wave188C capsules and attachment strip", () => {
       const actionBtn = host.querySelector<HTMLButtonElement>(".wb-action-trigger");
       act(() => actionBtn?.click());
       expect(input.value).toBe("/搜");
-      expect(host.querySelector(".composer-command-menu")).not.toBeNull();
+      expect(document.body.querySelector(".composer-command-menu")).not.toBeNull();
     } finally { act(() => root.unmount()); host.remove(); }
   });
 

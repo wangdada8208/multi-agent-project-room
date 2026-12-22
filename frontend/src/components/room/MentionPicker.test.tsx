@@ -29,12 +29,13 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
       trigger?.click();
     });
     expect(input.value).toBe("@");
-    expect([...host.querySelectorAll('.wb-mentions [role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "成员"]);
-    expect(host.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
-    expect(host.querySelector(".wb-mentions-shell .lg-drawn")).toBeNull();
-    expect(host.querySelector(".wb-mentions-shell footer")?.textContent).toBe("↑↓ 选择 · Enter 确认 · Esc 关闭");
+    expect(document.body.querySelector(".wb-mentions-shell")?.parentElement).toBe(document.body);
+    expect([...document.body.querySelectorAll('.wb-mentions [role="group"]')].map((group) => group.getAttribute("aria-label"))).toEqual(["助手", "成员"]);
+    expect(document.body.querySelector('[role="option"][disabled]')?.textContent).toContain("已暂停");
+    expect(document.body.querySelector(".wb-mentions-shell .lg-drawn")).toBeNull();
+    expect(document.body.querySelector(".wb-mentions-shell footer")?.textContent).toBe("↑↓ 选择 · Enter 确认 · Esc 关闭");
     for (const jargon of ["Agent", "XMTP", "MCP", "Hub", "scope", "0x"]) {
-      expect(host.textContent).not.toContain(jargon);
+      expect(document.body.textContent).not.toContain(jargon);
     }
     act(() => { key(input, "Enter", true); });
     expect(input.value).toBe("@");
@@ -50,7 +51,7 @@ it("groups mentions, skips paused seats, and leaves composition to the input met
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(host.querySelector(".wb-send")?.getAttribute("data-state")).toBe("ready");
-    expect(host.querySelector('[role="listbox"]')).toBeNull();
+    expect(document.body.querySelector('[role="listbox"]')).toBeNull();
     expect(send).not.toHaveBeenCalled();
     await act(async () => { key(input, "Enter"); });
     expect(send).toHaveBeenCalledWith("@林溪 请总结这段讨论", "human");
@@ -94,10 +95,10 @@ it("suggests an idle substitute only when the highlighted assistant is busy or b
     act(() => {
       host.querySelector<HTMLButtonElement>('button[aria-label="提及成员"]')?.click();
     });
-    expect(host.textContent).toContain("正在干活，可能会回复慢一点");
-    expect([...host.querySelectorAll('[role="option"] .wb-mentions__status')].map((status) => status.textContent))
+    expect(document.body.textContent).toContain("正在干活，可能会回复慢一点");
+    expect([...document.body.querySelectorAll('[role="option"] .wb-mentions__status')].map((status) => status.textContent))
       .toEqual(["正在干活", "空闲", "等你拍板", "等你验收"]);
-    const switchButton = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("改找 Codex"));
+    const switchButton = [...document.body.querySelectorAll("button")].find((button) => button.textContent?.includes("改找 Codex"));
     expect(switchButton).toBeDefined();
     act(() => { switchButton?.click(); });
     // 选择后 @Muse 被移除、收件人胶囊里出现 Codex（与既有「给 林溪」契约同源）
@@ -135,8 +136,8 @@ it("renders a plain empty state and skips busy hints for humans, shortcuts, or p
       setter?.call(input, "@不存在的人");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    expect(host.querySelector(".composer-menu__empty")?.textContent).toBe("没找到可提及的人或助手");
-    expect(host.querySelector(".wb-mentions__busy")).toBeNull();
+    expect(document.body.querySelector(".composer-menu__empty")?.textContent).toBe("没找到可提及的人或助手");
+    expect(document.body.querySelector(".wb-mentions__busy")).toBeNull();
   } finally {
     act(() => root.unmount());
     host.remove();
