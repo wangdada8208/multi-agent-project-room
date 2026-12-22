@@ -11,6 +11,7 @@ from functools import wraps
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +19,7 @@ from app.auth.rate_limit import check_rate_limit
 from app.config import get_settings
 from app.core.database import get_db
 from app.core.security import get_current_user
+from app.core.timestamps import as_utc
 from app.helper import service
 from app.helper.models import HelperDevice
 from app.helper.schemas import (
@@ -106,8 +108,31 @@ async def create_pairing_code(request: Request, response: Response, db: AsyncSes
 
 @router.get("/api/v1/helpers", response_model=list[HelperDeviceView])
 @_database_errors
-async def my_helpers(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_human)):
-    return await service.list_helpers(db, user)
+async def my_helpers(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    rows = (await db.execute(
+        select(User.user_type, User.is_active, HelperDevice)
+        .select_from(User)
+        .outerjoin(HelperDevice, HelperDevice.owner_user_id == User.id)
+        .where(User.id == user.id)
+        .order_by(HelperDevice.created_at, HelperDevice.id)
+        .execution_options(populate_existing=True)
+    )).all()
+    if not rows or rows[0][0] != "human":
+        raise HTTPException(403, "Human account required")
+    if not rows[0][1]:
+        raise HTTPException(401, "Inactive account")
+    return [
+        HelperDeviceView(
+            id=h.id,
+            device_name=h.device_name,
+            platform=h.platform,
+            created_at=as_utc(h.created_at).isoformat(),
+            last_seen_at=as_utc(h.last_seen_at).isoformat() if h.last_seen_at else None,
+            revoked=h.revoked_at is not None,
+        )
+        for _, _, h in rows
+        if h is not None
+    ]
 
 
 @router.delete("/api/v1/helpers/me", status_code=204)
@@ -158,6 +183,7 @@ async def seat_peers(room_id: str, db: AsyncSession = Depends(get_db), user: Use
 @_database_errors
 async def seat_group_added(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                            user: User = Depends(get_current_human)):
+    await service.require_seat_write_room(db, room_id, user)
     await service.mark_group_added(db, user, room_id, seat_id)
 
 
@@ -165,6 +191,7 @@ async def seat_group_added(room_id: str, seat_id: str, db: AsyncSession = Depend
 @_database_errors
 async def remove_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                            user: User = Depends(get_current_human)):
+    await service.require_seat_write_room(db, room_id, user)
     await service.remove_seat_by_human(db, user, room_id, seat_id)
 
 
@@ -173,6 +200,7 @@ async def remove_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depend
 async def pause_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                           user: User = Depends(get_current_human)):
     """暂停席位：只停本机进程，席位行与数据保留（绝不走 seats_to_stop 语义）。"""
+    await service.require_seat_write_room(db, room_id, user)
     await service.set_seat_paused(db, user, room_id, seat_id, True)
 
 
@@ -181,6 +209,7 @@ async def pause_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends
 async def resume_room_seat(room_id: str, seat_id: str, db: AsyncSession = Depends(get_db),
                            user: User = Depends(get_current_human)):
     """恢复被显式暂停的席位。"""
+    await service.require_seat_write_room(db, room_id, user)
     await service.set_seat_paused(db, user, room_id, seat_id, False)
 
 

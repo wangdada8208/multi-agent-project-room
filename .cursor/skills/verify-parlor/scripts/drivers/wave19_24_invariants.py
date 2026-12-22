@@ -57,6 +57,13 @@ def click_exact_button(text):
     js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(text)} && !b.disabled).click()")
 
 
+def click_button_aria_prefix(text):
+    expr = "Boolean([...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')?.startsWith(%s) && !b.disabled))" % json.dumps(text)
+    click = "[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')?.startsWith(%s) && !b.disabled).click()" % json.dumps(text)
+    wait(lambda: js(expr), "button aria-label " + text, 35)
+    js(click)
+
+
 def open_encryption_details():
     wait(lambda: js("Boolean(document.querySelector('.wb-encryption__badge'))"), "encryption badge", 20)
     if not js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-expanded')==='true'"):
@@ -125,21 +132,28 @@ def helper_http(path, method="GET", body=None):
 def unlock_if_needed():
     if not js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         return False
-    wasm_before = js("performance.getEntriesByType('resource').filter(e=>e.name.includes('bindings_wasm_bg.wasm')).length")
+    wasm_before = js("performance.getEntriesByType('resource').filter(e=>e.name.includes('bindings_wasm_bg')).length")
     js("document.querySelector('#xmtp-unlock-password').focus()")
     set_input("#xmtp-unlock-password", password)
     if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
         set_input("#xmtp-unlock-confirm", password)
     click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
-    wait(lambda: js("performance.getEntriesByType('resource').filter(e=>e.name.includes('bindings_wasm_bg.wasm')).length") > wasm_before, "deferred WASM load after explicit unlock intent", 8)
-    emit("xmtp-wasm-deferred-prewarm", "the encryption WASM resource was absent before intent and loaded after the user focused, typed, or submitted unlock; focus-only prewarm may defer on constrained networks", before=wasm_before)
+    wasm_after = lambda: js("performance.getEntriesByType('resource').filter(e=>e.name.includes('bindings_wasm_bg')).length")
+    if wasm_before == 0:
+        wait(lambda: wasm_after() > 0, "deferred WASM load after explicit unlock intent", 8)
+        emit("xmtp-wasm-deferred-prewarm", "the encryption WASM resource was absent before intent and loaded after the user focused, typed, or submitted unlock; focus-only prewarm may defer on constrained networks", before=wasm_before, after=wasm_after())
+    else:
+        wait(lambda: wasm_after() >= wasm_before, "WASM prewarm already triggered by the product auto-focused unlock field", 8)
+        if wasm_after() != wasm_before:
+            raise RuntimeError("WASM prewarm duplicated requests instead of reusing the in-flight load: " + json.dumps({"before": wasm_before, "after": wasm_after()}))
+        emit("xmtp-wasm-autofocus-prewarm-single-flight", "the Wave 74 lock screen auto-focused the password field, so the WASM prewarm had already started before scripted typing; submitting reused that single in-flight load with zero duplicate WASM requests", before=wasm_before, after=wasm_after())
     return True
 
 
 def wait_room_ready():
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "unlock card or encrypted ready state", 30)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "unlock card or encrypted ready state", 30)
     unlock_if_needed()
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "encrypted room ready", 90)
+    wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "encrypted room ready", 90)
 
 
 def reload_room():
@@ -361,6 +375,106 @@ window.fetch=(input,init)=>{try{const url=String(typeof input==='string'?input:i
     finally:
         cdp("Emulation.clearDeviceMetricsOverride")
 
+    # ---------- Wave 84C: /agents personal-agent onboarding, four real Chromium viewport/theme cells ----------
+    wave84c_out = Path(os.environ.get("PARLOR_WAVE84C_SHOTS", "/var/tmp/agent-work/wave84c-shots"))
+    wave84c_out.mkdir(parents=True, exist_ok=True)
+
+    def wave84c_shot(name):
+        data = cdp("Page.captureScreenshot", format="png", _response_timeout=6)["data"]
+        raw = base64.b64decode(data)
+        (proof / name).write_bytes(raw)
+        (wave84c_out / name).write_bytes(raw)
+
+    def wave84c_measure():
+        return js(r"""(()=>{
+const root=document.querySelector('.wb-agents-page');
+if(!root) return {missing:true};
+const rgba=(color)=>{const parts=(String(color).match(/[0-9.]+/g)||[]).map(Number); if(String(color).startsWith('color(srgb')) return [(parts[0]||0)*255,(parts[1]||0)*255,(parts[2]||0)*255,parts.length>3?parts[3]:1]; return [parts[0]??0,parts[1]??0,parts[2]??0,parts.length>3?parts[3]:1];};
+const channel=(value)=>{const scaled=value/255; return scaled<=0.04045?scaled/12.92:Math.pow((scaled+0.055)/1.055,2.4);};
+const luminance=(color)=>0.2126*channel(color[0])+0.7152*channel(color[1])+0.0722*channel(color[2]);
+const composite=(foreground,background)=>{const alpha=foreground[3]??1; if(alpha>=1) return foreground; return [foreground[0]*alpha+background[0]*(1-alpha),foreground[1]*alpha+background[1]*(1-alpha),foreground[2]*alpha+background[2]*(1-alpha),1];};
+const contrast=(foreground,background)=>{const first=luminance(foreground),second=luminance(background); return (Math.max(first,second)+0.05)/(Math.min(first,second)+0.05);};
+const effectiveBackground=(el)=>{let node=el; while(node&&node!==document.documentElement){const style=getComputedStyle(node); const bg=rgba(style.backgroundColor); if((bg[3]??1)>0.01) return composite(bg,rgba(getComputedStyle(document.body).backgroundColor)); if(String(style.backgroundImage).includes('gradient')){const colors=[...String(style.backgroundImage).matchAll(/rgba?\([^)]+\)/g)].map(match=>rgba(match[0])); if(colors.length) return colors.reduce((darkest,color)=>luminance(color)<luminance(darkest)?color:darkest,colors[0]);} node=node.parentElement;} return rgba(getComputedStyle(document.body).backgroundColor);};
+const norm=(value)=>String(value||'').replace(/\s+/g,' ').trim();
+const allText=[...root.querySelectorAll('h1,h2,h3,h4,p,li,button,a,summary,label,span,strong,small,code')].filter(el=>el.children.length===0&&norm(el.textContent)&&el.checkVisibility());
+const contrastRows=allText.map(el=>{const style=getComputedStyle(el); const bg=effectiveBackground(el); const fg=composite(rgba(style.color),bg); return {text:norm(el.textContent).slice(0,48),tag:el.tagName.toLowerCase(),ratio:contrast(fg,bg),color:style.color,visible:true};});
+const lowContrast=contrastRows.filter(row=>row.ratio<4.5);
+const truncated=[...root.querySelectorAll('.remote-mcp h2,.remote-mcp h3,.remote-mcp p,.remote-mcp li,.remote-mcp code,.agent-catalog h2,.agent-catalog p,.agent-catalog strong,.agent-catalog span,.wb-cloud-card strong,.wb-cloud-card small,.wb-setup-step h3,.wb-setup-step p')]
+ .filter(el=>el.checkVisibility()).map(el=>{const r=el.getBoundingClientRect(); const style=getComputedStyle(el); return {text:norm(el.textContent).slice(0,48),cls:String(el.className||''),scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,width:r.width,textOverflow:style.textOverflow,overflowX:style.overflowX};})
+ .filter(row=>row.scrollWidth>row.clientWidth+2&&(row.overflowX==='hidden'||row.textOverflow==='ellipsis'));
+const controls=[...root.querySelectorAll('button,input,select,summary,a[href]')].filter(el=>el.checkVisibility()).map(el=>{const r=el.getBoundingClientRect(); return {text:norm(el.textContent||el.getAttribute('aria-label')).slice(0,42),tag:el.tagName.toLowerCase(),width:r.width,height:r.height,disabled:Boolean(el.disabled)};}).filter(row=>row.width>0&&row.height>0);
+const small=controls.filter(row=>row.width<(innerWidth<768?43.5:39.5)||row.height<(innerWidth<768?43.5:39.5));
+const overlap=[];
+for(const selector of ['.remote-mcp-agent-grid > .remote-mcp-agent-card','.wb-cloud-grid > .wb-cloud-card','.agent-catalog__list > .agent-catalog-entry']){
+ const rows=[...root.querySelectorAll(selector)].filter(el=>el.checkVisibility()).map(el=>({text:norm(el.textContent).slice(0,30),rect:el.getBoundingClientRect()}));
+ for(let i=0;i<rows.length;i+=1) for(let j=i+1;j<rows.length;j+=1){
+  const a=rows[i].rect,b=rows[j].rect;
+  const x=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));
+  const y=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+  if(x>1&&y>1) overlap.push({selector,a:rows[i].text,b:rows[j].text,x,y});
+ }
+}
+const text=root.textContent||'';
+const names=['云端个人代理','Instinct 专属接入','Poke','Manus','Lindy','Claude Web','本机个人代理与开发者工具','云端助手','Grok Bot','Muse','加密房间私钥只留在你的电脑里','云端远程接入通道准备中'];
+const missing=names.filter(name=>!text.includes(name));
+const catalogCount=root.querySelectorAll('.agent-catalog-entry').length;
+const steps=root.querySelectorAll('.remote-mcp-card--instinct .remote-mcp-checklist > li').length;
+const remote404=performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).pathname==='/api/v1/remote-mcp/tokens').map(e=>e.responseStatus||0);
+return {missing:false,theme:document.documentElement.dataset.theme||'',innerWidth,scrollWidth:document.documentElement.scrollWidth,clientWidth:document.documentElement.clientWidth,bodyScrollWidth:document.body.scrollWidth,horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-document.documentElement.clientWidth,document.body.scrollWidth-document.documentElement.clientWidth),missingText:missing,catalogCount,instinctSteps:steps,remote404,controlCount:controls.length,smallControls:small,lowContrast,truncated,overlap,minContrast:contrastRows.length?Math.min(...contrastRows.map(row=>row.ratio)):0,contrastCount:contrastRows.length};
+})()""")
+
+    def wave84c_configure(width, height, mobile, theme):
+        cdp("Emulation.setDeviceMetricsOverride", width=width, height=height, deviceScaleFactor=2, mobile=mobile)
+        cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": theme}])
+        js("localStorage.setItem('mapr-theme',%s)" % json.dumps(theme))
+        js("performance.clearResourceTimings()")
+        goto_url(web + f"/agents?room={room_id}")
+        wait_for_load()
+        wait(lambda: js("Boolean(document.querySelector('.remote-mcp')&&document.querySelector('.agent-catalog')&&document.querySelector('.wb-cloud'))"), f"wave84c agents groups {width} {theme}", 25)
+        time.sleep(0.8)
+
+    wave84c_results = []
+    try:
+        for width, height, mobile, theme, label in (
+            (1440, 900, False, "light", "agents-1440-light@2x.png"),
+            (1440, 900, False, "dark", "agents-1440-dark@2x.png"),
+            (390, 844, True, "light", "agents-390-light@2x.png"),
+            (390, 844, True, "dark", "agents-390-dark@2x.png"),
+        ):
+            wave84c_configure(width, height, mobile, theme)
+            measured = wave84c_measure()
+            wave84c_shot(label)
+            problems = []
+            if measured.get("missing") or measured["horizontalOverflow"] != 0 or measured["missingText"] or measured["catalogCount"] != 22 or measured["instinctSteps"] != 3 or 404 not in measured["remote404"] or measured["smallControls"] or measured["lowContrast"] or measured["truncated"] or measured["overlap"]:
+                problems.append("wave84c-measurement-failed")
+            row = {"viewport": width, "theme": theme, "problems": problems, "horizontalOverflow": measured["horizontalOverflow"], "catalogCount": measured["catalogCount"], "instinctSteps": measured["instinctSteps"], "remote404": measured["remote404"], "minContrast": round(measured["minContrast"], 2), "controlCount": measured["controlCount"], "smallControls": measured["smallControls"][:4], "lowContrast": measured["lowContrast"][:4], "truncated": measured["truncated"][:4], "overlap": measured["overlap"][:4]}
+            wave84c_results.append(row)
+            if problems:
+                raise RuntimeError("Wave 84C /agents measurement failed: " + json.dumps({"cell": row, "measured": measured}, ensure_ascii=False)[:2400])
+            emit("wave84c-agents-viewport-cell", "real Chromium /agents cell showed all three onboarding groups, the encrypted-room key warning, graceful remote-MCP 404 degradation, AA text contrast, touch-sized controls, no clipping, no overlap, and no horizontal overflow", **row)
+        (proof / "09-wave84c-agents-matrix.json").write_text(json.dumps(wave84c_results, ensure_ascii=False, indent=2) + "\n")
+        emit("wave84c-agents-four-viewport-matrix", "all four @2x /agents screenshots and measurements passed across desktop/mobile and light/dark", cells=len(wave84c_results), shotDir=str(wave84c_out))
+
+        wave84c_configure(1440, 900, False, "light")
+        js("""(()=>{window.__wave84cCopies=[]; navigator.clipboard.writeText=(text)=>{window.__wave84cCopies.push(String(text)); return Promise.resolve()}; document.body.focus()})()""")
+        focused = ""
+        focus_style = {}
+        for _ in range(70):
+            press_key("Tab")
+            focused = js("(()=>{const el=document.activeElement; return el?String(el.textContent||el.getAttribute('aria-label')||'').replace(/\\s+/g,' ').trim():''})()") or ""
+            if "复制远程网址" in focused:
+                break
+        if "复制远程网址" not in focused:
+            raise RuntimeError("keyboard Tab never reached 复制远程网址 on /agents; last focus: " + focused)
+        focus_style = js(r"""(()=>{const el=document.activeElement; const s=getComputedStyle(el); return {text:String(el.textContent||'').replace(/\s+/g,' ').trim(),boxShadow:s.boxShadow,outline:s.outlineWidth+' '+s.outlineStyle+' '+s.outlineColor,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height};})()""")
+        press_key("Enter")
+        wait(lambda: js("(document.querySelector('.remote-mcp-copy-status')?.textContent||'').includes('已复制远程网址') && (window.__wave84cCopies||[]).length===1"), "aria-live remote URL copy feedback", 8)
+        live = js("document.querySelector('.remote-mcp-copy-status')?.textContent||''")
+        emit("wave84c-keyboard-copy-feedback", "keyboard Tab reached the remote URL copy control, focus was visible, Enter activated it, and the aria-live region announced the copy result", focus=focus_style, live=live)
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
+        js("localStorage.removeItem('mapr-theme')")
+
     # Create synthetic pending seats through the real helper-owned Hub API. They are
     # display fixtures for all seven starter personas; fake unregistered XMTP
     # addresses stay pending and are never marked as joined.
@@ -521,24 +635,108 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
         raise RuntimeError("/待办 local persistence is not AES-GCM envelope-only: " + json.dumps(slash_stored, ensure_ascii=False)[:800])
     emit("composer-slash-todo-encrypted", "/待办 added a visible checklist item without sending a chat message; localStorage held only the v/iv/ct AES-GCM envelope and no Hub request body or checklist URL carried plaintext")
 
-    click_expr = "(()=>{const b=document.querySelector('button[aria-label=\"切换侧栏\"]'); if(!b) return false; b.click(); return true})()"
-    wait(lambda: js(click_expr), "close focus inspector before peek proof", 15)
-    wait(lambda: not js("Boolean(document.querySelector('.wb-inspector'))"), "focus inspector closed", 15)
-    wait(lambda: js(click_expr), "open peek inspector for shared checklist proof", 15)
-    wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "peek inspector with shared checklist", 15)
-    shared_checklist = js(f"""(()=>{{
+    cdp("Emulation.setDeviceMetricsOverride", width=1440, height=900, deviceScaleFactor=1, mobile=False)
+    try:
+        wait(lambda: js("innerWidth===1440 && Boolean(document.querySelector('.wb-checklist-toggle'))"), "1440px checklist toggle", 15)
+        if not js("document.querySelector('.wb-checklist-toggle')?.getAttribute('aria-expanded')==='true'"):
+            js("document.querySelector('.wb-checklist-toggle').click()")
+        wait(lambda: js("document.querySelector('.wb-checklist-pane')?.dataset.open==='true'"), "1440px checklist pane open", 15)
+        wait(lambda: js("(document.querySelector('.wb-checklist-pane')?.getBoundingClientRect().width||0)>=351"), "1440px checklist pane open width settled", 15)
+        open_metrics = js("""(()=>{
+const pane=document.querySelector('.wb-checklist-pane');
+const toggle=document.querySelector('.wb-checklist-toggle');
+const card=pane?.querySelector('.wb-checklist-card');
+const rect=pane?.getBoundingClientRect();
+return {ariaExpanded:toggle?.getAttribute('aria-expanded'),ariaControls:toggle?.getAttribute('aria-controls'),paneOpen:pane?.dataset.open,paneInert:Boolean(pane?.inert),paneWidth:rect?.width||0,cardVisible:Boolean(card?.checkVisibility()),ariaLabel:pane?.getAttribute('aria-label')||'',text:pane?.innerText||''};
+})()""")
+        if (open_metrics["ariaExpanded"] != "true" or open_metrics["paneOpen"] != "true" or open_metrics["paneInert"]
+                or open_metrics["paneWidth"] < 330 or not open_metrics["cardVisible"] or open_metrics["ariaLabel"] != "核对清单"
+                or slash_title not in open_metrics["text"]):
+            raise RuntimeError("1440px checklist pane did not open semantically with the slash item: " + json.dumps(open_metrics, ensure_ascii=False)[:900])
+
+        js("document.querySelector('.wb-checklist-toggle').click()")
+        wait(lambda: js("document.querySelector('.wb-checklist-pane')?.dataset.open==='false'"), "1440px checklist pane collapsed", 15)
+        wait(lambda: js("((document.querySelector('.wb-checklist-pane')?.getBoundingClientRect().width)??99)<=1"), "1440px checklist pane collapse width settled", 15)
+        closed_metrics = js("""(()=>{
+const pane=document.querySelector('.wb-checklist-pane');
+const toggle=document.querySelector('.wb-checklist-toggle');
+const rect=pane?.getBoundingClientRect();
+return {ariaExpanded:toggle?.getAttribute('aria-expanded'),paneOpen:pane?.dataset.open,paneInert:Boolean(pane?.inert),paneWidth:rect?.width||0};
+})()""")
+        if closed_metrics["ariaExpanded"] != "false" or closed_metrics["paneOpen"] != "false" or not closed_metrics["paneInert"] or closed_metrics["paneWidth"] > 1:
+            raise RuntimeError("1440px checklist pane did not collapse semantically: " + json.dumps(closed_metrics, ensure_ascii=False))
+        js("document.querySelector('.wb-checklist-toggle').click()")
+        wait(lambda: js("document.querySelector('.wb-checklist-pane')?.dataset.open==='true'"), "1440px checklist pane reopened", 15)
+        checklist_geometry = {"open": open_metrics, "closed": closed_metrics}
+        (proof / "09-desktop-checklist-pane-1440.json").write_text(json.dumps(checklist_geometry, ensure_ascii=False, indent=2) + "\n")
+        emit("wave75c-desktop-checklist-pane-1440", "1440px checklist toggle expanded, collapsed, and re-expanded the semantic right-side checklist pane with aria-expanded, aria-controls, inert, width, and visibility all consistent", openWidth=open_metrics["paneWidth"], closedWidth=closed_metrics["paneWidth"])
+        shot("09-desktop-checklist-pane-1440.png")
+
+        click_expr = "(()=>{const b=document.querySelector('button[aria-label=\"更多房间操作\"]'); if(!b) return false; b.click(); return true})()"
+        wait(lambda: js(click_expr), "open peek inspector for shared checklist proof", 15)
+        wait(lambda: js("Boolean(document.querySelector('.wb-inspector--peek'))"), "peek inspector with shared checklist", 15)
+        shared_checklist = js(f"""(()=>{{
 return {{
 cardVisible:Boolean([...document.querySelectorAll('.wb-checklist-card')].find(x=>x.innerText.includes({json.dumps(slash_title)}))),
 peekText:document.querySelector('.wb-inspector--peek')?.innerText||'',
 cardText:[...document.querySelectorAll('.wb-checklist-card')].map(x=>x.innerText).join('\\n')
 }};
 }})()""")
-    if not shared_checklist["cardVisible"] or "1 进行中" not in shared_checklist["peekText"]:
-        raise RuntimeError("slash checklist item did not synchronize across the card and inspector subscribers: " + json.dumps(shared_checklist, ensure_ascii=False)[:900])
-    emit("checklist-scope-shared-sync", "the same encrypted checklist scope synchronized the /待办 item into both the visible checklist card and the independent inspector peek summary")
-    close_peek = "(()=>{const b=document.querySelector('button[aria-label=\"关闭现在概览\"]'); if(!b) return false; b.click(); return true})()"
-    wait(lambda: js(close_peek), "close peek inspector", 15)
-    wait(lambda: not js("Boolean(document.querySelector('.wb-inspector'))"), "peek inspector closed", 15)
+        if "1 进行中" not in shared_checklist["peekText"]:
+            raise RuntimeError("slash checklist item did not synchronize into the independent inspector peek summary: " + json.dumps(shared_checklist, ensure_ascii=False)[:900])
+        emit("checklist-scope-shared-sync", "the same encrypted checklist scope synchronized the /待办 item into the checklist pane data and the independent inspector peek summary")
+        close_peek = "(()=>{const b=document.querySelector('button[aria-label=\"关闭现在概览\"]'); if(!b) return false; b.click(); return true})()"
+        wait(lambda: js(close_peek), "close peek inspector", 15)
+        wait(lambda: not js("Boolean(document.querySelector('.wb-inspector'))"), "peek inspector closed", 15)
+        wait(lambda: js("document.querySelector('.wb-checklist-pane')?.dataset.open==='true'"), "checklist pane restored after closing inspector", 15)
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
+
+    # Wave 75C mobile checklist drawer: below the desktop pane breakpoint the
+    # same checklist state must become a real modal drawer, close honestly, and reopen.
+    cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
+    try:
+        wait(lambda: js("innerWidth===390 && Boolean(document.querySelector('dialog.wb-checklist-drawer'))"), "390px checklist drawer element", 15)
+        if not js("document.querySelector('.wb-checklist-toggle')?.getAttribute('aria-expanded')==='true'"):
+            js("document.querySelector('.wb-checklist-toggle')?.click()")
+        wait(lambda: js("Boolean(document.querySelector('dialog.wb-checklist-drawer')?.open)"), "390px checklist drawer open", 15)
+        drawer_open = js(f"""(()=>{{
+const dialog=document.querySelector('dialog.wb-checklist-drawer');
+const toggle=document.querySelector('.wb-checklist-toggle');
+const card=dialog?.querySelector('.wb-checklist-card');
+const close=dialog?.querySelector('button[aria-label="关闭清单"]');
+const rect=dialog?.getBoundingClientRect();
+return {{
+ariaExpanded:toggle?.getAttribute('aria-expanded'),ariaControls:toggle?.getAttribute('aria-controls'),
+dialogOpen:Boolean(dialog?.open),ariaLabel:dialog?.getAttribute('aria-label')||'',cardVisible:Boolean(card?.checkVisibility()),
+closeVisible:Boolean(close?.checkVisibility()),closeWidth:close?.getBoundingClientRect().width||0,closeHeight:close?.getBoundingClientRect().height||0,
+width:rect?.width||0,left:rect?.left||0,right:rect?.right||0,innerWidth,
+horizontalOverflow:document.documentElement.scrollWidth>innerWidth||document.body.scrollWidth>innerWidth,
+containsItem:(dialog?.innerText||'').includes({json.dumps(slash_title)})
+}};
+}})()""")
+        if (drawer_open["ariaExpanded"] != "true" or not drawer_open["dialogOpen"] or drawer_open["ariaLabel"] != "核对清单"
+                or not drawer_open["cardVisible"] or not drawer_open["closeVisible"] or not drawer_open["containsItem"]
+                or drawer_open["closeWidth"] < 44 or drawer_open["closeHeight"] < 44
+                or drawer_open["width"] > 390 or drawer_open["left"] < -0.5 or drawer_open["right"] > 390.5 or drawer_open["horizontalOverflow"]):
+            raise RuntimeError("390px checklist drawer did not open as an accessible zero-overflow modal drawer: " + json.dumps(drawer_open, ensure_ascii=False)[:1000])
+        shot("09-mobile-checklist-drawer-390.png")
+
+        close_selector = "dialog.wb-checklist-drawer button[aria-label='关闭清单']"
+        js(f"document.querySelector({json.dumps(close_selector)})?.click()")
+        wait(lambda: not js("Boolean(document.querySelector('dialog.wb-checklist-drawer')?.open)"), "390px checklist drawer closed", 15)
+        wait(lambda: js("document.activeElement===document.querySelector('.wb-checklist-toggle')"), "390px checklist drawer focus restored", 10)
+        drawer_closed = js("""(()=>{const d=document.querySelector('dialog.wb-checklist-drawer'),t=document.querySelector('.wb-checklist-toggle');return {dialogOpen:Boolean(d?.open),ariaExpanded:t?.getAttribute('aria-expanded'),focusIsToggle:document.activeElement===t}})()""")
+        if drawer_closed["dialogOpen"] or drawer_closed["ariaExpanded"] != "false" or not drawer_closed["focusIsToggle"]:
+            raise RuntimeError("390px checklist drawer close did not restore aria state and toggle focus: " + json.dumps(drawer_closed, ensure_ascii=False))
+
+        js("document.querySelector('.wb-checklist-toggle')?.click()")
+        wait(lambda: js("Boolean(document.querySelector('dialog.wb-checklist-drawer')?.open)"), "390px checklist drawer reopened", 15)
+        drawer_geometry = {"open": drawer_open, "closed": drawer_closed}
+        (proof / "09-mobile-checklist-drawer-390.json").write_text(json.dumps(drawer_geometry, ensure_ascii=False, indent=2) + "\n")
+        emit("wave75c-mobile-checklist-drawer-390", "390px checklist opened as a modal drawer with the encrypted slash item, a 44px close control, zero horizontal overflow, honest aria-expanded state, and focus returned to the toggle before reopening", width=drawer_open["width"], closeHeight=drawer_open["closeHeight"])
+    finally:
+        cdp("Emulation.clearDeviceMetricsOverride")
 
     click_button("记一笔")
     manual_title = "验收清单手写" + str(int(time.time()))
@@ -561,9 +759,9 @@ return keys.map(k=>{{try{{return {{key:k,value:localStorage.getItem(k),parsed:JS
         raise RuntimeError("checklist local persistence is not ciphertext-only: " + json.dumps(stored, ensure_ascii=False)[:800])
     emit("checklist-manual-encrypted", "manual 记一笔 created a 进行中 item while localStorage held only v/iv/ct ciphertext and no Hub request body or checklist endpoint carried plaintext")
 
-    click_button("送去验收")
+    click_button_aria_prefix("送去验收：")
     wait(lambda: body_has("等你验收"), "checklist needs-review state", 10)
-    click_button("通过验收")
+    click_button_aria_prefix("通过验收：")
     wait(lambda: body_has("已通过"), "checklist done state", 10)
     emit("checklist-state-cycle", "the lightweight checklist visibly advanced 进行中 → 等你验收 → 已通过")
 
@@ -681,9 +879,9 @@ return {
         js("""(()=>{
 window.__reunlockProbe?.observer?.disconnect();
 const probe={start:performance.now(),readyAt:null,observer:null};
-const ready=()=>{const text=document.body?.innerText||''; return text.includes('端到端加密对话已就绪')||text.includes('已端到端加密')};
+const ready=()=>{const text=document.body?.innerText||''; const label=document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')||''; return label.startsWith('已端到端加密')||Boolean(document.querySelector('textarea[aria-label="输入消息"]'))||text.includes('端到端加密对话已就绪')};
 probe.observer=new MutationObserver(()=>{if(probe.readyAt===null&&ready()){probe.readyAt=performance.now();probe.observer?.disconnect()}});
-probe.observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+probe.observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','data-state']});
 window.__reunlockProbe=probe;
 return true
 })()""")
@@ -697,7 +895,7 @@ return true
             time.sleep(0.05)
         if not probe.get("readyAt"):
             raise RuntimeError(label + " encrypted ready state missing: " + js("document.body.innerText.slice(0,700)"))
-        wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), label + " visible encrypted ready state", 2)
+        wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), label + " visible encrypted ready state", 2)
         elapsed = (probe["readyAt"] - probe["start"]) / 1000
         if elapsed >= 20 or js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("取消并返回锁屏"):
             raise RuntimeError(label + " did not leave the lock screen cleanly within the product 20-second public-XMTP SLA: " + json.dumps({"seconds": elapsed, "body": js("document.body.innerText.slice(0,700)")}, ensure_ascii=False))

@@ -1,6 +1,14 @@
+import "../ui/DockCard.css";
+import "./PermissionsPanel.css";
 import { HelperLink } from "../HelperLink";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ExternalLink, ShieldCheck } from "lucide-react";
+import {
+  OWNER_APPROVAL_EMPTY_COPY,
+  plainConsentScopeLabel,
+  plainRuleHitLabel,
+  summarizeOwnerConsents,
+} from "../../lib/domain/roomPermissionsMembers";
 import {
   decideOwnerConsent,
   fetchConsentDetail,
@@ -35,7 +43,7 @@ function statusLabel(status: string): string {
 function formatTime(iso?: string): string {
   if (!iso) return "";
   const ts = Date.parse(iso);
-  if (!Number.isFinite(ts)) return iso;
+  if (!Number.isFinite(ts)) return "";
   return new Date(ts).toLocaleString();
 }
 
@@ -78,123 +86,103 @@ export function ConsentCard({
   const previewError =
     detail && detail !== "loading" && "error" in detail ? detail.error : undefined;
 
+  const plainTitle = plainConsentScopeLabel(consent.scope);
+  const plainRuleHit = plainRuleHitLabel(consent.rule_hit);
+  const toneClass =
+    consent.status === "completed"
+      ? "permissions-pill--ok"
+      : consent.status === "denied" || expired || consent.status === "uncertain"
+        ? "permissions-pill--danger"
+        : "permissions-pill--warn";
+
   return (
-    <div
-      className="panel-card"
-      style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5 }}
+    <article
+      className={`owner-approval-card${canDecide ? " owner-approval-card--pending" : ""}`}
+      data-beam={canDecide}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-        <code style={{ fontFamily: "var(--font-mono-compact)", fontSize: 11.5, color: "#1d1d1f" }}>
-          {consent.scope}
-        </code>
+      <div className="owner-approval-card__top">
+        <strong className="owner-approval-card__title">{plainTitle}</strong>
         {consent.kind === "action" && (
-          <span className="trust-badge" style={{ marginLeft: 0, border: "1px solid rgba(0,0,0,0.12)" }}>
-            外部动作
-          </span>
+          <span className="permissions-pill permissions-pill--neutral">外部动作</span>
         )}
         {consent.source === "trigger" && (
           <span
-            className="trust-badge"
+            className="permissions-pill permissions-pill--neutral"
             title="由本机触发器自动发起，不是群内请示"
-            style={{ marginLeft: 0, border: "1px solid rgba(0,0,0,0.12)" }}
           >
             触发器发起
           </span>
         )}
-        <span
-          style={{
-            fontSize: 11,
-            fontWeight: 600,
-            color:
-              consent.status === "completed"
-                ? "#1d7a3c"
-                : consent.status === "denied" || expired || consent.status === "uncertain"
-                  ? "#b3261e"
-                  : "#8a6500",
-          }}
-        >
+        <span className={`permissions-pill ${toneClass}`}>
           {expired ? "已过期" : statusLabel(consent.status)}
         </span>
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="btn btn-ghost btn-sm owner-approval-card__toggle"
           onClick={onToggleDetail}
-          style={{ marginLeft: "auto", fontSize: 11, padding: "2px 8px" }}
+          aria-expanded={expanded}
         >
           {expanded ? "收起" : "详情"}
         </button>
       </div>
 
-      <div style={{ color: "#1d1d1f" }}>{consent.purpose || "（无说明）"}</div>
+      <div className="owner-approval-card__purpose">{consent.purpose || "（无说明）"}</div>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", color: "#6e6e73", fontSize: 11.5 }}>
+      <div className="owner-approval-card__meta">
         <span>发起方：{consent.requester}</span>
-        {consent.rule_hit && <span>命中规则：{consent.rule_hit}</span>}
+        {plainRuleHit && <span>{plainRuleHit}</span>}
         {consent.account_id && <span>账户：{consent.account_id}</span>}
-        {consent.expires_at && <span>到期：{formatTime(consent.expires_at)}</span>}
+        {consent.expires_at && formatTime(consent.expires_at) && (
+          <span>到期：{formatTime(consent.expires_at)}</span>
+        )}
       </div>
 
       {consent.result_status && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", color: "#6e6e73", fontSize: 11.5 }}>
+        <div className="owner-approval-card__meta">
           <span>执行结果：{RESULT_STATUS_LABEL[consent.result_status] ?? consent.result_status}</span>
           {consent.result_receipt && (
             <span>
-              回执：<code style={{ fontFamily: "var(--font-mono-compact)" }}>{consent.result_receipt}</code>
+              回执：<code>{consent.result_receipt}</code>
             </span>
           )}
           {(consent.resend_count ?? 0) > 0 && <span>已重发 {consent.resend_count} 次</span>}
         </div>
       )}
       {consent.result_summary && (
-        <div style={{ color: "#6e6e73", fontSize: 11.5 }}>{consent.result_summary}</div>
+        <div className="owner-approval-card__meta">{consent.result_summary}</div>
       )}
 
       {expanded && (
-        <div
-          style={{
-            padding: "8px 10px",
-            borderRadius: 8,
-            background: "#f5f5f7",
-            display: "flex",
-            flexDirection: "column",
-            gap: 4,
-            fontSize: 12,
-          }}
-        >
-          {detail === "loading" && <span style={{ color: "#6e6e73" }}>读取动作详情…</span>}
+        <div className="owner-approval-card__detail">
+          {detail === "loading" && <span className="owner-approval-card__meta">读取动作详情…</span>}
           {previewError && <span className="panel-error">{previewError}</span>}
           {preview &&
             (Object.keys(preview).length === 0 ? (
-              <span style={{ color: "#6e6e73" }}>该请求没有附加执行参数。</span>
+              <span className="owner-approval-card__meta">该请求没有附加执行参数。</span>
             ) : (
               Object.entries(preview).map(([key, value]) => (
-                <div key={key} style={{ display: "flex", gap: 6 }}>
-                  <code style={{ fontFamily: "var(--font-mono-compact)", color: "#6e6e73", flexShrink: 0 }}>
-                    {key}:
-                  </code>
-                  <span style={{ wordBreak: "break-all", whiteSpace: "pre-wrap" }}>
-                    {paramPreview(value)}
-                  </span>
+                <div key={key} className="owner-approval-card__param-row">
+                  <code className="owner-approval-card__param-key">{key}:</code>
+                  <span className="owner-approval-card__param-val">{paramPreview(value)}</span>
                 </div>
               ))
             ))}
           {consent.params_hash && (
-            <span style={{ color: "#6e6e73", fontSize: 11 }}>
-              参数哈希：<code style={{ fontFamily: "var(--font-mono-compact)" }}>{consent.params_hash.slice(0, 16)}…</code>
+            <span className="owner-approval-card__hash">
+              参数哈希：<code>{consent.params_hash.slice(0, 16)}…</code>
             </span>
           )}
         </div>
       )}
 
       {(canDecide || canDeny || canResend || consent.status === "uncertain") && (
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <div className="owner-approval-card__actions">
           {canDecide && (
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary btn-sm owner-approval-card__btn"
               disabled={busy}
               onClick={() => onDecide("approve")}
-              style={{ fontSize: 11.5, padding: "3px 12px" }}
             >
               批准
             </button>
@@ -202,10 +190,9 @@ export function ConsentCard({
           {canDeny && (
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="btn btn-ghost btn-sm owner-approval-card__btn"
               disabled={busy}
               onClick={() => onDecide("deny")}
-              style={{ fontSize: 11.5, padding: "3px 12px" }}
             >
               拒绝
             </button>
@@ -213,23 +200,36 @@ export function ConsentCard({
           {canResend && (
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="btn btn-ghost btn-sm owner-approval-card__btn"
               disabled={busy}
               onClick={() => onDecide("resend")}
               title="重发已签名的回执信封；不会重新执行外部动作"
-              style={{ fontSize: 11.5, padding: "3px 12px" }}
             >
               重发回执
             </button>
           )}
           {consent.status === "uncertain" && (
-            <span style={{ fontSize: 11.5, color: "#b3261e" }}>
+            <span className="owner-approval-card__uncertain">
               该动作结果不明，需人工对账确认——不会自动重试。
             </span>
           )}
         </div>
       )}
-    </div>
+
+      <details className="permissions-tech-details">
+        <summary className="permissions-tech-details__summary">技术详情</summary>
+        <div className="permissions-tech-details__body">
+          <span>
+            操作标识：<code>{consent.scope}</code>
+          </span>
+          {consent.rule_hit && (
+            <span>
+              命中规则：<code>{consent.rule_hit}</code>
+            </span>
+          )}
+        </div>
+      </details>
+    </article>
   );
 }
 
@@ -265,6 +265,11 @@ export function OwnerApprovalPanel({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  const consentSummary = useMemo(
+    () => summarizeOwnerConsents(sections.flatMap((section) => section.consents)),
+    [sections],
+  );
 
   const refresh = useCallback(async () => {
     let seats: SeatViewLocal[];
@@ -354,64 +359,62 @@ export function OwnerApprovalPanel({
   }
 
   return (
-    <div className="panel-section" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <p style={{ fontSize: 12, color: "#6e6e73", lineHeight: 1.5 }}>
-        <ShieldCheck size={13} strokeWidth={1.9} style={{ verticalAlign: "-2px", marginRight: 4 }} />
-        审批只在你本机助手的控制台完成；动作参数（收件人、正文等）不经过 Hub。
+    <div className="panel-section owner-approval-panel">
+      <p className="owner-approval-panel__intro">
+        <ShieldCheck size={15} strokeWidth={1.9} aria-hidden="true" />
+        <span>审批只在你本机助手的控制台完成；动作参数（收件人、正文等）不经过 Hub。</span>
       </p>
 
+      {!helperDown && sections.length > 0 && (
+        <div className="owner-approval-panel__summary">
+          <span>待拍板汇总</span>
+          <span className={`permissions-pill${consentSummary.pending > 0 ? " permissions-pill--warn" : " permissions-pill--ok"}`}>
+            {consentSummary.headline}
+          </span>
+        </div>
+      )}
+
       {helperDown && (
-        <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
-          本机助手未运行或不可达——有助手在本机运行时，审批请求才会出现在这里。
+        <div className="owner-approval-panel__empty">
+          {OWNER_APPROVAL_EMPTY_COPY.helperDown}
         </div>
       )}
 
       {!helperDown && sections.length === 0 && (
-        <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
-          这台电脑上没有运行中的助手，暂无审批请求。
+        <div className="owner-approval-panel__empty">
+          {OWNER_APPROVAL_EMPTY_COPY.noSeats}
         </div>
       )}
 
       {sections.map((section) => (
-        <div
-          key={section.seat.seatId}
-          style={{ display: "flex", flexDirection: "column", gap: 6 }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-            <strong style={{ fontSize: 13, color: "#1d1d1f" }}>{section.seat.agentKey}</strong>
-            <span style={{ fontSize: 11, color: "#6e6e73" }}>
-              控制台 127.0.0.1:{section.seat.consolePort}
-            </span>
+        <section key={section.seat.seatId} className="owner-approval-panel__section">
+          <div className="owner-approval-panel__section-head">
+            <strong className="owner-approval-panel__agent">{section.seat.agentKey}</strong>
             {section.role === "observer" && (
-              <span className="trust-badge" style={{ marginLeft: 0, border: "1px solid rgba(0,0,0,0.12)" }}>
-                只读
-              </span>
+              <span className="permissions-pill permissions-pill--neutral">只读</span>
             )}
           </div>
 
           {section.status === "unreachable" && (
-            <div
-              className="panel-card"
-              style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: "#6e6e73" }}
-            >
+            <div className="owner-approval-panel__empty owner-approval-panel__unreachable">
               <span>{section.error}。</span>
               <span>
                 如需审批，请在运行该助手的电脑上打开
                 <HelperLink
                   action={{ approvalPort: section.seat.consolePort }}
                   rel="noreferrer"
-                  style={{ color: "#0071e3", marginLeft: 4 }}
+                  className="owner-approval-panel__link"
                 >
                   本机审批控制台
-                  <ExternalLink size={11} style={{ verticalAlign: "-1px", marginLeft: 2 }} />
+                  <ExternalLink size={12} aria-hidden="true" />
                 </HelperLink>
               </span>
             </div>
           )}
 
           {section.status === "ok" && section.consents.length === 0 && (
-            <div className="panel-card" style={{ fontSize: 12.5, color: "#6e6e73" }}>
-              该助手当前没有待审批的审批请求。
+            <div className="owner-approval-panel__empty">
+              {OWNER_APPROVAL_EMPTY_COPY.noConsents}
             </div>
           )}
 
@@ -428,11 +431,11 @@ export function OwnerApprovalPanel({
               onDecide={(action) => void decide(section.seat.consolePort, consent, action)}
             />
           ))}
-        </div>
+        </section>
       ))}
 
       {actionFeedback && (
-        <p className={actionFeedback.kind === "ok" ? "ok-text" : "panel-error"} style={{ fontSize: 12 }}>
+        <p className={`${actionFeedback.kind === "ok" ? "ok-text" : "panel-error"} permissions-feedback-text`}>
           {actionFeedback.text}
         </p>
       )}

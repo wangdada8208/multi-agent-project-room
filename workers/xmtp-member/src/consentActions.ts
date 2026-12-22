@@ -2,13 +2,15 @@ import { randomUUID } from "node:crypto";
 import { freeBusy, type CalendarEvent } from "./calendar.ts";
 import { findConnector } from "./connectors/registry.ts";
 import type { ActionReceipt, Connector } from "./connectors/types.ts";
-import { consentTtl, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
-import { decodeEnvelope, encodeEnvelope, type Grant } from "./envelope.ts";
-import { buildGrant, GRANT_TTL_MS, hashPayload, signActionResult, signGrant } from "./grant.ts";
+import { consentTtl, MAX_RECEIPT_RESEND_COUNT, type ConsentQueue, type PendingConsent } from "./consentQueue.ts";
+import { normalizeScope } from "./canonical.ts";
+import { decodeEnvelope, encodeEnvelope, isBoundedText, isDisclosurePayload, type Grant } from "./envelope.ts";
+import { buildGrant, GRANT_TTL_MS, hashPayload, signActionResult, signGrant, verifyActionResultSignature, verifyGrantSignature } from "./grant.ts";
 import { buildLedgerEntry, type LedgerEntry } from "./ledger.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 /** 回执重发上限——超过后保留 awaiting_receipt 由人工处理，不再每轮硬发。 */
-export const MAX_RECEIPT_RESENDS = 10;
+export const MAX_RECEIPT_RESENDS = MAX_RECEIPT_RESEND_COUNT;
 
 export interface ConsentActionDeps {
   selfAddress: string;
@@ -33,20 +35,53 @@ export type ActionResult =
         | "expired"
         | "params_tampered"
         | "no_outbox"
+        | "approval_busy"
         | "requester_revoked"
         | "resend_cap";
     };
 
 function expiresAt(item: PendingConsent): number {
-  const parsed = Date.parse(item.expires_at ?? "");
-  return Number.isFinite(parsed) ? parsed : Date.parse(item.created_at) + consentTtl(item.kind ?? "data");
+  const parsed = Date.parse(item.expires_at);
+  return Number.isFinite(parsed) ? parsed : Date.parse(item.created_at) + consentTtl(item.kind);
+}
+
+function validReceiptText(value: unknown, maxChars: number): value is string {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= maxChars &&
+    !hasUnicodeControlText(value, { allowJoiners: true })
+  );
+}
+
+function normalizeConnectorReceipt(raw: unknown): ActionReceipt {
+  const malformed = { status: "uncertain" as const, summary: "connector_receipt_malformed" };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return malformed;
+  const record = raw as Record<string, unknown>;
+  const status = record.status;
+  if (status !== "executed" && status !== "failed" && status !== "uncertain") return malformed;
+  if (record.external_id !== undefined && !validReceiptText(record.external_id, 200)) return malformed;
+  if (record.summary !== undefined && (!isBoundedText(record.summary, 500) || record.summary.length === 0)) return malformed;
+  return {
+    status,
+    ...(record.external_id !== undefined ? { external_id: record.external_id as string } : {}),
+    ...(record.summary !== undefined ? { summary: record.summary as string } : {}),
+  };
 }
 
 export async function approveConsent(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
   const pending = deps.queue.get(requestId);
   const checkedAt = deps.now();
+  if (pending?.status === "pending" && !Number.isFinite(checkedAt.getTime())) {
+    await denyConsent(requestId, "expired", deps);
+    return { ok: false, reason: "expired" };
+  }
   if (pending?.status === "pending" && deps.isRequesterRevoked?.(pending.requester, pending.conversation_id)) {
     return { ok: false, reason: "requester_revoked" };
+  }
+  if (pending?.status === "pending" && !Number.isFinite(expiresAt(pending))) {
+    await denyConsent(requestId, "expired", deps);
+    return { ok: false, reason: "expired" };
   }
   if (pending?.status === "pending" && expiresAt(pending) <= checkedAt.getTime()) {
     await denyConsent(requestId, "expired", deps);
@@ -55,6 +90,8 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
   // approved → 已批准未开始执行；后续每一步状态都落盘，崩溃后能分清停在哪。
   const item = await deps.queue.claim(requestId, "approved", deps.now());
   if (!item) return { ok: false, reason: "not_pending" };
+  if (!Number.isFinite(expiresAt(item)) || !Number.isFinite(deps.now().getTime())) return expireApproval(requestId, deps);
+  if (expiresAt(item) <= deps.now().getTime()) return expireApproval(requestId, deps);
   if (item.kind === "action") return runApprovedAction(item, deps);
   const now = deps.now();
 
@@ -74,6 +111,12 @@ export async function approveConsent(requestId: string, deps: ConsentActionDeps)
     return { ok: false, reason: "no_connector" };
   }
 
+  if (!Number.isFinite(expiresAt(item)) || !Number.isFinite(deps.now().getTime())) return expireApproval(requestId, deps);
+  if (expiresAt(item) <= deps.now().getTime()) return expireApproval(requestId, deps);
+  if (!isDisclosurePayload(payload, item.scope)) {
+    await deps.queue.releaseApproval(requestId);
+    return { ok: false, reason: "no_connector" };
+  }
   const grant = buildGrant({
     owner: deps.selfAddress,
     audience: item.requester,
@@ -151,12 +194,12 @@ async function runApprovedAction(item: PendingConsent, deps: ConsentActionDeps):
   try {
     receipt = await connector.execute(item.scope, params, {
       request_id: item.request_id,
-      account_id: item.account_id,
     });
   } catch {
     // 执行抛错不等于失败——外部副作用可能已经生效。标 uncertain，不自动重试。
     receipt = { status: "uncertain" };
   }
+  receipt = normalizeConnectorReceipt(receipt);
   const grant = buildGrant({
     owner: deps.selfAddress,
     audience: item.requester,
@@ -231,8 +274,80 @@ async function runApprovedAction(item: PendingConsent, deps: ConsentActionDeps):
   return { ok: true };
 }
 
+const receiptResendFlights = new WeakMap<ConsentQueue, Map<string, Promise<ActionResult>>>();
+const RECEIPT_RESEND_BASE_BACKOFF_MS = 30_000;
+const RECEIPT_RESEND_MAX_BACKOFF_MS = 10 * 60_000;
+
+function receiptRetryDelayMs(resendCount: number): number {
+  if (!Number.isFinite(resendCount)) resendCount = 0;
+  const exponent = Math.max(0, Math.min(20, Math.floor(resendCount) - 1));
+  return Math.min(RECEIPT_RESEND_BASE_BACKOFF_MS * 2 ** exponent, RECEIPT_RESEND_MAX_BACKOFF_MS);
+}
+
+function receiptBackoffDue(item: PendingConsent, now: Date): boolean {
+  const count = item.resend_count ?? 0, ok = Number.isFinite(now.getTime());
+  if (count <= 0) return ok;
+  const lastAttemptMs = Date.parse(item.receipt_retry_at ?? item.decided_at ?? item.outbox_at ?? item.created_at);
+  if (!Number.isFinite(lastAttemptMs)) return ok;
+  return lastAttemptMs + receiptRetryDelayMs(count) <= now.getTime();
+}
+
 /** 回执内嵌 grant 距离到期不足这个余量就重签——陈旧回执发出去对方也只会按 expired 拒。 */
 const GRANT_REFRESH_MARGIN_MS = 2 * 60 * 1000;
+
+/**
+ * 持久化 outbox 是从磁盘恢复的信任边界：重发/重签前必须证明信封仍绑定这条队列行，
+ * grant 与 action_result 的签名校验通过，且载荷哈希没有被换掉。任何一项不成立都 fail closed，
+ * 绝不把队列里的可改字段重新签成一份新的有效授权。
+ */
+async function verifiedPersistedReceiptEnvelope(item: PendingConsent, deps: ConsentActionDeps) {
+  const env = decodeEnvelope(item.outbox!);
+  if (!env || (env.kind !== "action_result" && env.kind !== "disclosure")) {
+    throw new Error("receipt_outbox_malformed");
+  }
+  const expectedKind = item.kind === "action" ? "action_result" : "disclosure";
+  if (env.kind !== expectedKind) throw new Error("receipt_outbox_malformed");
+  if (env.request_id !== item.request_id || env.to !== item.requester) {
+    throw new Error("receipt_outbox_binding_mismatch");
+  }
+  const grant = env.grant;
+  if (
+    grant.owner !== deps.selfAddress.toLowerCase() ||
+    grant.audience !== item.requester.toLowerCase() ||
+    grant.request_id !== item.request_id ||
+    grant.scope !== normalizeScope(item.scope) ||
+    grant.constraints.date_from !== item.constraints.date_from ||
+    grant.constraints.date_to !== item.constraints.date_to
+  ) {
+    throw new Error("receipt_outbox_binding_mismatch");
+  }
+  if (!await verifyGrantSignature(grant, env.signature)) throw new Error("receipt_outbox_tampered");
+  if (env.kind === "disclosure") {
+    if (hashPayload(env.payload) !== grant.payload_hash) throw new Error("receipt_outbox_tampered");
+    return env;
+  }
+  if (env.params_hash !== grant.payload_hash) throw new Error("receipt_outbox_tampered");
+  if (item.params_hash !== undefined && item.params_hash !== env.params_hash) throw new Error("receipt_outbox_tampered");
+  if (
+    (item.result_status !== undefined && item.result_status !== env.status) ||
+    (item.result_receipt !== undefined && item.result_receipt !== env.receipt) ||
+    (item.result_summary !== undefined && item.result_summary !== env.summary)
+  ) {
+    throw new Error("receipt_outbox_tampered");
+  }
+  const resultSigned = await verifyActionResultSignature({
+    owner: grant.owner,
+    grant_id: grant.grant_id,
+    request_id: env.request_id,
+    params_hash: env.params_hash,
+    status: env.status,
+    receipt: env.receipt,
+    summary: env.summary,
+    signature: env.result_signature,
+  });
+  if (!resultSigned) throw new Error("receipt_outbox_tampered");
+  return env;
+}
 
 /**
  * M2：outbox 里的 grant 过期或临期时，按「同一不可变结果」重签一份新 grant 再发。
@@ -242,10 +357,7 @@ const GRANT_REFRESH_MARGIN_MS = 2 * 60 * 1000;
  * 发送前先把刷新后的 outbox 落盘，发出去的一定是持久化版本。
  */
 async function refreshOutboxGrant(item: PendingConsent, deps: ConsentActionDeps): Promise<string> {
-  const env = decodeEnvelope(item.outbox!);
-  if (!env || (env.kind !== "action_result" && env.kind !== "disclosure")) {
-    return item.outbox!;
-  }
+  const env = await verifiedPersistedReceiptEnvelope(item, deps);
   const expiry = Date.parse(env.grant.expires_at);
   if (Number.isFinite(expiry) && expiry - deps.now().getTime() > GRANT_REFRESH_MARGIN_MS) {
     return item.outbox!; // grant 仍在有效期——原样重发
@@ -278,11 +390,10 @@ async function refreshOutboxGrant(item: PendingConsent, deps: ConsentActionDeps)
     text = encodeEnvelope({ ...env, grant, signature, status, receipt, summary, result_signature: resultSignature });
   }
   const patch = { outbox: text, outbox_at: now.toISOString() };
-  if (item.status === "uncertain") {
-    await deps.queue.patchUncertainReceipt(item.request_id, patch);
-  } else {
-    await deps.queue.transition(item.request_id, "awaiting_receipt", now, patch);
-  }
+  const persisted = item.status === "uncertain"
+    ? await deps.queue.patchUncertainReceipt(item.request_id, patch, now)
+    : await deps.queue.transition(item.request_id, "awaiting_receipt", now, patch);
+  if (!persisted) throw new Error("receipt_outbox_not_persisted");
   return text;
 }
 
@@ -292,6 +403,23 @@ async function refreshOutboxGrant(item: PendingConsent, deps: ConsentActionDeps)
  * 送达后清 outbox——uncertain 条目只清回执字段，状态永留终态。
  */
 export async function resendReceipt(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
+  let flights = receiptResendFlights.get(deps.queue);
+  if (!flights) {
+    flights = new Map();
+    receiptResendFlights.set(deps.queue, flights);
+  }
+  const existing = flights.get(requestId);
+  if (existing) return existing;
+  let flight: Promise<ActionResult>;
+  flight = resendReceiptOnce(requestId, deps).finally(() => {
+    if (flights.get(requestId) === flight) flights.delete(requestId);
+    if (flights.size === 0) receiptResendFlights.delete(deps.queue);
+  });
+  flights.set(requestId, flight);
+  return flight;
+}
+
+async function resendReceiptOnce(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
   const item = deps.queue.get(requestId);
   if (
     !item ||
@@ -322,12 +450,13 @@ export async function resendReceipt(requestId: string, deps: ConsentActionDeps):
     return { ok: true };
   }
   const outbox = await refreshOutboxGrant(item, deps);
+  if (deps.isRequesterRevoked?.(item.requester, item.conversation_id)) return { ok: false, reason: "requester_revoked" };
   try {
     await deps.send(item.conversation_id, outbox);
   } catch {
     const retry = { resend_count: (item.resend_count ?? 0) + 1 };
     if (item.status === "uncertain") {
-      await deps.queue.patchUncertainReceipt(requestId, retry);
+      await deps.queue.patchUncertainReceipt(requestId, retry, now);
     } else {
       await deps.queue.transition(requestId, "awaiting_receipt", now, retry);
     }
@@ -399,7 +528,7 @@ export async function persistCrashRecoveryReceipts(
       resend_count: 0,
       result_status: "uncertain",
       result_summary: summary,
-    });
+    }, now);
     if (patched) persisted += 1;
   }
   return persisted;
@@ -409,6 +538,7 @@ export async function persistCrashRecoveryReceipts(
 export async function resendPendingReceipts(deps: ConsentActionDeps): Promise<number> {
   let sent = 0;
   for (const item of deps.queue.pendingReceipts()) {
+    if (!receiptBackoffDue(item, deps.now())) continue;
     try {
       const res = await resendReceipt(item.request_id, deps);
       if (res.ok) sent += 1;
@@ -454,34 +584,44 @@ export async function denyConsent(
   return { ok: true };
 }
 
+async function expireApproval(requestId: string, deps: ConsentActionDeps): Promise<ActionResult> {
+  await denyConsent(requestId, "expired", deps);
+  return { ok: false, reason: "expired" };
+}
+
 export async function expireDue(deps: ConsentActionDeps): Promise<number> {
   const due = deps.queue.dueForExpiry(deps.now());
   let count = 0;
+  let itemFailures = 0;
   for (const item of due) {
-    if (item.status === "approved") {
-      // 批准了但一直没开始执行（崩溃窗口）——从未执行，可安全过期。
-      const moved = await deps.queue.transition(item.request_id, "expired", deps.now());
-      if (!moved) continue;
-      if (item.conversation_id !== "") {
-        try {
-          await deps.send(
-            item.conversation_id,
-            encodeEnvelope({ kind: "denial", request_id: item.request_id, to: item.requester, reason: "expired" })
-          );
-        } catch {
-          await deps.appendLedger(
-            buildLedgerEntry({ now: deps.now(), kind: "send_failed", requestId: item.request_id, peer: item.requester, scope: item.scope })
-          );
+    try {
+      if (item.status === "approved") {
+        // 批准了但一直没开始执行（崩溃窗口）——从未执行，可安全过期。
+        const moved = await deps.queue.transition(item.request_id, "expired", deps.now());
+        if (!moved) continue;
+        if (item.conversation_id !== "") {
+          try {
+            await deps.send(
+              item.conversation_id,
+              encodeEnvelope({ kind: "denial", request_id: item.request_id, to: item.requester, reason: "expired" })
+            );
+          } catch {
+            await deps.appendLedger(
+              buildLedgerEntry({ now: deps.now(), kind: "send_failed", requestId: item.request_id, peer: item.requester, scope: item.scope })
+            );
+          }
         }
+        await deps.appendLedger(
+          buildLedgerEntry({ now: deps.now(), kind: "consent_expired", requestId: item.request_id, peer: item.requester, scope: item.scope, reason: "expired" })
+        );
+      } else {
+        await denyConsent(item.request_id, "expired", deps);
       }
-      await deps.appendLedger(
-        buildLedgerEntry({ now: deps.now(), kind: "consent_expired", requestId: item.request_id, peer: item.requester, scope: item.scope, reason: "expired" })
-      );
-      count += 1;
-      continue;
+    } catch {
+      itemFailures += 1;
     }
-    const result = await denyConsent(item.request_id, "expired", deps);
-    if (result.ok) count += 1;
+    if (deps.queue.get(item.request_id)?.status === "expired") count += 1;
   }
+  if (itemFailures > 0) console.error("Consent expiry error: consent_expiry_item_failed");
   return count;
 }

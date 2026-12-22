@@ -238,7 +238,7 @@ async def test_run_requires_existing_room_member_before_creating_dialogue(db, mo
 
     with pytest.raises(HTTPException) as missing:
         await server.rpc_dialogues_run({"room_id": "missing-run-room", "participants": ["Agent B"]}, owner)
-    assert missing.value.status_code == 404
+    assert missing.value.status_code == 403
     assert await db.get(Room, "missing-run-room") is None
 
     result = await server.rpc_dialogues_run(params, owner)
@@ -266,7 +266,7 @@ async def test_status_requires_viewer_and_hides_missing_room_dialogue(db):
     server.DIALOGUES["deleted-room-dialogue"] = dialogue("deleted-room-dialogue", "deleted-room")
     with pytest.raises(HTTPException) as missing:
         await server.rpc_dialogues_status({"dialogue_id": "deleted-room-dialogue"}, owner)
-    assert missing.value.status_code == 404
+    assert missing.value.status_code == 403
 
 
 @pytest.mark.asyncio

@@ -69,6 +69,10 @@ def evalp(expression):
     return response.get("result", {}).get("value")
 
 
+def encryption_ready():
+    return js("(()=>{const label=document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')||''; return label.startsWith('已端到端加密') || (document.body?.innerText||'').includes('端到端加密对话已就绪')})()")
+
+
 def owner_api(path, method="GET", body=None):
     suffix = (",body:" + json.dumps(json.dumps(body))) if body is not None else ""
     return evalp("fetch(%s,{method:%s,headers:{Authorization:'Bearer '+localStorage.getItem('mapr-auth-token'),'Content-Type':'application/json'}%s}).then(async r=>({status:r.status,body:await r.json().catch(()=>null)}))" % (json.dumps(path), json.dumps(method), suffix))
@@ -132,11 +136,13 @@ try:
     activate_tab(owner_tab)
     wait_for_load()
     wait(lambda: body_has("接入 Grok Bot"), "cloud connect panel", 25)
-    click_button("修改")
+    wait(lambda: js("Boolean(document.querySelector('.wb-invite-summary button'))"), "cloud invite edit toggle", 20)
+    js("document.querySelector('.wb-invite-summary button').click()")
     wait(lambda: body_has("只能进入所选房间"), "cloud invite facts", 25)
     if not body_has("入房需要我批准") or not body_has("72 小时内有效") or not body_has("仅可使用 1 次"):
         raise RuntimeError("plain-language cloud invite constraints missing: " + js("document.body.innerText.slice(0,1200)"))
-    click_button("收起")
+    js("document.querySelector('.wb-invite-summary button').click()")
+    wait(lambda: js("document.querySelector('.wb-invite-options')?.dataset.open==='false'"), "cloud invite facts closed", 15)
     click_button("生成接入指令")
     wait(lambda: body_has("邀请已生成"), "cloud invite generated", 20)
     emit("invite", "browser generated approval-required cloud command with plain-language constraints")
@@ -146,14 +152,14 @@ try:
     wait_log(log, "等待房主审批", 60)
     emit("bridge-pending", "disposable bridge redeemed the invite and stopped at owner approval")
     goto_url(web + "/approvals")
-    wait(lambda: body_has("待审批"), "approvals center title", 25)
+    wait(lambda: body_has("待你拍板"), "approvals center title", 25)
     wait(lambda: body_has("Grok Bot"), "cloud request in approvals center", 25)
     wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))"), "desktop approval button", 25)
     approval_facts = js("""(()=>{
 const row=[...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes('Grok Bot'));
 return {text:row?.innerText||'',facts:row?.querySelector('.approval-facts')?.innerText||'',detail:row?.querySelector('.approval-item__details')?.innerText||''};
 })()""")
-    for expected in ("谁要来", "同意后", "拒绝后", "Grok Bot · 云端助手 · 通过邀请链接", "同意后，Grok Bot可以进入这个房间", "拒绝后，这位云端助手不会进入房间"):
+    for expected in ("谁要来", "同意后", "拒绝后", "Grok Bot · 通过邀请链接", "同意后，Grok Bot可以进入这个房间", "拒绝后，这位云端助手不会进入房间"):
         if expected not in approval_facts["facts"]:
             raise RuntimeError("approvals decision desk missing consequence answer " + expected + ": " + json.dumps(approval_facts, ensure_ascii=False))
     if "做决定前看一眼" not in approval_facts["detail"]:
@@ -167,10 +173,10 @@ return {text:row?.innerText||'',facts:row?.querySelector('.approval-facts')?.inn
         goto_url(web + "/home")
         wait(lambda: js("innerWidth===390 && document.querySelectorAll('.app-mobile-tabs > a, .app-mobile-tabs > .app-account').length===4"), "390px four-item bottom navigation", 25)
         labels = js("[...document.querySelectorAll('.app-mobile-tabs > a, .app-mobile-tabs > .app-account')].map(x=>x.textContent.replace(/\\d+/g,'').trim()).join('|')")
-        for label in ("房间", "待审批", "接入助手", "我的"):
+        for label in ("首页", "等你处理", "助手", "我的"):
             if label not in labels:
                 raise RuntimeError("390px bottom navigation missing " + label + ": " + labels)
-        click_any("a", "待审批")
+        click_any("a", "等你处理")
         wait(lambda: js("location.pathname==='/approvals'"), "mobile approvals route", 20)
         wait(lambda: body_has("Grok Bot"), "mobile pending cloud request", 25)
         shot("04-approvals-mobile.png")
@@ -187,24 +193,23 @@ undoButtons:[...document.querySelectorAll('button')].filter(b=>['撤销','立即
         click_exact_button("立即执行")
     finally:
         phone_viewport(False)
-    wait(lambda: body_has("已同意") or body_has("目前没有需要你处理的审批"), "approval completion", 25)
+    wait(lambda: body_has("已同意") or body_has("现在没有等你处理的事"), "approval completion", 25)
     emit("approval", "owner flushed the approval immediately and the cloud agent decision completed from the cross-room approvals center")
     goto_url(web + "/home")
-    wait(lambda: js("Boolean(document.querySelector('.wb-home-status'))"), "home status strip after approval flush", 25)
-    wait(lambda: js("document.querySelector('.wb-home-status__metric--link')?.getAttribute('aria-label')?.startsWith('等你处理 0')"), "home attention count refreshed to zero", 25)
+    wait(lambda: js("document.querySelector('.wb-rooms-head__copy p')?.textContent?.includes('目前没有等你处理的事')===true"), "home zero-attention copy after approval flush", 25)
     if js("Boolean(document.querySelector('.wb-attention'))"):
         raise RuntimeError("home attention queue still rendered after the flushed cloud approval")
-    emit("approval-home-refresh", "returning home after 立即执行 showed the waiting count refreshed to zero with no leftover approval queue")
+    emit("approval-home-refresh", "returning home after 立即执行 showed the zero-attention home copy with no leftover approval queue")
     goto_url(web + "/rooms/" + room_id)
     wait(lambda: js("location.pathname.startsWith('/rooms/')"), "owner room after approval")
     activate_tab(owner_tab)
-    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("已端到端加密"), "owner room unlock or ready state", 45)
+    wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or encryption_ready(), "owner room unlock or ready state", 45)
     if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
         set_input("#xmtp-unlock-password", "wave6b-test-passphrase")
         if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
             set_input("#xmtp-unlock-confirm", "wave6b-test-passphrase")
         click_exact_button("保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁")
-    wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlocked encrypted room", 120)
+    wait(lambda: encryption_ready(), "owner unlocked encrypted room", 120)
     wait_log(log, "已进群", 120)
     emit("group", "visible unlocked owner browser added the approved cloud seat to XMTP; bridge reached 已进群")
 

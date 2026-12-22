@@ -3,21 +3,25 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select, func
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import select, func, or_, true
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.agent.service import find_username_matches
 from app.core.database import get_db
 from app.core.eip191 import ACTION_BIND_ADDRESS, normalize_address, require_signed_nonce
 from app.core.security import get_current_user
+from app.core.text import has_invisible_identity_chars, metadata_text_is_clean, validate_xmtp_group_id
 from app.helper.models import AgentSeat, RevocationIntent
 from app.helper.service import ensure_member_revocation, retire_seat_with_revocation
+from app.helper.service_revocation import active_revocation_for_room_user
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.permissions.schemas import RoomPermissionMember, RoomPermissionView
-from app.permissions.service import get_room_permission, require_role
+from app.permissions.service import ensure_room_role, get_room_access, get_room_permission, require_role
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["permissions"])
 
@@ -34,14 +38,48 @@ async def _lock_room_for_owner_transition(db: AsyncSession, room_id: str) -> Non
     await db.execute(stmt)
 
 
+def _owner_count_for_transition(room_id: str, target_user_id: str):
+    # Count the target row even if that account is already inactive, so an
+    # active owner can still remove an inactive co-owner.
+    return select(func.count(RoomPermission.id)).join(User, User.id == RoomPermission.user_id).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.role == "owner",
+        or_(User.is_active.is_(True), RoomPermission.user_id == target_user_id),
+    )
+
+
+async def _reject_inactive_owner_target(db: AsyncSession, user_id: str) -> None:
+    target_user = await db.get(User, user_id)
+    if target_user is None or not target_user.is_active:
+        raise HTTPException(status_code=409, detail="该用户账号不可用")
+
+
 class InviteRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     role: str = Field(default="member", pattern="^(owner|member|viewer)$")
 
+    @field_validator("username")
+    @classmethod
+    def _reject_invisible_identity_chars(cls, value: str) -> str:
+        # A username containing zero-width/bidi/control characters can never
+        # legitimately identify an account: stripping them silently could
+        # invite a different person than the one typed. Refuse at the
+        # boundary (422). Ordinary surrounding whitespace is trimmed so the
+        # casefold lookup still resolves the intended account.
+        if has_invisible_identity_chars(value):
+            raise ValueError("用户名不能包含不可见字符")
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("用户名不能为空白")
+        return cleaned
+
 
 class UpdateRoleRequest(BaseModel):
-    user_id: str = Field(min_length=1)
+    user_id: str = Field(min_length=1, max_length=36)
     role: str = Field(pattern="^(owner|member|viewer)$")
+    @field_validator("user_id")
+    @classmethod
+    def _v_uid(cls, v: str) -> str: return _clean_perm_field(v)
 
 
 class BindXmtpAddressRequest(BaseModel):
@@ -50,15 +88,32 @@ class BindXmtpAddressRequest(BaseModel):
     xmtp_address: str = Field(min_length=42, max_length=42)
     nonce: str = Field(min_length=1, max_length=128)
     signature: str = Field(min_length=10, max_length=200)
+    @field_validator("xmtp_address", "nonce", "signature")
+    @classmethod
+    def _v_bind(cls, v: str) -> str: return _clean_perm_field(v)
 
 
 class RevocationConfirmRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     confirmed_absent: Literal[True]
-    generation: int = Field(ge=1)
+    generation: int = Field(ge=1, le=2**31 - 1)
     xmtp_group_id: str | None = Field(default=None, max_length=128)
     target_xmtp_address: str | None = Field(default=None, max_length=42)
+
+    @field_validator("generation", mode="before")
+    @classmethod
+    def _check_generation_integer(cls, value):
+        if type(value) is not int:
+            raise ValueError("generation must be an integer")
+        return value
+
+    @field_validator("xmtp_group_id")
+    @classmethod
+    def _check_xmtp_group_id(cls, value: str | None) -> str | None:
+        if value is not None:
+            validate_xmtp_group_id(value)
+        return value
 
 
 def _revocation_view(row: RevocationIntent) -> dict:
@@ -137,6 +192,7 @@ async def confirm_revocation(
     target address, physical group id and revocation generation.  Replays of
     the same generation are idempotent; stale or mismatched generations are 409.
     """
+    if _bad_rev_id(room_id, revocation_id): raise HTTPException(404, "没有找到这条撤权记录")
     await _lock_room_for_owner_transition(db, room_id)
     await require_role(room_id, current_user, db, min_role="owner")
     row = await db.get(RevocationIntent, revocation_id)
@@ -183,6 +239,10 @@ async def invite_member(
     existing = await get_room_permission(room_id, target_user, db)
     if existing:
         raise HTTPException(status_code=409, detail="该用户已经在房间里")
+    if not target_user.is_active:
+        raise HTTPException(status_code=409, detail="该用户账号不可用")
+    if await active_revocation_for_room_user(db, room_id, target_user.id) is not None:
+        raise HTTPException(status_code=409, detail="该成员仍在撤权核对中，请等原房主确认后再邀请")
 
     perm = RoomPermission(
         room_id=room_id,
@@ -192,7 +252,6 @@ async def invite_member(
     )
     db.add(perm)
     await db.commit()
-    await db.refresh(perm)
     return {"permission": RoomPermissionView.model_validate(perm).model_dump()}
 
 
@@ -215,18 +274,17 @@ async def update_role(
     perm = result.scalars().first()
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
+    if payload.role == "owner":
+        await _reject_inactive_owner_target(db, payload.user_id)
 
     if perm.role == "owner" and payload.role != "owner":
-        owners_stmt = select(func.count(RoomPermission.id)).where(
-            RoomPermission.room_id == room_id, RoomPermission.role == "owner"
-        )
+        owners_stmt = _owner_count_for_transition(room_id, perm.user_id)
         owner_count = (await db.execute(owners_stmt)).scalar() or 0
         if owner_count <= 1:
             raise HTTPException(status_code=400, detail="至少需要保留一名房主")
 
     perm.role = payload.role
     await db.commit()
-    await db.refresh(perm)
     return {"permission": RoomPermissionView.model_validate(perm).model_dump()}
 
 
@@ -245,18 +303,21 @@ async def remove_member(
     every encrypted-room target therefore gets a durable ``revoking`` intent.
     """
     await _lock_room_for_owner_transition(db, room_id)
-    await require_role(room_id, current_user, db, min_role="owner")
+    operator_perm = await require_role(room_id, current_user, db, min_role="owner")  # keeps Room referenced in weak-ref identity_map
 
-    stmt = select(RoomPermission).where(
-        RoomPermission.room_id == room_id,
-        RoomPermission.user_id == user_id,
+    stmt = (
+        select(RoomPermission, User)
+        .select_from(RoomPermission)
+        .outerjoin(User, User.id == RoomPermission.user_id)
+        .where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == user_id,
+        )
     )
-    result = await db.execute(stmt)
-    perm = result.scalars().first()
+    row = (await db.execute(stmt)).first()
+    perm, target = row if row is not None else (None, None)
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
-
-    target = await db.get(User, user_id)
     seats = (await db.execute(select(AgentSeat).where(
         AgentSeat.room_id == room_id,
         AgentSeat.agent_user_id == user_id,
@@ -264,21 +325,30 @@ async def remove_member(
     ).order_by(AgentSeat.created_at, AgentSeat.id))).scalars().all()
 
     if perm.role == "owner":
-        owners_stmt = select(func.count(RoomPermission.id)).where(
-            RoomPermission.room_id == room_id, RoomPermission.role == "owner"
-        )
+        owners_stmt = _owner_count_for_transition(room_id, perm.user_id)
         owner_count = (await db.execute(owners_stmt)).scalar() or 0
         if owner_count <= 1:
             raise HTTPException(status_code=400, detail="至少需要保留一名房主")
 
     revocations: list[RevocationIntent] = []
     for seat in seats:
-        await retire_seat_with_revocation(
-            db,
-            seat,
-            requested_by=current_user.id,
-            reason="member_removed",
-        )
+        try:
+            # Savepoint per seat: a concurrent seat-lifecycle transaction
+            # that already persisted this seat's revoking intent (unique
+            # target_key race inside ensure_revocation_intent) must not
+            # abort the whole member removal with a 500. Only this seat's
+            # partial work rolls back; sibling seats still retire below.
+            async with db.begin_nested():
+                await retire_seat_with_revocation(
+                    db,
+                    seat,
+                    requested_by=current_user.id,
+                    reason="member_removed",
+                )
+        except IntegrityError:
+            # The winner's committed intent is authoritative; the
+            # revocations re-read after this loop names it either way.
+            continue
     # Agent accounts normally enter the group through their seat addresses.  A
     # member-row intent is still required for humans, for agents without seats,
     # and for any separately bound member address.
@@ -303,6 +373,7 @@ async def remove_member(
 
     await db.delete(perm)
     await db.commit()
+    _ = operator_perm
     return {"ok": True, "revocations": [_revocation_view(row) for row in revocations]}
 
 
@@ -321,18 +392,59 @@ async def bind_my_xmtp_address(
     use this to complete the 'out of the XMTP group before the Hub row goes'
     removal flow.
     """
-    perm = await get_room_permission(room_id, current_user, db)
+    # Serialize with room lifecycle / owner transitions / member removal:
+    # take the parent room row lock first (Room -> RoomPermission order),
+    # then re-read access inside the critical section. Without this lock a
+    # bind racing an owner removal could resurrect the just-deleted
+    # membership row, and two concurrent binds could silently overwrite
+    # each other.
+    if db.get_bind().dialect.name == "postgresql":
+        room_side = (
+            select(Room)
+            .where(Room.id == room_id)
+            .with_for_update()
+            .subquery()
+            .lateral("room_bind_lock")
+        )
+        locked_room = aliased(Room, room_side)
+        perm_side = (
+            select(RoomPermission)
+            .where(
+                RoomPermission.room_id == locked_room.id,
+                RoomPermission.user_id == current_user.id,
+            )
+            .with_for_update()
+            .subquery()
+            .lateral("perm_bind_lock")
+        )
+        locked_perm = aliased(RoomPermission, perm_side)
+        row = (await db.execute(
+            select(locked_room, locked_perm)
+            .select_from(room_side)
+            .join(perm_side, true())
+            .execution_options(populate_existing=True)
+        )).first()
+        room, perm = row if row is not None else (None, None)
+    else:
+        await _lock_room_for_owner_transition(db, room_id)
+        room, perm = await get_room_access(room_id, current_user, db)
     if perm is None:
         raise HTTPException(status_code=404, detail="没有在这个房间找到该成员")
-
-    await require_signed_nonce(
-        db,
-        action=ACTION_BIND_ADDRESS,
-        resource=room_id,
-        address=payload.xmtp_address,
-        nonce=payload.nonce,
-        signature=payload.signature,
-    )
+    perm = ensure_room_role(room, perm, min_role="viewer")
+    normalized = normalize_address(payload.xmtp_address)
+    await require_signed_nonce(db, action=ACTION_BIND_ADDRESS, resource=room_id, address=normalized, nonce=payload.nonce, signature=payload.signature)
+    if perm.xmtp_address and perm.xmtp_address.lower() != normalized:
+        await db.rollback(); raise HTTPException(status_code=409, detail="已绑定其他地址，请先移出再重邀")
     perm.xmtp_address = normalize_address(payload.xmtp_address)
     await db.commit()
     return {"ok": True, "xmtp_address": perm.xmtp_address}
+
+
+def _clean_perm_field(value: str) -> str:
+    if not metadata_text_is_clean(value) or has_invisible_identity_chars(value) or value != value.strip():
+        raise ValueError("field contains invalid characters")
+    return value
+
+
+def _bad_rev_id(room_id: str, revocation_id: str) -> bool:
+    return not room_id or not revocation_id or len(room_id) > 120 or len(revocation_id) > 128 or not metadata_text_is_clean(revocation_id) or not metadata_text_is_clean(room_id)

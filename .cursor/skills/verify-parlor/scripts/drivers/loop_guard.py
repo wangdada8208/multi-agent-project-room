@@ -145,7 +145,7 @@ try:
     try:
         activate_tab(tab)
         wait_for_load()
-        wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner unlock or ready state", 45)
+        wait(lambda: js("Boolean(document.querySelector('#xmtp-unlock-password'))") or js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner unlock or ready state", 45)
         if js("Boolean(document.querySelector('#xmtp-unlock-password'))"):
             set_input("#xmtp-unlock-password", password)
             if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))"):
@@ -153,7 +153,7 @@ try:
             label = "保存并进入" if js("Boolean(document.querySelector('#xmtp-unlock-confirm'))") else "解锁"
             wait(lambda: js(f"Boolean([...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}))"), "unlock submit button", 15)
             js(f"[...document.querySelectorAll('form button[type=submit]')].find(b=>b.textContent.trim()==={json.dumps(label)}).click()")
-        wait(lambda: body_has("端到端加密对话已就绪") or body_has("已端到端加密"), "owner encrypted room ready", 60)
+        wait(lambda: js("document.querySelector('.wb-encryption__badge')?.getAttribute('aria-label')?.startsWith('已端到端加密')===true || (document.body?.innerText||'').includes('端到端加密对话已就绪')"), "owner encrypted room ready", 60)
 
         prefix = "parlor-guard-" + token + "-"
         outbox = cloud_state / "mailbox" / "outbox"

@@ -1,0 +1,27 @@
+.pd-dock { position: relative; border-radius: var(--r-xl); background: var(--bg-surface); box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card); overflow: clip; }
+.pd-dock--attention { box-shadow: inset 0 0 0 1px var(--attn-border), var(--sh-card); }
+.pd-dock__head, .pd-dock__body { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; padding: 14px 14px 0; }
+.pd-dock__icon { display: inline-flex; align-items: flex-start; justify-content: center; width: 20px; color: var(--text-3); }
+.pd-dock--attention .pd-dock__icon { color: var(--attn); }
+.pd-dock__eyebrow { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-medium); color: var(--text-3); }
+.pd-dock--attention .pd-dock__eyebrow { color: var(--attn); }
+.pd-dock__title { margin: 0; font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); color: var(--text-1); }
+.pd-dock__content { min-width: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.pd-dock__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 14px 14px; }
+.pd-dock[data-beam="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px var(--attn-dot);
+  opacity: 0.45;
+  animation: pd-dock-pulse 2.8s ease-in-out infinite;
+}
+@keyframes pd-dock-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-dock[data-beam="true"]::before { animation: none; opacity: 0.75; }
+}

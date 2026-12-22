@@ -1,4 +1,6 @@
+import { LockKeyhole } from "lucide-react";
 import type { RoomPermissionMember as RoomMember } from "../../hooks/room/useRoomData";
+import { ENCRYPTION_TRUST_COPY } from "../../lib/domain/roomPermissionsMembers";
 import type { RoomRevocationView } from "../../lib/seatGroupSync";
 import {
   apiFetchWithTimeout,
@@ -12,6 +14,7 @@ import { PermissionsMembersSection } from "./PermissionsMembersSection";
 import { PermissionsRedemptionsSection } from "./PermissionsRedemptionsSection";
 import { PermissionsRulesSection } from "./PermissionsRulesSection";
 import { usePermissionsPanelController } from "./usePermissionsPanelController";
+import "./PermissionsPanel.css";
 
 function createMemberRemovalHandler({
   roomId,
@@ -36,7 +39,6 @@ function createMemberRemovalHandler({
       setRemoveError("");
       return;
     }
-    setConfirmRemoveId(null);
 
     setRemovingId(member.user_id);
     setRemoveError("");
@@ -58,7 +60,7 @@ function createMemberRemovalHandler({
         const text = typeof data.detail === "string" ? data.detail : "移除成员失败";
         writeRevocationUi(member.user_id, { state: "retry", message: text });
         setRemoveError(text);
-        return;
+        return false;
       }
       const data = (await res.json().catch(() => ({}))) as { revocations?: RoomRevocationView[] };
       const created = (data.revocations ?? []).filter((row) => row.status === "revoking");
@@ -68,7 +70,8 @@ function createMemberRemovalHandler({
       if (created.length === 0) {
         writeRevocationUi(member.user_id, { state: "done", message: `已移出 ${name}` });
         setMessage(`已移出 ${name}`);
-        return;
+        setConfirmRemoveId(null);
+        return true;
       }
       const settled = await settleRevocations(created);
       if (settled) {
@@ -77,6 +80,8 @@ function createMemberRemovalHandler({
       } else {
         setRemoveError(`${name} 的房间权限已收回，但加密群核对还没完成。请在下方撤权状态里点「重新核对并移出」。`);
       }
+      setConfirmRemoveId(null);
+      return true;
     } catch (error) {
       const text =
         error instanceof DOMException && error.name === "AbortError"
@@ -84,6 +89,7 @@ function createMemberRemovalHandler({
           : "网络错误，移除失败";
       writeRevocationUi(member.user_id, { state: "retry", message: text });
       setRemoveError(text);
+      return false;
     } finally {
       setRemovingId(null);
     }
@@ -98,7 +104,21 @@ export function PermissionsPanel(props: PermissionsPanelProps) {
   const { section, isEncrypted, effectiveIsOwner, redemptions } = controller;
 
   return (
-    <div className="panel-section" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="panel-section permissions-panel">
+      {/* ── 加密保护白话信任条（Signal 级直白安心提示） ── */}
+      {isEncrypted && (!section || section === "invite" || section === "members") && (
+        <aside className="permissions-trust-banner" aria-label={ENCRYPTION_TRUST_COPY.title}>
+          <LockKeyhole className="permissions-trust-banner__icon" size={16} strokeWidth={1.9} aria-hidden="true" />
+          <div className="permissions-trust-banner__copy">
+            <div className="permissions-trust-banner__title-row">
+              <strong className="permissions-trust-banner__title">{ENCRYPTION_TRUST_COPY.title}</strong>
+              <span className="permissions-trust-banner__badge">{ENCRYPTION_TRUST_COPY.badge}</span>
+            </div>
+            <p className="permissions-trust-banner__body">{ENCRYPTION_TRUST_COPY.body}</p>
+          </div>
+        </aside>
+      )}
+
       {/* ── 可复用加密入群邀请（加密房间房主首选） ── */}
       {(!section || section === "invite") && isEncrypted && effectiveIsOwner && (
         <PermissionsInviteSection {...controller} />

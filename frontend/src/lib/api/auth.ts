@@ -96,6 +96,21 @@ export async function registerWithEmail(input: {
   return response.json();
 }
 
+
+export async function changePassword(input: {
+  current_password: string;
+  new_password: string;
+}): Promise<{ changed: boolean; revoked_other_sessions: boolean }> {
+  const response = await apiFetch("/api/v1/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) {
+    throw new Error(await _parseAuthError(response, "修改密码失败，请重试"));
+  }
+  return response.json();
+}
+
 export async function login(input: {
   username: string;
   password: string;

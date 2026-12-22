@@ -64,7 +64,7 @@ function SeatRow({ seat, localSeat, actions, editable, source, workStateView, wo
   const workMeta = WORK_STATE_META[workState];
   const activityText = activityLocked ? "解锁后查看最近摘要" : activity?.summary ?? "还没有看到回复";
   const canMarkIdle = editable && Boolean(onMarkWorkIdle) && (workState === "blocked" || workState === "needs_review");
-  return <article className={`wb-seat wb-seat--assistant wb-seat--assistant-${workState}${status.paused ? " wb-seat--paused" : ""}${canMarkIdle ? " wb-seat--has-review" : ""}`}>
+  return <article className={`wb-seat pd-row wb-seat--assistant wb-seat--assistant-${workState}${status.paused ? " wb-seat--paused" : ""}${canMarkIdle ? " wb-seat--has-review" : ""}`}>
     <Avatar actor={isCloud(seat) ? "cloud" : "local"} name={seat.agent_display_name} size="sm" />
     <div className="wb-seat__info">
       <strong title={seat.agent_display_name}>
@@ -134,6 +134,11 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
   const localBySeatId = new Map(localSeats.map((seat) => [seat.seatId, seat]));
   const activityBySeatId = new Map(activeSeats.map((seat) => [seat.seat_id, assistantActivityForSeat(seat, assistantActivities)]));
   return <div className="wb-tab-content">
+    <section className="wb-members-overview" aria-label="成员总览">
+      <span><strong>{members.length}</strong> 位成员</span>
+      <span><strong>{activeSeats.length}</strong> 位助手</span>
+      <span><strong>{requests.length}</strong> 件待拍板</span>
+    </section>
     {guardedSeats.length > 0 && <section className="wb-loop-guard" role="status">
       <strong>助手已暂时停止主动发言</strong>
       <span>连续助手对话已达 6 轮。你发任意消息即可恢复。</span>
@@ -144,7 +149,7 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
       <h3>待审批 <span className="workbench-count">{requests.length}</span></h3>
       {requests.map((request) => {
         const displayName = pendingRequestDisplayName(request);
-        return <article className="wb-seat wb-seat--pending" key={request.id}>
+        return <article className="wb-seat wb-seat--pending pd-row" key={request.id}>
           <Avatar name={displayName} actor={request.kind === "agent" ? "cloud" : "human"} size="sm" />
           <div className="wb-seat__info"><strong>{displayName} {request.kind === "agent" && <Tag tone="cloud">云端</Tag>}</strong><small>通过邀请链接 · 等待审批</small></div>
           <RequestActions request={request} {...requestActions} />
@@ -157,7 +162,7 @@ export function MembersTab({ requests, requestActions, seats, localSeats = [], s
       {members.map((member) => {
         const me = member.user_id === currentUserId;
         const name = member.display_name || member.username || member.user_id;
-        return <article className="wb-seat" key={member.user_id}>
+        return <article className="wb-seat pd-row" key={member.user_id}>
           <Avatar actor={me ? "me" : "human"} name={name} src={member.avatar_url ?? undefined} size="sm" />
           <div className="wb-seat__info">
             <strong>{name} {member.role === "owner" && <Tag tone="owner">房主</Tag>} {me && <small>你</small>}</strong>

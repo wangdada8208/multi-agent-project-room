@@ -1,8 +1,5 @@
 import "../ui/glisseCompat";
-import { Glass } from "glisse";
 import { RotateCcw } from "lucide-react";
-import { m } from "motion/react";
-import { SPRING_SNAPPY } from "../motion";
 import { Button } from "../ui/Button";
 import {
   triageBatchButtonLabel,
@@ -40,15 +37,11 @@ export function HomeSnoozeUndoBar({
 }) {
   if (!undo && !selection) return null;
   return (
-    <m.div
+    <div
       className="wb-home-snooze-undo wb-home-triage-dock"
       role="region"
       aria-label="批量处理与撤销"
-      initial={{ opacity: 0, y: 14, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={SPRING_SNAPPY}
     >
-      <Glass variant="regular" className="wb-home-snooze-undo__glass" aria-hidden="true" />
       {undo && (
         <div className="wb-home-triage-dock__undo">
           <span role="status">{triageUndoMessage(undo.action, undo.count)}</span>
@@ -96,6 +89,6 @@ export function HomeSnoozeUndoBar({
           </div>
         </div>
       )}
-    </m.div>
+    </div>
   );
 }

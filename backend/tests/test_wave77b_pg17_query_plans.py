@@ -630,9 +630,9 @@ async def test_wave77b_pg17_hot_paths_query_plans_buffers_and_latency(client, db
     }
     expected_sql_counts = {
         "home-summary": 4,
-        "global-pending-approvals": 3,
+        "global-pending-approvals": 2,
         "room-workstreams": 3,
-        "room-messages": 4,
+        "room-messages": 3,
     }
     buffer_budgets = {
         "home-summary": 300,

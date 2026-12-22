@@ -1,0 +1,256 @@
+/* Wave 194C 方案 C 恢复演练卡片：1Password 级暖白步骤清单，纯色底 + 细线，零渐变、零内联样式。 */
+.wb-recovery-drill {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+  color: var(--text-1);
+}
+
+.wb-recovery-drill__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wb-recovery-drill__title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wb-recovery-drill__shield {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--attn-border);
+  border-radius: var(--r-md);
+  background: var(--attn-bg);
+  color: var(--attn);
+}
+
+.wb-recovery-drill__shield--passed {
+  border-color: var(--jade-border);
+  background: var(--jade-bg);
+  color: var(--jade);
+}
+
+.wb-recovery-drill__head h3 {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.wb-recovery-drill__subtitle {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
+.wb-recovery-drill__badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--attn-border);
+  background: var(--attn-bg);
+  color: var(--attn);
+  font-size: var(--fs-caption);
+  line-height: 18px;
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wb-recovery-drill__badge svg {
+  flex: none;
+}
+
+.wb-recovery-drill__badge--passed {
+  border-color: var(--jade-border);
+  background: var(--jade-bg);
+  color: var(--jade);
+}
+
+.wb-recovery-drill__progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wb-recovery-drill__segment {
+  height: 4px;
+  border-radius: var(--r-full);
+  background: var(--bg-muted);
+  transition: background-color var(--dur-2) var(--ease-standard);
+}
+
+.wb-recovery-drill__segment--current {
+  background: var(--attn-dot);
+}
+
+.wb-recovery-drill__segment--done {
+  background: var(--jade);
+}
+
+.wb-recovery-drill__steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-recovery-drill__steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 2px;
+  background: transparent;
+  color: var(--text-1);
+}
+
+.wb-recovery-drill__steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13.5px;
+  top: 40px;
+  bottom: -10px;
+  width: 1px;
+  background: var(--border-2);
+}
+
+.wb-recovery-drill__steps li[data-state="done"]:not(:last-child)::before {
+  background: var(--jade-border);
+}
+
+.wb-recovery-drill__steps li[data-state="locked"] {
+  color: var(--text-3);
+}
+
+.wb-recovery-drill__mark {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  color: var(--text-2);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-recovery-drill__steps li[data-state="current"] .wb-recovery-drill__mark {
+  border-color: var(--attn-border);
+  background: var(--attn-bg);
+  color: var(--attn);
+}
+
+.wb-recovery-drill__steps li[data-state="done"] .wb-recovery-drill__mark {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.wb-recovery-drill__steps li > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  justify-items: start;
+}
+
+.wb-recovery-drill__steps li .ui-button {
+  min-height: 40px;
+}
+
+.wb-recovery-drill__steps strong {
+  color: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-recovery-drill__steps p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.wb-recovery-drill__steps li[data-state="locked"] p {
+  color: var(--text-3);
+}
+
+.wb-recovery-drill__steps p.wb-recovery-drill__done-text {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ok);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+}
+
+.wb-recovery-drill__passed {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ok-border);
+  border-radius: var(--r-md);
+  background: var(--ok-bg);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.wb-recovery-drill__passed svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+
+@media (max-width: 767px) {
+  .wb-recovery-drill {
+    padding: 14px;
+  }
+
+  .wb-recovery-drill__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .wb-recovery-drill__steps li .ui-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-recovery-drill__segment {
+    transition: none;
+  }
+}

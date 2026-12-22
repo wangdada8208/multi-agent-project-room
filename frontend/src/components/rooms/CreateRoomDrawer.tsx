@@ -13,6 +13,10 @@ import {
 import { useAnalytics } from "../../hooks/useAnalytics";
 import { useViewportWidth } from "../../hooks/useViewportWidth";
 import type { Room } from "../../types/chat";
+import {
+  templateBadgeLabel,
+  templateRoomPlaceholder,
+} from "../../lib/domain/roomCreationRoutines";
 import { Button } from "../ui/Button";
 import { Drawer } from "../ui/Drawer";
 import { Sheet } from "../ui/Sheet";
@@ -28,24 +32,18 @@ export interface CreateRoomDrawerProps {
   open: boolean;
   onClose: () => void;
   onCreated?: (room: Room) => void;
+  /** 命令面板空状态带入的搜索词，直接作为房间名预填。 */
+  initialRoomName?: string | null;
 }
 
 function roomNamePlaceholder(template: RoomTemplateInfo | null): string {
   if (!template) return "给这个讨论起个名字";
   const normalized = `${template.key} ${template.name}`.toLowerCase();
-  if (normalized.includes("code_review") || normalized.includes("review") || normalized.includes("评审")) {
-    return "本周代码评审";
-  }
-  if (normalized.includes("brainstorm") || normalized.includes("头脑") || normalized.includes("创意")) {
-    return "新功能头脑风暴";
-  }
-  if (normalized.includes("debate") || normalized.includes("辩论")) {
-    return "方案利弊讨论";
-  }
-  if (normalized.includes("dev_team") || normalized.includes("开发") || normalized.includes("架构")) {
-    return "本周开发协作";
-  }
-  return "给这个讨论起个名字";
+  if (normalized.includes("code_review") || normalized.includes("review") || normalized.includes("评审")) return "本周代码评审";
+  if (normalized.includes("brainstorm") || normalized.includes("头脑") || normalized.includes("创意")) return "新功能头脑风暴";
+  if (normalized.includes("debate") || normalized.includes("辩论")) return "方案利弊讨论";
+  if (normalized.includes("dev_team") || normalized.includes("开发") || normalized.includes("架构")) return "本周开发协作";
+  return templateRoomPlaceholder(template);
 }
 
 function TemplatePickerSkeleton() {
@@ -73,7 +71,7 @@ export function buildTemplateOverrides(draft: TemplateOverrideDraft) {
   };
 }
 
-export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerProps) {
+export function CreateRoomDrawer({ open, onClose, onCreated, initialRoomName }: CreateRoomDrawerProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { track } = useAnalytics();
@@ -109,10 +107,11 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
       const first = templates[0];
       setSelectedTplKey(first.key);
       setOverrideDraft(draftFromTemplate(first));
-      setRoomName(defaultRoomName(first.name));
+      const presetName = initialRoomName?.trim() ?? "";
+      if (presetName) { setRoomName(presetName); setNameEdited(true); } else { setRoomName(defaultRoomName(first.name)); }
       setInitialized(true);
     }
-  }, [open, initialized, templates]);
+  }, [open, initialized, templates, initialRoomName]);
 
   function handleSelectTemplate(tpl: RoomTemplateInfo | null) {
     setError("");
@@ -158,13 +157,18 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
         navigate(`/rooms/${encodeURIComponent(created.id)}`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "创建房间失败，请重试。");
+      const msg = err instanceof Error ? err.message.trim() : "";
+      const friendly = !msg || /^failed to create room/iu.test(msg)
+        ? "创建房间失败，请稍后重试。"
+        : msg;
+      setError(friendly);
     } finally {
       setCreating(false);
     }
   }
 
   const selectedTemplate = templates.find((t) => t.key === selectedTplKey) ?? null;
+  const archetypeBadge = templateBadgeLabel(selectedTemplate);
   const Container = mobile ? Sheet : Drawer;
 
   return (
@@ -178,8 +182,20 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
     >
       <form className="wb-create-drawer__form" onSubmit={handleSubmit}>
         <div className="wb-create-drawer__scroll">
+          <div className="wb-create-drawer__privacy">
+            <span className="wb-create-drawer__privacy-icon" aria-hidden="true">
+              <Lock size={14} strokeWidth={2.1} />
+            </span>
+            <span className="wb-create-drawer__privacy-copy">
+              <strong>私密房间</strong>
+              <small>创建后，先给房间设一个口令，再邀请同事或助手。</small>
+            </span>
+          </div>
           <div className="wb-create-drawer__field">
-            <span className="wb-create-drawer__label">选择模板</span>
+            <div className="wb-create-drawer__section-head">
+              <span className="wb-create-drawer__label">从空白开始，或选一个模板</span>
+              <span className="wb-create-drawer__archetype">{archetypeBadge}</span>
+            </div>
             {templatesQuery.isLoading ? (
               <TemplatePickerSkeleton />
             ) : (
@@ -245,7 +261,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated }: CreateRoomDrawerP
         <footer className="wb-create-drawer__foot">
           <span className="wb-create-drawer__note">
             <Lock size={14} strokeWidth={2} aria-hidden="true" />
-            <span>创建后，聊天内容只有房间成员能看</span>
+            <span>平台看不到聊天内容；忘记口令无法找回</span>
           </span>
           <Button variant="ghost" disabled={creating} onClick={onClose}>
             取消

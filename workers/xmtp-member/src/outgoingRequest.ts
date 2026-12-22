@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { isAddress, isDateRange, KNOWN_SCOPES, type RequestEnvelope } from "./envelope.ts";
+import { isAddress, isBoundedText, isDateRange, KNOWN_SCOPES, type RequestEnvelope } from "./envelope.ts";
 
-export type BuildRequestResult =
+type BuildRequestResult =
   | { ok: true; envelope: RequestEnvelope }
-  | { ok: false; reason: "bad_address" | "unknown_scope" | "bad_range" | "purpose_too_long" | "self_request" };
+  | { ok: false; reason: "bad_address" | "unknown_scope" | "bad_range" | "purpose_too_long" | "bad_purpose" | "self_request" };
 
 export function buildRequestEnvelope(
   input: { to: unknown; scope: unknown; purpose: unknown; date_from: unknown; date_to: unknown },
@@ -18,6 +18,7 @@ export function buildRequestEnvelope(
   if (!isDateRange(constraints)) return { ok: false, reason: "bad_range" };
   const purpose = typeof input.purpose === "string" ? input.purpose.trim() : "";
   if (purpose.length > 280) return { ok: false, reason: "purpose_too_long" };
+  if (!isBoundedText(purpose, 280)) return { ok: false, reason: "bad_purpose" };
   return {
     ok: true,
     envelope: {

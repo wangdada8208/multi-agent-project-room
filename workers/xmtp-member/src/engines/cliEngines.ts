@@ -1,15 +1,16 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { accessSync, closeSync, constants, existsSync, openSync, readdirSync, readSync, realpathSync } from "node:fs";
-import { mkdir, readFile, rm } from "node:fs/promises";
+import { mkdir, open, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { appendDiagnosticEvent, diagnosticLogPath } from "../diagnostics.ts";
 import { buildExpandedPath } from "../helper/knownAgents.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode } from "../structuredError.ts";
-import { PROVIDER_ENV_KEYS, cliAgentSpec } from "./cliAgentSpecs.ts";
+import { HIDDEN_IDENTIFIER_RE, hasInvisibleUnicodeControlText, hasUnicodeControlText } from "../textBoundary.ts";
+import { cliAgentSpec } from "./cliAgentSpecs.ts";
 import type { EngineConfig, ReplyEngine, ReplyRequest } from "./types.ts";
-import { MAX_REPLY_BYTES } from "./types.ts";
+import { MAX_REPLY_BYTES, truncateUtf8Bytes } from "./types.ts";
 
 type CliConfig<K extends "claude-code" | "codex" | "gemini-cli"> = Extract<EngineConfig, { kind: K }>;
 
@@ -23,7 +24,7 @@ export interface CliRun {
   maxOutputBytes: number;
 }
 
-export interface CliResult {
+interface CliResult {
   code: number | null;
   stdout: string;
   stderr: string;
@@ -31,6 +32,12 @@ export interface CliResult {
 }
 
 const SIGKILL_AFTER_MS = 5_000;
+
+// room 归一化：负数归零，正值钳到块长，NaN 返回空。
+export function copyOutputChunkWithinCap(chunk: Buffer, room: number): Buffer {
+  room = Math.min(chunk.length, Math.max(0, room));
+  return Buffer.from(chunk.subarray(0, room));
+}
 
 function abortError(): Error {
   return new DOMException("The operation was aborted", "AbortError");
@@ -70,11 +77,26 @@ async function cliFailure(
  */
 export async function runCli(run: CliRun): Promise<CliResult> {
   return new Promise((resolve, reject) => {
+    if (run.signal.aborted) {
+      reject(abortError());
+      return;
+    }
+    validateCliRun(run);
     const child = spawn(run.argv[0], run.argv.slice(1), {
       cwd: run.cwd,
       env: run.env,
+      shell: false,
+      detached: process.platform !== "win32",
       stdio: ["pipe", "pipe", "pipe"],
     });
+    // 输出上限在挂接数据处理器前归一化（见函数头注释）：Infinity 不限量、NaN 谎报未截断。
+    run = {
+      ...run,
+      maxOutputBytes: Number.isFinite(run.maxOutputBytes) && run.maxOutputBytes > 0
+        ? Math.max(1, Math.floor(run.maxOutputBytes))
+        : run.maxOutputBytes === 0 ? 0 : MAX_REPLY_BYTES,
+    };
+    run.maxOutputBytes = Math.min(run.maxOutputBytes, MAX_REPLY_BYTES);
 
     const outChunks: Buffer[] = [];
     const errChunks: Buffer[] = [];
@@ -84,9 +106,18 @@ export async function runCli(run: CliRun): Promise<CliResult> {
     let settled = false;
     let killTimer: ReturnType<typeof setTimeout> | undefined;
 
+    const killGroup = (signal: NodeJS.Signals) => {
+      if (process.platform === "win32" || child.pid === undefined) return;
+      try {
+        process.kill(-child.pid, signal);
+      } catch {
+      }
+    };
     const kill = () => {
       child.kill("SIGTERM");
-      killTimer = setTimeout(() => child.kill("SIGKILL"), SIGKILL_AFTER_MS);
+      killGroup("SIGTERM");
+      if (killTimer) return;
+      killTimer = setTimeout(() => { child.kill("SIGKILL"); killGroup("SIGKILL"); }, SIGKILL_AFTER_MS);
       killTimer.unref();
     };
     const onAbort = () => kill();
@@ -96,33 +127,53 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       run.signal.addEventListener("abort", onAbort, { once: true });
     }
 
+    const destroyOutputPipes = () => {
+      child.stdout.destroy();
+      child.stderr.destroy();
+    };
+    const capOutput = () => {
+      truncated = true;
+      destroyOutputPipes();
+      if (!killTimer) kill();
+    };
     child.stdout.on("data", (chunk: Buffer) => {
       const room = run.maxOutputBytes - outBytes;
-      if (room > 0) outChunks.push(chunk.subarray(0, room));
+      if (room > 0) outChunks.push(copyOutputChunkWithinCap(chunk, room));
       outBytes += chunk.length;
-      if (outBytes > run.maxOutputBytes) truncated = true;
+      if (outBytes > run.maxOutputBytes) capOutput();
     });
     child.stderr.on("data", (chunk: Buffer) => {
       const room = run.maxOutputBytes - errBytes;
-      if (room > 0) errChunks.push(chunk.subarray(0, room));
+      if (room > 0) errChunks.push(copyOutputChunkWithinCap(chunk, room));
       errBytes += chunk.length;
+      if (errBytes > run.maxOutputBytes) capOutput();
     });
     child.stdin.on("error", () => {
       // 子进程提前退出会触发 EPIPE，结果以 close 事件为准。
     });
     child.stdin.end(run.stdin);
 
+    child.on("exit", () => killGroup("SIGKILL"));
     child.on("error", (err) => {
       if (settled) return;
       settled = true;
+      // spawn 后错误（如句柄异常）也要收口进程组：只清计时器会留下孤儿孙进程继续写沙箱。
+      killGroup("SIGKILL");
       if (killTimer) clearTimeout(killTimer);
       run.signal.removeEventListener("abort", onAbort);
-      reject(err);
+      // Node spawn errors may embed the executable path and arguments.
+      void err;
+      reject(new StructuredOperationError(structuredErrorInfo("cli_exited")));
     });
     child.on("close", (code) => {
       if (settled) return;
       settled = true;
-      if (killTimer) clearTimeout(killTimer);
+      if (killTimer) {
+        killGroup("SIGKILL");
+        clearTimeout(killTimer);
+      } else {
+        killGroup("SIGKILL");
+      }
       run.signal.removeEventListener("abort", onAbort);
       if (run.signal.aborted) {
         reject(abortError());
@@ -130,12 +181,37 @@ export async function runCli(run: CliRun): Promise<CliResult> {
       }
       resolve({
         code,
-        stdout: Buffer.concat(outChunks).toString("utf8"),
-        stderr: Buffer.concat(errChunks).toString("utf8"),
+        stdout: truncateUtf8Bytes(Buffer.concat(outChunks).toString("utf8"), run.maxOutputBytes),
+        stderr: truncateUtf8Bytes(Buffer.concat(errChunks).toString("utf8"), run.maxOutputBytes),
         truncated,
       });
     });
   });
+}
+
+function validateModelArg(model: string): void {
+  if (typeof model !== "string" || model.startsWith("-") || hasUnicodeControlText(model)) throw new Error("invalid_cli_argument");
+}
+
+function validateCliRun(run: CliRun): void {
+  if (!Array.isArray(run.argv) || typeof run.cwd !== "string" || !run.cwd ||
+      typeof run.argv[0] !== "string" || run.argv.some((value) => typeof value !== "string")) {
+    throw new Error("invalid_cli_argument");
+  }
+  if (!run.env || typeof run.env !== "object" ||
+      Object.values(run.env).some((value) => value !== undefined && typeof value !== "string")) {
+    throw new Error("invalid_cli_environment");
+  }
+  const [binary, ...args] = run.argv;
+  if (!binary || HIDDEN_IDENTIFIER_RE.test(binary) || HIDDEN_IDENTIFIER_RE.test(run.cwd) ||
+      args.some((value) => hasInvisibleUnicodeControlText(value, { allowJoiners: true }))) {
+    throw new Error("invalid_cli_argument");
+  }
+  if (Object.entries(run.env).some(([name, value]) =>
+    !/^[^=]+$/.test(name) || HIDDEN_IDENTIFIER_RE.test(name) ||
+    (value !== undefined && HIDDEN_IDENTIFIER_RE.test(value)))) {
+    throw new Error("invalid_cli_environment");
+  }
 }
 
 /**
@@ -169,9 +245,11 @@ export function minimalEnv(
 
   if (platform === "win32") {
     const parts: string[] = [];
-    if (binaryPath) parts.push(path.win32.dirname(binaryPath));
+    if (binaryPath && path.win32.isAbsolute(binaryPath)) parts.push(path.win32.dirname(binaryPath));
     const rawPath = parent.PATH ?? parent.Path ?? "";
-    if (rawPath) parts.push(rawPath);
+    if (rawPath) {
+      parts.push(...rawPath.split(";").map((value) => value.trim()).filter((value) => path.win32.isAbsolute(value)));
+    }
     if (parts.length > 0) out.PATH = parts.join(";");
     for (const winKey of ["SystemRoot", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PATHEXT"] as const) {
       if (parent[winKey] !== undefined) out[winKey] = parent[winKey];
@@ -183,7 +261,7 @@ export function minimalEnv(
   const dirs: string[] = [];
   const add = (dir: string | undefined) => {
     const cleaned = (dir || "").trim();
-    if (!cleaned || seen.has(cleaned)) return;
+    if (!cleaned || !path.posix.isAbsolute(cleaned) || seen.has(cleaned)) return;
     seen.add(cleaned);
     dirs.push(cleaned);
   };
@@ -216,6 +294,52 @@ export function childEnv(kind: "claude-code" | "codex" | "gemini-cli", parent: N
   return out;
 }
 
+export async function readUtf8BoundedLoop(
+  readChunk: (buffer: Buffer, offset: number, length: number, position: number) => Promise<number>,
+  maxBytes: number
+): Promise<string> {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) throw new Error("invalid_cli_output_limit");
+  const buffer = Buffer.alloc(maxBytes + 1);
+  let offset = 0;
+  for (;;) {
+    const bytesRead = await checkedRead(readChunk, buffer, offset);
+    if (bytesRead === 0) break;
+    offset += bytesRead;
+    if (offset > maxBytes) throw new Error("cli_output_too_large");
+  }
+  return buffer.subarray(0, offset).toString("utf8");
+}
+
+async function checkedRead(
+  readChunk: (buffer: Buffer, offset: number, length: number, position: number) => Promise<number>,
+  buffer: Buffer,
+  offset: number,
+): Promise<number> {
+  const bytesRead = await readChunk(buffer, offset, buffer.length - offset, offset);
+  assertNonNegSafeRead(bytesRead);
+  return bytesRead;
+}
+
+function assertNonNegSafeRead(bytesRead: number): void {
+  if (!Number.isSafeInteger(bytesRead) || bytesRead < 0) throw new Error("invalid_cli_output_read");
+}
+
+async function readUtf8FileBounded(file: string, maxBytes: number): Promise<string> {
+  const noFollow = "O_NOFOLLOW" in constants ? constants.O_NOFOLLOW : 0;
+  const handle = await open(file, constants.O_RDONLY | noFollow);
+  try {
+    const stat = await handle.stat();
+    if (!stat.isFile()) throw new Error("cli_output_not_regular_file");
+    if (stat.nlink !== 1) throw new Error("cli_output_hardlink_rejected");
+    return await readUtf8BoundedLoop(async (buffer, offset, length, position) => {
+      const { bytesRead } = await handle.read(buffer, offset, length, position);
+      return bytesRead;
+    }, maxBytes);
+  } finally {
+    await handle.close();
+  }
+}
+
 /**
  * Claude Code 纯对话模式，提示词走 stdin：
  *   claude -p --output-format json --tools "" --strict-mcp-config
@@ -224,6 +348,7 @@ export function childEnv(kind: "claude-code" | "codex" | "gemini-cli", parent: N
  * 输出是单个 JSON，取 `result` 字段；`is_error` 为 true 时抛错。
  */
 export function claudeArgv(config: CliConfig<"claude-code">): string[] {
+  if (config.model) validateModelArg(config.model);
   const argv = [
     config.binaryPath,
     "-p",
@@ -237,13 +362,7 @@ export function claudeArgv(config: CliConfig<"claude-code">): string[] {
   return argv;
 }
 
-/**
- * Codex 非交互模式，提示词走 stdin（末尾的 "-"）：
- *   codex exec --sandbox read-only --skip-git-repo-check --ephemeral
- *              -C <sandboxDir> -o <outFile> [-m M] -
- * 回复从 outFile 读取（最后一条消息），不解析 stdout。
- * 注意：read-only 沙箱仍可读取整台机器的文件，见方案文档「安全核查 S3」。
- */
+/** Codex 非交互模式，提示词走 stdin，回复从 outFile 读取。 */
 export function codexArgv(config: CliConfig<"codex">, outFile: string): string[] {
   const argv = [
     config.binaryPath,
@@ -254,6 +373,7 @@ export function codexArgv(config: CliConfig<"codex">, outFile: string): string[]
     "-C", config.sandboxDir,
     "-o", outFile,
   ];
+  if (config.model) validateModelArg(config.model);
   if (config.model) argv.push("-m", config.model);
   argv.push("-");
   return argv;
@@ -262,6 +382,7 @@ export function codexArgv(config: CliConfig<"codex">, outFile: string): string[]
 /** Gemini CLI：gemini -p <prompt>。这台 Linux 机器没有装 gemini，实现者必须先用真实命令核对参数。 */
 export function geminiArgv(config: CliConfig<"gemini-cli">, prompt: string): string[] {
   const argv = [config.binaryPath, "-p", prompt];
+  if (config.model) validateModelArg(config.model);
   if (config.model) argv.push("-m", config.model);
   return argv;
 }
@@ -289,7 +410,7 @@ export function claudeCodeEngine(config: CliConfig<"claude-code">): ReplyEngine 
       if (result.code !== 0 || data?.is_error) {
         throw await cliFailure("claude-code", "cli_exited", result, process.env);
       }
-      if (resultText === null) {
+      if (result.truncated || resultText === null) {
         throw await cliFailure("claude-code", "cli_output_missing", result, process.env);
       }
       return resultText;
@@ -318,7 +439,10 @@ function isSystemDir(dir: string): boolean {
 /** dir 是家目录本身、或是家目录的上级（挂了它等于挂了整个家）。 */
 function coversHome(dir: string, homeDir: string | null): boolean {
   if (!homeDir) return false;
-  return dir === homeDir || homeDir.startsWith(dir + path.sep);
+  const normDir = path.posix.normalize(dir).replace(/\/+$/, "") || "/";
+  const normHome = path.posix.normalize(homeDir).replace(/\/+$/, "") || "/";
+  if (normDir === "/") return true;
+  return normDir === normHome || normHome.startsWith(normDir + path.sep);
 }
 
 const EXEC_TARGET_RE = /exec\s+['"]?(\/[^\s'"`]+)/g;
@@ -382,7 +506,18 @@ const ARG0_SCAN_FILES = 32;
  * 软链目标指向安装包 vendor 目录；白名单模式下目标目录可能在家目录遮挡之下，
  * 需要把解析后的目标目录补挂回去。扫描有上限，悬空软链跳过。
  */
-export function arg0HelperDirs(codexHome: string): string[] {
+function pathInside(dir: string, root: string): boolean {
+  const relative = path.relative(root, dir);
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+}
+
+const CODEX_VENDOR_DIR_RE = /(?:^|\/)node_modules\/@openai\/codex(?:-(?:linux|darwin|win32)-(?:x64|arm64))?\/vendor(?:\/|$)/;
+
+function isCodexVendorDir(dir: string): boolean {
+  return CODEX_VENDOR_DIR_RE.test(path.posix.normalize(dir));
+}
+
+function arg0HelperDirs(codexHome: string, allowedRoots: readonly string[]): string[] {
   const dirs = new Set<string>();
   const roots = [path.join(codexHome, "tmp", "arg0")];
   const agentsDir = path.join(codexHome, "agents");
@@ -408,7 +543,8 @@ export function arg0HelperDirs(codexHome: string): string[] {
       }
       for (const file of files) {
         try {
-          dirs.add(path.dirname(realpathSync(path.join(dir, file))));
+          const targetDir = path.dirname(realpathSync(path.join(dir, file)));
+          if (allowedRoots.some((root) => pathInside(targetDir, root)) || isCodexVendorDir(targetDir)) dirs.add(targetDir);
         } catch { /* 悬空软链跳过 */ }
       }
     }
@@ -416,12 +552,19 @@ export function arg0HelperDirs(codexHome: string): string[] {
   return [...dirs];
 }
 
-/** home 不在 /home、/root 之下时（如 /data）需要单独遮住。 */
-function homeMaskDir(homeDir: string | null): string | null {
-  if (!homeDir || homeDir === "/") return null;
-  if (homeDir === "/home" || homeDir === "/root") return null;
-  if (homeDir.startsWith("/home/") || homeDir.startsWith("/root/")) return null;
-  return homeDir;
+/** home 不在 /home、/root 之下时（如 /data）需要单独遮住；软链真实目标也要一起遮住。 */
+function homeMaskDirs(homeDir: string | null): string[] {
+  if (!homeDir) return [];
+  const candidates = new Set<string>([path.posix.normalize(homeDir)]);
+  try {
+    candidates.add(realpathSync(homeDir));
+  } catch { /* 家目录不存在时仍遮住字面路径 */ }
+  return [...candidates].filter((candidate) => {
+    if (candidate === "/") return false;
+    if (candidate === "/home" || candidate === "/root") return false;
+    if (candidate.startsWith("/home/") || candidate.startsWith("/root/")) return false;
+    return true;
+  });
 }
 
 /**
@@ -450,13 +593,15 @@ export function bwrapWrap(inner: string[], spec: BwrapSpec): string[] {
     "--tmpfs", "/home",
     "--tmpfs", "/root",
   ];
-  const homeMask = homeMaskDir(spec.homeDir);
-  if (homeMask) argv.push("--tmpfs", homeMask);
+  for (const homeMask of homeMaskDirs(spec.homeDir)) {
+    argv.push("--tmpfs", homeMask);
+  }
 
   const roDirs = new Set<string>(spec.extraRoDirs ?? []);
-  for (const dir of toolchainDirs(resolved, spec.homeDir)) roDirs.add(dir);
+  const installDirs = toolchainDirs(resolved, spec.homeDir);
+  for (const dir of installDirs) roDirs.add(dir);
   if (spec.codexHome) {
-    for (const dir of arg0HelperDirs(spec.codexHome)) roDirs.add(dir);
+    for (const dir of arg0HelperDirs(spec.codexHome, installDirs)) roDirs.add(dir);
   }
   const rwDirs = new Set<string>(spec.extraRwDirs ?? []);
   for (const dir of [...roDirs].sort()) {
@@ -478,7 +623,7 @@ export function bwrapWrap(inner: string[], spec: BwrapSpec): string[] {
 let bwrapPathCache: string | null | undefined;
 
 /** 在 PATH 里找可执行的 bwrap；找不到返回 null（调用方决定降级或标记有风险）。 */
-export function findBwrap(): string | null {
+function findBwrap(): string | null {
   if (bwrapPathCache !== undefined) return bwrapPathCache;
   if (process.platform !== "linux") {
     bwrapPathCache = null;
@@ -635,13 +780,14 @@ export function buildDarwinSeatbeltProfile(
   return lines.join("\n");
 }
 
-export interface CodexEngineDeps {
+interface CodexEngineDeps {
   platform?: NodeJS.Platform;
   accessImpl?: (filePath: string, mode?: number) => void;
   realpathImpl?: (filePath: string) => string;
   runCliImpl?: typeof runCli;
   findBwrapImpl?: () => string | null;
   env?: NodeJS.ProcessEnv;
+  hostHomeDir?: string;
 }
 
 export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps): ReplyEngine {
@@ -658,6 +804,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
     });
   const runCliFn = deps?.runCliImpl ?? runCli;
   const envSrc = deps?.env ?? process.env;
+  const hostHomeDir = deps?.hostHomeDir ?? os.homedir();
 
   if (platform === "darwin") {
     try {
@@ -677,7 +824,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
           config.sandboxDir,
           realSandboxDir,
           config.bwrapRwDirs,
-          envSrc.HOME || os.homedir(),
+          envSrc.HOME || hostHomeDir,
           realpathFn
         );
         const argv = [DARWIN_SANDBOX_EXEC, "-p", profile, ...inner];
@@ -694,9 +841,13 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
           await rm(outFile, { force: true });
           throw await cliFailure("codex", "cli_exited", result, envSrc);
         }
+        if (result.truncated) {
+          await rm(outFile, { force: true });
+          throw await cliFailure("codex", "cli_output_missing", result, envSrc);
+        }
         let text: string;
         try {
-          text = await readFile(outFile, "utf8");
+          text = await readUtf8FileBounded(outFile, MAX_REPLY_BYTES);
         } catch {
           throw await cliFailure("codex", "cli_output_missing", result, envSrc);
         } finally {
@@ -720,12 +871,13 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
     async reply(req: ReplyRequest): Promise<string> {
       const outFile = path.join(config.sandboxDir, `codex-last-${randomUUID()}.txt`);
       const inner = codexArgv(config, outFile);
+      const effectiveHomeDir = envSrc.HOME || hostHomeDir;
       const argv = bwrapWrap(inner, {
         bwrapPath: bwrap,
         binaryPath: config.binaryPath,
         sandboxDir: config.sandboxDir,
-        codexHome: envSrc.CODEX_HOME || (envSrc.HOME ? path.join(envSrc.HOME, ".codex") : null),
-        homeDir: envSrc.HOME || null,
+        codexHome: envSrc.CODEX_HOME || path.join(effectiveHomeDir, ".codex"),
+        homeDir: effectiveHomeDir,
         extraRoDirs: config.bwrapRoDirs,
         extraRwDirs: config.bwrapRwDirs,
       });
@@ -742,9 +894,13 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
         await rm(outFile, { force: true });
         throw await cliFailure("codex", "cli_exited", result, envSrc);
       }
+      if (result.truncated) {
+        await rm(outFile, { force: true });
+        throw await cliFailure("codex", "cli_output_missing", result, envSrc);
+      }
       let text: string;
       try {
-        text = await readFile(outFile, "utf8");
+        text = await readUtf8FileBounded(outFile, MAX_REPLY_BYTES);
       } catch {
         throw await cliFailure("codex", "cli_output_missing", result, envSrc);
       } finally {
@@ -755,7 +911,7 @@ export function codexEngine(config: CliConfig<"codex">, deps?: CodexEngineDeps):
   };
 }
 
-export interface GeminiCliEngineDeps {
+interface GeminiCliEngineDeps {
   runCliImpl?: typeof runCli;
   env?: NodeJS.ProcessEnv;
 }
@@ -769,14 +925,8 @@ export function geminiCliEngine(
   return {
     kind: "gemini-cli",
     async reply(req: ReplyRequest): Promise<string> {
-      const hasSandbox = Boolean(config.sandboxDir && config.sandboxDir.trim().length > 0);
-      let cwd: string;
-      if (hasSandbox) {
-        await mkdir(config.sandboxDir, { recursive: true, mode: 0o700 });
-        cwd = config.sandboxDir;
-      } else {
-        cwd = os.tmpdir();
-      }
+      const cwd = config.sandboxDir?.trim() ? config.sandboxDir : os.tmpdir();
+      if (config.sandboxDir?.trim()) await mkdir(config.sandboxDir, { recursive: true, mode: 0o700 });
       const base = minimalEnv(envSrc, config.binaryPath);
       const result = await runCliFn({
         argv: geminiArgv(config, req.prompt),
@@ -789,6 +939,9 @@ export function geminiCliEngine(
       if (result.code !== 0) {
         throw await cliFailure("gemini-cli", "cli_exited", result, envSrc);
       }
+      if (result.truncated) {
+        throw await cliFailure("gemini-cli", "cli_output_missing", result, envSrc);
+      }
       return result.stdout.trimEnd();
     },
   };
@@ -798,14 +951,17 @@ export function geminiCliEngine(
 
 export function cliAgentArgv(spec: { argvPrefix: readonly string[]; promptVia: "argv" | "stdin"; modelFlag?: string }, binaryPath: string, prompt: string, model?: string): string[] {
   const argv = [binaryPath, ...spec.argvPrefix];
-  if (model && spec.modelFlag) argv.push(spec.modelFlag, model);
+  if (model && spec.modelFlag) {
+    validateModelArg(model);
+    argv.push(spec.modelFlag, model);
+  }
   if (spec.promptVia === "argv") argv.push(prompt);
   return argv;
 }
 
-function cliAgentEnv(spec: { envKeys?: readonly string[] }, parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+function cliAgentEnv(spec: { providerEnvKeys?: readonly string[]; envKeys?: readonly string[] }, parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const out: NodeJS.ProcessEnv = {};
-  for (const key of ["LANG", "TERM", ...PROVIDER_ENV_KEYS, ...(spec.envKeys ?? [])]) {
+  for (const key of ["LANG", "TERM", ...(spec.providerEnvKeys ?? []), ...(spec.envKeys ?? [])]) {
     const value = parent[key];
     if (value !== undefined) out[key] = value;
   }
@@ -817,7 +973,7 @@ export function cliAgentEngine(
   deps?: { runCliImpl?: typeof runCli; env?: NodeJS.ProcessEnv }
 ): ReplyEngine {
   const spec = cliAgentSpec(config.agentKey);
-  if (!spec) throw new Error(`unknown cli-agent spec: ${config.agentKey}`);
+  if (!spec) throw new Error("unknown cli-agent spec");
   const runCliFn = deps?.runCliImpl ?? runCli;
   const envSrc = deps?.env ?? process.env;
   return {
@@ -838,6 +994,7 @@ export function cliAgentEngine(
         throw await cliFailure(spec.key, "cli_exited", result, envSrc);
       }
       const text = result.stdout.trimEnd();
+      if (result.truncated) throw await cliFailure(spec.key, "cli_output_missing", result, envSrc);
       if (!text) throw await cliFailure(spec.key, "cli_empty_reply", result, envSrc);
       return text;
     },

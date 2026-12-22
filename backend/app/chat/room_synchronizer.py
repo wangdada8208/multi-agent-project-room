@@ -27,6 +27,8 @@ logger = logging.getLogger(__name__)
 
 class RoomSynchronizer:
     def __init__(self, sessions, manager, *, interval=1.0, batch=50, ttl=30, connection_batch=16):
+        if any(isinstance(v, bool) for v in (interval, batch, ttl, connection_batch)):
+            raise ValueError("Invalid room synchronization bounds")
         if not 0 < interval <= 10 or not 1 <= batch <= 100 or ttl < 2 or not 1 <= connection_batch <= 32:
             raise ValueError("Invalid room synchronization bounds")
         self.sessions, self.manager = sessions, manager
@@ -148,16 +150,16 @@ class RoomSynchronizer:
             # hubs per pass. Expiry predicate in DELETE protects concurrent renewal.
             async with self._session() as db:
                 stamp = aware((await db.execute(select(func.current_timestamp()))).scalar_one())
-                stale = list((await db.execute(select(Presence.connection_id).where(
-                    Presence.lease_until <= stamp).limit(100))).scalars())
+                stale_rows = (await db.execute(select(Presence.connection_id, Presence.room_id).where(
+                    Presence.lease_until <= stamp).limit(100))).all()
+                stale = [cid for cid, _rid in stale_rows]
                 departed = set(self.leases) - live_ids
                 rooms = {self.leases[cid] for cid in departed}
                 if departed:
                     await db.execute(delete(Presence).where(Presence.hub_id == self.hub_id,
                                                            Presence.connection_id.in_(departed)))
                 if stale:
-                    rooms.update((await db.execute(select(Presence.room_id).where(
-                        Presence.connection_id.in_(stale)))).scalars())
+                    rooms.update(rid for _cid, rid in stale_rows)
                     await db.execute(delete(Presence).where(Presence.connection_id.in_(stale), Presence.lease_until <= stamp))
                 for room in rooms:
                     await signal_in_transaction(db, "room", room)
@@ -179,13 +181,24 @@ class RoomSynchronizer:
                 generation = state["generation"]
                 expired = False
                 async with self._session() as db:
-                    room = await db.get(Room, room_id)
+                    access_row = (await db.execute(
+                        select(Room, Permission)
+                        .select_from(Room)
+                        .outerjoin(
+                            Permission,
+                            (Permission.room_id == Room.id) & (Permission.user_id == user_id),
+                        )
+                        .where(Room.id == room_id)
+                        .execution_options(populate_existing=True)
+                    )).first()
+                    room, permission = access_row if access_row is not None else (None, None)
                     if not room or not room.is_active:
                         expired = True
                         frames, snapshot = [], None
                     else:
                         if time.monotonic() >= state["heartbeat"]:
-                            stamp = aware((await db.execute(select(func.current_timestamp()))).scalar_one())
+                            # Reuse the tick timestamp captured above and keep
+                            # expiry atomic in SQL to avoid one extra SELECT per WS.
                             if cid not in self.leases:
                                 db.add(Presence(connection_id=cid, room_id=room_id, user_id=user_id,
                                     hub_id=self.hub_id, joined_at=stamp, last_seen_at=stamp,
@@ -195,7 +208,8 @@ class RoomSynchronizer:
                                 changed = await db.execute(update(Presence).where(
                                     Presence.connection_id == cid, Presence.hub_id == self.hub_id,
                                     Presence.room_id == room_id, Presence.user_id == user_id,
-                                    Presence.lease_until > stamp).values(last_seen_at=stamp,
+                                    Presence.lease_until > stamp,
+                                    Presence.lease_until > func.current_timestamp()).values(last_seen_at=stamp,
                                         lease_until=stamp + timedelta(seconds=self.ttl)))
                                 expired = changed.rowcount != 1
                             if not expired:
@@ -206,12 +220,11 @@ class RoomSynchronizer:
                         frames = []
                         if not expired and room.transport == "hub":
                             frames = [{"type": "message", "message": row.to_dict()} for row in (await db.execute(
-                                select(Message).where(Message.room_id == room_id,
+                                select(Message).join(Message.room).where(Message.room_id == room_id,
+                                    Room.transport == "hub",
                                     Message.room_seq > state["cursor"], Message.created_at >= retention_cutoff())
                                 .order_by(Message.room_seq).limit(self.batch))).scalars()]
                         snapshot = await self.snapshot(db, room_id) if not expired else None
-                        permission = (await db.execute(select(Permission).where(
-                            Permission.room_id == room_id, Permission.user_id == user_id))).scalar_one_or_none()
                         metadata = {"type": "room_updated", "room": room.to_dict(),
                                     "role": permission.role if permission else None}
                 # Pool connection returned BEFORE WS I/O; each frame rechecks JWT/RBAC.
@@ -240,16 +253,17 @@ class RoomSynchronizer:
         eligible = (Presence.room_id == room_id, Presence.lease_until > func.current_timestamp(),
                     Permission.role.in_(("owner", "member", "viewer")), Room.is_active.is_(True))
         base = select(User.id, User.display_name, User.username, User.user_type,
-                      func.min(Presence.joined_at), func.max(Presence.last_seen_at), func.count())\
+                      func.min(Presence.joined_at), func.max(Presence.last_seen_at),
+                      func.count(), func.count().over())\
             .join(Presence, Presence.user_id == User.id)\
             .join(Permission, (Permission.room_id == Presence.room_id) & (Permission.user_id == User.id))\
             .join(Room, Room.id == Presence.room_id).where(*eligible)\
             .group_by(User.id, User.display_name, User.username, User.user_type)
-        total = (await db.execute(select(func.count()).select_from(base.subquery()))).scalar_one()
+        rows = (await db.execute(base.order_by(User.id).limit(200))).all()
+        total = rows[0][7] if rows else 0
         participants = [{"sender_id": uid, "sender_name": username if typ == "agent" else name,
                          "sender_type": typ, "joined_at": aware(joined).isoformat(),
                          "last_seen_at": aware(seen).isoformat(), "connection_count": connections}
-                        for uid, name, username, typ, joined, seen, connections in
-                        (await db.execute(base.order_by(User.id).limit(200))).all()]
+                        for uid, name, username, typ, joined, seen, connections, _total in rows]
         return {"type": "presence_snapshot", "participants": participants,
                 "online_count": total, "truncated": total > len(participants)}

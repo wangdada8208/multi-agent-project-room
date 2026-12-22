@@ -5,6 +5,7 @@ import {
   buildConnectUrl,
   type ConnectClientRequest,
 } from "../lib/connectClient";
+import { formatPlainConnectError } from "../lib/domain/quickCommandConnect";
 
 export interface ConnectButtonProps extends ConnectClientRequest {
   gatewayUrl?: string;
@@ -22,7 +23,7 @@ export function ConnectButton({
   constraints,
   gatewayUrl = "http://127.0.0.1:8787",
   className = "",
-  buttonText = "Connect with Parlor",
+  buttonText = "用 Parlor 连接",
   onSuccess,
   onError,
 }: ConnectButtonProps) {
@@ -43,7 +44,7 @@ export function ConnectButton({
             payload: event.data.payload,
           });
         } else {
-          onError?.(new Error(event.data.reason || "Authorization denied"));
+          onError?.(new Error(formatPlainConnectError(event.data.reason)));
         }
       }
     }

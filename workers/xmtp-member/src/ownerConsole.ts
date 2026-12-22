@@ -1,8 +1,7 @@
 import { validConnectRedirect } from "./connectSdk.ts";
 import http from "node:http";
+import type { Socket } from "node:net";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import {
   AccountStore,
   CRED_FILE_RE,
@@ -12,8 +11,10 @@ import {
 import { activityEventId, ledgerEntryStatus, queryLocalActivity, verifyLedgerCheckpoint, type ActivityStatus } from "./activity.ts";
 import type { Connector } from "./connectors/types.ts";
 import { findConnector } from "./connectors/registry.ts";
+import { normalizeScope } from "./canonical.ts";
+import { isDateRange } from "./envelope.ts";
 import type { ConsentQueue, PendingConsent } from "./consentQueue.ts";
-import { buildGrant, signGrant } from "./grant.ts";
+import { buildGrant, isValidGrantAudience, signGrant } from "./grant.ts";
 import type { InboxEntry } from "./inbox.ts";
 import { buildLedgerEntry, readLedger, verifyLedger, type LedgerAnchor, type LedgerEntry, type LedgerKind } from "./ledger.ts";
 import { checkLocalRequest, OWNER_HEADER } from "./localGuard.ts";
@@ -21,10 +22,12 @@ import { CONNECT_AUTHORIZE_HTML, OWNER_CONSOLE_HTML } from "./ownerConsoleHtml.t
 import type { OwnerNote } from "./ownerNote.ts";
 import { allowOwnerNotesOrigin, handleOwnerNotes } from "./ownerNotesHttp.ts";
 import type { Policy } from "./policy.ts";
+import { consentCardView } from "./consentCardView.ts";
 import { scoreboard, type ScoreboardItem } from "./scoreboard.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
 import type { TaskRecord } from "./taskStore.ts";
 import { TriggerStore, validateAndCheckTrigger, type TriggerState } from "./triggers.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
 
 export interface OwnerConsoleDeps {
   selfAddress: string;
@@ -68,7 +71,67 @@ export interface OwnerConsoleDeps {
   sendTask?: (body: any) => Promise<{ ok: boolean; reason?: string; request_id?: string }>;
 }
 
+function cleanConnectScope(scope: string): string {
+  return hasUnicodeControlText(scope) ? "" : normalizeScope(scope);
+}
+
 const MAX_BODY = 16 * 1024;
+const MAX_CONNECTIONS = 64;
+const HEADERS_TIMEOUT_MS = 2_000;
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function plainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function connectRequestIdentity(body: unknown): { appId: string; scope: string } | null {
+  if (!plainRecord(body) || !isValidGrantAudience(body.app_id) || typeof body.scope !== "string") return null;
+  const scope = cleanConnectScope(body.scope);
+  if (scope.length === 0 || scope.length > 64 || hasUnicodeControlText(scope)) return null;
+  return { appId: body.app_id.toLowerCase(), scope };
+}
+
+function validConnectPurpose(value: unknown): boolean {
+  return value === undefined || (
+    typeof value === "string" &&
+    value.length <= 280 &&
+    !hasUnicodeControlText(value, { allowJoiners: true })
+  );
+}
+
+function validConnectConstraints(scope: string, value: unknown): boolean {
+  if (!isDateRange(value)) return false;
+  const keys = Object.keys(value).sort();
+  if (scope !== "email.receipt") return keys.length === 2 && keys[0] === "date_from" && keys[1] === "date_to";
+  const query = Reflect.get(value, "query");
+  return (
+    keys.length === 3 &&
+    keys[0] === "date_from" &&
+    keys[1] === "date_to" &&
+    keys[2] === "query" &&
+    typeof query === "string" &&
+    query.length > 0 &&
+    query.length <= 200 &&
+    !hasUnicodeControlText(query, { allowJoiners: true })
+  );
+}
+
+function connectApproveInput(body: unknown):
+  | { ok: true; appId: string; scope: string }
+  | { ok: false; reason: "invalid_connect_request" | "invalid_constraints" } {
+  const record = plainRecord(body) ? body : null;
+  const identity = connectRequestIdentity(body);
+  if (!identity || !validConnectPurpose(record?.purpose)) return { ok: false, reason: "invalid_connect_request" };
+  if (!validConnectConstraints(identity.scope, record?.constraints)) return { ok: false, reason: "invalid_constraints" };
+  return { ok: true, ...identity };
+}
+
+function parseContentLength(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const digits = trimmed.replace(/^0+/, "") || "0";
+  return digits.length > String(MAX_BODY).length ? MAX_BODY + 1 : Number(digits);
+}
 
 /**
  * /api/state 的列表视图脱敏：params 可能含邮件正文，GET 不需 owner 头——
@@ -82,6 +145,10 @@ const SECRET_PARAM_KEYS = new Set([
 ]);
 
 function previewParam(value: unknown, depth = 0): string {
+  if (typeof value === "string" && /[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)) {
+    const clean = stripPreviewControls(value);
+    return clean.length > 60 ? `${clean.slice(0, 57)}…` : clean;
+  }
   if (value === null || value === undefined) return "";
   if (typeof value === "string") return value.length > 60 ? `${value.slice(0, 57)}…` : value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
@@ -93,8 +160,16 @@ function previewParam(value: unknown, depth = 0): string {
   return `[${typeof value}]`;
 }
 
+/** 参数键名带敏感语义（token/secret/code/key/auth/cookie 等）时同样只给长度，绝不预览内容。 */
+const SENSITIVE_PARAM_KEY_RE = /(token|secret|password|passphrase|passwd|pwd|credential|cookie|authorization|bearer|session|jwt|signature|otp|verification|auth|code|pin|key|密码|口令|凭据|密钥|验证码)/i;
+
 function previewParamFor(key: string, value: unknown): string {
   if (SECRET_PARAM_KEYS.has(key.toLowerCase())) {
+    if (typeof value === "string") return `[${value.length} 字符]`;
+    if (Array.isArray(value)) return `[${value.length} 项]`;
+    return `[${typeof value}]`;
+  }
+  if (SENSITIVE_PARAM_KEY_RE.test(key)) {
     if (typeof value === "string") return `[${value.length} 字符]`;
     if (Array.isArray(value)) return `[${value.length} 项]`;
     return `[${typeof value}]`;
@@ -102,12 +177,30 @@ function previewParamFor(key: string, value: unknown): string {
   return previewParam(value);
 }
 
-export function redactConsent(item: PendingConsent): Omit<PendingConsent, "params" | "outbox"> & {
+/**
+ * 审批收执行（Wave 133D P0-1③）：终态条目派生一行收执——谁·何事·时刻·可否收回。
+ * 只用既有 state 派生，不新增存储；不可撤销的旧记录诚实标注，不伪造撤销钮。
+ */
+function receiptLine(
+  item: PendingConsent,
+  view: ReturnType<typeof consentCardView>,
+): { whoLabel: string; wantsOneLine: string; atLabel: string; canRevoke: boolean; revokeLabel: string } {
+  const at = item.decided_at ?? item.created_at;
+  return {
+    whoLabel: view.whoLabel,
+    wantsOneLine: view.wantsOneLine,
+    atLabel: at ? `时刻：${at}` : "时刻：未知",
+    canRevoke: view.canRevoke,
+    revokeLabel: view.canRevoke ? "收回批准" : "这条已经处理完，不能再收回",
+  };
+}
+
+function redactConsent(item: PendingConsent): Omit<PendingConsent, "params" | "outbox"> & {
   params_meta?: { keys: string[]; preview: Record<string, string> };
 } {
   const { params, outbox, ...rest } = item;
   if (!params || typeof params !== "object") return rest;
-  const preview: Record<string, string> = {};
+  const preview: Record<string, string> = Object.create(null);
   for (const key of Object.keys(params)) preview[key] = previewParamFor(key, params[key]);
   return { ...rest, params_meta: { keys: Object.keys(params), preview } };
 }
@@ -116,29 +209,13 @@ export function redactConsent(item: PendingConsent): Omit<PendingConsent, "param
  * L1：未认证的 /api/state 不吐原始披露载荷——主题、body_excerpt、附件名、
  * 忙碌时段明细都只在 owner 头的 /api/inbox 给。这里只留元数据与计数。
  */
-export function redactInboxEntry(entry: InboxEntry): InboxEntry {
+function redactInboxEntry(entry: InboxEntry): InboxEntry {
   const p: any = entry.payload ?? {};
+  const s = (v: unknown) => typeof v === "string" ? stripPreviewControls(v) : undefined;
   let payload: any;
-  if (p.kind === "action_result") {
-    payload = {
-      kind: "action_result",
-      status: typeof p.status === "string" ? p.status : undefined,
-      has_receipt: typeof p.receipt === "string" && p.receipt.length > 0,
-    };
-  } else if (p.scope === "email.receipt") {
-    payload = {
-      scope: "email.receipt",
-      sent_at: typeof p.sent_at === "string" ? p.sent_at : undefined,
-      has_attachment: p.attachment_name != null,
-    };
-  } else {
-    payload = {
-      scope: typeof p.scope === "string" ? p.scope : "unknown",
-      date_from: typeof p.date_from === "string" ? p.date_from : undefined,
-      date_to: typeof p.date_to === "string" ? p.date_to : undefined,
-      busy_count: Array.isArray(p.busy) ? p.busy.length : undefined,
-    };
-  }
+  if (p.kind === "action_result") payload = { kind: "action_result", status: s(p.status), has_receipt: typeof p.receipt === "string" && p.receipt.length > 0 };
+  else if (p.scope === "email.receipt") payload = { scope: "email.receipt", sent_at: s(p.sent_at), has_attachment: p.attachment_name != null };
+  else payload = { scope: s(p.scope) ?? "unknown", date_from: s(p.date_from), date_to: s(p.date_to), busy_count: Array.isArray(p.busy) ? p.busy.length : undefined };
   return { ...entry, payload };
 }
 
@@ -147,8 +224,9 @@ export function redactInboxEntry(entry: InboxEntry): InboxEntry {
  * 未认证的 /api/state 与 /api/activity：攻击者键名整体剥掉、再按安全字符集
  * 过滤——宁可截掉也不回显任意键名。
  */
-export function sanitizeReason(reason: string | null | undefined): string | null {
+function sanitizeReason(reason: string | null | undefined): string | null {
   if (reason === null || reason === undefined) return null;
+  if (typeof reason !== "string") return "";
   // JSON 键名可含空格/HTML——未知键名从 unknown_key: 起整条剥掉，不猜边界。
   const cleaned = reason.replace(/unknown_key:[\s\S]*$/g, "unknown_key");
   return cleaned.replace(/[^A-Za-z0-9_.:=,/?\- ]/g, "").slice(0, 160);
@@ -162,13 +240,14 @@ function sanitizeLedgerEntry(entry: LedgerEntry): LedgerEntry {
  * M5：读本地签名锚点——签名必须属于本机 selfAddress 才可信；
  * 文件缺失/损坏/伪造一律回 null，/api/activity 降级为无锚校验，不拿可疑锚点当真。
  */
-export async function readVerifiedLedgerAnchor(
+async function readVerifiedLedgerAnchor(
   file: string,
   expectedSigner: string
 ): Promise<LedgerAnchor | null> {
   try {
-    if (!existsSync(file)) return null;
-    const raw = JSON.parse(await readFile(file, "utf8"));
+    const text = await readStateFileNoFollow(file, "ledger checkpoint", 64 * 1024);
+    if (text === null) return null;
+    const raw = JSON.parse(text);
     const check = await verifyLedgerCheckpoint(raw, expectedSigner);
     if (!check.ok) return null;
     return { head_seq: raw.head_seq, head_hash: raw.head_hash };
@@ -193,6 +272,8 @@ function readJson(req: http.IncomingMessage): Promise<any> {
     req.on("end", () => {
       if (chunks.length === 0) return resolve({});
       try {
+        const bytes = Buffer.concat(chunks);
+        new TextDecoder("utf-8", { fatal: true }).decode(bytes);
         resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
       } catch {
         reject(new Error("bad json"));
@@ -208,11 +289,59 @@ function sendJson(res: http.ServerResponse, status: number, body: unknown): void
 }
 
 export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
-  return http.createServer(async (req, res) => {
-    const host = req.headers.host || "";
-    const origin = Array.isArray(req.headers.origin) ? req.headers.origin[0] : req.headers.origin;
-    const url = new URL(req.url || "/", "http://127.0.0.1");
+  const server = http.createServer({ headersTimeout: HEADERS_TIMEOUT_MS, requestTimeout: REQUEST_TIMEOUT_MS }, async (req, res) => {
+    const securityHeader = (name: string): string[] => {
+      const values: string[] = [];
+      for (let index = 0; index < req.rawHeaders.length; index += 2) {
+        if (req.rawHeaders[index].toLowerCase() === name) values.push(req.rawHeaders[index + 1]);
+      }
+      return values;
+    };
+    const hostHeaders = securityHeader("host");
+    const originHeaders = securityHeader("origin");
+    const ownerHeaders = securityHeader(OWNER_HEADER);
+    const host = hostHeaders.length === 1 ? hostHeaders[0] : "";
+    const origin = originHeaders.length === 1 ? originHeaders[0] : undefined;
+    const ownerHeader = ownerHeaders.length === 1 ? ownerHeaders[0] : undefined;
+    const ambiguousSecurityHeader = hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1;
+    const url = parseConsoleUrl(req.url || "/");
+    if (!url) { sendJson(res, 400, { ok: false, reason: "bad_request_url" }); return; }
     const method = (req.method || "GET").toUpperCase();
+
+    if (ambiguousSecurityHeader) {
+      sendJson(res, 400, { ok: false, reason: "ambiguous_security_headers" });
+      return;
+    }
+    const lengthHeaders = securityHeader("content-length");
+    if (lengthHeaders.length > 1) {
+      sendJson(res, 400, { ok: false, reason: "ambiguous_content_length" });
+      return;
+    }
+    let declaredLength = 0;
+    if (lengthHeaders.length === 1) {
+      const contentLength = parseContentLength(lengthHeaders[0]);
+      if (contentLength === null) {
+        sendJson(res, 400, { ok: false, reason: "bad_content_length" });
+        return;
+      }
+      if (contentLength > MAX_BODY) {
+        sendJson(res, 413, { ok: false, reason: "body_too_large" });
+        req.destroy();
+        return;
+      }
+      declaredLength = contentLength;
+    }
+    const hasTransferEncoding = securityHeader("transfer-encoding").length > 0;
+    if (hasTransferEncoding) {
+      sendJson(res, 400, { ok: false, reason: "transfer_encoding_not_allowed" });
+      req.destroy();
+      return;
+    }
+    if (["GET", "HEAD", "OPTIONS"].includes(method) && declaredLength > 0) {
+      sendJson(res, 400, { ok: false, reason: "body_not_allowed" });
+      req.destroy();
+      return;
+    }
 
     if (url.pathname === "/owner-notes") {
       const allowed = allowOwnerNotesOrigin(origin);
@@ -230,13 +359,12 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       return;
     }
 
-    const ownerHeader = req.headers[OWNER_HEADER];
     if (
       !checkLocalRequest({
         method,
         host,
         origin,
-        ownerHeader: Array.isArray(ownerHeader) ? ownerHeader[0] : ownerHeader,
+        ownerHeader,
       })
     ) {
       sendJson(res, 403, { ok: false, reason: "forbidden" });
@@ -266,7 +394,6 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         res.end(CONNECT_AUTHORIZE_HTML);
         return;
       }
-      const owner = Array.isArray(ownerHeader) ? ownerHeader[0] : ownerHeader;
       if (method === "GET" && url.pathname === "/api/state") {
         const ledger = await deps.readLedger();
         sendJson(res, 200, {
@@ -276,6 +403,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           // L1：未认证 GET 只给脱敏元数据；完整载荷走 owner 头的 /api/inbox。
           inbox: (await deps.readInbox()).map(redactInboxEntry),
           ledger: ledger.map(sanitizeLedgerEntry),
+          // Wave 133D P0-1：白话投影排在脱敏三连之后——锚定形状（state→三连脱敏）不移动。
+          consent_views: deps.queue.list().map((item) => {
+            const view = consentCardView(item, new Date());
+            return { request_id: item.request_id, status: item.status, view, receipt: receiptLine(item, view) };
+          }),
           scoreboard: deps.readScoreboard ? await deps.readScoreboard() : scoreboard(ledger),
           tasks: deps.readTasks ? await deps.readTasks() : [],
         });
@@ -283,7 +415,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       if (method === "GET" && url.pathname === "/api/inbox") {
         // 完整收件箱（披露载荷/回执明细）只对 owner 头放行。
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -291,9 +423,9 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         return;
       }
       const consentDetail = url.pathname.match(/^\/api\/consents\/([^/]+)$/);
-      if (method === "GET" && consentDetail) {
+        if (method === "GET" && consentDetail) {
         // 完整动作参数（收件人/主题/正文）只对 owner 头放行——GET 默认不强制该头，这里单独校验。
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -307,7 +439,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       const consentMatch = url.pathname.match(/^\/api\/consents\/([^/]+)\/(approve|deny|resend)$/);
       if (method === "POST" && consentMatch) {
-        const id = decodeURIComponent(consentMatch[1]);
+        const id = safeDecodePathParam(consentMatch[1]);
+        if (id === null) {
+          sendJson(res, 400, { ok: false, reason: "invalid_id" });
+          return;
+        }
         const action = consentMatch[2];
         if (action === "resend") {
           if (!deps.resend) {
@@ -328,18 +464,22 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           return;
         }
         const body = await readJson(req);
-        if (!validConnectRedirect(body.redirect_uri)) {
+        if (!validConnectRedirect(body?.redirect_uri)) {
           sendJson(res, 400, { ok: false, reason: "invalid_redirect" });
           return;
         }
-        const appId = String(body.app_id || "unknown-app");
-        const scope = String(body.scope || "");
-        const connector = findConnector(deps.connectors || [], scope);
+        const input = connectApproveInput(body);
+        if (!input.ok) {
+          sendJson(res, 400, { ok: false, reason: input.reason });
+          return;
+        }
+        const connector = findConnector(deps.connectors || [], input.scope);
         if (!connector || !deps.privateKey) {
           sendJson(res, 400, { ok: false, reason: "no_connector" });
           return;
         }
-        const payload = await connector.fetch(scope, body.constraints);
+        const payload = await connector.fetch(input.scope, body.constraints);
+        const { appId, scope } = input;
         const grant = buildGrant({
           owner: deps.selfAddress,
           audience: appId,
@@ -370,19 +510,22 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       if (method === "POST" && url.pathname === "/api/connect/deny") {
         const body = await readJson(req);
-        if (!validConnectRedirect(body.redirect_uri)) {
+        const identity = connectRequestIdentity(body);
+        if (!validConnectRedirect(body?.redirect_uri)) {
           sendJson(res, 400, { ok: false, reason: "invalid_redirect" });
           return;
         }
-        const appId = String(body.app_id || "unknown-app");
-        const scope = String(body.scope || "");
+        if (!identity) {
+          sendJson(res, 400, { ok: false, reason: "invalid_connect_request" });
+          return;
+        }
         if (deps.appendLedger) {
           await deps.appendLedger(
             buildLedgerEntry({
               now: new Date(),
               kind: "consent_denied",
-              peer: appId,
-              scope,
+              peer: identity.appId,
+              scope: identity.scope,
               reason: "user_denied",
             })
           );
@@ -433,7 +576,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           sendJson(res, 501, { ok: false, reason: "not_implemented" });
           return;
         }
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -487,7 +630,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         }
         const delMatch = url.pathname.match(/^\/api\/accounts\/([^/]+)$/);
         if (method === "DELETE" && delMatch) {
-          const id = decodeURIComponent(delMatch[1]);
+          const id = safeDecodePathParam(delMatch[1]);
+          if (id === null) {
+            sendJson(res, 400, { ok: false, reason: "invalid_id" });
+            return;
+          }
           const existing = deps.accounts.get(id);
           if (!existing) {
             sendJson(res, 404, { ok: false, reason: "not_found" });
@@ -510,7 +657,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           sendJson(res, 501, { ok: false, reason: "not_implemented" });
           return;
         }
-        if (owner !== "1") {
+        if (ownerHeader !== "1") {
           sendJson(res, 403, { ok: false, reason: "forbidden" });
           return;
         }
@@ -551,7 +698,11 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         }
         const toggleMatch = url.pathname.match(/^\/api\/triggers\/([^/]+)\/toggle$/);
         if (method === "POST" && toggleMatch) {
-          const id = decodeURIComponent(toggleMatch[1]);
+          const id = safeDecodePathParam(toggleMatch[1]);
+          if (id === null) {
+            sendJson(res, 400, { ok: false, reason: "invalid_id" });
+            return;
+          }
           const existing = deps.triggers.get(id);
           if (!existing) {
             sendJson(res, 404, { ok: false, reason: "not_found" });
@@ -577,7 +728,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         let limit: number | undefined;
         if (rawLimit !== null) {
           limit = Number.parseInt(rawLimit, 10);
-          if (!Number.isInteger(limit) || limit < 0 || limit > 5000) {
+          if (!/^\d{1,4}$/.test(rawLimit) || !Number.isInteger(limit) || limit < 0 || limit > 5000) {
             sendJson(res, 400, { ok: false, reason: "invalid_limit" });
             return;
           }
@@ -590,10 +741,19 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         const since = url.searchParams.get("since") ?? undefined;
         const until = url.searchParams.get("until") ?? undefined;
         for (const [name, v] of [["since", since], ["until", until]] as const) {
-          if (v !== undefined && !Number.isFinite(Date.parse(v))) {
+          if (v !== undefined && (v.length === 0 || v.length > 64 || hasUnicodeControlText(v) || strictIsoTimestampMs(v) === null)) {
             sendJson(res, 400, { ok: false, reason: `invalid_${name}` });
             return;
           }
+        }
+        if (since !== undefined && until !== undefined && (strictIsoTimestampMs(since) as number) > (strictIsoTimestampMs(until) as number)) {
+          sendJson(res, 400, { ok: false, reason: "invalid_time_range" });
+          return;
+        }
+        const actor = url.searchParams.get("actor") ?? undefined;
+        if (actor !== undefined && (actor.length === 0 || actor.length > 128 || hasUnicodeControlText(actor))) {
+          sendJson(res, 400, { ok: false, reason: "invalid_actor" });
+          return;
         }
         const entries = await readLedger(deps.ledgerFile);
         // M5：本地签名锚点——验签通过才参与校验；相对锚点的截断/改写主动检出。
@@ -602,10 +762,10 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
           : null;
         const verification = await verifyLedger(
           deps.ledgerFile,
-          anchor ? { anchoredCheckpoint: anchor } : undefined
+          { ...(anchor ? { anchoredCheckpoint: anchor } : {}), baseSigner: deps.selfAddress }
         );
         const result = queryLocalActivity(entries, {
-          actor: url.searchParams.get("actor") ?? undefined,
+          actor,
           kind: splitParam("kind") as LedgerKind[] | undefined,
           status: splitParam("status") as ActivityStatus[] | undefined,
           since,
@@ -630,7 +790,70 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
       }
       sendJson(res, 404, { ok: false, reason: "not_found" });
     } catch (err: any) {
-      sendJson(res, 500, { ok: false, reason: err.message || "server_error" });
+      if (err instanceof URIError) sendJson(res, 400, { ok: false, reason: "invalid_id" });
+      else if (err?.message === "body too large") sendJson(res, 413, { ok: false, reason: "body_too_large" });
+      else if (err?.message === "bad json") sendJson(res, 400, { ok: false, reason: "bad_json" });
+      else sendJson(res, 500, { ok: false, reason: "server_error" });
     }
   });
+  server.maxConnections = MAX_CONNECTIONS;
+  type SocketState = {
+    phase: "idle" | "request";
+    headerTimer?: NodeJS.Timeout;
+    requestTimer?: NodeJS.Timeout;
+  };
+  const socketStates = new Map<Socket, SocketState>();
+  const clearTimer = (state: SocketState, key: "headerTimer" | "requestTimer") => {
+    const timer = state[key];
+    if (timer) clearTimeout(timer);
+    state[key] = undefined;
+  };
+  server.on("connection", (socket) => {
+    const state: SocketState = { phase: "idle" };
+    const initialHeaderTimer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+    initialHeaderTimer.unref();
+    state.headerTimer = initialHeaderTimer;
+    socketStates.set(socket, state);
+    socket.on("data", () => {
+      if (state.phase !== "idle" || state.headerTimer) return;
+      const timer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+      timer.unref();
+      state.headerTimer = timer;
+    });
+    socket.once("close", () => {
+      clearTimer(state, "headerTimer");
+      clearTimer(state, "requestTimer");
+      socketStates.delete(socket);
+    });
+  });
+  server.on("request", (req, res) => {
+    const state = socketStates.get(req.socket);
+    if (!state) return;
+    state.phase = "request";
+    clearTimer(state, "headerTimer");
+    const requestTimer = setTimeout(() => req.socket.destroy(), REQUEST_TIMEOUT_MS);
+    requestTimer.unref();
+    state.requestTimer = requestTimer;
+    res.once("finish", () => {
+      clearTimer(state, "requestTimer");
+      state.phase = "idle";
+      if (req.socket.destroyed) return;
+      const timer = setTimeout(() => req.socket.destroy(), HEADERS_TIMEOUT_MS);
+      timer.unref();
+      state.headerTimer = timer;
+    });
+  });
+  return server;
+}
+
+function parseConsoleUrl(raw: string): URL | null {
+  try { return new URL(raw, "http://127.0.0.1"); } catch { return null; }
+}
+
+function safeDecodePathParam(raw: string): string | null {
+  try { return decodeURIComponent(raw); } catch { return null; }
+}
+
+function stripPreviewControls(value: string): string {
+  return value.replace(/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, " ");
 }

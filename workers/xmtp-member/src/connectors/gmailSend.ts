@@ -1,10 +1,13 @@
-import { readFile, stat } from "node:fs/promises";
+import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
 import { validateGmailSendParams } from "./actionSchemas.ts";
+import { readGoogleCredentials, usableToken } from "./googleCredential.ts";
+import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import type { ActionReceipt, Connector, ExecuteContext } from "./types.ts";
 
 const SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
-const DEFAULT_TIMEOUT_MS = 15_000;
+const SEND_RESPONSE_MAX_BYTES = 64 * 1024;
+const TOKEN_RESPONSE_MAX_BYTES = 64 * 1024;
 
 export interface GmailSendConnectorOptions {
   credentialPath: string;
@@ -50,14 +53,39 @@ function encodeBodyBase64(body: string): string {
   return lines.join("\r\n");
 }
 
+function assertSafeHeaderAddress(address: string): string {
+  if (typeof address !== "string" || /[;<>:"\s]/.test(address) || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(address)) {
+    throw new Error("unsafe_email_header");
+  }
+  if (/[\x00-\x1f\x7f,]/.test(address) || address.length === 0) {
+    throw new Error("unsafe_email_header");
+  }
+  return address;
+}
+
 export function buildRawMessage(
   params: { to: string[]; cc?: string[]; bcc?: string[]; subject: string; body: string },
   requestId?: string
 ): string {
+  if (!params || typeof params !== "object" || !Array.isArray(params.to) || params.to.length === 0) {
+    throw new Error("invalid_email_params");
+  }
+  if ((params.cc !== undefined && !Array.isArray(params.cc)) || (params.bcc !== undefined && !Array.isArray(params.bcc))) {
+    throw new Error("invalid_email_params");
+  }
+  if (typeof params.subject !== "string" || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(params.subject)) {
+    throw new Error("invalid_email_subject");
+  }
+  if (typeof params.body !== "string" || /(?![\t\r\n\u200c\u200d])[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(params.body)) {
+    throw new Error("invalid_email_body");
+  }
+  const safeTo = params.to.map(assertSafeHeaderAddress);
+  const safeCc = params.cc?.map(assertSafeHeaderAddress);
+  const safeBcc = params.bcc?.map(assertSafeHeaderAddress);
   const headerLines = [
-    `To: ${params.to.join(", ")}`,
-    ...(params.cc && params.cc.length > 0 ? [`Cc: ${params.cc.join(", ")}`] : []),
-    ...(params.bcc && params.bcc.length > 0 ? [`Bcc: ${params.bcc.join(", ")}`] : []),
+    `To: ${safeTo.join(", ")}`,
+    ...(safeCc && safeCc.length > 0 ? [`Cc: ${safeCc.join(", ")}`] : []),
+    ...(safeBcc && safeBcc.length > 0 ? [`Bcc: ${safeBcc.join(", ")}`] : []),
     `Subject: ${encodeSubject(params.subject)}`,
     "MIME-Version: 1.0",
     ...(requestId && headerSafe(requestId) ? [`X-MAPR-Request-Id: ${headerSafe(requestId)}`] : []),
@@ -82,10 +110,17 @@ export class GmailSendConnector implements Connector {
   private readonly timeoutMs: number;
 
   constructor(options: GmailSendConnectorOptions) {
+    if (typeof options.credentialPath !== "string" || options.credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(options.credentialPath)) {
+      throw new Error("invalid_credential_path");
+    }
+    if (options.accountId !== undefined && options.accountId.trim().length === 0) {
+      throw new Error("invalid_account_id");
+    }
+    assertValidGmailAccountId(options.accountId);
     this.id = options.accountId ? `gmail-send:${options.accountId}` : "gmail-send";
     this.credentialPath = options.credentialPath;
     this.fetchImpl = options.fetchImpl ?? fetch;
-    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.timeoutMs = normalizeConnectorTimeoutMs(options.timeoutMs);
     this.accountId = options.accountId;
   }
 
@@ -95,20 +130,12 @@ export class GmailSendConnector implements Connector {
   }
 
   private async loadCredentials(): Promise<GmailCredentials | null> {
-    let fileStat;
+    let raw: Record<string, unknown>;
     try {
-      fileStat = await stat(this.credentialPath);
+      raw = await readGoogleCredentials(this.credentialPath);
     } catch {
       return null;
     }
-    if ((fileStat.mode & 0o777) !== 0o600) return null;
-    let raw: any;
-    try {
-      raw = JSON.parse(await readFile(this.credentialPath, "utf8"));
-    } catch {
-      return null;
-    }
-    if (!raw || typeof raw !== "object") return null;
     if (typeof raw.access_token !== "string" && typeof raw.refresh_token !== "string") {
       return null;
     }
@@ -117,16 +144,18 @@ export class GmailSendConnector implements Connector {
 
   private canRefresh(creds: GmailCredentials): boolean {
     return (
-      typeof creds.refresh_token === "string" &&
-      typeof creds.client_id === "string" &&
-      typeof creds.client_secret === "string"
+      usableToken(creds.refresh_token) &&
+      usableToken(creds.client_id) &&
+      usableToken(creds.client_secret)
     );
   }
 
   private tokenExpired(creds: GmailCredentials, now: number): boolean {
     if (creds.expires_at === undefined) return false;
+    if (typeof creds.expires_at !== "number" && typeof creds.expires_at !== "string") return true;
     const ms =
       typeof creds.expires_at === "number" ? creds.expires_at : Date.parse(creds.expires_at);
+    if (!Number.isFinite(ms)) return true;
     return Number.isFinite(ms) && ms <= now + 30_000;
   }
 
@@ -134,7 +163,7 @@ export class GmailSendConnector implements Connector {
   private async refreshAccessToken(creds: GmailCredentials): Promise<string | null> {
     if (!this.canRefresh(creds)) return null;
     try {
-      const res = await this.fetchImpl(TOKEN_URL, {
+      const res = await this.fetchImpl(TOKEN_URL, connectorFetchInit({
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
@@ -143,40 +172,41 @@ export class GmailSendConnector implements Connector {
           client_id: creds.client_id!,
           client_secret: creds.client_secret!,
         }).toString(),
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
-      if (!res.ok) return null;
-      const data: any = await res.json();
-      return typeof data?.access_token === "string" && data.access_token.length > 0
-        ? data.access_token
-        : null;
+      }, this.timeoutMs));
+      if (!res.ok) {
+        await closeResponseBody(res);
+        return null;
+      }
+      const data: any = await readJsonResponseBounded(res, TOKEN_RESPONSE_MAX_BYTES);
+      if (!data || typeof data !== "object" || !Object.hasOwn(data, "access_token")) return null;
+      return usableToken(data?.access_token) ? data.access_token : null;
     } catch {
       return null;
     }
   }
 
   /** 取可用 token：过期先刷新；返回 null = 需要主人重新授权。 */
-  private async accessToken(creds: GmailCredentials): Promise<string | null> {
-    if (typeof creds.access_token === "string" && !this.tokenExpired(creds, Date.now())) {
-      return creds.access_token;
+  private async accessToken(creds: GmailCredentials): Promise<{ token: string; refreshed: boolean } | null> {
+    const directToken = usableToken(creds.access_token) ? creds.access_token : null;
+    if (directToken && !this.tokenExpired(creds, Date.now())) {
+      return { token: directToken, refreshed: false };
     }
     const refreshed = await this.refreshAccessToken(creds);
-    if (refreshed) return refreshed;
-    return typeof creds.access_token === "string" && !this.canRefresh(creds)
-      ? creds.access_token // 无刷新条件时拿现有 token 试一次——可能服务端仍有效
+    if (refreshed) return { token: refreshed, refreshed: true };
+    return directToken && !this.canRefresh(creds)
+      ? { token: directToken, refreshed: false } // 无刷新条件时拿现有 token 试一次——可能服务端仍有效
       : null;
   }
 
   private async postSend(raw: string, token: string): Promise<Response> {
-    return this.fetchImpl(SEND_URL, {
+    return this.fetchImpl(SEND_URL, connectorFetchInit({
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ raw }),
-      signal: AbortSignal.timeout(this.timeoutMs),
-    });
+    }, this.timeoutMs));
   }
 
   async execute(
@@ -187,14 +217,17 @@ export class GmailSendConnector implements Connector {
     if (action !== "gmail.send") return failed("unsupported_action");
     const check = validateGmailSendParams(params);
     if (!check.ok) return failed(`invalid_params:${check.reason}`);
-    if (this.accountId && typeof params.account === "string" && params.account !== this.accountId) {
+    const requestedAccount = Object.hasOwn(params, "account") && typeof params.account === "string" ? params.account : undefined;
+    if (requestedAccount !== this.accountId) {
       return failed("unknown_account");
     }
 
     const creds = await this.loadCredentials();
     if (!creds) return failed("auth_required");
-    let token = await this.accessToken(creds);
-    if (!token) return failed("auth_required");
+    const resolved = await this.accessToken(creds);
+    if (!resolved) return failed("auth_required");
+    let token = resolved.token;
+    const didRefresh = resolved.refreshed;
 
     const raw = Buffer.from(
       buildRawMessage(
@@ -214,12 +247,17 @@ export class GmailSendConnector implements Connector {
     try {
       res = await this.postSend(raw, token);
       if (res.status === 401) {
-        // 服务端判 token 失效：有刷新条件就刷一次重试，没有直接收 auth_required。
+        // 服务端判 token 失效：尚未刷新过且有刷新条件就刷一次重试，否则直接收 auth_required。
+        await closeResponseBody(res);
+        if (didRefresh) return failed("auth_required");
         const refreshed = await this.refreshAccessToken(creds);
         if (!refreshed) return failed("auth_required");
         token = refreshed;
         res = await this.postSend(raw, token);
-        if (res.status === 401) return failed("auth_required");
+        if (res.status === 401) {
+          await closeResponseBody(res);
+          return failed("auth_required");
+        }
       }
     } catch (err: any) {
       const name = err && typeof err === "object" ? String(err.name) : "";
@@ -229,18 +267,33 @@ export class GmailSendConnector implements Connector {
     if (res.status >= 200 && res.status < 300) {
       let data: any;
       try {
-        data = await res.json();
+        data = await readJsonResponseBounded(res, SEND_RESPONSE_MAX_BYTES);
       } catch {
         return uncertain("unreadable_response");
       }
-      const messageId = typeof data?.id === "string" && data.id.length > 0 ? data.id : null;
+      if (!data || typeof data !== "object" || !Object.hasOwn(data, "id")) return uncertain("missing_message_id");
+      const messageId = typeof data?.id === "string" && /^[\x21-\x7E]{1,256}$/.test(data.id) ? data.id : null;
       if (!messageId) return uncertain("missing_message_id");
       return { status: "executed", external_id: messageId, summary: "sent" };
     }
     // 400/401/403 是发送前的确定性拒绝；其余一律按「结果不明」收口，绝不自动重试。
+    await closeResponseBody(res);
     if (res.status === 400 || res.status === 401 || res.status === 403) {
       return failed(res.status === 401 ? "auth_required" : `gmail_rejected_${res.status}`);
     }
     return uncertain(`gmail_status_${res.status}`);
+  }
+}
+
+function assertValidGmailAccountId(accountId: string | undefined): void {
+  if (accountId === undefined) return;
+  if (
+    typeof accountId !== "string" ||
+    accountId !== accountId.trim() ||
+    accountId === "." ||
+    accountId === ".." ||
+    /[/\\\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(accountId)
+  ) {
+    throw new Error("invalid_account_id");
   }
 }

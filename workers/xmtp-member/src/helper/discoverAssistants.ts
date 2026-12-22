@@ -1,7 +1,8 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import os from "node:os";
-import path from "node:path";
-import { assistantSearchDirs, isExecutableFile } from "./detectedAssistants.ts";
+import { assistantSearchDirs, dedupeSearchDirs, executableNames, isExecutableFile, joinForPlatform } from "./detectedAssistants.ts";
+import { probeChildEnv } from "./probeChildEnv.ts";
+import { strictIsoTimestampMs } from "../textBoundary.ts";
 
 export const DISCOVERY_PROBE_TIMEOUT_MS = 1500;
 export const DISCOVERY_TOTAL_TIMEOUT_MS = 2500;
@@ -41,8 +42,8 @@ export const ASSISTANT_DISCOVERY_SPECS = [
   },
 ] as const;
 
-export type AssistantDiscoverySpec = (typeof ASSISTANT_DISCOVERY_SPECS)[number];
-export type AssistantDiscoveryId = AssistantDiscoverySpec["id"];
+type AssistantDiscoverySpec = (typeof ASSISTANT_DISCOVERY_SPECS)[number];
+type AssistantDiscoveryId = AssistantDiscoverySpec["id"];
 
 interface DiscoveredAssistantBase {
   id: AssistantDiscoveryId;
@@ -131,12 +132,13 @@ export function extractSemanticVersion(rawOutput: unknown): string | undefined {
 
 function validCheckedAt(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 32 || !CHECKED_AT_RE.test(value)) return null;
-  return Number.isNaN(Date.parse(value)) ? null : value;
+  return strictIsoTimestampMs(value) === null ? null : value;
 }
 
-export function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant | null {
+function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant | null {
   if (!input || typeof input !== "object") return null;
-  const raw = input as Record<string, unknown>;
+  const raw = asOwnDiscoveryRecord(input);
+  if (!raw) return null;
   const spec = specById(raw.id);
   if (!spec) return null;
   const installed = raw.installed === true;
@@ -145,13 +147,13 @@ export function sanitizeDiscoveredAssistant(input: unknown): DiscoveredAssistant
 }
 
 export function sanitizeAssistantDiscoveryReport(input: unknown, fallbackCheckedAt: string): AssistantDiscoveryReport {
-  const raw = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  const raw = asOwnDiscoveryRecord(input) ?? {};
   const rawAssistants = Array.isArray(raw.assistants) ? raw.assistants : [];
   const firstById = new Map<AssistantDiscoveryId, unknown>();
   for (const item of rawAssistants) {
-    if (!item || typeof item !== "object") continue;
-    const id = (item as Record<string, unknown>).id;
-    const spec = specById(id);
+    const owned = asOwnDiscoveryRecord(item);
+    if (!owned) continue;
+    const spec = specById(owned.id);
     if (spec && !firstById.has(spec.id)) firstById.set(spec.id, item);
   }
   const assistants = ASSISTANT_DISCOVERY_SPECS.map((spec) =>
@@ -161,17 +163,6 @@ export function sanitizeAssistantDiscoveryReport(input: unknown, fallbackChecked
     assistants,
     checkedAt: validCheckedAt(raw.checkedAt) ?? validCheckedAt(fallbackCheckedAt) ?? "1970-01-01T00:00:00.000Z",
   };
-}
-
-function joinForPlatform(platform: NodeJS.Platform, ...parts: string[]): string {
-  return platform === "win32" ? path.win32.join(...parts) : path.posix.join(...parts);
-}
-
-function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
-  if (platform !== "win32") return [command];
-  const exts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"])
-    .map((ext) => ext.toLowerCase());
-  return [command, ...exts.map((ext) => `${command}${ext}`)];
 }
 
 async function findExecutable(
@@ -197,18 +188,25 @@ async function findExecutable(
 
 function positiveTimeout(value: number | undefined, fallback: number): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return fallback;
+  value = Math.max(1, Math.min(value, 2_147_483_647));
   return Math.floor(value);
 }
 
 async function timeoutFallback<T>(work: Promise<T>, timeoutMs: number, fallback: T): Promise<T> {
-  if (timeoutMs <= 0) return fallback;
+  if (timeoutMs <= 0) {
+    void work.catch(() => {});
+    return fallback;
+  }
   let timer: NodeJS.Timeout | null = null;
   const timeout = new Promise<T>((resolve) => {
     timer = setTimeout(() => resolve(fallback), timeoutMs);
   });
-  const result = await Promise.race([work, timeout]);
-  if (timer) clearTimeout(timer);
-  return result;
+  const safeWork = work.catch(() => fallback);
+  try {
+    return await Promise.race([safeWork, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function waitWithin(promise: Promise<unknown>, timeoutMs: number): Promise<void> {
@@ -234,13 +232,7 @@ function captureVersionOutput(
   hostEnv: NodeJS.ProcessEnv
 ): Promise<string | null> {
   return new Promise((resolve) => {
-    const childEnv: NodeJS.ProcessEnv = { PATH: searchPath };
-    if (platform === "win32") {
-      for (const key of ["SystemRoot", "windir", "ComSpec"]) {
-        const value = hostEnv[key];
-        if (typeof value === "string" && value) childEnv[key] = value;
-      }
-    }
+    const childEnv = probeChildEnv(searchPath, hostEnv, platform);
 
     let child: ChildProcess;
     try {
@@ -303,9 +295,12 @@ function captureVersionOutput(
 }
 
 function childEnvPath(searchDirs: readonly string[], platform: NodeJS.Platform): string {
+  const separator = platform === "win32" ? ";" : ":";
   const dirs: string[] = [];
   const seen = new Set<string>();
   const push = (dir: string): void => {
+    if (dir.includes(separator) || /[\u0000-\u001f\u007f]/.test(dir)) return;
+    if (/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(dir)) return;
     if (!dir || seen.has(dir)) return;
     seen.add(dir);
     dirs.push(dir);
@@ -328,7 +323,7 @@ interface ProbeContext {
 
 async function probeAssistant(spec: AssistantDiscoverySpec, context: ProbeContext): Promise<DiscoveredAssistant> {
   const fallback = notInstalledAssistant(spec);
-  const startedAt = Date.now();
+  const startedAt = performance.now();
   const scanWork = findExecutable(
     spec,
     context.searchDirs,
@@ -339,7 +334,7 @@ async function probeAssistant(spec: AssistantDiscoverySpec, context: ProbeContex
   const executablePath = await timeoutFallback(scanWork, context.probeTimeoutMs, null);
   if (!executablePath) return fallback;
 
-  const elapsedMs = Date.now() - startedAt;
+  const elapsedMs = performance.now() - startedAt;
   const versionTimeoutMs = Math.max(1, context.probeTimeoutMs - elapsedMs);
   let rawVersion: string | null = null;
   try {
@@ -366,7 +361,7 @@ export async function discoverAssistants(deps: AssistantDiscoveryDeps = {}): Pro
   const platform = deps.platform ?? process.platform;
   const env = deps.env ?? process.env;
   const homeDir = deps.homeDir ?? os.homedir();
-  const searchDirs = deps.searchDirs ?? assistantSearchDirs(env, homeDir, platform);
+  const searchDirs = dedupeSearchDirs(deps.searchDirs ?? assistantSearchDirs(env, homeDir, platform), platform);
   const pathExts =
     deps.pathExts ??
     (platform === "win32" ? (env.PATHEXT ?? "").split(";").map((ext) => ext.trim()).filter(Boolean) : undefined);
@@ -419,4 +414,11 @@ export function formatAssistantDiscoveryReport(report: AssistantDiscoveryReport)
   }
   lines.push("已经安装的助手可以直接接入；未安装的助手可以先安装，再重新运行 mapr discover。");
   return lines.join("\n");
+}
+
+function asOwnDiscoveryRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const out: Record<string, unknown> = Object.create(null);
+  for (const key of Object.keys(value)) out[key] = Reflect.get(value, key);
+  return out;
 }

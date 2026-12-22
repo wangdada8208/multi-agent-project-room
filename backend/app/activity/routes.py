@@ -33,9 +33,12 @@ from app.activity.schemas import (
     CheckpointBatchIn,
     IngestResult,
     MAX_LIMIT,
+    reject_unicode_control_text,
 )
 from app.core.database import get_db
+from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
+from app.core.timestamps import as_utc
 from app.helper.models import HelperDevice
 from app.helper.routes import get_current_helper
 from app.models.user import User
@@ -127,6 +130,8 @@ async def agent_report_activity(
     db: AsyncSession = Depends(get_db),
     agent: User = Depends(_current_agent),
 ):
+    if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
+        raise HTTPException(status_code=403, detail="Agent is not a member of this room")
     accepted, duplicates = await service.ingest_events_for_agent(
         db, agent, room_id, payload.events
     )
@@ -145,6 +150,8 @@ async def agent_report_checkpoints(
     db: AsyncSession = Depends(get_db),
     agent: User = Depends(_current_agent),
 ):
+    if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
+        raise HTTPException(status_code=403, detail="Agent is not a member of this room")
     accepted, duplicates = await service.ingest_checkpoints_for_agent(
         db, agent, room_id, payload.checkpoints
     )
@@ -157,6 +164,7 @@ async def agent_report_checkpoints(
 @_database_errors
 async def room_activity_feed(
     room_id: str,
+    request: Request,
     actor: Optional[str] = Query(default=None, max_length=128),
     app: Optional[str] = Query(default=None, max_length=32),
     kind: Optional[str] = Query(default=None, max_length=200),
@@ -170,6 +178,29 @@ async def room_activity_feed(
     """Merged safe-metadata feed. For ``transport="xmtp"`` rooms the output
     carries zero title/description/query/payload — encrypted-room content
     never enters the Hub activity stream."""
+    if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
+        raise HTTPException(status_code=403, detail="No access to this room")
+    if not canonical_integer_query_value(request.query_params.getlist("limit"), limit):
+        raise HTTPException(status_code=422, detail="Invalid pagination")
+    if any(len(request.query_params.getlist(name)) > 1 for name in ("since", "until")):
+        raise HTTPException(status_code=422, detail="Ambiguous time window")
+    try:
+        since, until = as_utc(since), as_utc(until)
+    except (ValueError, OverflowError):
+        raise HTTPException(status_code=422, detail="Invalid time window") from None
+    if since is not None and until is not None and since > until:
+        raise HTTPException(status_code=422, detail="Invalid time window")
+    # Filter values are matched with SQL lower()/equality; control text can
+    # never match a stored identifier and only pollutes logs, so reject it
+    # at the boundary (422) instead of silently returning an empty feed.
+    for _filter_value, _filter_name in (
+        (actor, "actor"), (app, "app"), (kind, "kind"), (status, "status"),
+    ):
+        if _filter_value is not None:
+            try:
+                reject_unicode_control_text(_filter_value, field=_filter_name)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from None
     return await service.merged_activity_feed(
         db,
         user,

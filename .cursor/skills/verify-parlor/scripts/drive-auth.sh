@@ -40,6 +40,12 @@ def node(role, name):
                  and item["role"]["value"] == role and item.get("name", {}).get("value") == name), None)
 
 
+def node_prefix(role, prefix):
+    return next((item for item in ax() if item.get("backendDOMNodeId")
+                 and item["role"]["value"] == role
+                 and item.get("name", {}).get("value", "").startswith(prefix)), None)
+
+
 def click(role, name):
     element = wait(lambda: node(role, name), f"{role} {name}")
     dom_id = element["backendDOMNodeId"]
@@ -69,6 +75,26 @@ def response(path, status):
     entry = wait(lambda: js(f"""performance.getEntriesByName({json.dumps(web + path)})
         .filter(e => e.responseStatus === {status}).length"""), f"{path} HTTP {status}")
     assert entry
+
+
+def wasm_metrics():
+    entries = js("""performance.getEntriesByType('resource')
+        .filter(e => e.name.includes('.wasm'))
+        .map(e => ({name: e.name, transferSize: e.transferSize || 0, encodedBodySize: e.encodedBodySize || 0}))""") or []
+    return {"requests": len(entries),
+            "transferBytes": sum(entry["transferSize"] for entry in entries),
+            "encodedBodyBytes": sum(entry["encodedBodySize"] for entry in entries),
+            "entries": entries}
+
+
+def require_no_first_screen_wasm(step):
+    metrics = wasm_metrics()
+    (proof / f"01-{step}-wasm.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n")
+    if metrics["requests"] != 0 or metrics["transferBytes"] != 0:
+        raise RuntimeError(f"{step} transferred first-screen WASM bytes: " + json.dumps(metrics, ensure_ascii=False))
+    print(json.dumps({"feature": "01", "step": f"{step}-zero-wasm",
+                      "result": "0 WASM requests and 0 transferred WASM bytes before entering a room",
+                      "metrics": metrics}, ensure_ascii=False), flush=True)
 
 
 def capture(step, action, result, http=None):
@@ -105,8 +131,10 @@ try:
         print(json.dumps({"feature": "01", "action": f"Activate 开始使用 in {area}",
                           "result": "/login?mode=register"}, ensure_ascii=False), flush=True)
         goto_url(web)
+    require_no_first_screen_wasm("landing")
     click("link", "登录")
     at("/login")
+    require_no_first_screen_wasm("login")
     print(json.dumps({"feature": "01", "action": "Activate 登录 in main navigation",
                       "result": "/login"}, ensure_ascii=False), flush=True)
     goto_url(f"{web}/login?mode=register")
@@ -154,7 +182,7 @@ return {
     fill("auth-user-password", password)
     click("button", "创建账户并继续")
     at("/home")
-    wait(lambda: node("heading", "房间"), "rooms heading after registration")
+    wait(lambda: node_prefix("heading", "房间"), "rooms heading after registration")
     response("/api/v1/auth/register", 200)
     response("/api/v1/home-summary", 200)
     capture("registered", "Submit username registration", "Signed in and viewing rooms",
@@ -182,14 +210,14 @@ return {
     fill("auth-password", password)
     click_submit()
     at("/home")
-    wait(lambda: node("heading", "房间"), "rooms heading after login")
+    wait(lambda: node_prefix("heading", "房间"), "rooms heading after login")
     response("/api/v1/auth/login", 200)
     capture("login", "Submit the registered password", "Returned to rooms",
             {"POST /api/v1/auth/login": 200})
     goto_url(f"{web}/home")
     wait_for_load()
     at("/home")
-    wait(lambda: node("heading", "房间"), "rooms heading after reload")
+    wait(lambda: node_prefix("heading", "房间"), "rooms heading after reload")
     response("/api/v1/home-summary", 200)
     capture("reload", "Reload the rooms page", "Session survives reload and rooms still load",
             {"GET /api/v1/home-summary": 200})

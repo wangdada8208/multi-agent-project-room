@@ -5,12 +5,45 @@ Uses official a2a-sdk protobuf types for protocol compliance.
 
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from a2a.types import AgentCard, AgentSkill, AgentInterface
 
 
 
+def _validated_public_url(public_url: str) -> str:
+    if (
+        not isinstance(public_url, str)
+        or not public_url
+        or public_url != public_url.strip()
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in public_url)
+    ):
+        raise ValueError("Invalid A2A public URL")
+    if "\\" in public_url or any(0x80 <= ord(ch) <= 0x9F for ch in public_url):
+        raise ValueError("Invalid A2A public URL")
+    try:
+        parsed = urlsplit(public_url)
+        port = parsed.port
+    except ValueError:
+        raise ValueError("Invalid A2A public URL") from None
+    if port == 0:
+        raise ValueError("Invalid A2A public URL")
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError("Invalid A2A public URL")
+    if (
+        not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("Invalid A2A public URL")
+    return public_url.rstrip("/")
+
+
 def build_hub_card(public_url: str) -> AgentCard:
     """Build the Hub's agent card with all registered skills."""
+    base_url = _validated_public_url(public_url)
     card = AgentCard()
     card.name = "Parlor Hub"
     card.description = (

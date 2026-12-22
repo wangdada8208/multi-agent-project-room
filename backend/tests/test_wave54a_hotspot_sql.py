@@ -138,8 +138,8 @@ async def test_save_message_sql_count_excludes_retention_cleanup_tax():
     keyed = await _save_message_statements(sender, room, client_key="wave63a-sql-key")
 
     notify = 1 if test_engine.dialect.name == "postgresql" else 0
-    assert len(plain) == 5 + notify
-    assert len(keyed) == 7 + notify
+    assert len(plain) == 4 + notify
+    assert len(keyed) == 6 + notify
     for statements in (plain, keyed):
         assert not any(statement.lstrip().upper().startswith("DELETE FROM messages") for statement in statements)
         assert not any(statement.lstrip().upper().startswith("UPDATE a2a_tasks") for statement in statements)
@@ -171,7 +171,7 @@ async def test_open_redeem_sql_count_is_exactly_five(client, db):
 
 
 @pytest.mark.asyncio
-async def test_open_agent_register_sql_count_is_exactly_ten(client, db):
+async def test_open_agent_register_sql_count_is_exactly_eleven(client, db):
     fixture = await _seed_room(db, "register-sql")
     invite = await _invite(db, fixture, "register", requires_approval=False)
     wallet = new_wallet()
@@ -184,7 +184,7 @@ async def test_open_agent_register_sql_count_is_exactly_ten(client, db):
         )
 
     assert response.status_code == 200, response.text
-    assert len(statements) == 10
+    assert len(statements) == 11
     payload = response.json()
     assert payload["status"] == "consumed"
     assert payload["room_id"] == fixture.room.id
@@ -218,7 +218,7 @@ async def test_redemption_approval_sql_counts_are_exact_for_human_and_agent(clie
         )
 
     assert human_response.status_code == 200, human_response.text
-    assert len(human_statements) == 7
+    assert len(human_statements) == 8
     assert human_response.json()["redemption"]["status"] == "consumed"
     permission = (await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == human_fixture.room.id,
@@ -239,7 +239,7 @@ async def test_redemption_approval_sql_counts_are_exact_for_human_and_agent(clie
         )
 
     assert agent_response.status_code == 200, agent_response.text
-    assert len(agent_statements) == 10
+    assert len(agent_statements) == 11
     payload = agent_response.json()["redemption"]
     assert payload["status"] == "approved"
     assert payload["agent_user_id"]

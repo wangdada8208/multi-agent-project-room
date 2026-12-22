@@ -1,12 +1,45 @@
-.ui-toast-list .ui-toast.ui-toast {
-  color: var(--text-1);
-  background: var(--lg-glass);
-  box-shadow: var(--sh-pop), var(--rim-top);
-  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(1.5);
-  backdrop-filter: blur(var(--lg-blur)) saturate(1.5);
+:where(.ui-toast-list) [data-sonner-toast] {
+  width: var(--width);
 }
 
+.ui-toast-list .ui-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-lg);
+  color: var(--text-1);
+  background: var(--bg-surface);
+  font-family: var(--font-sans);
+  box-shadow: var(--elev-overlay);
+}
+
+.ui-toast-list .ui-toast--ok {
+  border-color: var(--ok-border);
+}
+
+.ui-toast-list .ui-toast--danger {
+  border-color: var(--danger-border);
+}
+
+.ui-toast__mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--info);
+}
+
+.ui-toast--ok .ui-toast__mark { background: var(--ok); }
+.ui-toast--danger .ui-toast__mark { background: var(--danger); }
+
 .ui-toast-list .ui-toast__message {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: var(--fs-body);
@@ -29,13 +62,15 @@
   transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
-.ui-toast-list .ui-toast__close:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .ui-toast-list .ui-toast__close:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 .ui-toast-list .ui-toast__close:active {
-  background: var(--lg-selection);
+  background: var(--bg-muted);
 }
 
 .ui-toast-list .ui-toast__close:focus-visible {
@@ -47,23 +82,15 @@
   display: block;
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ui-toast-list .ui-toast.ui-toast {
-    background: var(--bg-raised);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .ui-toast-list .ui-toast.ui-toast {
-    background: var(--bg-raised);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .ui-toast-list .ui-toast__close {
     width: 44px;
     height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast-list .ui-toast__close {
+    transition: none;
   }
 }

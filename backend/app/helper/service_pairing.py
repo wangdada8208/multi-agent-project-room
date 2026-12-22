@@ -33,24 +33,36 @@ from app.helper.service_common import (
     _find_code,
     _find_helper_by_token,
     _limit_attempt,
+    _lock_helper_for_seat_lifecycle,
     _mint,
     _now,
     _reject_helper,
     _reject_pair,
+    _require_owner_member_role_locked,
 )
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import require_role
+from app.permissions.service import _is_storable_id, require_role
 
 
 async def issue_pairing_code(db: AsyncSession, owner: User, hub_origin: str) -> PairingCodeResponse:
     """Human only. Rate limit 10 per 10 min. install_command embeds the code and hub_origin."""
+    if (
+        not isinstance(hub_origin, str)
+        or not hub_origin.startswith(("http://", "https://"))
+        or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in hub_origin)
+    ):
+        raise HTTPException(422, "Invalid hub_origin")
     _limit_attempt(owner.id, "issue-pairing-code", 10, 600)
     now = _now()
-    # UPDATE obtains a DB write/row lock, serializing issuance counts across workers.
-    await db.execute(update(User).where(User.id == owner.id, User.user_type == "human")
-                     .values(owner_user_id=User.owner_user_id).execution_options(synchronize_session=False))
+    # PostgreSQL row locks serialize issuance counts across workers without
+    # writing a dead tuple into users on every pairing-code request.
+    lock_statement = select(User.id).where(User.id == owner.id, User.user_type == "human")
+    if db.get_bind().dialect.name == "postgresql":
+        lock_statement = lock_statement.with_for_update()
+    if (await db.execute(lock_statement)).scalar_one_or_none() is None:
+        raise HTTPException(403, "Helper owner unavailable")
     count = await db.scalar(select(func.count()).select_from(HelperCode).where(
         HelperCode.owner_user_id == owner.id,
         HelperCode.kind == "pair",
@@ -89,12 +101,27 @@ async def list_helpers(db: AsyncSession, owner: User) -> list[HelperDeviceView]:
 async def issue_local_helper_session(
     db: AsyncSession, owner: User, helper_id: str, req: LocalHelperSessionRequest
 ) -> str:
-    device = await db.get(HelperDevice, helper_id)
+    if not _is_storable_id(helper_id):
+        raise HTTPException(404, "Helper not found")
+    device = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if device is None or device.owner_user_id != owner.id or device.revoked_at is not None:
         raise HTTPException(404, "Helper not found")
+    if not _is_storable_id(req.seat_id):
+        raise HTTPException(404, "Seat not found")
     seat = await db.get(AgentSeat, req.seat_id)
     if seat is None or seat.helper_id != device.id or seat.removed_at is not None:
         raise HTTPException(404, "Seat not found")
+    # Minting local control is a room write: the human must still be allowed
+    # to bring agents into this room, and a paused seat must stay stopped.
+    await require_role(seat.room_id, owner, db, min_role="member")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
+    await _require_owner_member_role_locked(db, seat.room_id, owner.id)
+    seat = await db.get(AgentSeat, req.seat_id, populate_existing=True)
+    if seat is None or seat.helper_id != device.id or seat.removed_at is not None:
+        raise HTTPException(404, "Seat not found")
+    if seat.paused_at is not None:
+        raise HTTPException(409, "Seat paused")
     expires_at = int(time.time()) + 30
     message = f"mapr-helper-mode-v1:{device.id}:{req.instance}:{req.seat_id}:{expires_at}"
     signature = hmac.new(bytes.fromhex(device.token_hash), message.encode(), hashlib.sha256).hexdigest()
@@ -103,13 +130,17 @@ async def issue_local_helper_session(
 
 async def issue_join_ticket(db: AsyncSession, owner: User, helper_id: str, req: JoinTicketRequest) -> JoinTicketResponse:
     """Human only; helper must belong to owner and not be revoked; owner must be owner/member of the room."""
-    helper = await db.get(HelperDevice, helper_id)
+    if not _is_storable_id(helper_id):
+        raise HTTPException(404, "Helper not found")
+    helper = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if helper is None or helper.owner_user_id != owner.id:
         raise HTTPException(404, "Helper not found")
     if helper.revoked_at is not None:
         raise HTTPException(409, "Helper revoked")
+    if not _is_storable_id(req.room_id):
+        raise HTTPException(403, "Requires owner or member role")
     # Viewers cannot bring agents into a room (decision D4).
-    await require_role(req.room_id, owner, db, min_role="member")
+    await _require_owner_member_role_locked(db, req.room_id, owner.id)
     now = _now()
     expires = now + timedelta(seconds=JOIN_TICKET_TTL_SECONDS)
     row_id = str(uuid.uuid4())
@@ -155,6 +186,12 @@ async def authenticate_helper(db: AsyncSession, bearer: str, *, allow_revoked: b
     """401 on unknown/revoked token; also 401 if the owner is inactive. Updates last_seen_at
     at most once a minute. allow_revoked exists only for heartbeat: a revoked helper must
     still learn it was revoked (revoked=true) instead of seeing a bare 401."""
+    if (
+        not isinstance(bearer, str)
+        or not bearer
+        or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in bearer)
+    ):
+        _reject_helper()
     helper = await _find_helper_by_token(db, bearer)
     if helper is None:
         _reject_helper()
@@ -171,6 +208,10 @@ async def authenticate_helper(db: AsyncSession, bearer: str, *, allow_revoked: b
 
 
 async def list_helper_rooms(db: AsyncSession, helper: HelperDevice) -> list[HubRoom]:
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
+    helper = locked_helper
     rows = (await db.execute(
         select(Room, RoomPermission)
         .join(RoomPermission, (RoomPermission.room_id == Room.id)

@@ -22,9 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.a2a.models import A2ATask
 from app.a2a.task_service import ACTIVE_STATUSES
 from app.activity.models import ActivityEvent
-from app.activity.workstream_codec import _StoredWire, _parse_stored, _record_from_wire, _serialize, _wire_from_record
+from app.activity.workstream_codec import _parse_stored, _serialize
 from app.activity.workstream_models import (
-    ArtifactKind,
     AssistantWorkstream,
     HeartbeatMerge,
     PhaseCode,
@@ -36,47 +35,21 @@ from app.activity.workstream_models import (
     WorkstreamTaskRef,
     _clean_short_text,
     _compare_candidate,
-    _contains_secret_like_text,
     _record_is_newer,
     _validate_identifier,
-    _API_KEY_RE,
-    _BEARER_RE,
-    _CAPABILITY_TOKEN_RE,
-    _HELPER_SECRET_RE,
-    _ID_RE,
-    _JWT_RE,
-    _PRIVATE_KEY_RE,
-    _looks_like_capability_token,
     _Strict,
 )
 from app.activity.workstream_projection import (
-    _WORK_STATE_PRIORITY,
     _datetime_ns,
-    _fallback_phase,
-    _iso_ns,
     build_workstream_view,
-    internal_work_state,
-    public_work_state,
     sort_workstreams,
 )
 from app.activity.workstream_storage import (
     WORKSTREAM_TTL_SECONDS,
-    _REDIS_DISABLE_COOLOFF_SECONDS,
-    _REDIS_TIMEOUT_SECONDS,
-    _STATE_CLOSED,
-    _STATE_HALF_OPEN,
-    _STATE_OPEN,
-    _MAX_FALLBACK_KEYS,
     _WRITE_IF_NEWER_LUA,
-    _BoundedMirror,
-    logger,
-    _breaker_allows_attempt,
     _fallback,
-    _set_redis_state,
-    _trip_breaker,
     _trip_breaker_async,
     open_redis_async,
-    reset_redis_circuit,
 )
 from app.core.tagged_union import tagged_select, union_column_types
 from app.helper import service as helper_service
@@ -85,7 +58,7 @@ from app.helper.models import AgentSeat
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import ensure_room_role
+from app.permissions.service import _is_storable_id, ensure_room_role
 
 _WORKSTREAM_TTL_NS = WORKSTREAM_TTL_SECONDS * 1_000_000_000
 _KEY_PREFIX = "parlor:seat:workstream:"
@@ -123,7 +96,7 @@ class WorkstreamHeartbeatIn(_Strict):
     def _positive_integer(cls, value: object) -> object:
         if value is None:
             return None
-        if type(value) is not int or value <= 0:
+        if type(value) is not int or value <= 0 or value > work_state_store.MAX_ORDERING_INTEGER:
             raise ValueError("invalid ordering integer")
         return value
 
@@ -217,34 +190,21 @@ async def _write_entry_to_redis(
     key: str,
     record: WorkstreamMetadataRecord,
     now_ns: int,
-    remote_hint: object = None,
 ) -> int:
     serialized = _serialize(record)
     ttl = _remaining_ttl_seconds(record, now_ns)
-    eval_script = getattr(client, "eval", None)
-    if callable(eval_script):
-        ordering = record.ordering
-        return int(await eval_script(
-            _WRITE_IF_NEWER_LUA,
-            1,
-            key,
-            str(record.updated_at),
-            serialized,
-            ttl,
-            str(ordering.epoch) if ordering is not None else "",
-            str(ordering.seq) if ordering is not None else "",
-            record.fingerprint,
-        ))
-
-    remote = _parse_stored(await client.get(key)) if remote_hint is None else remote_hint
-    if remote is not None and _is_live(remote, now_ns):
-        comparison = _compare_candidate(record, remote)
-        if comparison == "stale":
-            return 0
-        if comparison == "duplicate":
-            return 2
-    await client.set(key, serialized, ex=ttl)
-    return 1
+    ordering = record.ordering
+    return int(await client.eval(
+        _WRITE_IF_NEWER_LUA,
+        1,
+        key,
+        str(record.updated_at),
+        serialized,
+        ttl,
+        str(ordering.epoch) if ordering is not None else "",
+        str(ordering.seq) if ordering is not None else "",
+        record.fingerprint,
+    ))
 
 
 async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None:
@@ -252,21 +212,15 @@ async def _sync_mirrored_keys(client: Any, keys: list[str], now_ns: int) -> None
         mirrored = _mirror_live(key, now_ns)
         if mirrored is None or not mirrored.dirty:
             continue
-        remote = _parse_stored(await client.get(key))
         current = _mirror_live(key, now_ns)
         if current != mirrored:
             continue
-        if remote is not None and _is_live(remote, now_ns):
-            comparison = _compare_candidate(mirrored, remote)
-            if comparison in ("stale", "duplicate"):
-                _fallback[key] = replace(remote, dirty=False)
-                continue
         written = await _write_entry_to_redis(client, key, mirrored, now_ns)
         current = _mirror_live(key, now_ns)
         if current == mirrored and written == 1:
             _fallback[key] = replace(mirrored, dirty=False)
         elif current == mirrored and written in (0, 2):
-            remote = _parse_stored(await client.get(key))
+            remote = _parse_stored(await client.get(key), mirrored.seat_id)
             if remote is not None and _is_live(remote, now_ns):
                 _fallback[key] = replace(remote, dirty=False)
 
@@ -291,12 +245,22 @@ def _select_record(
     return latest
 
 
+def _is_safe_redis_key_part(value: object) -> bool:
+    return (
+        _is_storable_id(value)
+        and ":" not in value
+        and not any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
+    )
+
+
 async def read_workstream_metadata_batch(
     room_id: str,
     seat_ids: list[str],
 ) -> dict[str, WorkstreamMetadataRecord]:
     """Batch-read live heartbeat metadata with one Redis MGET when available."""
-    unique_ids = list(dict.fromkeys(seat_ids))
+    if not _is_safe_redis_key_part(room_id):
+        return {}
+    unique_ids = [sid for sid in dict.fromkeys(seat_ids) if _is_safe_redis_key_part(sid)]
     if not unique_ids:
         return {}
     now_ns = _now_ns()
@@ -308,8 +272,8 @@ async def read_workstream_metadata_batch(
         try:
             await _sync_mirrored_keys(client, keys, now_ns)
             values = await client.mget(keys)
-            for key, raw in zip(keys, values):
-                parsed = _parse_stored(raw)
+            for seat_id, key, raw in zip(unique_ids, keys, values):
+                parsed = _parse_stored(raw, seat_id)
                 if parsed is not None:
                     remote_by_key[key] = parsed
             remote_authoritative = True
@@ -336,6 +300,8 @@ async def write_workstream_heartbeat(
     payload: WorkstreamHeartbeatIn,
 ) -> bool:
     """Write one heartbeat. Returns False for an idempotent duplicate retry."""
+    if not _is_safe_redis_key_part(room_id) or not _is_safe_redis_key_part(seat_id):
+        raise ValueError("invalid workstream key identifier")
     now_ns = _now_ns()
     existing = (await read_workstream_metadata_batch(room_id, [seat_id])).get(seat_id)
     merged = merge_heartbeat(existing, payload, now_ns)
@@ -359,20 +325,17 @@ async def write_workstream_heartbeat(
             _fallback[key] = replace(record, dirty=False)
         return True
     if status == 2:
-        remote = _parse_stored(await client.get(key))
+        remote = _parse_stored(await client.get(key), seat_id)
         if remote is not None:
             _fallback[key] = replace(remote, dirty=False)
         return False
 
-    remote = _parse_stored(await client.get(key))
+    remote = _parse_stored(await client.get(key), seat_id)
     if remote is not None and _is_live(remote, now_ns):
         _fallback[key] = replace(remote, dirty=False)
     else:
         _fallback.pop(key, None)
     raise StaleHeartbeatError("heartbeat ordering regresses this seat lane")
-
-def reset_workstream_circuit_for_tests() -> None:
-    reset_redis_circuit()
 
 _TASK_ACTIVITY_COLUMNS = union_column_types(
     ("task_id", A2ATask.id.type),
@@ -452,6 +415,8 @@ def _seat_actor_ids(seat: AgentSeat) -> list[str]:
 
 async def list_room_workstreams(db: AsyncSession, user: User, room_id: str) -> WorkstreamFeed:
     """Aggregate one room in a constant number of SQL statements."""
+    if not _is_storable_id(room_id):
+        ensure_room_role(None, None, min_role="member")
     access_rows = (await db.execute(
         select(Room, RoomPermission, AgentSeat, User.display_name, User.username)
         .select_from(Room)

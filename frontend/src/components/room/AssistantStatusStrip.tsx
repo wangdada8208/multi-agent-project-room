@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from "react";
-import { Glass } from "glisse";
+import { StatusDot } from "../ui/StatusDot";
+import { TextShimmer } from "../ui/TextShimmer";
 import "../ui/glisseCompat";
 import {
   assistantActivitySummaryText,
@@ -11,6 +12,7 @@ import {
 } from "../../lib/domain/streamItems";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { rhythmStripLanes, type AssistantWorkstream as WorkstreamLane } from "../../lib/domain/assistantWorkstream";
+import { sanitizePresenceText } from "../../lib/domain/messageStreamPresence";
 import { useRoomWorkstreams } from "../../hooks/room/useRoomWorkstreams";
 import { AssistantWorkstream } from "./AssistantWorkstream";
 import { writeToRoomComposer } from "./roomComposerWrite";
@@ -22,11 +24,14 @@ type RenderedMessageSnapshot = Pick<DisplayMessage,
   "id" | "room_id" | "sender_id" | "sender_type" | "sender_name" | "content" | "msg_type" | "created_at" | "actor"
 >;
 
+function encryptionBadgeState(doc: Document): string | null {
+  return doc.querySelector(".wb-encryption__badge")?.getAttribute("data-state") ?? null;
+}
+
 function encryptedSummariesLocked(doc: Document): boolean {
   const badge = doc.querySelector(".wb-encryption__badge");
   if (!badge) return false;
-  const label = badge.textContent ?? "";
-  return doc.body.classList.contains("parlor-room-locking") || !label.includes("已端到端加密");
+  return doc.body.classList.contains("parlor-room-locking") || badge.getAttribute("data-state") !== "ready";
 }
 
 function levelOneOpen(doc: Document): boolean {
@@ -34,10 +39,7 @@ function levelOneOpen(doc: Document): boolean {
 }
 
 function encryptedRoomUnlocked(doc: Document): boolean {
-  const badge = doc.querySelector(".wb-encryption__badge");
-  if (!badge) return false;
-  const label = badge.textContent ?? "";
-  return label.includes("已端到端加密") && !doc.body.classList.contains("parlor-room-locking");
+  return encryptionBadgeState(doc) === "ready" && !doc.body.classList.contains("parlor-room-locking");
 }
 
 function readWorkstreamAccess(doc: Document): { levelOneOpen: boolean; unlocked: boolean } {
@@ -167,14 +169,15 @@ export function useAssistantActivityRows(rows: readonly AssistantStatusRow[]): {
   }, [rows, revision]);
 }
 
-export function AssistantStatusStrip({ rows, onSelect }: {
+export function AssistantStatusStrip({ rows, onSelect, onStalledAction }: {
   rows: readonly AssistantStatusRow[];
   onSelect: (row: AssistantStatusRow) => void;
+  onStalledAction?: (lane: WorkstreamLane, action: "continue" | "retry" | "switch" | "answer" | "later") => void;
 }) {
   const activity = useAssistantActivityRows(rows);
   const access = useWorkstreamAccess();
   const roomId = roomIdFromLocation();
-  const workstreams = useRoomWorkstreams(roomId, access.levelOneOpen || access.unlocked);
+  const workstreams = useRoomWorkstreams(roomId, access.levelOneOpen || access.unlocked, access.levelOneOpen);
   const lanes = rhythmStripLanes(workstreams.workstreams);
 
   if (lanes.length > 0) {
@@ -190,25 +193,31 @@ export function AssistantStatusStrip({ rows, onSelect }: {
     const askLane = (lane: WorkstreamLane) => {
       if (roomId) writeToRoomComposer(roomId, `@${lane.seatName} `);
     };
-    return <AssistantWorkstream lanes={lanes} onOpenLane={openLane} onAskLane={askLane} />;
+    return <AssistantWorkstream lanes={lanes} onOpenLane={openLane} onAskLane={askLane} onStalledAction={onStalledAction} />;
   }
   if (activity.rows.length === 0) return null;
   const visible = activity.rows.slice(0, 2);
   const overflow = activity.rows.length - visible.length;
 
   return <div className="wb-assistant-strip" aria-label="助手状态">
-    <Glass variant="regular" className="wb-assistant-strip__glass" aria-hidden />
     {visible.map((row) => {
       const stateLabel = assistantWorkStateLabel[row.workState];
       const actionLabel = assistantWorkStateActionLabel[row.workState];
-      const summary = assistantActivitySummaryText(row, activity.summariesLocked);
+      const summary = sanitizePresenceText(assistantActivitySummaryText(row, activity.summariesLocked), "", 96);
+      const safeName = sanitizePresenceText(row.label, "未命名助手", 48);
       return <button key={row.seatId} type="button"
-        className={`wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
-        aria-label={`${row.label} ${stateLabel}，${summary}，${actionLabel}`}
+        className={`pd-logrow wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
+        data-assistant-seat-id={row.seatId}
+        aria-label={`${safeName} ${stateLabel}，${summary}，${actionLabel}`}
         onClick={() => onSelect(row)}>
-        <span className="wb-assistant-strip__mark" aria-hidden="true" />
-        <span className="wb-assistant-strip__name">{row.label}</span>
-        <span className="wb-assistant-strip__state">{stateLabel}</span>
+        <StatusDot kind={row.workState === "working" ? "working" : row.workState === "needs_review" ? "done" : "attention"} />
+        <span className="wb-assistant-strip__name">{safeName}</span>
+        <span className="wb-assistant-strip__state">
+          {row.workState === "working" ? <>
+            <span className="sr-only">{stateLabel}</span>
+            <span aria-hidden="true"><TextShimmer text={stateLabel} active /></span>
+          </> : stateLabel}
+        </span>
         <span className="wb-assistant-strip__summary">{summary}</span>
       </button>;
     })}

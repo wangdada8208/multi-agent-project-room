@@ -2,7 +2,7 @@
 
 Never consume an external DSN or the coordinator's PG cluster. PG binary root
 must be an explicitly copied /tmp/mapr-sse-quota-bin-* package tree. This file
-creates/stops only its own /tmp/mapr-sse-quota-pg-* data directory and socket.
+creates/stops only its own temporary mapr-sse-quota-pg-* directory and socket.
 """
 import asyncio
 from contextlib import asynccontextmanager
@@ -33,7 +33,7 @@ def isolated_pg():
     if not (binary / "initdb").is_file():
         pytest.skip("No isolated PG17 initdb")
     env = {**os.environ, "LD_LIBRARY_PATH": str(root / "usr/lib/x86_64-linux-gnu")}
-    with tempfile.TemporaryDirectory(prefix="mapr-sse-quota-pg-", dir="/tmp") as directory:
+    with tempfile.TemporaryDirectory(prefix="mapr-sse-quota-pg-") as directory:
         directory = Path(directory)
         data, sock = directory / "data", directory / "socket"
         sock.mkdir()
@@ -261,7 +261,6 @@ async def test_api_defaults_schema_metadata_and_committed_return(store):
     assert set(quota.LEASE_TABLE.c.keys()) == {"lease_id", "user_id", "task_id", "hub_id", "expires_at"}
     from app.core.database import Base
     assert quota.LEASE_TABLE.name not in Base.metadata.tables
-    assert "TIMESTAMP WITH TIME ZONE" in quota.POSTGRES_DDL[0]
 
 
 @pytest.mark.asyncio

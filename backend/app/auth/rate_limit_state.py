@@ -17,7 +17,9 @@ class _BoundedLRUDict(OrderedDict):
 
     def __init__(self, max_keys: int = MAX_FALLBACK_KEYS) -> None:
         super().__init__()
-        self._max_keys = max(1, int(max_keys))
+        if isinstance(max_keys, bool) or not isinstance(max_keys, int):
+            raise ValueError("max_keys must be an integer")
+        self._max_keys = max(1, max_keys)
 
     def __setitem__(self, key: Any, value: Any) -> None:
         super().__setitem__(key, value)
@@ -28,6 +30,12 @@ class _BoundedLRUDict(OrderedDict):
         value = super().__getitem__(key)
         self.move_to_end(key)
         return value
+
+    def setdefault(self, key: Any, default: Any = None) -> Any:
+        if key in self:
+            return self[key]
+        self[key] = default
+        return default
 
     def _evict(self) -> None:
         while len(self) > self._max_keys:

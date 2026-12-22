@@ -1,12 +1,17 @@
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { access, chmod, constants as fsConstants, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { access, chmod, constants as fsConstants, lstat, mkdir, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
 import { ConsentQueue } from "../consentQueue.ts";
 import type { EngineConfig, ReplyEngine } from "../engines/types.ts";
-import { writeJsonSecure } from "../secureFile.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
+import { closeResponseBody } from "../hubHttp.ts";
+import { redactSensitiveText } from "../diagnostics.ts";
+import { isAllowedHttpsOrLoopbackHttpUrl } from "../engines/httpUrlPolicy.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "../textBoundary.ts";
+import { MAX_HUB_ROOM_SETTINGS_BYTES, normalizeHubRoomSettings } from "../rulesEngine.ts";
 import { HubError } from "./hubError.ts";
 import { createHubClient, createSeatLease, SEAT_POLL_INTERVAL_MS, type HubClient, type LeaseState } from "./hubClient.ts";
 import {
@@ -20,9 +25,13 @@ import {
   discoverAssistants,
   type AssistantDiscoveryDeps,
 } from "./discoverAssistants.ts";
+import { syncSeatActivityToHub, type ActivitySyncProgress } from "./activitySync.ts";
 import { createAgentScanCache } from "./agentScanCache.ts";
+import { defaultInstallDir, resolveInstallArtifact } from "./pairingInstall.ts";
 import { normalizeDisplayName } from "./displayName.ts";
 import { defaultDetectDeps, detectLocalAgents, type DetectDeps } from "./knownAgents.ts";
+import { createAgentIntegrationService } from "./agentIntegrations.ts";
+import { serializedSeatLifecycle } from "./seatLifecycleLock.ts";
 import {
   createSeatStore,
   createSeatSupervisor,
@@ -74,6 +83,8 @@ export interface HelperRuntimeOptions {
   rootDir: string;
   access?: MemberAccess;
   detectDeps?: DetectDeps;
+  /** 测试注入：个人代理配置写入所使用的用户主目录。 */
+  homeDir?: string;
   assistantDetectDeps?: AssistantDetectDeps;
   assistantDiscoveryDeps?: AssistantDiscoveryDeps;
   fetchImpl?: typeof fetch;
@@ -101,6 +112,7 @@ const TOKEN_REFRESH_MARGIN_MS = 10 * 60_000;
 const ENGINE_TIMEOUT_MS = 120_000;
 /** 连通性测试探针超时（15 秒）。 */
 const TEST_PROBE_TIMEOUT_MS = 15_000;
+const HELPER_JSON_MAX_BYTES = 64 * 1024;
 /** 版本号写死在这里而不是读 package.json：发布包可能不含完整 package.json。 */
 const HELPER_VERSION = "0.1.0";
 /** 房间元数据本机副本的文件名，位于 <rootDir>/seats/<seatId>/state/ 下。 */
@@ -127,23 +139,26 @@ async function syncRoomSettings(rootDir: string, store: SeatStore, rooms: Heartb
   if (rooms.length === 0) return;
   const seats = await store.list();
   for (const room of rooms) {
-    if (!room || typeof room.id !== "string" || !Number.isInteger(room.settings_version)) continue;
+    if (!room || typeof room.id !== "string" || !Number.isInteger(room.settings_version) || room.settings_version < 0 || room.settings_version > 2147483647) continue;
     for (const seat of seats) {
       if (seat.roomId !== room.id || !SEAT_ID_RE.test(seat.seatId)) continue;
       const file = path.join(rootDir, "seats", seat.seatId, "state", ROOM_SETTINGS_FILENAME);
       const currentVersion = await readRoomSettingsVersion(file);
       if (currentVersion >= room.settings_version) continue;
-      await writeJsonSecure(file, {
-        settings_version: room.settings_version,
-        settings_json: room.settings_json ?? null,
-      });
+      try {
+        await writeJsonSecure(file, boundedRoomSettingsPayload(room.settings_version, room.settings_json));
+      } catch (error) {
+        console.warn(`[helper] room settings sync failed for seat ${seat.seatId}: ${messageOf(error)}`);
+      }
     }
   }
 }
 
-async function readRoomSettingsVersion(file: string): Promise<number> {
+export async function readRoomSettingsVersion(file: string): Promise<number> {
   try {
-    const current: unknown = JSON.parse(await readFile(file, "utf8"));
+    const text = await readStateFileNoFollow(file, "hub room settings", MAX_HUB_ROOM_SETTINGS_BYTES, { requirePrivate: true });
+    if (text === null) return -1;
+    const current: unknown = JSON.parse(text);
     if (current && typeof current === "object" && "settings_version" in current &&
         typeof current.settings_version === "number" && Number.isInteger(current.settings_version) &&
         current.settings_version >= 0 && current.settings_version <= 2147483647) {
@@ -155,49 +170,22 @@ async function readRoomSettingsVersion(file: string): Promise<number> {
   return -1;
 }
 
-import type { ActivitySyncProgress } from "./activitySync.ts";
-
-export type { ActivitySyncProgress };
-
-export async function syncSeatActivityToHub(
-  rootDir: string,
-  store: SeatStore,
-  client: HubClient,
-  progress: ActivitySyncProgress
-): Promise<void> {
-  const { syncSeatActivityToHub: implementation } = await import("./activitySync.ts");
-  return implementation(rootDir, store, client, progress);
-}
-
-/**
- * helper 启动时恢复席位进程。显式暂停（pausedAt 非空）的席位保持停止：
- * 「暂停」语义是保留数据但进程不跑，重启机器或 helper 也不应把它拉起来。
- */
-export async function restoreSeats(
-  store: SeatStore,
-  supervisor: SeatSupervisor,
-  log: (msg: string) => void = (m) => console.error(m)
-): Promise<void> {
-  for (const seat of await store.list()) {
-    if (seat.pausedAt) {
-      log(`[helper] seat ${seat.seatId} is paused; leaving stopped`);
-      continue;
-    }
-    try {
-      await supervisor.start(seat.seatId);
-    } catch (err) {
-      // 单个席位起不来不阻塞其余席位；状态在 views() 里如实可见。
-      log(`[helper] seat ${seat.seatId} failed to start: ${messageOf(err)}`);
-    }
+function normalizeHubOrigin(raw: string, reason = "invalid_hub_origin"): string {
+  const trimmed = raw.trim();
+  if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error(reason);
+  if (trimmed.includes("\\")) throw new Error(reason);
+  let url: URL;
+  try {
+    url = new URL(trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed);
+  } catch {
+    throw new Error(reason);
   }
+  if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw new Error(reason);
+  return url.origin;
 }
 
 export function parseUpArgs(flags: Record<string, string>, env: NodeJS.ProcessEnv, homeDir: string): UpOptions {
-  const hubOrigin = (flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN).trim().replace(/\/+$/, "");
-  if (!/^https?:\/\/.+/.test(hubOrigin)) {
-    throw new Error(`--hub must be an http(s) origin, got: ${hubOrigin}`);
-  }
-  const pairCode = (flags.pair || "").trim() || undefined;
+  const hubOrigin = normalizeHubOrigin(flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN, "--hub must be an http(s) origin");  const pairCode = (flags.pair || "").trim() || undefined;
   const rootDir = (flags.dir || env.MAPR_DIR || path.join(homeDir, ".mapr")).trim();
   const openBrowser = flags["no-browser"] === undefined && flags.browser !== "false";
   const caps = flags.cap ?? env.MAPR_CAPS;
@@ -212,20 +200,167 @@ function secretFileFor(rootDir: string, agentKey: string): string {
 }
 
 /** ~/.mapr 下凡是带密钥的文件都遵守同一套权限：文件 0600、目录 0700（S5）。 */
-async function readJsonSecure(file: string): Promise<unknown | null> {
+async function readJsonSecure(file: string, maxBytes = HELPER_JSON_MAX_BYTES): Promise<unknown | null> {
   let st;
   try {
-    st = await stat(file);
+    st = await lstat(file);
   } catch {
     return null;
   }
+  if (st.isSymbolicLink()) throw new Error("helper_config_symlink_unsafe");
   if (!st.isFile()) return null;
-  if (st.mode & 0o077) throw new Error(`${file} has unsafe permissions (want 0600)`);
-  return JSON.parse(await readFile(file, "utf8"));
+  if (st.mode & 0o077) throw new Error("helper_config_unsafe_permissions");
+  let text: string | null;
+  try {
+    text = await readStateFileNoFollow(file, "helper config", maxBytes, { requirePrivate: true });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes("symlink")) throw new Error("helper_config_symlink_unsafe");
+    if (message.includes("permissions")) throw new Error("helper_config_unsafe_permissions");
+    if (message.includes("too large") || message.includes("not a regular file")) throw new Error("helper_config_malformed");
+    throw error;
+  }
+  if (text === null) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("helper_config_malformed");
+  }
+}
+
+function roomSettingsStorageBytes(payload: unknown): number {
+  return Buffer.byteLength(`${JSON.stringify(payload, null, 2)}\n`, "utf8");
+}
+
+/**
+ * 心跳里的 settings_json 是跨边界数据。小副本原样保留；超出本地读取上限时，
+ * 只保留成员实际消费的规范化安全字段，仍装不下就以 null 失败关闭。
+ */
+function normalizedRoomSettingsProjection(settingsVersion: number, settingsJson: unknown): Record<string, unknown> | null {
+  if (!settingsJson || typeof settingsJson !== "object" || Array.isArray(settingsJson)) return null;
+  const normalized = normalizeHubRoomSettings({ settings_version: settingsVersion, settings_json: settingsJson });
+  if (!normalized) return null;
+  const source = settingsJson as Record<string, unknown>;
+  const projected: Record<string, unknown> = {};
+  if (normalized.templateKey !== undefined) projected.template_key = normalized.templateKey;
+  if (source.house_rules && typeof source.house_rules === "object" && !Array.isArray(source.house_rules)) {
+    const sourceRules = source.house_rules as Record<string, unknown>;
+    const rules: Record<string, unknown> = {};
+    if ("scopes" in sourceRules) rules.scopes = normalized.houseRules.scopes;
+    if ("notes" in sourceRules) rules.notes = normalized.houseRules.notes;
+    projected.house_rules = rules;
+  }
+  if (normalized.teamConfigMarkdown !== undefined) projected.team_config_markdown = normalized.teamConfigMarkdown;
+  if (normalized.defaultMaxRounds !== undefined) projected.default_max_rounds = normalized.defaultMaxRounds;
+  return Object.keys(projected).length > 0 ? projected : null;
+}
+
+function boundedRoomSettingsPayload(settingsVersion: number, settingsJson: Record<string, unknown> | null): {
+  settings_version: number;
+  settings_json: Record<string, unknown> | null;
+} {
+  const verbatim = { settings_version: settingsVersion, settings_json: settingsJson ?? null };
+  if (roomSettingsStorageBytes(verbatim) <= MAX_HUB_ROOM_SETTINGS_BYTES) return verbatim;
+  const projected = normalizedRoomSettingsProjection(settingsVersion, settingsJson);
+  const bounded = { settings_version: settingsVersion, settings_json: projected };
+  if (roomSettingsStorageBytes(bounded) <= MAX_HUB_ROOM_SETTINGS_BYTES) return bounded;
+  return { settings_version: settingsVersion, settings_json: null };
+}
+
+/**
+ * helper 启动时恢复席位进程。显式暂停（pausedAt 非空）的席位保持停止：
+ * 「暂停」语义是保留数据但进程不跑，重启机器或 helper 也不应把它拉起来。
+ */
+export async function restoreSeats(
+  store: SeatStore,
+  supervisor: SeatSupervisor,
+  log: (msg: string) => void = (m) => console.error(m)
+): Promise<void> {
+  let seats: SeatRecord[];
+  try {
+    seats = await store.list();
+  } catch {
+    log("[helper] seat records are unreadable; leaving seats stopped");
+    return;
+  }
+  for (const seat of seats) {
+    if (seat.pausedAt) {
+      log(`[helper] seat ${seat.seatId} is paused; leaving stopped`);
+      continue;
+    }
+    try {
+      await supervisor.start(seat.seatId);
+    } catch (err) {
+      // 单个席位起不来不阻塞其余席位；状态在 views() 里如实可见。
+      log(`[helper] seat ${seat.seatId} failed to start: ${scrubSecrets(messageOf(err), [
+        seat.agentToken,
+        seat.xmtpWalletKey,
+        seat.xmtpDbEncryptionKey,
+      ])}`);
+    }
+  }
+}
+
+async function storedSeatIds(rootDir: string): Promise<string[]> {
+  try {
+    return (await readdir(path.join(rootDir, "seats"), { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory() && SEAT_ID_RE.test(entry.name))
+      .map((entry) => entry.name)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+function boundedConfigText(value: unknown, maxLength: number, allowEmpty = false): value is string {
+  if (typeof value === "string" && hasUnicodeControlText(value)) return false;
+  return typeof value === "string" && (allowEmpty || value.length > 0) && value.length <= maxLength && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+function hasMagicObjectKey(value: object): boolean {
+  return ["__proto__", "constructor", "prototype"].some((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
+function validManualAgent(value: unknown): value is ManualAgent {
+  if (!value || typeof value !== "object" || Array.isArray(value) || hasMagicObjectKey(value)) return false;
+  const input = value as Record<string, unknown>;
+  const allowed = new Set(["key", "kind", "displayName", "baseUrl", "model", "url"]);
+  if (Object.keys(input).some((key) => !allowed.has(key))) return false;
+  if (!/^manual:[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(typeof input.key === "string" ? input.key : "")) return false;
+  if (input.kind !== "openai-compatible" && input.kind !== "webhook") return false;
+  if (!boundedConfigText(input.displayName, 64)) return false;
+  if (input.kind === "openai-compatible") {
+    return boundedConfigText(input.baseUrl, 2048) && boundedConfigText(input.model, 256) &&
+      isAllowedHttpsOrLoopbackHttpUrl(input.baseUrl) && input.url === undefined;
+  }
+  return boundedConfigText(input.url, 2048) && isAllowedHttpsOrLoopbackHttpUrl(input.url) &&
+    input.baseUrl === undefined && input.model === undefined;
+}
+
+function validateHelperConfig(raw: unknown): HelperConfig {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || hasMagicObjectKey(raw)) throw new Error("helper_config_malformed");
+  const c = raw as Record<string, unknown>;
+  if (!boundedConfigText(c.helperId, 256, true) || !boundedConfigText(c.helperToken, 4096, true) ||
+      !boundedConfigText(c.hubOrigin, 2048) || !boundedConfigText(c.deviceName, 256) ||
+      !boundedConfigText(c.ownerUserId, 256) || !boundedConfigText(c.ownerDisplayName, 256) ||
+      !Array.isArray(c.manualAgents) || c.manualAgents.length > 64 || !c.manualAgents.every(validManualAgent)) {
+    throw new Error("helper_config_malformed");
+  }
+  c.hubOrigin = normalizeHubOrigin(c.hubOrigin, "helper_config_malformed");
+  return {
+    hubOrigin: c.hubOrigin as string,
+    helperId: c.helperId,
+    helperToken: c.helperToken,
+    deviceName: c.deviceName,
+    ownerUserId: c.ownerUserId,
+    ownerDisplayName: c.ownerDisplayName,
+    manualAgents: c.manualAgents,
+  };
 }
 
 function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+  const raw = err instanceof Error ? err.message : String(err);
+  return redactSensitiveText(raw).replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 500);
 }
 
 function scrubSecrets(text: string, secrets: readonly string[]): string {
@@ -283,22 +418,11 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
   const configPath = path.join(rootDir, "helper.json");
   let config: HelperConfig | null = null;
   const raw = await readJsonSecure(configPath);
-  if (raw !== null) {
-    const c = raw as HelperConfig;
-    if (
-      typeof c.helperId !== "string" ||
-      typeof c.helperToken !== "string" ||
-      typeof c.hubOrigin !== "string" ||
-      !/^https?:\/\//i.test(c.hubOrigin)
-    ) {
-      throw new Error(`${configPath} is malformed`);
-    }
-    c.manualAgents = Array.isArray(c.manualAgents) ? c.manualAgents : [];
-    config = c;
-  }
+  if (raw !== null) config = validateHelperConfig(raw);
 
   let hub: HubClient | null = config?.helperToken ? await makeHub(config.hubOrigin, config.helperToken) : null;
-  const detectDeps = options.detectDeps ?? defaultDetectDeps();
+  const homeDir = options.homeDir ?? os.homedir();
+  const detectDeps = options.detectDeps ?? defaultDetectDeps(homeDir);
   const agentScanCache = createAgentScanCache({
     scan: () => detectLocalAgents(detectDeps, config),
     onScan: (event) => {
@@ -317,18 +441,24 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     agentScanCache.invalidate();
   };
 
+  const pairDeviceLabelSlot: { value?: string } = { value: undefined };
   const doPair = async (code: string): Promise<HelperConfig> => {
-    // 配对这一步本身不带令牌：配对码就是授权。
+    const deviceLabel = pairDeviceLabelSlot.value;
+    pairDeviceLabelSlot.value = undefined;
+    // 配对这一步本身不带令牌：配对码就是授权。device_label（Wave 133D P0-4）是用户给
+    // 这台电脑起的白话名：落入既有 deviceName 列（helper.json），同时作为 Hub 侧
+    // device_name 上报；未传则沿用主机名。
+    const deviceName = deviceLabel?.trim() ? deviceLabel.trim() : os.hostname() || "mapr-helper";
     const res = await (await makeHub(options.hubOrigin, null)).pair(
       code,
-      os.hostname() || "mapr-helper",
+      deviceName,
       runtimePlatform
     );
     const next: HelperConfig = {
       hubOrigin: options.hubOrigin,
       helperId: res.helper_id,
       helperToken: res.helper_token,
-      deviceName: os.hostname() || "mapr-helper",
+      deviceName,
       ownerUserId: res.owner_user_id,
       ownerDisplayName: res.owner_display_name,
       // 重配对（旧令牌被吊销后换个码再来）保留已登记的手动 Agent。
@@ -426,27 +556,47 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     workstreamHeartbeatReporter,
   });
 
+  const activityProgress: ActivitySyncProgress = {
+    checkpointSeq: new Map(),
+    activitySeq: new Map(),
+  };
+
   /** 停进程、删 seat.json、删沙箱：三种「移除席位」的路径共用一个收口。 */
   const removeSeatFully = async (seatId: string): Promise<void> => {
     if (!SEAT_ID_RE.test(seatId)) return;
+    const record = await store.get(seatId).catch(() => null);
     await supervisor.stop(seatId);
     const queue = new ConsentQueue(path.join(rootDir, "seats", seatId, "state", "consents.json"));
-    await queue.load();
-    const uncertain = queue.list().filter((item) =>
-      item.kind === "action" &&
-      (item.status === "executing" || item.status === "uncertain" || item.result_status === "uncertain")
-    ).map((item) => ({
-      request_id: item.request_id,
-      scope: item.scope,
-      attempt_at: item.attempt_at,
-      status: "uncertain",
-    }));
+    let queueUnreadable = false;
+    try {
+      await queue.load();
+    } catch {
+      queueUnreadable = true;
+    }
+    const uncertain = queueUnreadable
+      ? [{ request_id: "consent-queue-unreadable", scope: "unknown", attempt_at: undefined, status: "uncertain" as const }]
+      : queue.list().filter((item) =>
+        item.kind === "action" &&
+        (item.status === "executing" || item.status === "uncertain" || item.result_status === "uncertain")
+      ).map((item) => ({
+        request_id: item.request_id,
+        scope: item.scope,
+        attempt_at: item.attempt_at,
+        status: "uncertain" as const,
+      }));
     if (uncertain.length) {
       const report = path.join(rootDir, `uncertain-${seatId}.json`);
       await writeJsonSecure(report, uncertain);
       console.warn(`[helper] review uncertain external actions in ${report}`);
     }
     await store.remove(seatId);
+    if (record) {
+      workStateReporter.forget?.({ roomId: record.roomId, seatId });
+      workstreamHeartbeatReporter.forget?.({ roomId: record.roomId, seatId });
+    }
+    activityProgress.checkpointSeq.delete(seatId);
+    activityProgress.activitySeq.delete(seatId);
+    await supervisor.forget?.(seatId);
     await rm(path.join(rootDir, "sandbox", seatId), { recursive: true, force: true });
   };
 
@@ -454,11 +604,15 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     const { isAllowedOpenAiBaseUrl } = await import("../engines/httpEngines.ts");
     const cfg = config;
     if (!cfg?.helperToken) throw new HelperHttpError(409, "not_paired");
-    const b = (input ?? {}) as Record<string, unknown>;
+    if (!input || typeof input !== "object" || Array.isArray(input) || hasMagicObjectKey(input)) {
+      throw new HelperHttpError(400, "invalid_manual_agent");
+    }
+    const b = input as Record<string, unknown>;
     const kind = b.kind;
     if (kind !== "openai-compatible" && kind !== "webhook") throw new HelperHttpError(400, "invalid_kind");
     const displayName = normalizeDisplayName(b.displayName);
 
+    if (cfg.manualAgents.length >= 64) throw new HelperHttpError(409, "manual_agent_limit_reached");
     const key = `manual:${randomUUID()}`;
     let manual: ManualAgent;
     let secretBody: Record<string, string>;
@@ -478,22 +632,26 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       const url = typeof b.url === "string" ? b.url.trim() : "";
       const secret = typeof b.secret === "string" ? b.secret.trim() : "";
       // Webhook 允许回环 http（本机自建的接入端），公网仍要求 https。
-      if (!isAllowedOpenAiBaseUrl(url)) {
+      if (!isAllowedHttpsOrLoopbackHttpUrl(url)) {
         throw new HelperHttpError(400, "url_must_be_https_or_loopback");
       }
       if (!secret) throw new HelperHttpError(400, "secret_required");
       manual = { key, kind, displayName, url };
       secretBody = { secret };
     }
+    if (!validManualAgent(manual)) throw new HelperHttpError(400, "invalid_manual_agent");
 
-    cfg.manualAgents.push(manual);
-    await writeConfig(cfg);
     const agentsDir = path.join(rootDir, "agents");
     await mkdir(agentsDir, { recursive: true, mode: 0o700 });
     await chmod(agentsDir, 0o700);
     const secretFile = secretFileFor(rootDir, key);
-    await writeFile(secretFile, JSON.stringify(secretBody), { encoding: "utf8", mode: 0o600 });
-    await chmod(secretFile, 0o600);
+    await writeJsonSecure(secretFile, secretBody);
+    try {
+      await writeConfig({ ...cfg, manualAgents: [...cfg.manualAgents, manual] });
+    } catch (error) {
+      await rm(secretFile, { force: true }).catch(() => {});
+      throw error;
+    }
     return {
       key,
       kind,
@@ -515,8 +673,8 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     }
     const idx = cfg.manualAgents.findIndex((m) => m.key === key);
     if (idx < 0) throw new HelperHttpError(404, "agent_not_found");
-    cfg.manualAgents.splice(idx, 1);
-    await writeConfig(cfg);
+    const manualAgents = cfg.manualAgents.filter((_, index) => index !== idx);
+    await writeConfig({ ...cfg, manualAgents });
     await rm(secretFileFor(rootDir, key), { force: true });
   };
 
@@ -573,16 +731,15 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       if (deviceLease.signal().aborted) await heartbeat();
       const authorization = deviceLease.signal();
       authorization.throwIfAborted();
-      const reply = await engine.reply({
+      await engine.reply({
         prompt: "连通性测试：请仅回复 OK",
         signal: AbortSignal.any([authorization, AbortSignal.timeout(TEST_PROBE_TIMEOUT_MS)]),
       });
       const latencyMs = Math.max(0, Date.now() - startedAt);
-      const preview = scrubSecrets(reply.trim().replace(/\s+/g, " "), secretsToScrub).slice(0, 100);
       return {
         ok: true,
         latencyMs,
-        detail: preview ? `连接正常，返回：${preview}` : "连接正常（返回空内容）",
+        detail: "连接正常",
       };
     };
     const { openAiCompatibleEngine, webhookEngine } = await import("../engines/httpEngines.ts");
@@ -627,10 +784,11 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     } catch (err) {
       const latencyMs = Math.max(0, Date.now() - startedAt);
       const safeMsg = scrubSecrets(messageOf(err).replace(/\s+/g, " ").trim(), secretsToScrub).slice(0, 160);
+      const status = /^(?:openai-compatible|webhook) request failed with status ([45]\d{2})$/.exec(safeMsg)?.[1];
       return {
         ok: false,
         latencyMs,
-        detail: safeMsg || "连接测试失败",
+        detail: status ? `连接测试失败（HTTP ${status}）` : "连接测试失败",
       };
     }
   };
@@ -640,6 +798,8 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     version: HELPER_VERSION,
     config: () => config,
     pair: doPair,
+    pendingDeviceLabel: pairDeviceLabelSlot,
+    installArtifact: () => resolveInstallArtifact(defaultInstallDir(rootDir)),
     unpair: async () => {
       const client = hub;
       const paired = config;
@@ -653,6 +813,7 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           signal: AbortSignal.any([lifetime.signal, AbortSignal.timeout(15_000)]),
           redirect: "error",
         });
+        void closeResponseBody(response);
         if (!response.ok) throw new HelperHttpError(502, "unpair_unconfirmed");
         await retirePairing(client);
       } catch {
@@ -666,6 +827,12 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     rescan,
     detectedAssistants: () => detectAssistants(options.assistantDetectDeps ?? defaultAssistantDetectDeps()),
     discoverAssistants: () => discoverAssistants(options.assistantDiscoveryDeps ?? defaultAssistantDiscoveryDeps()),
+    agentIntegrations: createAgentIntegrationService({
+      rootDir,
+      homeDir,
+      platform: runtimePlatform,
+      detectDeps,
+    }),
     store,
     supervisor,
     removeSeat: removeSeatFully,
@@ -674,17 +841,26 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     testAgent,
     defaultResponseMode: options.access?.mode ?? "active",
   };
-  const activityProgress: ActivitySyncProgress = {
-    checkpointSeq: new Map(),
-    activitySeq: new Map(),
-  };
-
   async function retirePairing(client: HubClient) {
     if (hub !== client || !config) return;
     console.warn("[helper] device pairing revoked; pair this device again");
     deviceLease.suspend("revoked");
-    await supervisor.stopAll();
-    for (const seat of await store.list()) await removeSeatFully(seat.seatId);
+    await supervisor.stopAll().catch(() => {
+      console.error("[helper] seat shutdown incomplete; continuing revocation cleanup");
+    });
+    const storedSeats = await store.list()
+      .then((seats) => seats.map((seat) => seat.seatId))
+      .catch(() => storedSeatIds(rootDir));
+    let cleanupIncomplete = false;
+    for (const seatId of storedSeats) {
+      try {
+        await serializedSeatLifecycle(() => removeSeatFully(seatId));
+      } catch {
+        cleanupIncomplete = true;
+        console.error(`[helper] seat ${seatId} cleanup incomplete; retrying`);
+      }
+    }
+    if (cleanupIncomplete) throw new Error("seat_revocation_cleanup_incomplete");
     if (hub !== client || !config) return;
     await writeConfig({ ...config, helperId: "", helperToken: "" });
     hub = null;
@@ -698,7 +874,13 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
     const client = hub;
     if (!client || !config?.helperToken || unpairing) return;
     try {
-      const [agentList, views, records] = await Promise.all([agents(), supervisor.views(), store.list()]);
+      let storeListFailed = false;
+      const recordsPromise = store.list().catch((): SeatRecord[] => {
+        storeListFailed = true;
+        return [];
+      });
+      const viewsPromise = supervisor.views().catch(() => []);
+      const [agentList, views, records] = await Promise.all([agents(), viewsPromise, recordsPromise]);
       const settingsVersions: Record<string, number> = Object.create(null);
       const previous = heartbeatProtocol?.client === client ? heartbeatProtocol : undefined;
       if (previous?.mode === "incremental") {
@@ -712,6 +894,14 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
       const listedSeats = new Set(seats.map((seat) => seat.seat_id));
       for (const seat of records) {
         if (!listedSeats.has(seat.seatId)) seats.push({ seat_id: seat.seatId, status: "stopped" });
+      }
+      if (storeListFailed) {
+        const fallbackSeats = await storedSeatIds(rootDir);
+        for (const seatId of fallbackSeats) {
+          if (!listedSeats.has(seatId) && !seats.some((seat) => seat.seat_id === seatId)) {
+            seats.push({ seat_id: seatId, status: "stopped" });
+          }
+        }
       }
       const verifiedAt = performance.now();
       const baseHeartbeat = {
@@ -738,48 +928,52 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
         Array.isArray(value) && value.every((id) => typeof id === "string" && SEAT_ID_RE.test(id));
       if (res.revoked !== false || !validSeatIds(res.seats_to_stop) ||
           (res.seats_to_pause !== undefined && !validSeatIds(res.seats_to_pause))) return;
+      if ("revocation_cursor" in res) {
+        const cursor = res.revocation_cursor;
+        heartbeatProtocol = {
+          client,
+          mode: "incremental",
+          revocationCursor: typeof cursor === "string" && strictIsoTimestampMs(cursor) !== null ? cursor : undefined,
+        };
+      } else if (!useLegacy) {
+        heartbeatProtocol = { client, mode: "legacy", retryAfter: performance.now() + 5 * 60_000 };
+      }
       // Initiate every stop before waiting for disk writes or child exit.
       const pauseSet = new Set(res.seats_to_pause ?? []);
       const removed = new Set(res.seats_to_stop);
       for (const seatId of removed) pauseSet.delete(seatId);
       const paused = new Map([...pauseSet].map((seatId) => [seatId, supervisor.stop(seatId)]));
       const removing = [...removed].map(async (seatId) => {
-        await removeSeatFully(seatId);
+        await serializedSeatLifecycle(() => removeSeatFully(seatId));
         console.warn("[helper] seat revoked; pair this seat again");
       });
       await Promise.all([...removing, ...paused.values()]);
       // WP5：seats_to_pause 只停进程不删数据——绝不复用 seats_to_stop（后者物理删除）。
       // Hub 端恢复 = 席位不再出现在列表里，此时清标记并重启；本机手动暂停（"local"）不受对账影响。
-      for (const rec of await store.list()) {
-        if (pauseSet.has(rec.seatId)) {
-          if (!rec.pausedAt) rec.pausedAt = new Date().toISOString();
-          if (rec.pausedSource !== "local") rec.pausedSource = "hub";
-          await store.save(rec);
-        } else if (rec.pausedAt && rec.pausedSource !== "local") {
-          rec.pausedAt = null;
-          rec.pausedSource = null;
-          await store.save(rec);
-          try {
-            await supervisor.start(rec.seatId);
-          } catch (err) {
-            console.error(`[helper] seat ${rec.seatId} failed to resume: ${messageOf(err)}`);
+      for (const snapshot of await store.list()) {
+        await serializedSeatLifecycle(async () => {
+          const rec = await store.get(snapshot.seatId);
+          if (!rec) return;
+          if (pauseSet.has(rec.seatId)) {
+            if (!rec.pausedAt) rec.pausedAt = new Date().toISOString();
+            if (rec.pausedSource !== "local") rec.pausedSource = "hub";
+            await store.save(rec);
+          } else if (rec.pausedAt && rec.pausedSource !== "local") {
+            rec.pausedAt = null;
+            rec.pausedSource = null;
+            await store.save(rec);
+            try {
+              await supervisor.start(rec.seatId);
+            } catch (err) {
+              console.error(`[helper] seat ${rec.seatId} failed to resume: ${messageOf(err)}`);
+            }
           }
-        }
+        });
       }
       if (hub !== client || lifetime.signal.aborted || unpairing) return;
       deviceLease.verify(verifiedAt);
       // WP9：房间安全元数据随心跳下发；settings_version 前进才重写，写进席位 state 目录。
-      await syncRoomSettings(rootDir, store, res.rooms ?? []);
-      if ("revocation_cursor" in res) {
-        const cursor = res.revocation_cursor;
-        heartbeatProtocol = {
-          client,
-          mode: "incremental",
-          revocationCursor: typeof cursor === "string" && Number.isFinite(Date.parse(cursor)) ? cursor : undefined,
-        };
-      } else if (!useLegacy) {
-        heartbeatProtocol = { client, mode: "legacy", retryAfter: performance.now() + 5 * 60_000 };
-      }
+      await syncRoomSettings(rootDir, store, Array.isArray(res.rooms) ? res.rooms : []);
       // WP4：增量上报各席位的安全元数据活动事件与签名检查点（不带正文，失败不影响心跳）。
       await syncSeatActivityToHub(rootDir, store, client, activityProgress);
       // 补上晚绑定的群号和即将过期的凭据，成员重启也要能再次通过验权。
@@ -791,20 +985,27 @@ export async function createHelperRuntime(options: HelperRuntimeOptions): Promis
           if (!groupId) {
             const st = await client.getSeat(rec.seatId);
             if (st.group_status === "removed") {
-              await removeSeatFully(rec.seatId);
+              await serializedSeatLifecycle(() => removeSeatFully(rec.seatId));
               continue;
             }
             groupId = st.xmtp_group_id;
           }
           const nextToken = renew ? (await client.refreshAgentToken(rec.seatId)).agent_token : rec.agentToken;
-          if (hub !== client || lifetime.signal.aborted || typeof nextToken !== "string" || !nextToken) continue;
+          if (hub !== client || lifetime.signal.aborted || unpairing || typeof nextToken !== "string" || !nextToken) continue;
           if (groupId === rec.xmtpGroupId && nextToken === rec.agentToken) continue;
-          await store.save({ ...rec, xmtpGroupId: groupId, agentToken: nextToken });
-          const view = (await supervisor.views()).find((v) => v.seatId === rec.seatId);
-          if (!rec.pausedAt && view && view.status !== "stopped") {
-            await supervisor.stop(rec.seatId);
-            if (hub === client && !lifetime.signal.aborted) await supervisor.start(rec.seatId);
-          }
+          await serializedSeatLifecycle(async () => {
+            const current = await store.get(rec.seatId);
+            if (!current || current.xmtpAddress !== rec.xmtpAddress) return;
+            const mergedGroupId = current.xmtpGroupId ?? groupId;
+            const mergedToken = current.agentToken === rec.agentToken ? nextToken : current.agentToken;
+            if (mergedGroupId === current.xmtpGroupId && mergedToken === current.agentToken) return;
+            await store.save({ ...current, xmtpGroupId: mergedGroupId, agentToken: mergedToken });
+            const view = (await supervisor.views()).find((v) => v.seatId === rec.seatId);
+            if (!current.pausedAt && view && view.status !== "stopped") {
+              await supervisor.stop(rec.seatId);
+              if (hub === client && !lifetime.signal.aborted && !unpairing) await supervisor.start(rec.seatId);
+            }
+          });
         } catch {
           // 单个席位刷新失败，下一次心跳再来。
         }
@@ -907,7 +1108,10 @@ export async function runHelper(options: UpOptions): Promise<number> {
       ]);
       workStateReporter.stop();
       workstreamHeartbeatReporter.stop();
-      await new Promise<void>((r) => server.close(() => r()));
+      await new Promise<void>((r) => {
+        server.close(() => r());
+        server.closeAllConnections();
+      });
       resolve(code);
     };
     process.on("SIGINT", () => void finish(0));

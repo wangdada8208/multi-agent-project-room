@@ -1,5 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { chmod, copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { constants } from "node:fs";
+import { chmod, lstat, mkdir, open, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import type { EngineConfig } from "../engines/types.ts";
 import { memberAccess, type MemberAccess } from "../capabilities.ts";
@@ -17,8 +19,91 @@ import type { WorkstreamHeartbeatReporter } from "./workstreamHeartbeatReporter.
 import { appendDiagnosticEvent } from "../diagnostics.ts";
 import { redactSensitiveText } from "../diagnostics.ts";
 import { structuredErrorInfo, StructuredOperationError, type StructuredErrorCode, type StructuredErrorInfo } from "../structuredError.ts";
+import { readStateFileNoFollow, writeJsonSecure } from "../secureFile.ts";
+import { HIDDEN_IDENTIFIER_RE, strictIsoTimestampMs } from "../textBoundary.ts";
 
 export const SEAT_PORT_BASE = 8791;
+const SEAT_RECORD_MAX_BYTES = 1024 * 1024;
+
+const XMTP_PRIVATE_KEY_RE = /^0x[0-9a-fA-F]{64}$/;
+const XMTP_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/;
+
+function boundedPlainText(value: unknown, maxLength: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= maxLength && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+function validIsoDate(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 64 && strictIsoTimestampMs(value) !== null;
+}
+
+function hasMagicSeatRecordKey(value: object): boolean {
+  return ["__proto__", "constructor", "prototype"].some((key) => Object.prototype.hasOwnProperty.call(value, key));
+}
+
+function isSeatRecordShape(value: unknown): value is SeatRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value) || hasMagicSeatRecordKey(value)) return false;
+  const record = value as Partial<SeatRecord>;
+  if (!SEAT_ID_RE.test(record.seatId || "")) return false;
+  if (!boundedPlainText(record.agentKey, 128) || !boundedPlainText(record.roomId, 128)) return false;
+  if (!boundedPlainText(record.roomName, 262_208) || !boundedPlainText(record.agentUsername, 256)) return false;
+  if (!XMTP_PRIVATE_KEY_RE.test(record.xmtpWalletKey || "") || !XMTP_PRIVATE_KEY_RE.test(record.xmtpDbEncryptionKey || "")) return false;
+  if (!XMTP_ADDRESS_RE.test(record.xmtpAddress || "")) return false;
+  if (record.xmtpGroupId !== null && !boundedPlainText(record.xmtpGroupId, 512)) return false;
+  if (!Array.isArray(record.allowedSenders) || record.allowedSenders.length > 1024) return false;
+  if (!record.allowedSenders.every((sender) => typeof sender === "string" && XMTP_ADDRESS_RE.test(sender))) return false;
+  if (record.ownerXmtpAddress !== undefined && !XMTP_ADDRESS_RE.test(record.ownerXmtpAddress)) return false;
+  if (record.responseMode !== undefined && record.responseMode !== "active" && record.responseMode !== "watch") return false;
+  if (!boundedPlainText(record.agentToken, 2048)) return false;
+  if (!Number.isInteger(record.consolePort) || (record.consolePort as number) < 1 || (record.consolePort as number) > 65_535) return false;
+  if (!validIsoDate(record.createdAt)) return false;
+  if (record.pausedAt !== undefined && record.pausedAt !== null && !validIsoDate(record.pausedAt)) return false;
+  if (record.agentKey === "." || record.agentKey === ".." || record.agentKey.includes("/") || record.agentKey.includes("\\")) return false;
+  if (record.roomId === "." || record.roomId === ".." || record.roomId.includes("/") || record.roomId.includes("\\")) return false;
+  if (HIDDEN_IDENTIFIER_RE.test(record.agentKey) || HIDDEN_IDENTIFIER_RE.test(record.roomId) ||
+      (record.xmtpGroupId !== null && HIDDEN_IDENTIFIER_RE.test(record.xmtpGroupId))) return false;
+  if (record.pausedSource !== undefined && record.pausedSource !== null && record.pausedSource !== "hub" && record.pausedSource !== "local") return false;
+  return true;
+}
+
+function parseSeatRecord(text: string, expectedSeatId: string): SeatRecord {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("seat_record_invalid");
+  }
+  if (!isSeatRecordShape(parsed) || parsed.seatId !== expectedSeatId) throw new Error("seat_record_invalid");
+  const clean: SeatRecord = {
+    seatId: parsed.seatId,
+    agentKey: parsed.agentKey,
+    roomId: parsed.roomId,
+    roomName: parsed.roomName,
+    agentUsername: parsed.agentUsername,
+    xmtpWalletKey: parsed.xmtpWalletKey,
+    xmtpDbEncryptionKey: parsed.xmtpDbEncryptionKey,
+    xmtpAddress: parsed.xmtpAddress,
+    xmtpGroupId: parsed.xmtpGroupId,
+    allowedSenders: [...parsed.allowedSenders],
+    agentToken: parsed.agentToken,
+    consolePort: parsed.consolePort,
+    createdAt: parsed.createdAt,
+  };
+  if (parsed.ownerXmtpAddress !== undefined) clean.ownerXmtpAddress = parsed.ownerXmtpAddress;
+  if (parsed.responseMode !== undefined) clean.responseMode = parsed.responseMode;
+  if (parsed.pausedAt !== undefined) clean.pausedAt = parsed.pausedAt;
+  if (parsed.pausedSource !== undefined) clean.pausedSource = parsed.pausedSource;
+  return clean;
+}
+
+export function nextFreeConsolePort(usedPorts: Iterable<number>): number {
+  const used = new Set(usedPorts);
+  let port = SEAT_PORT_BASE;
+  while (used.has(port)) {
+    if (port === 65_535) throw new Error("seat_console_port_exhausted");
+    port += 1;
+  }
+  return port;
+}
 
 /** seatId 来自 Hub（uuid），这里再拦一次，保证它永远不可能拼出越界路径。 */
 export const SEAT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
@@ -45,10 +130,13 @@ export function createSeatStore(rootDir: string): SeatStore {
   const seatsDir = path.join(rootDir, "seats");
   const dirOf = (seatId: string) => path.join(seatsDir, seatId);
   const fileOf = (seatId: string) => path.join(dirOf(seatId), "seat.json");
+  const writeChains = new Map<string, Promise<void>>();
 
   // mkdir 对已存在的目录不改权限，权限位必须显式 chmod 一次。
   const ensureDir = async (dir: string): Promise<void> => {
     await mkdir(dir, { recursive: true, mode: 0o700 });
+    const st = await lstat(dir);
+    if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`refusing to write seat directory ${dir}: symlink or non-directory`);
     await chmod(dir, 0o700);
   };
 
@@ -57,15 +145,23 @@ export function createSeatStore(rootDir: string): SeatStore {
     const file = fileOf(seatId);
     let st;
     try {
-      st = await stat(file);
+      st = await lstat(file);
     } catch {
       return null;
     }
+    if (st.isSymbolicLink()) throw new Error(`refusing to read seat record ${seatId}: symlink`);
     if (!st.isFile()) return null;
-    const dirSt = await stat(dirOf(seatId));
+    const dirSt = await lstat(dirOf(seatId));
+    if (dirSt.isSymbolicLink() || !dirSt.isDirectory()) {
+      throw new Error(`refusing to read seat directory ${seatId}: symlink or non-directory`);
+    }
     assertSecureMode(dirSt.mode & 0o777, `seat directory ${seatId}`);
     assertSecureMode(st.mode & 0o777, `seat record ${seatId}`);
-    return JSON.parse(await readFile(file, "utf8")) as SeatRecord;
+    const text = await readStateFileNoFollow(file, "seat record", SEAT_RECORD_MAX_BYTES, { requirePrivate: true });
+    if (text === null) return null;
+    const dirStAfter = await lstat(dirOf(seatId));
+    if (dirStAfter.dev !== dirSt.dev || dirStAfter.ino !== dirSt.ino) throw new Error(`refusing to read seat directory ${seatId}: directory changed`);
+    return parseSeatRecord(text, seatId);
   };
 
   const listRecords = async (): Promise<SeatRecord[]> => {
@@ -86,28 +182,38 @@ export function createSeatStore(rootDir: string): SeatStore {
     return out;
   };
 
+  const enqueueMutation = async <T>(file: string, operation: () => Promise<T>): Promise<T> => {
+    const previous = writeChains.get(file) ?? Promise.resolve();
+    const run = previous.then(operation);
+    const tail = run.then(() => undefined, () => undefined);
+    writeChains.set(file, tail);
+    try {
+      return await run;
+    } finally {
+      if (writeChains.get(file) === tail) writeChains.delete(file);
+    }
+  };
+
   return {
     list: listRecords,
     get: readRecord,
     async save(seat) {
       if (!SEAT_ID_RE.test(seat.seatId)) throw new Error(`invalid seat id ${seat.seatId}`);
-      await ensureDir(seatsDir);
-      await ensureDir(dirOf(seat.seatId));
-      // 先写临时文件再 rename：进程中途被杀不会留下半份 seat.json。
-      const tmp = `${fileOf(seat.seatId)}.tmp-${process.pid}`;
-      await writeFile(tmp, JSON.stringify(seat, null, 2), { encoding: "utf8", mode: 0o600 });
-      await chmod(tmp, 0o600);
-      await rename(tmp, fileOf(seat.seatId));
+      if (!isSeatRecordShape(seat)) throw new Error("seat_record_invalid");
+      const file = fileOf(seat.seatId);
+      await enqueueMutation(file, async () => {
+        await ensureDir(seatsDir);
+        await ensureDir(dirOf(seat.seatId));
+        // 先写临时文件再 rename：进程中途被杀不会留下半份 seat.json。
+        await writeJsonSecure(file, seat);
+      });
     },
     async remove(seatId) {
       if (!SEAT_ID_RE.test(seatId)) return;
-      await rm(dirOf(seatId), { recursive: true, force: true });
+      await enqueueMutation(fileOf(seatId), () => rm(dirOf(seatId), { recursive: true, force: true }));
     },
     async nextFreePort() {
-      const used = new Set((await listRecords()).map((s) => s.consolePort));
-      let port = SEAT_PORT_BASE;
-      while (used.has(port)) port += 1;
-      return port;
+      return nextFreeConsolePort((await listRecords()).map((s) => s.consolePort));
     },
   };
 }
@@ -214,6 +320,7 @@ export interface SeatSupervisor {
   stop(seatId: string): Promise<void>;
   stopAll(): Promise<void>;
   views(): Promise<SeatView[]>;
+  forget?(seatId: string): Promise<void>;
 }
 
 export interface SupervisorDeps {
@@ -249,7 +356,6 @@ const STDERR_TAIL = 400;
 /** 透传子进程日志时保留的滚动缓冲，供 lastError 使用。 */
 const PIPE_TAIL_BYTES = 4096;
 
-
 const EMPTY_GUARD: LoopGuardStatus = {
   loopGuardPaused: false,
   consecutiveAgentTurns: 0,
@@ -277,6 +383,124 @@ async function legacyXmtpDbFiles(dir: string): Promise<string[]> {
   }
 }
 
+async function assertPrivateXmtpDirectory(dir: string): Promise<void> {
+  const info = await lstat(dir);
+  if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("insecure_xmtp_db_directory");
+  await chmod(dir, 0o700);
+}
+
+async function copyFileNoFollow(source: string, target: string): Promise<void> {
+  const sourceHandle = await open(source, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const sourceInfo = await sourceHandle.stat();
+    if (!sourceInfo.isFile()) throw new Error("insecure_xmtp_db_file");
+    const targetHandle = await open(target, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, 0o600);
+    try {
+      const buffer = Buffer.alloc(1024 * 1024);
+      let offset = 0;
+      for (;;) {
+        const { bytesRead } = await sourceHandle.read(buffer, 0, buffer.length, offset);
+        if (bytesRead === 0) break;
+        let written = 0;
+        while (written < bytesRead) {
+          written += (await targetHandle.write(buffer, written, bytesRead - written, offset + written)).bytesWritten;
+        }
+        offset += bytesRead;
+      }
+      await targetHandle.chmod(0o600);
+      await targetHandle.sync();
+    } finally {
+      await targetHandle.close();
+    }
+  } finally {
+    await sourceHandle.close();
+  }
+}
+
+const COPY_STAGING_ACTIVE_MS = 60_000;
+
+function processAlive(pid: number): boolean {
+  if (!Number.isSafeInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return Boolean(error && typeof error === "object" && "code" in error && error.code === "EPERM");
+  }
+}
+
+function processGroupAlive(pid: number): boolean {
+  if (process.platform === "win32" || !Number.isSafeInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch (error) {
+    return Boolean(error && typeof error === "object" && "code" in error && error.code === "EPERM");
+  }
+}
+
+function terminateMemberProcessTree(child: ChildProcess, signal: NodeJS.Signals): void {
+  if (process.platform !== "win32" && typeof child.pid === "number") {
+    try {
+      process.kill(-child.pid, signal);
+    } catch {
+    }
+  }
+  try {
+    child.kill(signal);
+  } catch {
+  }
+}
+
+function destroyMemberPipeEnds(child: ChildProcess): void {
+  child.stdout?.destroy();
+  child.stderr?.destroy();
+  if (child.connected) {
+    try {
+      child.disconnect();
+    } catch {
+    }
+  }
+}
+
+function discardMemberProcessTree(child: ChildProcess): void {
+  terminateMemberProcessTree(child, "SIGTERM");
+  destroyMemberPipeEnds(child);
+  const hardKill = setTimeout(() => terminateMemberProcessTree(child, "SIGKILL"), SIGKILL_GRACE_MS);
+  const finish = () => {
+    clearTimeout(hardKill);
+    destroyMemberPipeEnds(child);
+  };
+  child.once("exit", finish);
+  child.once("error", finish);
+}
+
+async function reapMemberGroup(child: ChildProcess, deadline: number): Promise<void> {
+  if (process.platform === "win32" || typeof child.pid !== "number") return;
+  while (processGroupAlive(child.pid) && Date.now() < deadline) {
+    await new Promise<void>((resolve) => setTimeout(resolve, Math.min(20, deadline - Date.now())));
+  }
+  if (processGroupAlive(child.pid)) terminateMemberProcessTree(child, "SIGKILL");
+}
+
+async function cleanupLegacyCopyArtifacts(baseDir: string, now = Date.now()): Promise<void> {
+  const entries = await readdir(baseDir, { withFileTypes: true }).catch(() => []);
+  await Promise.all(entries.map(async (entry) => {
+    const match = /^\.copy-(\d+)-(?:[0-9a-f-]{36}|\d+)$/.exec(entry.name);
+    if (!match) return;
+    const full = path.join(baseDir, entry.name);
+    const info = await lstat(full).catch(() => null);
+    if (!info) return;
+    if (info.isSymbolicLink()) {
+      await rm(full, { force: true }).catch(() => {});
+      return;
+    }
+    if (!info.isDirectory()) return;
+    const active = processAlive(Number(match[1])) && now - info.mtimeMs <= COPY_STAGING_ACTIVE_MS;
+    if (!active) await rm(full, { recursive: true, force: true }).catch(() => {});
+  }));
+}
+
 /**
  * Copy a legacy root-level database into an environment directory without
  * deleting the original. Copies are staged first and renamed into place, so a
@@ -284,6 +508,7 @@ async function legacyXmtpDbFiles(dir: string): Promise<string[]> {
  * next run reconciles missing names from the still-present legacy originals.
  */
 async function copyLegacyXmtpDb(baseDir: string, targetDir: string): Promise<void> {
+  await cleanupLegacyCopyArtifacts(baseDir);
   const legacyFiles = await legacyXmtpDbFiles(baseDir);
   if (!legacyFiles.length) return;
   let existing = new Set<string>();
@@ -296,11 +521,11 @@ async function copyLegacyXmtpDb(baseDir: string, targetDir: string): Promise<voi
   }
   const missing = legacyFiles.filter((name) => !existing.has(name));
   if (!missing.length) return;
-  const staging = path.join(baseDir, `.copy-${process.pid}-${Date.now()}`);
+  const staging = path.join(baseDir, `.copy-${process.pid}-${randomUUID()}`);
   await mkdir(staging, { recursive: true, mode: 0o700 });
   try {
     for (const name of missing) {
-      await copyFile(path.join(baseDir, name), path.join(staging, name));
+      await copyFileNoFollow(path.join(baseDir, name), path.join(staging, name));
     }
     for (const name of missing) {
       await rename(path.join(staging, name), path.join(targetDir, name));
@@ -321,12 +546,14 @@ async function copyLegacyXmtpDb(baseDir: string, targetDir: string): Promise<voi
  */
 export async function xmtpDbDirectory(baseDir: string, xmtpEnv: string): Promise<string> {
   const effective = effectiveXmtpEnv(xmtpEnv);
+  await mkdir(baseDir, { recursive: true, mode: 0o700 });
+  await assertPrivateXmtpDirectory(baseDir);
   if (effective === "production" && (await legacyXmtpDbFiles(baseDir)).length) {
     return baseDir;
   }
   const dir = path.join(baseDir, effective);
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await chmod(dir, 0o700);
+  await assertPrivateXmtpDirectory(dir);
   await copyLegacyXmtpDb(baseDir, dir);
   return dir;
 }
@@ -488,12 +715,12 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.restartTimer = setTimeout(() => {
       state.restartTimer = null;
       if (state.stopping) return;
-      spawnMember(seatId, state, state.generation).catch((err) => {
+      spawnMember(seatId, state, state.generation).catch(() => {
         state.status = "crashed";
         state.lastError = structuredErrorInfo("member_restart_failed");
         reportSeatIdWorkState(seatId, "blocked");
       });
-    }, delay);
+    }, Number.isFinite(delay) && delay >= 0 ? delay : 2000);
     state.restartTimer.unref();
   };
 
@@ -525,9 +752,11 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
       env,
       cwd: paths.seatDir,
       stdio: ["ignore", "pipe", "pipe", "ipc"],
+      detached: process.platform !== "win32",
     });
     if (state.generation !== generation || state.stopping) {
       child.kill("SIGTERM");
+      discardMemberProcessTree(child);
       return;
     }
     state.child = child;
@@ -571,10 +800,12 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     const finish = (why: string) => {
       if (settled) return;
       settled = true;
+      if (!states.get(seatId)?.stopping) terminateMemberProcessTree(child, "SIGKILL");
+      destroyMemberPipeEnds(child);
       onExit(seat, child, why, errTail);
     };
     child.on("error", (err) => finish(`spawn error: ${messageOf(err)}`));
-    child.on("close", (code, signal) =>
+    child.on("exit", (code, signal) =>
       finish(code !== null ? `exit code ${code}` : `signal ${signal ?? "unknown"}`));
 
     state.upTimer = setTimeout(() => {
@@ -590,64 +821,120 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     state.upTimer.unref();
   };
 
-  const api: SeatSupervisor = {
-    async start(seatId) {
-      const state = ensureState(seatId);
-      if (state.child) return;
-      if (state.restartTimer) {
-        clearTimeout(state.restartTimer);
-        state.restartTimer = null;
-      }
-      state.generation += 1;
-      state.stopping = false;
-      state.failures = 0;
-      state.status = "starting";
-      state.lastError = null;
-      try {
-        await spawnMember(seatId, state, state.generation);
-      } catch (err) {
-        reportSeatIdWorkState(seatId, "blocked");
-        throw err;
-      }
-    },
-    async stop(seatId) {
-      const state = states.get(seatId);
-      if (!state) return;
+  const lifecycleTails = new Map<string, Promise<void>>();
+  const startTickets = new Map<string, number>();
+  const invalidatedStartTickets = new Map<string, number>();
+  const invalidateIssuedStarts = (seatId: string): void => {
+    invalidatedStartTickets.set(seatId, Math.max(invalidatedStartTickets.get(seatId) ?? 0, startTickets.get(seatId) ?? 0));
+  };
+  const cancelInFlightStart = (seatId: string): void => {
+    invalidateIssuedStarts(seatId);
+    const state = states.get(seatId);
+    if (state) {
       state.generation += 1;
       state.stopping = true;
       clearTimers(state);
-      const child = state.child;
-      if (!child) {
-        state.status = "stopped";
-        state.stopping = false;
-        reportSeatIdWorkState(seatId, "idle");
-        return;
-      }
-      const exited = new Promise<void>((resolve) => {
-        if (child.exitCode !== null || child.signalCode !== null) return resolve();
-        child.once("close", () => resolve());
-      });
-      try {
-        child.kill("SIGTERM");
-      } catch {
-        // 进程刚好退出：close 事件会收口。
-      }
-      const hardKill = setTimeout(() => {
-        try {
-          child.kill("SIGKILL");
-        } catch {
-          // 已经死了，无需处理。
-        }
-      }, SIGKILL_GRACE_MS);
-      hardKill.unref();
-      await exited;
-      clearTimeout(hardKill);
-      state.child = null;
+    }
+  };
+  const serialized = async <T>(seatId: string, operation: () => Promise<T>): Promise<T> => {
+    const previous = lifecycleTails.get(seatId) ?? Promise.resolve();
+    const run = previous.then(operation);
+    const tail = run.then(() => undefined, () => undefined);
+    lifecycleTails.set(seatId, tail);
+    try {
+      return await run;
+    } finally {
+      if (lifecycleTails.get(seatId) === tail) lifecycleTails.delete(seatId);
+    }
+  };
+
+  const startUnlocked = async (seatId: string): Promise<void> => {
+    const state = ensureState(seatId);
+    if (state.child) return;
+    if (state.restartTimer) {
+      clearTimeout(state.restartTimer);
+      state.restartTimer = null;
+    }
+    state.generation += 1;
+    state.stopping = false;
+    state.failures = 0;
+    state.status = "starting";
+    state.lastError = null;
+    try {
+      await spawnMember(seatId, state, state.generation);
+    } catch (err) {
+      reportSeatIdWorkState(seatId, "blocked");
+      throw err;
+    }
+  };
+
+  const stopUnlocked = async (seatId: string): Promise<void> => {
+    const state = states.get(seatId);
+    if (!state) return;
+    state.generation += 1;
+    state.stopping = true;
+    clearTimers(state);
+    const child = state.child;
+    if (!child) {
       state.status = "stopped";
       state.stopping = false;
+      reportSeatIdWorkState(seatId, "idle");
+      return;
+    }
+    let exitedNow = child.exitCode !== null || child.signalCode !== null;
+    const exited = new Promise<void>((resolve) => {
+      if (exitedNow) return resolve();
+      child.once("exit", () => {
+        exitedNow = true;
+        resolve();
+      });
+    });
+    const deadline = Date.now() + SIGKILL_GRACE_MS;
+    try { child.kill("SIGTERM"); } catch {}
+    terminateMemberProcessTree(child, "SIGTERM");
+    const hardKill = setTimeout(() => {
+      try { child.kill("SIGKILL"); } catch {}
+      terminateMemberProcessTree(child, "SIGKILL");
+    }, SIGKILL_GRACE_MS);
+    hardKill.unref();
+    await exited;
+    clearTimeout(hardKill);
+    await reapMemberGroup(child, deadline);
+    destroyMemberPipeEnds(child);
+    state.child = null;
+    state.status = "stopped";
+    state.stopping = false;
+  };
+
+  const api: SeatSupervisor = {
+    start: (seatId) => {
+      const ticket = (startTickets.get(seatId) ?? 0) + 1;
+      startTickets.set(seatId, ticket);
+      return serialized(seatId, async () => {
+        if ((invalidatedStartTickets.get(seatId) ?? 0) >= ticket) return;
+        await startUnlocked(seatId);
+      });
+    },
+    stop: (seatId) => {
+      // Cancellation must be visible before waiting for any in-flight start: setup may be
+      // slow, while the generation check already prevents a cancelled process from landing.
+      cancelInFlightStart(seatId);
+      if (!states.get(seatId)?.child) return stopUnlocked(seatId);
+      return serialized(seatId, () => stopUnlocked(seatId));
     },
     async stopAll() {
-      await Promise.all([...states.keys()].map((seatId) => api.stop(seatId)));
+      await Promise.all([...new Set([...states.keys(), ...startTickets.keys()])].map((seatId) => api.stop(seatId)));
+    },
+    forget: (seatId) => {
+      cancelInFlightStart(seatId);
+      return serialized(seatId, async () => {
+        const state = states.get(seatId);
+        if (state?.child) await stopUnlocked(seatId);
+        if (state) clearTimers(state);
+        states.delete(seatId);
+        startTickets.delete(seatId);
+        invalidatedStartTickets.delete(seatId);
+      });
     },
     async views() {
       // 磁盘记录是席位清单的唯一事实来源；运行态只补充 status 与 lastError。

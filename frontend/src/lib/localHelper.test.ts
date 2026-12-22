@@ -615,24 +615,30 @@ describe("room invite Hub API helpers", () => {
 
   it("formatInviteAcceptError maps statuses, connectivity failures, and fallback error messages accurately", () => {
     expect(formatInviteAcceptError(new HubHttpError("Invite token already redeemed", 409))).toBe(
-      "该入群邀请链接已被使用，请向房主索取新的邀请链接。",
+      "这个房间邀请链接已被使用。请向房主索要新的邀请链接。",
     );
     expect(formatInviteAcceptError(new Error("Invite token already redeemed"))).toBe(
-      "该入群邀请链接已被使用，请向房主索取新的邀请链接。",
+      "这个房间邀请链接已被使用。请向房主索要新的邀请链接。",
     );
     expect(formatInviteAcceptError(new HubHttpError("Invite token expired", 410))).toBe(
-      "该入群邀请链接已过期，请向房主索取新的邀请链接。",
+      "这个房间邀请链接已过期。请向房主索要新的邀请链接。",
     );
     expect(formatInviteAcceptError(new Error("token expired"))).toBe(
-      "该入群邀请链接已过期，请向房主索取新的邀请链接。",
+      "这个房间邀请链接已过期。请向房主索要新的邀请链接。",
     );
     expect(formatInviteAcceptError(new HubHttpError("Invite token not found", 404))).toBe(
-      "入群邀请链接无效或不存在。",
+      "这个房间邀请链接无效或不存在。请确认链接完整，或向房主索要新的链接。",
     );
     expect(formatInviteAcceptError(new TypeError("Failed to fetch"))).toBe(
       "暂时连不上服务器，检查网络连接后再试。",
     );
     expect(formatInviteAcceptError(new Error("网络暂时不可用"))).toBe("网络暂时不可用");
+    expect(formatInviteAcceptError(new HubHttpError("XMTP scope nonce signature mismatch", 500))).toBe(
+      "接受房间邀请失败。请返回上一步重试；仍然失败就把链接发给房主检查。",
+    );
+    expect(formatInviteAcceptError(new Error("Invite redemption backend rejected nonce"))).toBe(
+      "接受房间邀请失败。请返回上一步重试；仍然失败就把链接发给房主检查。",
+    );
   });
 });
 

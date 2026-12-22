@@ -3,9 +3,7 @@
   display: grid;
   place-items: center;
   padding: var(--s-6);
-  background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--bg-raised) 72%, transparent), transparent 42%),
-    var(--bg-canvas);
+  background: var(--bg-canvas);
   color: var(--text-1);
   font: var(--fs-body)/var(--lh-body) var(--font-sans);
 }
@@ -15,10 +13,10 @@
   display: grid;
   gap: var(--s-5);
   padding: clamp(28px, 5vw, 44px);
-  border: 1px solid var(--border-1);
+  border: 1px solid var(--border-2);
   border-radius: var(--r-2xl);
-  background: var(--bg-raised);
-  box-shadow: var(--rim-top), var(--sh-3);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
 }
 
 .error-boundary__card h1 {
@@ -45,52 +43,23 @@
   padding-top: var(--s-1);
 }
 
+.error-boundary__actions a {
+  text-decoration: none;
+}
+
 .error-boundary__button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 40px;
-  padding-inline: var(--s-4);
-  border: 1px solid transparent;
-  border-radius: 10px;
-  color: var(--text-1);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
-  line-height: 20px;
-  text-decoration: none;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-full);
+  font: var(--fw-medium) var(--fs-sm)/var(--lh-sm) var(--font-sans);
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.error-boundary__button--primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-
-.error-boundary__button--secondary {
-  border-color: var(--border-2);
-  background: var(--bg-surface);
-}
-
-.error-boundary__button--quiet {
-  color: var(--text-2);
-}
-
-.error-boundary__button:hover {
-  background: var(--bg-hover);
-}
-
-.error-boundary__button--primary:hover {
-  background: var(--accent-hover);
-}
-
-.error-boundary__button:active {
-  transform: scale(0.985);
-}
-
-.error-boundary__button:focus-visible,
-.error-boundary__details summary:focus-visible {
+.error-boundary__button:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
@@ -131,8 +100,17 @@
   background: var(--bg-hover);
 }
 
+.error-boundary__details summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .error-boundary__details pre {
   margin: var(--s-2) 0;
+  padding: var(--s-3);
+  border: 1px solid var(--code-border);
+  border-radius: var(--r-md);
+  background: var(--code-bg);
   color: var(--text-1);
   font-family: var(--font-mono-compact);
   font-size: var(--fs-caption);
@@ -162,10 +140,7 @@
     display: grid;
   }
 
-  .error-boundary__button {
-    min-height: 44px;
-  }
-
+  .error-boundary__button,
   .error-boundary__details summary {
     min-height: 44px;
   }

@@ -735,8 +735,10 @@ test("M1: failed uncertain resend keeps the persisted outbox; retry delivers and
   assert.equal(s.executions.length, 0);
   assert.deepEqual(s.queue.pendingReceipts().map((i) => i.request_id), ["act-1"]);
 
-  // 传输恢复后：批量重发送达 → outbox 清掉，退出重发口
+  // 传输刚恢复但仍在退避窗口内：批量对账不重发；窗口结束后送达并退出重发口。
   s.actionDeps.send = async (_id, t) => { s.sent.push(t); };
+  assert.equal(await resendPendingReceipts(s.actionDeps), 0);
+  s.actionDeps.now = () => new Date(NOW.getTime() + 30_001);
   assert.equal(await resendPendingReceipts(s.actionDeps), 1);
   assert.equal(s.queue.get("act-1")?.outbox, undefined);
   assert.equal(s.queue.get("act-1")?.status, "uncertain");

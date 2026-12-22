@@ -1,5 +1,7 @@
+import { MAX_TASK_ROUNDS } from "./canonical.ts";
 import type { ResultEnvelope, TaskEnvelope } from "./envelope.ts";
 import { teamConfigPromptBlock } from "./rulesEngine.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 import { trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export interface VerdictOutcome {
@@ -34,35 +36,38 @@ export function buildVerdictPrompt(
   ].join("\n");
 }
 
+const MAX_VERDICT_MODEL_CHARS = 8192;
+const MAX_VERDICT_CHALLENGE_CHARS = 500;
+
+function validVerdictChallenge(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0 && value.length <= MAX_VERDICT_CHALLENGE_CHARS && !hasUnicodeControlText(value);
+}
+
 export function parseVerdict(modelText: string): VerdictOutcome | null {
   try {
+    if (typeof modelText !== "string" || modelText.length > MAX_VERDICT_MODEL_CHARS) return null;
     let jsonStr = modelText.trim();
-    // 兼容被 ```json ... ``` 包裹的情况
-    if (jsonStr.startsWith("```")) {
-      jsonStr = jsonStr.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-    }
+    if (isBadFence(jsonStr)) return null;
+    if (jsonStr.startsWith("```")) { jsonStr = jsonStr.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim(); }
     const parsed = JSON.parse(jsonStr);
-    if (!parsed || typeof parsed !== "object") return null;
-    if (typeof parsed.accepted !== "boolean") return null;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const keys = Object.keys(parsed);
+    if (keys.length !== 2 || !keys.includes("accepted") || !keys.includes("challenge")) return null;
+    if (typeof parsed.accepted !== "boolean" || typeof parsed.challenge !== "string") return null;
+    if (!Object.hasOwn(parsed, "accepted") || !Object.hasOwn(parsed, "challenge")) return null;
 
     if (parsed.accepted) {
-      return {
-        accepted: true,
-        challenge: "",
-      };
+      return parsed.challenge === "" ? { accepted: true, challenge: "" } : null;
     }
-
-    if (typeof parsed.challenge !== "string" || parsed.challenge.trim().length === 0) {
-      return null;
-    }
-
-    return {
-      accepted: false,
-      challenge: parsed.challenge.slice(0, 500),
-    };
+    if (!validVerdictChallenge(parsed.challenge)) return null;
+    return { accepted: false, challenge: parsed.challenge };
   } catch {
     return null;
   }
+}
+
+function isBadFence(s: string): boolean {
+  return s.startsWith("```") && !/^```(?:json)?\s+[\s\S]*?\s*```$/i.test(s);
 }
 
 /** maxRounds：Hub default_max_rounds 可经调用方注入；非法值回落出厂默认 3。 */
@@ -74,7 +79,10 @@ export function nextStep(
   if (verdict.accepted) {
     return "done";
   }
-  const cap = Number.isInteger(maxRounds) && maxRounds >= 1 ? Math.floor(maxRounds) : 3;
+  const cap = Number.isInteger(maxRounds) && maxRounds >= 1 ? Math.min(Math.floor(maxRounds), MAX_TASK_ROUNDS) : 3;
+  if (!Number.isInteger(task.round) || task.round < 1) {
+    return "escalate";
+  }
   if (task.round < cap) {
     return "retry";
   }

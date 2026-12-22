@@ -39,7 +39,7 @@ export function mentionCandidatesFrom(seats: readonly HubSeatView[], participant
   for (const participant of participants) {
     if (participant.sender_type === "system") continue;
     add({
-      id: participant.sender_id, name: (participant.sender_name || participant.sender_id).trim(),
+      id: participant.sender_id, name: (participant.sender_name?.trim() || participant.sender_id).trim(),
       actor: participant.sender_type === "agent" ? "local" : "human", disabled: false,
     });
   }

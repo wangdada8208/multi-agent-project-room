@@ -75,6 +75,10 @@ async def _work_state_actor(
     return None, user
 
 
+def _is_storable_path_id(value: str) -> bool:
+    return bool(value) and "\0" not in value and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+
+
 @router.post("/api/v1/rooms/{room_id}/seats/{seat_id}/work-state", status_code=204)
 @_database_errors
 async def set_room_seat_work_state(
@@ -85,6 +89,10 @@ async def set_room_seat_work_state(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
 ):
     helper, user = await _work_state_actor(credentials, db)
+    if not _is_storable_path_id(room_id):
+        raise HTTPException(403, "No access to this room")
+    if not _is_storable_path_id(seat_id):
+        raise HTTPException(404, "Seat not found")
     with use_work_state_ordering(payload.ordering):
         if helper is not None:
             await service.set_seat_work_state_by_helper(db, helper, room_id, seat_id, payload.work_state)
@@ -101,6 +109,8 @@ async def room_seat_work_states(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    if not _is_storable_path_id(room_id):
+        raise HTTPException(403, "No access to this room")
     return await service.list_seat_work_states(db, user, room_id)
 
 

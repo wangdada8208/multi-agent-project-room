@@ -81,3 +81,13 @@ test("email.receipt validates query length and date span", () => {
     false
   );
 });
+
+test("non-existent calendar dates fail closed instead of being normalized by Date.parse", () => {
+  assert.equal(
+    checkScopeConstraints(policy, {
+      scope: "calendar.free_busy",
+      constraints: { date_from: "2026-02-30", date_to: "2026-03-02" },
+    }).ok,
+    false,
+  );
+});

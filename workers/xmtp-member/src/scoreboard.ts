@@ -6,12 +6,21 @@ export interface ScoreboardItem {
   rejected: number;
 }
 
-export function scoreboard(entries: LedgerEntry[]): ScoreboardItem[] {
-  const map = new Map<string, { accepted: number; rejected: number }>();
+export const SCOREBOARD_MAX_PEERS = 512;
+const SCOREBOARD_PEER_MAX_BYTES = 256;
+const CONTROL_OR_WHITESPACE_RE = /[\p{C}\s]/u;
 
+function usableScoreboardPeer(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 &&
+    Buffer.byteLength(value, "utf8") <= SCOREBOARD_PEER_MAX_BYTES &&
+    !CONTROL_OR_WHITESPACE_RE.test(value);
+}
+
+export function scoreboard(entries:LedgerEntry[]):ScoreboardItem[]{
+  const map=new Map<string,C>();entries=ce(entries);
   for (const entry of entries) {
     if (entry.kind !== "verdict_sent") continue;
-    if (!entry.peer) continue;
+    if (!usableScoreboardPeer(entry.peer)) continue;
     const peer = entry.peer.toLowerCase();
     const curr = map.get(peer) || { accepted: 0, rejected: 0 };
     if (entry.reason === "accepted") {
@@ -39,6 +48,16 @@ export function scoreboard(entries: LedgerEntry[]): ScoreboardItem[] {
     if (a.rejected !== b.rejected) {
       return a.rejected - b.rejected;
     }
-    return a.peer.localeCompare(b.peer);
-  });
+    if (a.peer < b.peer) return -1;
+    if (a.peer > b.peer) return 1;
+    return 0;
+  }).slice(0, SCOREBOARD_MAX_PEERS);
+}
+
+type C={accepted:number;rejected:number};
+function ce(raw: LedgerEntry[]): LedgerEntry[] {
+  return (Array.isArray(raw) ? raw : []).filter(
+    (entry) => Boolean(entry) && typeof entry === "object" &&
+      (entry.kind !== "verdict_sent" || entry.reason === "accepted" || entry.reason === "rejected")
+  );
 }

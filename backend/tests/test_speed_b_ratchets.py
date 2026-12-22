@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy import event
 
-from conftest import engine as test_engine
+from conftest import engine as test_engine, reset_work_state_circuit_for_tests, flush_work_states_for_tests
 from app.activity.models import ActivityEvent
 from app.a2a.models import A2ATask, TaskEvent
 from app.agent import service as agent_service
@@ -73,7 +73,7 @@ class CountingFakeRedis:
 @pytest.fixture(autouse=True)
 def counting_work_state_redis(monkeypatch):
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
     fake = CountingFakeRedis()
 
     async def get_fake():
@@ -82,7 +82,7 @@ def counting_work_state_redis(monkeypatch):
     monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
     yield fake
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
 
 
 @contextmanager

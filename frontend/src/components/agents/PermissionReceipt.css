@@ -1,0 +1,29 @@
+.wb-permission-receipt {
+  display: grid;
+  gap: var(--s-3);
+  margin-block: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+  color: var(--text-1);
+}
+.wb-permission-receipt__head { display: flex; align-items: center; gap: 8px; color: var(--text-1); }
+.wb-permission-receipt__head > svg { flex: none; color: var(--jade); }
+.wb-permission-receipt__head h3 { margin: 0; font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-tight); }
+.wb-permission-receipt__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wb-permission-receipt__grid article { min-width: 0; padding-block: var(--s-2); }
+.wb-permission-receipt__grid article + article { padding-inline-start: var(--s-3); border-inline-start: 1px solid var(--border-1); }
+.wb-permission-receipt__grid article:not(:last-child) { padding-inline-end: var(--s-3); }
+.wb-permission-receipt__grid h4 { margin: 0 0 6px; font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: var(--fw-semibold); color: var(--text-1); }
+.wb-permission-receipt__grid p { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); overflow-wrap: anywhere; }
+.wb-permission-receipt__roles { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block-start: var(--s-3); border-top: 1px solid var(--border-1); font-size: var(--fs-sm); color: var(--text-2); }
+.wb-permission-receipt__badge { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid var(--jade-border); border-radius: var(--r-full); background: var(--jade-bg); color: var(--jade); font-size: var(--fs-caption); font-weight: var(--fw-medium); }
+
+@media (max-width: 720px) {
+  .wb-permission-receipt { padding: var(--s-3); }
+  .wb-permission-receipt__grid { grid-template-columns: minmax(0, 1fr); }
+  .wb-permission-receipt__grid article + article { padding-inline-start: 0; border-inline-start: 0; border-top: 1px solid var(--border-1); }
+  .wb-permission-receipt__grid article:not(:last-child) { padding-inline-end: 0; }
+}

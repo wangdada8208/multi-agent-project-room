@@ -169,8 +169,17 @@ export function hasOutboundChunkedAttachment(attachmentId: string): boolean {
   return outboundByAttachmentId.has(attachmentId);
 }
 
+function pruneTerminalSendProgress(): void {
+  const terminal = [...sendProgressByAttachmentId].filter(([, progress]) =>
+    progress.status === "sent" || progress.status === "failed" || progress.status === "cancelled"
+  );
+  while (terminal.length > MAX_OUTBOUND_ATTACHMENTS) sendProgressByAttachmentId.delete(terminal.shift()![0]);
+}
+
 function writeSendProgress(attachmentId: string, progress: ChunkedAttachmentSendProgress): void {
+  sendProgressByAttachmentId.delete(attachmentId);
   sendProgressByAttachmentId.set(attachmentId, progress);
+  pruneTerminalSendProgress();
   emitSendProgress();
 }
 

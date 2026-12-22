@@ -3,6 +3,7 @@
 Compatible with pytest-asyncio >= 0.23 and Python 3.13.
 """
 
+import asyncio
 import ipaddress
 import os
 import socket
@@ -28,6 +29,7 @@ from app.a2a.sse_global_quota import LEASE_METADATA
 from app.models import room_share as _room_share_models
 from app.main import app
 from app.core import database as core_database
+from app.core import security as security_module
 from app.core.database import Base, get_db
 from app.a2a import task_manager as a2a_task_manager
 from app.a2a import server as a2a_server
@@ -35,8 +37,49 @@ from app.a2a import discovery as a2a_discovery
 from app.chat import ws_handler as chat_ws_handler
 from app.ws.connection_manager import connection_manager
 from app.auth import email_otp as email_otp_module
+from app.auth import redis_settings as auth_redis_settings
 from app.auth import google_oauth as google_oauth_module
-from app.auth.rate_limit import _attempts, _blocked_until, _flush_redis_state
+from app.auth.rate_limit import _attempts, _blocked_until
+from app.helper import work_state as work_state_module
+from app.activity import workstream_storage as workstream_storage_module
+
+
+def reset_session_state_for_tests() -> None:
+    """Clear only process-local auth session state; Redis keys expire naturally."""
+    with security_module._memory_lock:
+        security_module._memory_revoked.clear()
+        security_module._memory_revoked_before.clear()
+        security_module._memory_session_index.clear()
+        security_module._memory_ws_tickets.clear()
+    with security_module._redis_lock:
+        security_module._redis_down_until = 0.0
+        security_module._close_redis_client()
+
+
+async def flush_work_states_for_tests() -> None:
+    """Drop only this module's keys, and only in a test/reset-approved Redis."""
+    work_state_module._fallback.clear()
+    client = await work_state_module._get_redis_async()
+    if client is None or not can_reset_redis_for_tests():
+        return
+    keys = []
+    try:
+        async for raw_key in client.scan_iter(match=f"{work_state_module._KEY_PREFIX}*", count=500):
+            key = decode_redis_key(raw_key)
+            if key is not None and key.startswith(work_state_module._KEY_PREFIX):
+                keys.append(key)
+        if keys:
+            await client.delete(*keys)
+    except Exception:
+        await work_state_module._trip_breaker_async(client)
+
+
+def reset_work_state_circuit_for_tests() -> None:
+    work_state_module._redis_async_client = None
+    work_state_module._redis_async_loop = None
+    work_state_module._clear_redis_async_clients()
+    work_state_module._redis_opened_at = 0.0
+    work_state_module._redis_state = work_state_module._STATE_CLOSED
 
 
 def reset_email_otp_state() -> None:
@@ -49,7 +92,7 @@ def reset_email_otp_state() -> None:
     email_otp_module._redis_sync_client = None
     email_otp_module._redis_open_until = 0.0
 
-    if not email_otp_module.redis_settings.can_reset_redis():
+    if not can_reset_redis_for_tests():
         return
     try:
         import redis
@@ -68,6 +111,50 @@ def reset_email_otp_state() -> None:
         client.close()
     except Exception:
         pass
+
+
+def can_reset_redis_for_tests() -> bool:
+    return auth_redis_settings.is_test_environment() or bool(os.environ.get("MAPR_ALLOW_REDIS_FLUSH"))
+
+
+def decode_redis_key(raw: object) -> str | None:
+    if isinstance(raw, bytes):
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+    return raw if isinstance(raw, str) else None
+
+
+def flush_rate_limit_redis_state() -> None:
+    """Drop test-scoped Redis-backed limiter keys."""
+    from app.auth import rate_limit as rate_limit_module
+    from app.auth import redis_settings
+    from app.auth.rate_limit_state import _KEY_PREFIX
+
+    client = rate_limit_module._get_redis_sync()
+    if client is None:
+        return
+    try:
+        if not can_reset_redis_for_tests():
+            return
+        keys = []
+        for key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):
+            key_text = decode_redis_key(key)
+            if key_text is not None and key_text.startswith(_KEY_PREFIX):
+                keys.append(key)
+        if keys:
+            client.delete(*keys)
+    except Exception:
+        rate_limit_module._trip_breaker()
+
+
+def reset_workstream_redis_circuit_for_tests() -> None:
+    workstream_storage_module._redis_async_client = None
+    workstream_storage_module._redis_async_loop = None
+    workstream_storage_module._clear_redis_async_clients()
+    workstream_storage_module._redis_opened_at = 0.0
+    workstream_storage_module._redis_state = workstream_storage_module._STATE_CLOSED
 
 
 def reset_google_jwks_cache() -> None:
@@ -215,23 +302,38 @@ a2a_discovery.async_session = test_session
 chat_ws_handler.async_session = test_session
 
 
+async def _cancel_orphaned_room_reconciliation_tasks() -> None:
+    """Never let a leaked per-test reaper consume rows in the shared database."""
+    current = asyncio.current_task()
+    leaked = [
+        task for task in asyncio.all_tasks()
+        if task is not current and not task.done() and task.get_name() == "room-reconciliation"
+    ]
+    for task in leaked:
+        task.cancel()
+    if leaked:
+        await asyncio.gather(*leaked, return_exceptions=True)
+
+
 @pytest_asyncio.fixture(autouse=True)
 async def setup_db():
     """Create tables before each test, drop after."""
+    await _cancel_orphaned_room_reconciliation_tasks()
     connection_manager.reset()
     _attempts.clear()
     _blocked_until.clear()
-    _flush_redis_state()
+    flush_rate_limit_redis_state()
     reset_email_otp_state()
     reset_google_jwks_cache()
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(LEASE_METADATA.create_all)
     yield
+    await _cancel_orphaned_room_reconciliation_tasks()
     connection_manager.reset()
     _attempts.clear()
     _blocked_until.clear()
-    _flush_redis_state()
+    flush_rate_limit_redis_state()
     reset_email_otp_state()
     reset_google_jwks_cache()
     async with engine.begin() as conn:

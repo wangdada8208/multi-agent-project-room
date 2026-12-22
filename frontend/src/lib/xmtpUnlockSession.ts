@@ -15,22 +15,6 @@ export interface XmtpUnlockHandoff {
   subscribeStage: (listener: (stage: XmtpUnlockHandoffStage) => void) => () => void;
 }
 
-export function isXmtpUnlockHandoff(value: unknown): value is XmtpUnlockHandoff {
-  if (!value || typeof value !== "object") return false;
-  if (!("done" in value) || !("cancel" in value) || !("subscribeStage" in value)) return false;
-  const done = value.done;
-  const cancel = value.cancel;
-  const subscribeStage = value.subscribeStage;
-  return Boolean(
-    done
-    && typeof done === "object"
-    && "then" in done
-    && typeof done.then === "function"
-    && typeof cancel === "function"
-    && typeof subscribeStage === "function",
-  );
-}
-
 type SessionInvalidation = "lock" | "logout";
 const generationKeys = {
   lock: "mapr-xmtp-lock-generation",
@@ -45,7 +29,7 @@ let pendingLegacyByStorage = new WeakMap<object, string>();
 
 function withBrowserStorage<T>(kind: "localStorage" | "sessionStorage", action: (storage: Storage) => T): T | undefined {
   try {
-    if (typeof window !== "undefined") return action(window[kind]);
+    return action(window[kind]);
   } catch {
     // A browser can revoke storage access while a tab is open.
   }

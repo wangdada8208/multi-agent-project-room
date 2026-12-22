@@ -1,15 +1,20 @@
 """SQL TaskStore adapter for the official A2A SDK."""
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 from typing import Optional
 
 from a2a.server.context import ServerCallContext
 from a2a.server.tasks.task_store import TaskStore
 from a2a.types import Task, TaskState
 from a2a.types.a2a_pb2 import ListTasksRequest, ListTasksResponse
+from sqlalchemy.exc import IntegrityError
 
 from app.a2a.dialogue_common import _server_module, _session
 from app.a2a.models import A2ATask
+from app.core.text import metadata_text_is_clean
 
 _STATUS_TO_TASK_STATE = {
     "submitted": TaskState.TASK_STATE_SUBMITTED,
@@ -29,6 +34,46 @@ _TASK_STATE_TO_STATUS = {
     TaskState.TASK_STATE_CANCELED: "canceled",
     TaskState.TASK_STATE_INPUT_REQUIRED: "input_required",
 }
+
+# Internal statuses a list page token may legitimately carry back.
+_VALID_TOKEN_STATUSES = frozenset(_TASK_STATE_TO_STATUS.values()) | {"queued"}
+
+
+def _clean_context_filter(value: str | None) -> str | None:
+    if value is not None and (not isinstance(value, str) or len(value) > 256 or not metadata_text_is_clean(value)):
+        return None
+    return value
+
+
+def _decode_page_token(raw_token: str) -> tuple[int, str | None, str | None]:
+    """Decode an opaque list cursor, resetting forged shapes to page one."""
+    page, token_context, token_status = 1, None, None
+    if isinstance(raw_token, str) and raw_token and len(raw_token) <= 2048:
+        try:
+            decoded = json.loads(
+                base64.urlsafe_b64decode(raw_token.encode()).decode()
+            )
+            # The token is client-supplied JSON: only a dict with a real
+            # int page and str/None filters is honored. Forged shapes
+            # (float/str pages, int context/status, huge pages) reset to
+            # page 1 instead of reaching SQL with wrong-typed binds.
+            if not isinstance(decoded, dict):
+                raise ValueError
+            raw_page = decoded["page"]
+            if type(raw_page) is not int or not 1 <= raw_page <= 1_000_000:
+                raise ValueError
+            page = raw_page
+            token_context = decoded.get("context_id")
+            token_status = decoded.get("status")
+            if token_context is not None and type(token_context) is not str:
+                raise ValueError
+            if token_context is not None and (len(token_context) > 256 or not metadata_text_is_clean(token_context)):
+                raise ValueError
+            if token_status is not None and token_status not in _VALID_TOKEN_STATUSES:
+                raise ValueError
+        except (ValueError, KeyError, TypeError, binascii.Error, UnicodeDecodeError):
+            page, token_context, token_status = 1, None, None
+    return page, token_context, token_status
 
 
 # ── TaskStore implementation ───────────────────────────
@@ -78,43 +123,88 @@ class TaskServiceTaskStore(TaskStore):
             elif target_status == "canceled":
                 await _server_module().TaskService.cancel_task(session, task.id)
 
+        def query_from_history() -> str:
+            query = ""
+            if task.history:
+                for msg in task.history:
+                    for part in msg.parts:
+                        if part.HasField("text") or part.text:
+                            query = part.text
+                            break
+                    if query:
+                        break
+            return query or f"Task {task.id}"
+
         async with _session() as session:
             db_task = await _server_module().TaskService.get_task(session, task.id)
             if not db_task:
-                query = ""
-                if task.history:
-                    for msg in task.history:
-                        for part in msg.parts:
-                            if part.HasField("text") or part.text:
-                                query = part.text
-                                break
-                        if query:
-                            break
-                if not query:
-                    query = f"Task {task.id}"
-
                 await _server_module().TaskService.create_task(
                     session,
                     task_id=task.id,
-                    query=query,
+                    query=query_from_history(),
                     context_id=task.context_id or None,
                     initial_status="submitted",
                 )
                 await apply_target_status(session)
             else:
                 await apply_target_status(session)
-            await session.commit()
+            try:
+                await session.commit()
+            except IntegrityError:
+                # Concurrent save created the same id first: roll back and
+                # converge onto the winner row (its task_created event is
+                # already durable; apply only the target transition).
+                await session.rollback()
+                winner = await _server_module().TaskService.get_task(session, task.id)
+                if winner is None:
+                    raise
+                await apply_target_status(session)
+                await session.commit()
 
     async def list(
         self,
         params: ListTasksRequest,
         context: Optional[ServerCallContext] = None,
     ) -> ListTasksResponse:
+        # Real pagination: honor page_size / page_token / status / context_id
+        # instead of a fixed first-100 window that silently dropped tasks.
+        # page_token is an opaque base64 cursor over (page, context_id, status).
+        raw_token = (params.page_token or "").strip()
+        page, token_context, token_status = _decode_page_token(raw_token)
+        limit = params.page_size or 100
+        if limit < 1:
+            limit = 100
+        limit = min(limit, 1000)
+        status_filter = None
+        if params.status:
+            status_filter = _TASK_STATE_TO_STATUS.get(params.status)
+        if status_filter is None and token_status:
+            status_filter = token_status
+        context_filter = params.context_id or token_context or None
         async with _session() as session:
-            db_tasks = await _server_module().TaskService.list_tasks(session, page=1, limit=100)
-            sdk_tasks = [self._to_sdk_task(t) for t in db_tasks]
+            # Fetch one row past the page in the same read: the extra row
+            # proves has_more exactly, replacing the former second probe
+            # query on every full page.
+            fetched = await _server_module().TaskService.list_tasks(
+                session, page=page, limit=limit + 1,
+                status=status_filter, context_id=_clean_context_filter(context_filter),
+                offset=(page - 1) * limit,
+            )
+            nxt = fetched[limit:]
+            has_more = len(nxt) > 0
+            page_tasks = fetched[:limit]
+            sdk_tasks = [self._to_sdk_task(t) for t in page_tasks]
             resp = ListTasksResponse()
             resp.tasks.extend(sdk_tasks)
+            if has_more:
+                payload = json.dumps({
+                    "page": page + 1,
+                    "context_id": context_filter,
+                    "status": status_filter,
+                }, separators=(",", ":"))
+                resp.next_page_token = base64.urlsafe_b64encode(
+                    payload.encode()
+                ).decode()
             return resp
 
     async def delete(

@@ -6,13 +6,17 @@ Delegates all transaction boundaries, CAS atomic updates, and audit logging to T
 
 import logging
 import uuid
+from contextvars import ContextVar
 from typing import Any, Optional
+
+from sqlalchemy import select
 
 from app.config import get_settings
 from app.core.database import async_session
 from app.a2a.models import A2ATask
+from app.models.room import Room
 from app.a2a.task_service import TaskService
-from app.a2a.client import A2AClientPool
+from app.a2a.client import A2AClientPool, REMOTE_TASK_STATUSES
 from app.a2a.discovery import AgentDiscovery
 from app.ws.connection_manager import connection_manager
 
@@ -56,8 +60,7 @@ async def submit_task(
 
     # Route to remote agent if requested
     if route_remote and target_agent and target_agent != "local":
-        agents = await AgentDiscovery.list_available()
-        target = next((a for a in agents if a["name"] == target_agent), None)
+        target = await AgentDiscovery.find_by_name(target_agent)
         if not target or not target.get("url"):
             error = f"Target agent '{target_agent}' is unavailable"
             return await fail_task(tid, error)
@@ -69,8 +72,9 @@ async def submit_task(
             error = f"Target agent '{target_agent}' delivery failed: {e}"
             return await fail_task(tid, error)
 
-        # Update from remote result using TaskService CAS
-        remote_status = result.get("status", "completed")
+        remote_status = result.get("status")
+        if remote_status not in REMOTE_TASK_STATUSES:
+            return await fail_task(tid, "Agent endpoint returned an invalid task")
         remote_artifacts = result.get("artifacts", [])
         async with async_session() as db:
             if remote_status == "completed":
@@ -161,15 +165,18 @@ async def fail_task(task_id: str, error: str) -> dict:
                 "info": f"Task already finalized as {db_task.status}",
             }
 
-        await db.refresh(db_task)
+        if res_code != "failed":
+            return {"id": task_id, "status": db_task.status, "info": "Task cannot be failed from its current state"}
+
         await _broadcast_task_update(db_task)
         logger.info("task failed id=%s", task_id)
-    return {"id": task_id, "status": "failed", "error": error}
+    return {"id": task_id, "status": "failed", "error": db_task.result["error"]}
 
 
-async def get_task(task_id: str) -> dict | None:
+async def get_task(task_id: str, *, expire: bool = True) -> dict | None:
     """Get task status and result."""
-    await expire_stale_tasks()
+    if expire:
+        await expire_stale_tasks()
     async with async_session() as db:
         db_task = await TaskService.get_task(db, task_id)
         return db_task.to_dict() if db_task else None
@@ -187,9 +194,12 @@ async def list_room_tasks(
     page: int = 1,
     limit: int = 50,
     status: str | None = None,
+    *,
+    expire: bool = True,
 ) -> list[dict]:
     """List tasks for a room, optionally filtered by status."""
-    await expire_stale_tasks()
+    if expire:
+        await expire_stale_tasks(room_id=room_id)
     async with async_session() as db:
         tasks = await TaskService.list_room_tasks(
             db, room_id=room_id, page=page, limit=limit, status=status
@@ -249,22 +259,59 @@ async def cancel_task(task_id: str) -> dict:
     return {"id": task_id, "status": "canceled"}
 
 
-async def expire_stale_tasks(timeout_seconds: int | None = None) -> dict:
+async def expire_stale_tasks(timeout_seconds: int | None = None, room_id: str | None = None) -> dict:
     """Mark submitted/working tasks as failed after the configured timeout."""
-    timeout = timeout_seconds or settings.a2a_task_timeout_seconds
+    timeout = settings.a2a_task_timeout_seconds if timeout_seconds is None else timeout_seconds
     async with async_session() as db:
-        expired = await TaskService.expire_stale_tasks(db, timeout)
+        expired = await TaskService.expire_stale_tasks(db, timeout, room_id=room_id)
         await db.commit()
+
+    room_ids = {task.room_id for task in expired if task.room_id}
+    transports = {}
+    if room_ids:
+        try:
+            async with async_session() as db:
+                rows = await db.execute(select(Room.id, Room.transport).where(Room.id.in_(room_ids)))
+                transports = dict(rows.all())
+        except Exception:
+            logger.exception("batched task update transport lookup failed")
+    token = _TASK_UPDATE_TRANSPORT_BATCH.set(transports)
+    try:
         for db_task in expired:
             await _broadcast_task_update(db_task)
+    finally:
+        _TASK_UPDATE_TRANSPORT_BATCH.reset(token)
 
     return {"count": len(expired), "task_ids": [task.id for task in expired]}
+
+
+def _metadata_only_task_dict(task: A2ATask) -> dict:
+    payload = task.to_dict()
+    payload["query"] = ""
+    payload["result"] = None
+    return payload
+
+
+_TASK_UPDATE_TRANSPORT_BATCH: ContextVar[dict[str, str] | None] = ContextVar(
+    "task_update_transport_batch", default=None
+)
 
 
 async def _broadcast_task_update(task: A2ATask) -> None:
     if not task.room_id:
         return
+    transport_batch = _TASK_UPDATE_TRANSPORT_BATCH.get()
+    if transport_batch is not None:
+        transport = transport_batch.get(task.room_id)
+    else:
+        transport = None
+        try:
+            async with async_session() as db:
+                transport = await db.scalar(select(Room.transport).where(Room.id == task.room_id))
+        except Exception:
+            logger.exception("task update transport lookup failed id=%s", task.id)
+    payload = task.to_dict() if transport == "hub" else _metadata_only_task_dict(task)
     await connection_manager.broadcast(
         task.room_id,
-        {"type": "task_update", "task": task.to_dict()},
+        {"type": "task_update", "task": payload},
     )

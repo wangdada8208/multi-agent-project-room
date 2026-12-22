@@ -13,9 +13,9 @@ export const seatWorkStateSummaryKey = ["seat-work-states", "summary"] as const;
 
 export function useSeatWorkStates(roomId: string, enabled: boolean) {
   const queryClient = useQueryClient();
-  const [updatingSeatId, setUpdatingSeatId] = useState<string | null>(null);
-  const [updateError, setUpdateError] = useState("");
-  const busy = useRef(false);
+  const [updating, setUpdating] = useState<{ roomId: string; seatId: string } | null>(null);
+  const [error, setError] = useState<{ roomId: string; text: string } | null>(null);
+  const busyRooms = useRef(new Set<string>());
   const query = useQuery({
     queryKey: seatWorkStatesKey(roomId),
     queryFn: () => listSeatWorkStates(roomId),
@@ -28,11 +28,12 @@ export function useSeatWorkStates(roomId: string, enabled: boolean) {
   const bySeatId = useMemo(() => new Map(states.map((state) => [state.seatId, state])), [states]);
 
   async function markSeatIdle(seatId: string) {
-    if (busy.current) return;
-    busy.current = true;
-    setUpdatingSeatId(seatId);
-    setUpdateError("");
-    const key = seatWorkStatesKey(roomId);
+    const operationRoomId = roomId;
+    if (busyRooms.current.has(operationRoomId)) return;
+    busyRooms.current.add(operationRoomId);
+    setUpdating({ roomId: operationRoomId, seatId });
+    setError(null);
+    const key = seatWorkStatesKey(operationRoomId);
     const previous = queryClient.getQueryData<SeatWorkStateView[]>(key);
     if (previous) {
       queryClient.setQueryData(key, previous.map((state) => (
@@ -40,16 +41,19 @@ export function useSeatWorkStates(roomId: string, enabled: boolean) {
       )));
     }
     try {
-      await setSeatWorkState(roomId, seatId, "idle");
+      await setSeatWorkState(operationRoomId, seatId, "idle");
       void queryClient.invalidateQueries({ queryKey: seatWorkStateSummaryKey });
-    } catch (error) {
+    } catch (cause) {
       if (previous) queryClient.setQueryData(key, previous);
-      setUpdateError(error instanceof Error ? error.message : "更新助手状态失败，请重试");
+      setError({ roomId: operationRoomId, text: cause instanceof Error ? cause.message : "更新助手状态失败，请重试" });
     } finally {
-      busy.current = false;
-      setUpdatingSeatId(null);
+      busyRooms.current.delete(operationRoomId);
+      setUpdating((current) => current?.roomId === operationRoomId ? null : current);
     }
   }
+
+  const updatingSeatId = updating?.roomId === roomId ? updating.seatId : null;
+  const updateError = error?.roomId === roomId ? error.text : "";
 
   return { states, bySeatId, updatingSeatId, updateError, markSeatIdle, query };
 }

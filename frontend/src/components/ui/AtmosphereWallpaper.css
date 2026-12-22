@@ -1,0 +1,2 @@
+/* AtmosphereWallpaper.css — 方案 C：纯色暖白底，零渐变、零色块、零噪点。 */
+.pd-atmo { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--bg-canvas); contain: strict; }

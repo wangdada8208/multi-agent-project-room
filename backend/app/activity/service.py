@@ -21,13 +21,14 @@ duplicate (200).
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import uuid
 from datetime import datetime, timezone
 from typing import Iterable, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import DateTime, Integer, String, case, func, literal, or_, select, true, union_all
+from sqlalchemy import DateTime, Integer, String, and_, case, func, literal, or_, select, true, tuple_, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -47,6 +48,11 @@ from app.core.eip191 import normalize_address, recover_signer
 from app.core.tagged_union import tagged_select, union_column_types
 from app.core.timestamps import as_utc
 from app.helper.models import AgentSeat, HelperDevice
+from app.helper.service_common import (
+    _check_owner_member_role_under_room_lock,
+    _lock_helper_for_seat_lifecycle,
+    _reject_helper,
+)
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
@@ -56,6 +62,56 @@ CHECKPOINT_PREFIX = "MAPR1-LEDGER-CHECKPOINT "
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+# SQLite has no row locks, so first-stream ownership claims need an in-process
+# critical section keyed by (room_id, stream_id).  Entries are refcounted and
+# dropped when the last holder releases, keeping the registry bounded by the
+# number of streams actually being claimed.
+_first_stream_locks: dict[tuple[str, str], asyncio.Lock] = {}
+_first_stream_refs: dict[tuple[str, str], int] = {}
+_first_stream_guard = asyncio.Lock()
+
+
+async def _claim_first_stream_locks(
+    db: AsyncSession, keys: Iterable[tuple[str, str]]
+) -> list[tuple[tuple[str, str], asyncio.Lock]]:
+    """Acquire per-stream locks on SQLite only; PG room locks already serialize."""
+    if db.get_bind().dialect.name == "postgresql":
+        return []
+    acquired: list[tuple[tuple[str, str], asyncio.Lock]] = []
+    for key in sorted(dict.fromkeys(keys)):
+        async with _first_stream_guard:
+            lock = _first_stream_locks.get(key)
+            if lock is None:
+                lock = asyncio.Lock()
+                _first_stream_locks[key] = lock
+            _first_stream_refs[key] = _first_stream_refs.get(key, 0) + 1
+        await lock.acquire()
+        acquired.append((key, lock))
+    return acquired
+
+
+async def _release_first_stream_locks(
+    acquired: list[tuple[tuple[str, str], asyncio.Lock]],
+) -> None:
+    for key, lock in reversed(acquired):
+        lock.release()
+        async with _first_stream_guard:
+            remaining = _first_stream_refs.get(key, 1) - 1
+            if remaining <= 0:
+                _first_stream_refs.pop(key, None)
+                if _first_stream_locks.get(key) is lock:
+                    _first_stream_locks.pop(key, None)
+            else:
+                _first_stream_refs[key] = remaining
+
+
+async def _lock_helper_or_reject(db: AsyncSession, helper: HelperDevice) -> HelperDevice:
+    locked_helper = await _lock_helper_for_seat_lifecycle(db, helper.id)
+    if locked_helper is None or locked_helper.revoked_at is not None:
+        _reject_helper()
+    return locked_helper
 
 
 def _iso(dt: Optional[datetime]) -> Optional[str]:
@@ -97,34 +153,31 @@ async def _active_room(db: AsyncSession, room_id: str) -> Room:
 
 async def _helper_room_access(
     db: AsyncSession, helper: HelperDevice, room_id: str
-) -> None:
+) -> RoomPermission:
     """Helper may report only into rooms where its owner is owner/member."""
-    await _active_room(db, room_id)
-    perm = (
-        await db.execute(
-            select(RoomPermission).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == helper.owner_user_id,
-            )
-        )
-    ).scalar_one_or_none()
+    statement = select(RoomPermission).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.user_id == helper.owner_user_id,
+    )
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update()
+    perm = (await db.execute(statement)).scalar_one_or_none()
     if perm is None or perm.role not in ("owner", "member"):
         raise HTTPException(403, "Helper owner is not a member of this room")
+    await _active_room(db, room_id)
+    return perm
 
 
-async def _helper_actor_ids(db: AsyncSession, helper: HelperDevice, room_id: str) -> set[str]:
+async def _helper_actor_ids(
+    db: AsyncSession,
+    helper: HelperDevice,
+    room_id: str,
+    owner_xmtp_address: Optional[str],
+) -> set[str]:
     """Identities a helper may legitimately report as actors in a room."""
     allowed = {helper.owner_user_id.lower(), helper.id.lower()}
-    perm = (
-        await db.execute(
-            select(RoomPermission.xmtp_address).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == helper.owner_user_id,
-            )
-        )
-    ).scalar_one_or_none()
-    if perm:
-        allowed.add(perm.lower())
+    if owner_xmtp_address:
+        allowed.add(owner_xmtp_address.lower())
     seats = (
         await db.execute(
             select(AgentSeat).where(
@@ -139,32 +192,43 @@ async def _helper_actor_ids(db: AsyncSession, helper: HelperDevice, room_id: str
     return allowed
 
 
+def _pg_row_lock(db: AsyncSession, statement):
+    if db.get_bind().dialect.name == "postgresql":
+        return statement.with_for_update()
+    return statement
+
+
+async def _require_agent_owner_available(db: AsyncSession, agent: User, room_id: str) -> None:
+    """Agent writes need a live human sponsor who is still owner/member."""
+    owner_user_id = agent.owner_user_id
+    if owner_user_id is None:
+        raise HTTPException(403, "Agent owner unavailable")
+    owner = await db.get(User, owner_user_id, populate_existing=True)
+    if owner is None or owner.user_type != "human" or not owner.is_active:
+        raise HTTPException(403, "Agent owner unavailable")
+    await _check_owner_member_role_under_room_lock(db, room_id, owner_user_id)
+
+
 async def _agent_room_access(
     db: AsyncSession, agent: User, room_id: str
 ) -> list[AgentSeat]:
     """Agent may report only where it has membership or a live seat."""
-    await _active_room(db, room_id)
-    perm = (
-        await db.execute(
-            select(RoomPermission).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == agent.id,
-            )
-        )
-    ).scalar_one_or_none()
-    seats = (
-        await db.execute(
-            select(AgentSeat).where(
-                AgentSeat.room_id == room_id,
-                AgentSeat.agent_user_id == agent.id,
-                AgentSeat.removed_at.is_(None),
-            )
-        )
-    ).scalars().all()
+    await db.execute(_pg_row_lock(db, select(Room.id).where(Room.id == room_id)))
+    perm = (await db.execute(_pg_row_lock(db, select(RoomPermission).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.user_id == agent.id,
+    )))).scalar_one_or_none()
+    seats = (await db.execute(select(AgentSeat).where(
+        AgentSeat.room_id == room_id,
+        AgentSeat.agent_user_id == agent.id,
+        AgentSeat.removed_at.is_(None),
+    ))).scalars().all()
     if perm is None and not seats:
         raise HTTPException(403, "Agent is not a member of this room")
+    await _active_room(db, room_id)
     if seats and all(s.paused_at is not None for s in seats):
         raise HTTPException(403, "Agent seat is paused")
+    await _require_agent_owner_available(db, agent, room_id)
     return seats
 
 
@@ -188,7 +252,10 @@ def _actor_allowed(actor_kind: str, actor_id: str, allowed: set[str]) -> bool:
 
 
 async def _helper_checkpoint_signers(
-    db: AsyncSession, helper: HelperDevice, room_id: str
+    db: AsyncSession,
+    helper: HelperDevice,
+    room_id: str,
+    owner_xmtp_address: Optional[str],
 ) -> set[str]:
     """Allowed signer addresses for helper checkpoints in ``room_id``.
 
@@ -209,17 +276,8 @@ async def _helper_checkpoint_signers(
     for addr in seat_addrs:
         if addr:
             signers.add(addr.lower())
-    perm_addr = (
-        await db.execute(
-            select(RoomPermission.xmtp_address).where(
-                RoomPermission.room_id == room_id,
-                RoomPermission.user_id == helper.owner_user_id,
-                RoomPermission.role.in_(("owner", "member")),
-            )
-        )
-    ).scalar_one_or_none()
-    if perm_addr:
-        signers.add(perm_addr.lower())
+    if owner_xmtp_address:
+        signers.add(owner_xmtp_address.lower())
     return signers
 
 
@@ -279,18 +337,28 @@ def _event_from_wire(ev: SafeActivityEventIn, reported_by: str | None) -> Activi
 
 
 async def _ingest_one_event(
-    db: AsyncSession, ev: SafeActivityEventIn, reported_by: str
+    db: AsyncSession, ev: SafeActivityEventIn, reported_by: str, known: dict[str, ActivityEvent] | None = None
 ) -> bool:
     """Insert one event; returns False when it was an identical duplicate.
 
     The ``id`` column is the uploader-generated idempotency key: a repeat of
     the same row is a no-op, the same id with different content is a 409.
+    Batch callers preload existing rows into ``known`` so this stays a dict
+    lookup plus one flush; the direct ``db.get`` path remains for standalone
+    callers without a preload.
     """
-    existing = await db.get(ActivityEvent, ev.id)
+    candidate = _event_from_wire(ev, None)
+    if known is not None and ev.id in known:
+        if not known[ev.id].same_payload(_event_from_wire(ev, None)):
+            raise HTTPException(409, "Event id already used with different content")
+        return False
+    existing = await db.get(ActivityEvent, ev.id) if known is None else None
     if existing is not None:
         if not existing.same_payload(_event_from_wire(ev, None)):
             raise HTTPException(409, "Event id already used with different content")
         return False
+    if known is not None:
+        known[ev.id] = candidate
     db.add(_event_from_wire(ev, reported_by))
     try:
         # Flush now so a duplicate id inside the same batch — or one another
@@ -306,21 +374,38 @@ async def _ingest_one_event(
     return True
 
 
+async def _preload_events(db: AsyncSession, events: list[SafeActivityEventIn]) -> dict[str, ActivityEvent]:
+    """One IN query for existing rows (batch duplicate detection)."""
+    if not events:
+        return {}
+    return {
+        row.id: row
+        for row in (await db.execute(
+            select(ActivityEvent).where(ActivityEvent.id.in_([ev.id for ev in events]))
+        )).scalars().all()
+    }
+
+
 async def ingest_events_for_helper(
     db: AsyncSession, helper: HelperDevice, events: list[SafeActivityEventIn]
 ) -> tuple[int, int]:
     """Batch-ingest helper-reported events; whole batch fails on first 4xx."""
+    helper = await _lock_helper_or_reject(db, helper)
+    await _lock_rooms_sorted(db, (ev.room_id for ev in events))
     # Preload actor-id allowlists per referenced room (bounded by MAX_BATCH).
     allowlists: dict[str, set[str]] = {}
     for ev in events:
         if ev.room_id not in allowlists:
-            await _helper_room_access(db, helper, ev.room_id)
-            allowlists[ev.room_id] = await _helper_actor_ids(db, helper, ev.room_id)
+            permission = await _helper_room_access(db, helper, ev.room_id)
+            allowlists[ev.room_id] = await _helper_actor_ids(
+                db, helper, ev.room_id, permission.xmtp_address
+            )
+    known = await _preload_events(db, events)
     accepted = duplicates = 0
     for ev in events:
         if not _actor_allowed(ev.actor_kind, ev.actor_id, allowlists[ev.room_id]):
             raise HTTPException(403, "actor_id does not belong to this helper")
-        if await _ingest_one_event(db, ev, reported_by=helper.id):
+        if await _ingest_one_event(db, ev, reported_by=helper.id, known=known):
             accepted += 1
         else:
             duplicates += 1
@@ -344,13 +429,14 @@ async def ingest_events_for_agent(
         )
     ).scalar_one_or_none()
     allowed = _agent_actor_ids(agent, perm, seats)
+    known = await _preload_events(db, events)
     accepted = duplicates = 0
     for ev in events:
         if ev.room_id != room_id:
             raise HTTPException(403, "Event room_id does not match the request path")
         if not _actor_allowed(ev.actor_kind, ev.actor_id, allowed):
             raise HTTPException(403, "actor_id does not belong to this agent")
-        if await _ingest_one_event(db, ev, reported_by=agent.id):
+        if await _ingest_one_event(db, ev, reported_by=agent.id, known=known):
             accepted += 1
         else:
             duplicates += 1
@@ -360,68 +446,94 @@ async def ingest_events_for_agent(
 
 # ── ingest: signed ledger checkpoints ───────────────────────────────────
 
+def _require_same_head_metadata(existing: ActivityCheckpoint, cp: SignedCheckpointIn) -> None:
+    if (
+        existing.entry_count != cp.entry_count
+        or as_utc(existing.checkpoint_at) != as_utc(cp.checkpoint_at())
+    ):
+        raise HTTPException(
+            409, "Conflicting signed metadata for the same ledger head"
+        )
+
+
 async def _ingest_one_checkpoint(
     db: AsyncSession,
     cp: SignedCheckpointIn,
     *,
     signer_address: str,
     reported_by: str,
+    state: dict | None = None,
 ) -> bool:
-    """Insert one verified checkpoint honoring stream ownership & monotonicity."""
-    existing_signer = await db.scalar(
-        select(ActivityCheckpoint.signer_address)
-        .where(
-            ActivityCheckpoint.room_id == cp.room_id,
-            ActivityCheckpoint.stream_id == cp.stream_id,
+    """Insert one verified checkpoint honoring stream ownership & monotonicity.
+
+    Batch callers pass a preloaded ``state`` (one bounded query for all
+    referenced ``(room, stream)`` pairs) so ownership/max/same-seq checks are
+    dict lookups;
+    standalone callers keep the original three reads.
+    """
+    if state is not None:
+        existing_signer = state["signer"]
+        latest_seq = state["max_seq"]
+        same_seq = state["by_seq"].get(cp.head_seq)
+    else:
+        existing_signer = await db.scalar(
+            select(ActivityCheckpoint.signer_address)
+            .where(
+                ActivityCheckpoint.room_id == cp.room_id,
+                ActivityCheckpoint.stream_id == cp.stream_id,
+            )
+            .limit(1)
         )
-        .limit(1)
-    )
+        latest_seq = await db.scalar(
+            select(func.max(ActivityCheckpoint.head_seq)).where(
+                ActivityCheckpoint.room_id == cp.room_id,
+                ActivityCheckpoint.stream_id == cp.stream_id,
+            )
+        )
+        same_seq = (
+            await db.execute(
+                select(ActivityCheckpoint).where(
+                    ActivityCheckpoint.room_id == cp.room_id,
+                    ActivityCheckpoint.stream_id == cp.stream_id,
+                    ActivityCheckpoint.head_seq == cp.head_seq,
+                )
+            )
+        ).scalar_one_or_none()
     if existing_signer is not None and existing_signer.lower() != signer_address.lower():
         raise HTTPException(
             403,
             "Checkpoint stream is owned by a different signer",
         )
-    latest_seq = await db.scalar(
-        select(func.max(ActivityCheckpoint.head_seq)).where(
-            ActivityCheckpoint.room_id == cp.room_id,
-            ActivityCheckpoint.stream_id == cp.stream_id,
-        )
-    )
     if latest_seq is not None and cp.head_seq < latest_seq:
         raise HTTPException(
             409,
             "Checkpoint head_seq regresses the anchored ledger head",
         )
-    same_seq = (
-        await db.execute(
-            select(ActivityCheckpoint).where(
-                ActivityCheckpoint.room_id == cp.room_id,
-                ActivityCheckpoint.stream_id == cp.stream_id,
-                ActivityCheckpoint.head_seq == cp.head_seq,
-            )
-        )
-    ).scalar_one_or_none()
     if same_seq is not None:
         if same_seq.head_hash == cp.head_hash:
-            return False  # identical anchor — idempotent duplicate
+            _require_same_head_metadata(same_seq, cp)
+            return False  # identical signed anchor — idempotent duplicate
         raise HTTPException(
             409, "Conflicting head_hash for the same stream sequence"
         )
-    db.add(
-        ActivityCheckpoint(
-            id=str(uuid.uuid4()),
-            room_id=cp.room_id,
-            stream_id=cp.stream_id,
-            signer_address=signer_address,
-            head_seq=cp.head_seq,
-            head_hash=cp.head_hash,
-            entry_count=cp.entry_count,
-            signature=cp.signature,
-            reported_by=reported_by,
-            checkpoint_at=cp.checkpoint_at(),
-            created_at=_now(),
-        )
-    )
+    db.add(row := ActivityCheckpoint(
+        id=str(uuid.uuid4()),
+        room_id=cp.room_id,
+        stream_id=cp.stream_id,
+        signer_address=signer_address,
+        head_seq=cp.head_seq,
+        head_hash=cp.head_hash,
+        entry_count=cp.entry_count,
+        signature=cp.signature,
+        reported_by=reported_by,
+        checkpoint_at=cp.checkpoint_at(),
+        created_at=_now(),
+    ))
+    if state is not None:
+        if state["signer"] is None:
+            state["signer"] = signer_address
+        state["max_seq"] = cp.head_seq if state["max_seq"] is None else max(state["max_seq"], cp.head_seq)
+        state["by_seq"][cp.head_seq] = row
     try:
         await db.flush()
     except IntegrityError:
@@ -435,31 +547,121 @@ async def _ingest_one_checkpoint(
     return True
 
 
+async def _lock_checkpoint_rooms(db: AsyncSession, room_ids: Iterable[str]) -> None:
+    """Room rows (sorted, deduped) before RoomPermission — canonical order."""
+    if db.get_bind().dialect.name != "postgresql":
+        return
+    for room_id in sorted(dict.fromkeys(room_ids)):
+        await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+
+
+async def _lock_rooms_sorted(db: AsyncSession, room_ids: Iterable[str]) -> None:
+    await _lock_checkpoint_rooms(db, room_ids)
+
+
+async def _preload_checkpoint_states(
+    db: AsyncSession, checkpoints: list[SignedCheckpointIn]
+) -> dict[tuple[str, str], dict]:
+    """One bounded query for ownership/max/same-seq state across all streams."""
+    keys = sorted({(cp.room_id, cp.stream_id) for cp in checkpoints})
+    states: dict[tuple[str, str], dict] = {
+        key: {"signer": None, "max_seq": None, "by_seq": {}}
+        for key in keys
+    }
+    if not keys:
+        return states
+
+    triples = sorted({
+        (cp.room_id, cp.stream_id, cp.head_seq)
+        for cp in checkpoints
+    })
+    summary = (
+        select(
+            ActivityCheckpoint.room_id,
+            ActivityCheckpoint.stream_id,
+            func.max(ActivityCheckpoint.signer_address).label("signer"),
+            func.max(ActivityCheckpoint.head_seq).label("max_seq"),
+        )
+        .where(tuple_(ActivityCheckpoint.room_id, ActivityCheckpoint.stream_id).in_(keys))
+        .group_by(ActivityCheckpoint.room_id, ActivityCheckpoint.stream_id)
+        .subquery("checkpoint_stream_summary")
+    )
+    candidate = aliased(ActivityCheckpoint)
+    rows = (await db.execute(
+        select(
+            summary.c.room_id,
+            summary.c.stream_id,
+            summary.c.signer,
+            summary.c.max_seq,
+            candidate,
+        )
+        .select_from(summary)
+        .outerjoin(
+            candidate,
+            and_(
+                candidate.room_id == summary.c.room_id,
+                candidate.stream_id == summary.c.stream_id,
+                or_(
+                    candidate.head_seq == summary.c.max_seq,
+                    tuple_(
+                        candidate.room_id,
+                        candidate.stream_id,
+                        candidate.head_seq,
+                    ).in_(triples),
+                ),
+            ),
+        )
+    )).all()
+    for room_id, stream_id, signer, _max_seq, same_seq in rows:
+        state = states[(room_id, stream_id)]
+        state["signer"] = signer
+        if same_seq is not None and same_seq.id is not None:
+            state["by_seq"][same_seq.head_seq] = same_seq
+    for key, state in states.items():
+        by_seq = state["by_seq"]
+        states[key] = {
+            "signer": state["signer"],
+            "max_seq": max(by_seq) if by_seq else None,
+            "by_seq": by_seq,
+        }
+    return states
+
+
 async def ingest_checkpoints_for_helper(
     db: AsyncSession, helper: HelperDevice, checkpoints: list[SignedCheckpointIn]
 ) -> tuple[int, int]:
-    signers_by_room: dict[str, set[str]] = {}
-    verified: list[tuple[SignedCheckpointIn, str]] = []
-    for cp in checkpoints:
-        if cp.room_id not in signers_by_room:
-            await _helper_room_access(db, helper, cp.room_id)
-            signers_by_room[cp.room_id] = await _helper_checkpoint_signers(
-                db, helper, cp.room_id
-            )
-        signer = verify_checkpoint_signature(cp)
-        if signer not in signers_by_room[cp.room_id]:
-            raise HTTPException(403, "Checkpoint signer is not authorized for this helper")
-        verified.append((cp, signer))
-    accepted = duplicates = 0
-    for cp, signer in verified:
-        if await _ingest_one_checkpoint(
-            db, cp, signer_address=signer, reported_by=helper.id
-        ):
-            accepted += 1
-        else:
-            duplicates += 1
-    await db.commit()
-    return accepted, duplicates
+    helper = await _lock_helper_or_reject(db, helper)
+    await _lock_checkpoint_rooms(db, (cp.room_id for cp in checkpoints))
+    acquired = await _claim_first_stream_locks(
+        db, {(cp.room_id, cp.stream_id) for cp in checkpoints}
+    )
+    try:
+        signers_by_room: dict[str, set[str]] = {}
+        verified: list[tuple[SignedCheckpointIn, str]] = []
+        for cp in checkpoints:
+            if cp.room_id not in signers_by_room:
+                permission = await _helper_room_access(db, helper, cp.room_id)
+                signers_by_room[cp.room_id] = await _helper_checkpoint_signers(
+                    db, helper, cp.room_id, permission.xmtp_address
+                )
+            signer = verify_checkpoint_signature(cp)
+            if signer not in signers_by_room[cp.room_id]:
+                raise HTTPException(403, "Checkpoint signer is not authorized for this helper")
+            verified.append((cp, signer))
+        states = await _preload_checkpoint_states(db, checkpoints)
+        accepted = duplicates = 0
+        for cp, signer in verified:
+            if await _ingest_one_checkpoint(
+                db, cp, signer_address=signer, reported_by=helper.id,
+                state=states[(cp.room_id, cp.stream_id)],
+            ):
+                accepted += 1
+            else:
+                duplicates += 1
+        await db.commit()
+        return accepted, duplicates
+    finally:
+        await _release_first_stream_locks(acquired)
 
 
 async def ingest_checkpoints_for_agent(
@@ -468,26 +670,35 @@ async def ingest_checkpoints_for_agent(
     room_id: str,
     checkpoints: list[SignedCheckpointIn],
 ) -> tuple[int, int]:
-    seats = await _agent_room_access(db, agent, room_id)
-    allowed_signers = await _agent_checkpoint_signers(db, agent, room_id, seats)
-    verified: list[tuple[SignedCheckpointIn, str]] = []
-    for cp in checkpoints:
-        if cp.room_id != room_id:
-            raise HTTPException(403, "Checkpoint room_id does not match the request path")
-        signer = verify_checkpoint_signature(cp)
-        if signer not in allowed_signers:
-            raise HTTPException(403, "Checkpoint signer is not authorized for this agent")
-        verified.append((cp, signer))
-    accepted = duplicates = 0
-    for cp, signer in verified:
-        if await _ingest_one_checkpoint(
-            db, cp, signer_address=signer, reported_by=agent.id
-        ):
-            accepted += 1
-        else:
-            duplicates += 1
-    await db.commit()
-    return accepted, duplicates
+    await _lock_checkpoint_rooms(db, (room_id,))
+    acquired = await _claim_first_stream_locks(
+        db, {(cp.room_id, cp.stream_id) for cp in checkpoints}
+    )
+    try:
+        seats = await _agent_room_access(db, agent, room_id)
+        allowed_signers = await _agent_checkpoint_signers(db, agent, room_id, seats)
+        verified: list[tuple[SignedCheckpointIn, str]] = []
+        for cp in checkpoints:
+            if cp.room_id != room_id:
+                raise HTTPException(403, "Checkpoint room_id does not match the request path")
+            signer = verify_checkpoint_signature(cp)
+            if signer not in allowed_signers:
+                raise HTTPException(403, "Checkpoint signer is not authorized for this agent")
+            verified.append((cp, signer))
+        states = await _preload_checkpoint_states(db, checkpoints)
+        accepted = duplicates = 0
+        for cp, signer in verified:
+            if await _ingest_one_checkpoint(
+                db, cp, signer_address=signer, reported_by=agent.id,
+                state=states[(cp.room_id, cp.stream_id)],
+            ):
+                accepted += 1
+            else:
+                duplicates += 1
+        await db.commit()
+        return accepted, duplicates
+    finally:
+        await _release_first_stream_locks(acquired)
 
 
 # ── merged read ─────────────────────────────────────────────────────────
@@ -617,7 +828,7 @@ async def batched_activity_summaries(
         *combined.c,
         func.row_number().over(
             partition_by=(combined.c.section, combined.c.room_id),
-            order_by=(combined.c.created_at.desc(), combined.c.item_id),
+            order_by=(combined.c.created_at.desc(), combined.c.item_id.desc()),
         ).label("source_rank"),
     ).subquery("batched_activity_ranked")
     activity_rows = (await db.execute(
@@ -675,6 +886,92 @@ async def batched_activity_summaries(
     return grouped
 
 
+_MERGED_FEED_COLUMNS = union_column_types(
+    ("feed_section", String()),
+    ("room_id", String()),
+    ("item_id", String()),
+    ("actor_kind", String()),
+    ("actor_id", String()),
+    ("kind", String()),
+    ("app", String()),
+    ("status", String()),
+    ("subject_id", String()),
+    ("stream_seq", Integer()),
+    ("reported_by", String()),
+    ("title", String()),
+    ("created_at", DateTime(timezone=True)),
+    ("cp_id", ActivityCheckpoint.id.type),
+    ("cp_stream_id", ActivityCheckpoint.stream_id.type),
+    ("cp_signer_address", ActivityCheckpoint.signer_address.type),
+    ("cp_head_seq", ActivityCheckpoint.head_seq.type),
+    ("cp_head_hash", ActivityCheckpoint.head_hash.type),
+    ("cp_entry_count", ActivityCheckpoint.entry_count.type),
+    ("cp_signature", ActivityCheckpoint.signature.type),
+    ("cp_reported_by", ActivityCheckpoint.reported_by.type),
+    ("cp_checkpoint_at", ActivityCheckpoint.checkpoint_at.type),
+    ("cp_created_at", ActivityCheckpoint.created_at.type),
+)
+
+
+def _merged_feed_statement(limited_activity, ranked_checkpoints, cp_filter=None):
+    activity_part = tagged_select(_MERGED_FEED_COLUMNS, "activity_item", {
+        "feed_section": limited_activity.c.section,
+        "room_id": limited_activity.c.room_id,
+        "item_id": limited_activity.c.item_id,
+        "actor_kind": limited_activity.c.actor_kind,
+        "actor_id": limited_activity.c.actor_id,
+        "kind": limited_activity.c.kind,
+        "app": limited_activity.c.app,
+        "status": limited_activity.c.status,
+        "subject_id": limited_activity.c.subject_id,
+        "stream_seq": limited_activity.c.stream_seq,
+        "reported_by": limited_activity.c.reported_by,
+        "title": limited_activity.c.title,
+        "created_at": limited_activity.c.created_at,
+    }).select_from(limited_activity)
+    checkpoint_part = tagged_select(_MERGED_FEED_COLUMNS, "checkpoint", {
+        "cp_id": ranked_checkpoints.c.id,
+        "cp_stream_id": ranked_checkpoints.c.stream_id,
+        "cp_signer_address": ranked_checkpoints.c.signer_address,
+        "cp_head_seq": ranked_checkpoints.c.head_seq,
+        "cp_head_hash": ranked_checkpoints.c.head_hash,
+        "cp_entry_count": ranked_checkpoints.c.entry_count,
+        "cp_signature": ranked_checkpoints.c.signature,
+        "cp_reported_by": ranked_checkpoints.c.reported_by,
+        "cp_checkpoint_at": ranked_checkpoints.c.checkpoint_at,
+        "cp_created_at": ranked_checkpoints.c.created_at,
+    }).select_from(ranked_checkpoints).where(
+        cp_filter if cp_filter is not None else ranked_checkpoints.c.stream_rank == 1
+    )
+    return union_all(activity_part, checkpoint_part)
+
+
+def _activity_common_from_row(row) -> dict:
+    prefix = {"activity": "evt:", "task_event": "task_event:", "approval": "approval:"}[row.feed_section]
+    return {
+        "id": prefix + row.item_id, "source": row.feed_section,
+        "actor_kind": row.actor_kind or "agent", "actor_id": row.actor_id,
+        "kind": row.kind, "app": row.app, "status": row.status,
+        "subject_id": row.subject_id, "stream_seq": row.stream_seq,
+        "reported_by": row.reported_by, "created_at": _iso(row.created_at),
+    }
+
+
+def _checkpoint_view_from_row(row) -> CheckpointView:
+    return CheckpointView(
+        id=row.cp_id,
+        stream_id=row.cp_stream_id,
+        signer_address=row.cp_signer_address,
+        head_seq=row.cp_head_seq,
+        head_hash=row.cp_head_hash,
+        entry_count=row.cp_entry_count,
+        signature=row.cp_signature,
+        reported_by=row.cp_reported_by,
+        checkpoint_at=_iso(row.cp_checkpoint_at) or "",
+        created_at=_iso(row.cp_created_at) or "",
+    )
+
+
 async def merged_activity_feed(
     db: AsyncSession,
     user: User,
@@ -696,6 +993,8 @@ async def merged_activity_feed(
     rooms expose only the approval title (already visible via the approvals
     API to any member); description/query/payload stay out regardless.
     """
+    if type(limit) is not int or not 1 <= limit <= 200:
+        raise ValueError("limit must be between 1 and 200")
     room, permission = await get_room_access(room_id, user, db)
     ensure_room_role(room, permission, min_role="viewer")
     plaintext_room = room.transport != "xmtp"
@@ -760,37 +1059,21 @@ async def merged_activity_feed(
     include_approvals = not app and (kinds is None or "approval" in kinds)
     if include_approvals:
         approval_expressions = {
-            "room_id": Approval.room_id,
-            "item_id": Approval.id,
-            "actor_kind": User.user_type,
-            "actor_id": Approval.requestor_id,
-            "kind": literal("approval"),
-            "status": Approval.status,
-            "subject_id": Approval.id,
-            "reported_by": Approval.decided_by,
-            "created_at": Approval.created_at,
+            "room_id": Approval.room_id, "item_id": Approval.id, "actor_kind": User.user_type,
+            "actor_id": Approval.requestor_id, "kind": literal("approval"), "status": Approval.status,
+            "subject_id": Approval.id, "reported_by": Approval.decided_by, "created_at": Approval.created_at,
         }
         if plaintext_room:
             approval_expressions["title"] = Approval.title
         approval_q = tagged_select(
             _BATCHED_ACTIVITY_COLUMNS, "approval", approval_expressions
-        ).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id).where(
-            Approval.room_id == room_id
-        )
-        if since is not None:
-            approval_q = approval_q.where(Approval.created_at >= since)
-        if until is not None:
-            approval_q = approval_q.where(Approval.created_at <= until)
+        ).select_from(Approval).outerjoin(User, Approval.requestor_id == User.id).where(Approval.room_id == room_id)
+        if since is not None: approval_q = approval_q.where(Approval.created_at >= since)
+        if until is not None: approval_q = approval_q.where(Approval.created_at <= until)
         if actor:
             lowered = actor.lower()
-            approval_q = approval_q.where(
-                or_(
-                    func.lower(Approval.requestor_id) == lowered,
-                    func.lower(Approval.decided_by) == lowered,
-                )
-            )
-        if statuses:
-            approval_q = approval_q.where(Approval.status.in_(statuses))
+            approval_q = approval_q.where(or_(func.lower(Approval.requestor_id) == lowered, func.lower(Approval.decided_by) == lowered))
+        if statuses: approval_q = approval_q.where(Approval.status.in_(statuses))
         branches.append(approval_q)
 
     merged = branches[0] if len(branches) == 1 else union_all(*branches)
@@ -800,75 +1083,28 @@ async def merged_activity_feed(
         (combined.c.section == "task_event", literal("task_event:") + combined.c.item_id),
         else_=literal("approval:") + combined.c.item_id,
     )
-    activity_rows = (await db.execute(
-        select(combined)
-        .order_by(combined.c.created_at.desc(), sort_id.desc())
-        .limit(limit)
-    )).all()
-
-    id_prefix = {"activity": "evt:", "task_event": "task_event:", "approval": "approval:"}
-    items: list[ActivityItem] = []
-    for row in activity_rows:
-        common = {
-            "id": id_prefix[row.section] + row.item_id,
-            "source": row.section,
-            "actor_kind": row.actor_kind or "agent",
-            "actor_id": row.actor_id,
-            "kind": row.kind,
-            "app": row.app,
-            "status": row.status,
-            "subject_id": row.subject_id,
-            "stream_seq": row.stream_seq,
-            "reported_by": row.reported_by,
-            "created_at": _iso(row.created_at),
-        }
-        if row.section == "approval":
-            approval = row
-            items.append(ActivityItem(
-                **common,
-                title=approval.title if plaintext_room else None,
-            ))
-        else:
-            items.append(ActivityItem(**common))
-
-    items.sort(key=lambda i: (i.created_at or "", i.id), reverse=True)
-
-    # Latest verified checkpoint per stream in this room (all streams).
+    limited_activity = select(combined).order_by(combined.c.created_at.desc(), sort_id.desc()).limit(limit).subquery()
     ranked_checkpoints = select(
         ActivityCheckpoint,
         func.row_number().over(
             partition_by=ActivityCheckpoint.stream_id,
-            order_by=(
-                ActivityCheckpoint.head_seq.desc(),
-                ActivityCheckpoint.created_at.desc(),
-                ActivityCheckpoint.id.desc(),
-            ),
+            order_by=(ActivityCheckpoint.head_seq.desc(), ActivityCheckpoint.created_at.desc(), ActivityCheckpoint.id.desc()),
         ).label("stream_rank"),
     ).where(ActivityCheckpoint.room_id == room_id).subquery()
-    checkpoint_entity = aliased(ActivityCheckpoint, ranked_checkpoints)
-    cp_rows = (
-        await db.execute(
-            select(checkpoint_entity).where(ranked_checkpoints.c.stream_rank == 1)
-        )
-    ).scalars().all()
-    heads: dict[str, ActivityCheckpoint] = {row.stream_id: row for row in cp_rows}
-    checkpoints = [
-        CheckpointView(
-            id=row.id,
-            stream_id=row.stream_id,
-            signer_address=row.signer_address,
-            head_seq=row.head_seq,
-            head_hash=row.head_hash,
-            entry_count=row.entry_count,
-            signature=row.signature,
-            reported_by=row.reported_by,
-            checkpoint_at=_iso(row.checkpoint_at) or "",
-            created_at=_iso(row.created_at) or "",
-        )
-        for row in heads.values()
-    ]
+    cp_latest = ranked_checkpoints.c.stream_rank == 1
+    feed_rows = (await db.execute(_merged_feed_statement(limited_activity, ranked_checkpoints, cp_latest))).all()
+    items: list[ActivityItem] = []
+    checkpoints: list[CheckpointView] = []
+    for row in feed_rows:
+        if row.section == "checkpoint":
+            checkpoints.append(_checkpoint_view_from_row(row))
+            continue
+        common = _activity_common_from_row(row)
+        if row.feed_section == "approval":
+            approval = row
+            items.append(ActivityItem(**common, title=approval.title if plaintext_room else None,))
+        else:
+            items.append(ActivityItem(**common))
+    items.sort(key=lambda i: (i.created_at or "", i.id), reverse=True)
     checkpoints.sort(key=lambda c: c.stream_id)
-
-    return ActivityFeed(
-        room_id=room_id, items=items, checkpoints=checkpoints, count=len(items)
-    )
+    return ActivityFeed(room_id=room_id, items=items, checkpoints=checkpoints, count=len(items))

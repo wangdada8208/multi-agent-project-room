@@ -2,10 +2,14 @@ from __future__ import annotations
 """A2A HTTP client — calls remote agents via JSON-RPC."""
 
 import uuid
-import json
-from urllib.parse import quote
-from app.a2a.url_policy import safe_agent_http_stream
+from collections import OrderedDict
 from app.a2a.url_policy import safe_agent_http_request
+from app.core.json_boundary import json_tree_has_nonfinite_number
+
+
+REMOTE_TASK_STATUSES = frozenset({
+    "submitted", "working", "input_required", "completed", "failed", "canceled",
+})
 
 
 class A2AClient:
@@ -26,25 +30,19 @@ class A2AClient:
         if not isinstance(value, dict):
             return None
         if "message" in value:
+            if "task" in value:
+                return None
             message = value["message"]
+            if not isinstance(message, dict):
+                return None
+            if not isinstance(message.get("parts", []), list):
+                return None
             return {"id": message.get("taskId") or fallback_id,
                     "status":"completed", "artifacts":[{"parts":message.get("parts", [])}]}
         task = dict(value.get("task", value))
         if isinstance(task.get("status"), dict):
             task["status"] = task["status"].get("state", "TASK_STATE_UNSPECIFIED").removeprefix("TASK_STATE_").lower()
         return task
-
-    async def get_agent_card(self) -> dict | None:
-        """Fetch the remote agent's capability declaration."""
-        try:
-            resp = await safe_agent_http_request(
-                self.base_url.removesuffix("/a2a/rpc").removesuffix("/a2a"), "/.well-known/agent-card.json",
-                connect_timeout=5.0, read_timeout=5.0,
-            )
-            resp.raise_for_status()
-            return resp.json()
-        except Exception:
-            return None
 
     async def send_task(
         self, query: str, task_id: str | None = None, *, return_immediately: bool = True
@@ -66,97 +64,46 @@ class A2AClient:
             )
             resp.raise_for_status()
             result = resp.json()
+            if json_tree_has_nonfinite_number(result):
+                return {"id": tid, "status": "failed", "error": "Agent endpoint returned invalid JSON numbers"}
+            if not isinstance(result, dict):
+                return {"id": tid, "status": "failed", "error": "Agent endpoint returned an invalid task"}
             value = result.get("result", {"id": tid, "status": "failed"})
-            return self._legacy_task(value, tid)
+            task = self._legacy_task(value, tid)
+            if task and task.get("status") in REMOTE_TASK_STATUSES:
+                return task
+            return {"id": tid, "status": "failed", "error": "Agent endpoint returned an invalid task"}
         except Exception:
             return {"id": tid, "status": "failed", "error": "Agent endpoint is disallowed or unavailable"}
-
-    async def get_task(self, task_id: str) -> dict | None:
-        """Check the status of a previously submitted task."""
-        payload = {
-            "jsonrpc": "2.0",
-            "method": "GetTask",
-            "params": {"id": task_id},
-            "id": task_id,
-        }
-        try:
-            resp = await safe_agent_http_request(
-                self.base_url, self.rpc_suffix, method="POST", json_body=payload, headers=self.headers,
-                connect_timeout=5.0, read_timeout=60.0,
-            )
-            resp.raise_for_status()
-            result = resp.json()
-            return self._legacy_task(result.get("result"), task_id)
-        except Exception:
-            return None
-
-    async def cancel_task(self, task_id: str) -> dict | None:
-        payload = {"jsonrpc":"2.0", "method":"CancelTask", "params":{"id":task_id}, "id":str(uuid.uuid4())}
-        try:
-            response = await safe_agent_http_request(self.base_url, self.rpc_suffix,
-                method="POST", json_body=payload, headers=self.headers,
-                connect_timeout=5.0, read_timeout=60.0)
-            response.raise_for_status()
-            return self._legacy_task(response.json().get("result"), task_id)
-        except Exception:
-            return None
-
-    async def subscribe_task(self, task_id: str, after_seq: int = 0):
-        """Yield bounded SSE frames; connection errors fail closed without URL details."""
-        if after_seq < 0:
-            raise ValueError("Invalid event cursor")
-        base = self.base_url.removesuffix("/rpc")
-        if not base.endswith("/a2a"):
-            base += "/a2a"
-        headers = {**self.headers, "Accept":"text/event-stream", "Last-Event-ID":str(after_seq)}
-        try:
-            async with safe_agent_http_stream(base, "/tasks/" + quote(task_id, safe="") + ":subscribe", headers=headers) as response:
-                frame = {}
-                data = []
-                size = 0
-                pending = b""
-                async for chunk in response.aiter_bytes(chunk_size=1024):
-                    pending += chunk
-                    if len(pending) > 65536:
-                        raise ValueError("Event too large")
-                    while b"\n" in pending:
-                        raw, pending = pending.split(b"\n", 1)
-                        line = raw.rstrip(b"\r").decode("utf-8")
-                        size += len(raw)
-                        if size > 65536:
-                            raise ValueError("Event too large")
-                        if not line:
-                            if data:
-                                frame["data"] = json.loads("\n".join(data))
-                                yield frame
-                            frame, data, size = {}, [], 0
-                        elif line.startswith("data:"):
-                            data.append(line[5:].lstrip())
-                        elif line.startswith("id:"):
-                            frame["id"] = line[3:].strip()
-                        elif line.startswith("event:"):
-                            frame["event"] = line[6:].strip()
-
-        except Exception:
-            raise ValueError("Agent stream is disallowed or unavailable") from None
 
     async def close(self):
         """Shared safe helper owns and closes each request's HTTP client."""
         return None
 
 
-class A2AClientPool:
-    """Pool of A2A clients, cached by agent name."""
+MAX_POOLED_AGENTS = 128
 
-    def __init__(self):
-        self._clients: dict[str, A2AClient] = {}
+
+class A2AClientPool:
+    """Small LRU pool of stateless A2A clients, cached by agent name."""
+
+    def __init__(self, max_entries: int = MAX_POOLED_AGENTS):
+        if isinstance(max_entries, bool) or not isinstance(max_entries, int):
+            raise ValueError("max_entries must be between 1 and 1024")
+        if max_entries < 1 or max_entries > 1024:
+            raise ValueError("max_entries must be between 1 and 1024")
+        self._max_entries = max_entries
+        self._clients: OrderedDict[str, A2AClient] = OrderedDict()
 
     def get(self, name: str, url: str) -> A2AClient:
-        if name not in self._clients or self._clients[name].base_url != url.rstrip("/"):
-            self._clients[name] = A2AClient(url)
-        return self._clients[name]
-
-    async def close_all(self):
-        for client in self._clients.values():
-            await client.close()
-        self._clients.clear()
+        clean_url = url.rstrip("/")
+        existing = self._clients.get(name)
+        if existing is not None and existing.base_url == clean_url:
+            self._clients.move_to_end(name)
+            return existing
+        client = A2AClient(url)
+        self._clients[name] = client
+        self._clients.move_to_end(name)
+        while len(self._clients) > self._max_entries:
+            self._clients.popitem(last=False)
+        return client

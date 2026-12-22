@@ -24,15 +24,15 @@ export function isEditableShortcutTarget(target: EventTarget | null): boolean {
   return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
-function hasOpenModalLayer(): boolean {
-  return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'));
+export function hasOpenModalLayer(): boolean {
+  return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], [vaul-drawer][data-state="open"]'));
 }
 
 function isRailTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && Boolean(target.closest(".app-rail"));
 }
 
-export function useGlobalShortcuts(actions: GlobalShortcutActions) {
+export function useGlobalShortcuts(actions: GlobalShortcutActions, page: "room" | "agents" | "workspace" = "workspace") {
   const actionsRef = useRef(actions);
   const waitingForGRef = useRef(false);
   const gTimerRef = useRef<number | null>(null);
@@ -79,13 +79,22 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.isComposing) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
       const key = event.key.toLowerCase();
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
         clearGSequence();
         actionsRef.current.toggleCommandPalette();
         return;
+      }
+      if ((event.metaKey || event.ctrlKey) && key === "f") {
+        const trigger = document.querySelector<HTMLButtonElement>("[data-room-search-trigger]");
+        if (trigger && !trigger.disabled) {
+          event.preventDefault();
+          clearGSequence();
+          actionsRef.current.focusRoomSearch();
+          return;
+        }
       }
       if (event.key === "Escape") {
         clearGSequence();
@@ -131,17 +140,17 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
         return;
       }
 
-      if (key === "[" || key === "k") {
+      if (key === "[" || (key === "k" && page !== "agents")) {
         event.preventDefault();
         actionsRef.current.goPreviousRoom();
-      } else if (key === "]" || key === "j") {
+      } else if (key === "]" || (key === "j" && page !== "agents")) {
         event.preventDefault();
         actionsRef.current.goNextRoom();
       } else if ((key === "arrowdown" || key === "arrowup") && isRailTarget(event.target)) {
         event.preventDefault();
         if (key === "arrowdown") actionsRef.current.goNextRoom();
         else actionsRef.current.goPreviousRoom();
-      } else if (event.key === "/") {
+      } else if (event.key === "/" && page === "workspace") {
         event.preventDefault();
         actionsRef.current.focusRoomSearch();
       } else if (key === "n") {
@@ -158,5 +167,5 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions) {
       window.removeEventListener("keydown", handleKeyDown);
       clearGSequence();
     };
-  }, []);
+  }, [page]);
 }

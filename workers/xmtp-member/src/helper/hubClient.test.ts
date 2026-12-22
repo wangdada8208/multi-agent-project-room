@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import http from "node:http";
 import test from "node:test";
 import { createHubClient, HubError } from "./hubClient.ts";
 
@@ -181,4 +182,39 @@ test("hubClient.reportActivity / reportCheckpoints：路径、鉴权与严格安
   assert.deepEqual(calls[0].body, { events: [ev] });
   assert.equal(calls[1].url, `${HUB}/api/v1/helpers/me/activity/checkpoints`);
   assert.deepEqual(calls[1].body, { checkpoints: [cp] });
+});
+
+test("hubClient：真实回环 Hub 返回超过 1 MiB 的 JSON 时拒绝读取", async (t) => {
+  const padding = "x".repeat(1024 * 1024);
+  const server = http.createServer((_req, res) => {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ accepted: 1, duplicates: 0, padding }));
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      server.off("error", reject);
+      resolve();
+    });
+  });
+  t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const hub = createHubClient(`http://127.0.0.1:${address.port}`, TOKEN);
+  await assert.rejects(
+    () => hub.reportActivity([]),
+    (err: unknown) => err instanceof HubError && err.message.includes("bad response")
+  );
+});
+
+test("hubClient：错误状态响应流会主动关闭", async () => {
+  let cancelled = 0;
+  const response = {
+    ok: false,
+    status: 500,
+    body: { cancel: async () => { cancelled += 1; } },
+  } as unknown as Response;
+  const hub = createHubClient("https://hub.example", TOKEN, async () => response);
+  await assert.rejects(() => hub.reportActivity([]), HubError);
+  assert.equal(cancelled, 1);
 });

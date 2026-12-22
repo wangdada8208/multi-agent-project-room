@@ -11,6 +11,8 @@ import type { LedgerEntry } from "../ledger.ts";
 import { emitSeatWorkState, type SeatWorkState, type SeatWorkStateEmit } from "../workState.ts";
 import type { SeatLease } from "./lease.ts";
 
+const MAX_CONCURRENT_APPROVALS = 8;
+
 export interface ConsentRuntimeDeps {
   selfAddress: string;
   privateKey: string;
@@ -80,9 +82,12 @@ export function createConsentRuntime(deps: ConsentRuntimeDeps): ConsentRuntime {
     emitConsentWorkState(consentSettledWorkState());
   };
 
-  const approveWithWorkState = async (id: string) => {
+  const approveWithWorkState = async (id: string): Promise<ActionResult> => {
     const signal = deps.lease.operationSignal();
     signal.throwIfAborted();
+    if (deps.lease.approvals.size >= MAX_CONCURRENT_APPROVALS) {
+      return { ok: false, reason: "approval_busy" };
+    }
     const wasPending = deps.queue.get(id)?.status === "pending";
     if (wasPending) emitWorkState("working", "approval_execution_started");
     const executionBlocked = () => {

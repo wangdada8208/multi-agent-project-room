@@ -342,3 +342,40 @@ test("defaultDetectDeps readVersion：超时探针在 3 秒边界被终止并返
     assert.ok(elapsedMs < 5_000, `timeout did not bound the probe, elapsed ${elapsedMs.toFixed(1)}ms`);
   });
 });
+
+
+test("defaultDetectDeps probes do not inherit host wallet, hub, or helper secrets", async () => {
+  await withTmpHome(async (home) => {
+    const localBin = path.join(home, ".local/bin");
+    await mkdir(localBin, { recursive: true });
+    const probe = path.join(localBin, "probe-agent");
+    const { writeFile, chmod } = await import("node:fs/promises");
+    await writeFile(
+      probe,
+      `#!${process.execPath}
+console.log(\`w:\${process.env.XMTP_WALLET_KEY ? "yes" : "no"} h:\${process.env.HUB_TOKEN ? "yes" : "no"} m:\${process.env.MAPR_HELPER_TOKEN ? "yes" : "no"} p:\${process.env.PATH ? "yes" : "no"}\`);
+`,
+      "utf8"
+    );
+    await chmod(probe, 0o755);
+
+    const previous = {
+      XMTP_WALLET_KEY: process.env.XMTP_WALLET_KEY,
+      HUB_TOKEN: process.env.HUB_TOKEN,
+      MAPR_HELPER_TOKEN: process.env.MAPR_HELPER_TOKEN,
+    };
+    process.env.XMTP_WALLET_KEY = "wallet-secret";
+    process.env.HUB_TOKEN = "hub-secret";
+    process.env.MAPR_HELPER_TOKEN = "helper-secret";
+    try {
+      const { defaultDetectDeps } = await import("./knownAgents.ts");
+      const out = await defaultDetectDeps(home).readVersion(probe, ["--version"], 1_000);
+      assert.equal(out, "w:no h:no m:no p:yes");
+    } finally {
+      for (const [key, value] of Object.entries(previous)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+});

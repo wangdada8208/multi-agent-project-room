@@ -1,4 +1,6 @@
 import type { SeatWorkState } from "../workState.ts";
+import { closeResponseBody } from "../hubHttp.ts";
+import { MAX_REPORTER_TARGETS, reporterDelayMs } from "./reporterLimits.ts";
 
 export interface SeatWorkStateTarget {
   roomId: string;
@@ -12,6 +14,7 @@ export interface WorkStateReporter {
   flush(): Promise<void>;
   /** 清理定时器并中止在飞请求；已经产生的局部结果由调用方如实保留。 */
   stop(): void;
+  forget?(target: SeatWorkStateTarget): void;
 }
 
 export interface WorkStateHubCredentials {
@@ -26,6 +29,7 @@ export interface WorkStateReporterOptions {
   credentials: () => WorkStateHubCredentials | null;
   fetchImpl?: typeof fetch;
   now?: () => number;
+  monotonicNow?: () => number;
   /** 同一状态在这个窗口内重复出现时只发一次。 */
   dedupeMs?: number;
   /**
@@ -95,6 +99,10 @@ function keyOf(target: SeatWorkStateTarget): string {
   return JSON.stringify([target.roomId, target.seatId]);
 }
 
+function safeDedupeMs(value: number | undefined): number {
+  return reporterDelayMs(value, DEFAULT_DEDUPE_MS, 0);
+}
+
 class WorkStatePostError extends Error {
   readonly retryable: boolean;
 
@@ -124,21 +132,24 @@ function outcomeFromError(err: unknown): PostOutcome {
  */
 export function createWorkStateReporter(options: WorkStateReporterOptions): WorkStateReporter {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const now = options.now ?? (() => Date.now());
-  const dedupeMs = options.dedupeMs ?? DEFAULT_DEDUPE_MS;
-  const debounceMs = options.debounceMs ?? DEFAULT_DEBOUNCE_MS;
-  const refreshMs = options.refreshMs ?? DEFAULT_REFRESH_MS;
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const retryBaseMs = options.retryBaseMs ?? DEFAULT_RETRY_BASE_MS;
-  const retryMaxMs = options.retryMaxMs ?? DEFAULT_RETRY_MAX_MS;
+  const wallNow = options.now ?? (() => Date.now());
+  const now = options.monotonicNow ?? (options.now ? wallNow : () => performance.now());
+  const dedupeMs = safeDedupeMs(options.dedupeMs);
+  const debounceMs = reporterDelayMs(options.debounceMs, DEFAULT_DEBOUNCE_MS, 0);
+  const refreshMs = reporterDelayMs(options.refreshMs, DEFAULT_REFRESH_MS);
+  const timeoutMs = reporterDelayMs(options.timeoutMs, DEFAULT_TIMEOUT_MS);
+  const retryBaseMs = reporterDelayMs(options.retryBaseMs, DEFAULT_RETRY_BASE_MS);
+  const retryMaxMs = reporterDelayMs(options.retryMaxMs, DEFAULT_RETRY_MAX_MS);
   const scheduleTimer = options.scheduleTimer ?? defaultScheduleTimer;
-  const epoch = Math.max(1, Math.floor(now()));
+  const epoch = Math.max(1, Math.floor(wallNow()));
   const entries = new Map<string, Entry>();
+  let reporterStopped = false;
 
-  const entryFor = (target: SeatWorkStateTarget): Entry => {
+  const entryFor = (target: SeatWorkStateTarget): Entry | undefined => {
     const key = keyOf(target);
     let entry = entries.get(key);
     if (!entry) {
+      if (entries.size >= MAX_REPORTER_TARGETS) return undefined;
       entry = {
         latestSequence: 0,
         pending: null,
@@ -189,6 +200,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
       signal: AbortSignal.any([abort, AbortSignal.timeout(timeoutMs)]),
       redirect: "error",
     });
+    void closeResponseBody(response);
     if (!response.ok) {
       throw new WorkStatePostError(response.status === 429 || response.status >= 500);
     }
@@ -227,6 +239,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   function scheduleRetry(target: SeatWorkStateTarget, entry: Entry, record: PendingReport): void {
     clearRetry(entry);
     entry.retryCount += 1;
+    if (entry.retryCount > 1024) entry.retryCount = 1024;
     const delay = Math.min(retryBaseMs * 2 ** (entry.retryCount - 1), retryMaxMs);
     entry.cancelRetry = scheduleTimer(() => {
       entry.cancelRetry = null;
@@ -295,7 +308,9 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
       const candidate = entry.pending;
       if (!candidate) return;
 
-      const waitMs = entry.nextPostAt - now();
+      const current = now();
+      if (entry.nextPostAt - current > debounceMs) entry.nextPostAt = current;
+      const waitMs = entry.nextPostAt - current;
       if (waitMs > 0) {
         await waitForWake(entry, waitMs);
         continue;
@@ -339,25 +354,37 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   }
 
   function report(target: SeatWorkStateTarget, state: SeatWorkState): Promise<void> {
+    if (reporterStopped) return Promise.resolve();
     const entry = entryFor(target);
+    if (!entry) return Promise.resolve();
     return enqueue(target, entry, state, false);
   }
 
+  const stopEntry = (entry: Entry): void => {
+    entry.stopped = true;
+    entry.pending?.resolve();
+    entry.pending = null;
+    clearRetry(entry);
+    clearRefresh(entry);
+    entry.inflightAbort?.abort();
+    entry.cancelWake?.();
+  };
+
   return {
     report,
+    forget(target) {
+      const key = keyOf(target);
+      const entry = entries.get(key);
+      if (!entry) return;
+      stopEntry(entry);
+      entries.delete(key);
+    },
     async flush() {
       await Promise.all([...entries.values()].map((entry) => entry.pump ?? Promise.resolve()));
     },
     stop() {
-      for (const entry of entries.values()) {
-        entry.stopped = true;
-        entry.pending?.resolve();
-        entry.pending = null;
-        clearRetry(entry);
-        clearRefresh(entry);
-        entry.inflightAbort?.abort();
-        entry.cancelWake?.();
-      }
+      reporterStopped = true;
+      for (const entry of entries.values()) stopEntry(entry);
     },
   };
 }

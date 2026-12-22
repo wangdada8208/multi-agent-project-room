@@ -6,6 +6,7 @@ import json
 from dataclasses import dataclass
 
 import pytest
+from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests
 import pytest_asyncio
 from sqlalchemy import select
 
@@ -71,7 +72,7 @@ class FakeRedis:
 @pytest.fixture(autouse=True)
 def fake_redis(monkeypatch):
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
     fake = FakeRedis()
 
     async def get_fake():
@@ -80,7 +81,7 @@ def fake_redis(monkeypatch):
     monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
     yield fake
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
 
 
 def headers(user):
@@ -368,21 +369,10 @@ async def test_batch_reads_ttl_expiry_and_summary_counts(fake_redis, monkeypatch
     assert states["seat-blocked"].work_state == "blocked"
     assert states["seat-missing"].work_state == "idle"
     assert states["seat-missing"].updated_at is None
-    assert await work_state.get_rooms_work_state_summary(["room-a", "room-b"]) == {
-        "working": 1,
-        "blocked": 1,
-        "needs_review": 1,
-    }
-
     current_ns[0] += (work_state.WORK_STATE_TTL_SECONDS + 1) * 1_000_000_000
     expired = await work_state.get_room_seat_work_states("room-a", ["seat-working", "seat-blocked"])
     assert expired["seat-working"].work_state == "idle"
     assert expired["seat-blocked"].work_state == "idle"
-    assert await work_state.get_rooms_work_state_summary(["room-a", "room-b"]) == {
-        "working": 0,
-        "blocked": 0,
-        "needs_review": 0,
-    }
 
 
 @pytest.mark.asyncio

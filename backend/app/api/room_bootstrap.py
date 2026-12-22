@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import unicodedata
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import Any, Literal, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import Integer, and_, case, func, or_, select, union_all
+from sqlalchemy import Integer, and_, case, func, literal, or_, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.a2a.models import A2ATask
@@ -163,10 +164,10 @@ class RoomBootstrapResponse(_StrictOut):
     tasks: list[BootstrapTask]
 
 
-async def _raise_room_access_error(db: AsyncSession, room: Room, user: User) -> NoReturn:
+def _pending_room_approval(room: type[Room], user: User):
     now = datetime.now(timezone.utc)
-    pending = (await db.execute(
-        select(RoomInviteRedemption)
+    return (
+        select(1).select_from(RoomInviteRedemption)
         .join(RoomInvite, RoomInvite.token == RoomInviteRedemption.token)
         .where(
             RoomInvite.room_id == room.id,
@@ -174,8 +175,11 @@ async def _raise_room_access_error(db: AsyncSession, room: Room, user: User) -> 
             RoomInviteRedemption.status == "pending",
             (RoomInviteRedemption.expires_at.is_(None)) | (RoomInviteRedemption.expires_at > now),
         )
-    )).scalars().first()
-    if pending is not None:
+    ).exists()
+
+
+def _raise_room_access_error(pending: bool) -> NoReturn:
+    if pending:
         raise HTTPException(status_code=403, detail={
             "code": "pending_approval",
             "message": "已提交加入申请，等待房主批准",
@@ -189,8 +193,16 @@ async def room_bootstrap(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> RoomBootstrapResponse:
-    room_row = (await db.execute(
-        select(Room, RoomPermission)
+    if not room_id or "\0" in room_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id):
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    if len(room_id) > 120 or any(unicodedata.category(ch) in ("Cc", "Cf", "Cs", "Zl", "Zp") for ch in room_id):
+        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    pending_approval = case(
+        (and_(Room.is_active, RoomPermission.id.is_(None)), _pending_room_approval(Room, current_user)),
+        else_=False,
+    )
+    room_rows = (await db.execute(
+        select(Room, RoomPermission, pending_approval)
         .select_from(Room)
         .outerjoin(
             RoomPermission,
@@ -204,14 +216,19 @@ async def room_bootstrap(
             and_(Room.name == room_id, Room.is_active == True),  # noqa: E712
         ))
         .order_by(case((Room.id == room_id, 0), else_=1))
-        .limit(1)
-    )).first()
-    room, permission = room_row if room_row is not None else (None, None)
+        .limit(2)
+    )).all()
+    room_row = None
+    if room_rows and room_rows[0][0].id == room_id:
+        room_row = room_rows[0]
+    elif len(room_rows) == 1:
+        room_row = room_rows[0]
+    room, permission, pending = room_row if room_row is not None else (None, None, False)
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
 
     if permission is None:
-        await _raise_room_access_error(db, room, current_user)
+        _raise_room_access_error(pending)
     if permission.role not in ("owner", "member", "viewer"):
         raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
     role = permission.role
@@ -307,14 +324,25 @@ async def room_bootstrap(
             for seat in seat_objects
         ]
 
+    encrypted_transport = room.transport == "xmtp"
+    # SQL-layer redaction: for XMTP rooms never select task query/result
+    # columns at all, so plaintext bodies cannot cross into application
+    # objects (and from there into dumps/logs) on this read path. The
+    # Python recheck below stays as the second gate.
+    if encrypted_transport:
+        task_query_expr = literal("")
+        task_result_expr = literal(None, type_=A2ATask.result.type)
+    else:
+        task_query_expr = A2ATask.query
+        task_result_expr = A2ATask.result
     ranked_tasks = select(
         A2ATask.id.label("task_id"),
         A2ATask.context_id.label("task_context_id"),
         A2ATask.source_agent.label("task_source_agent"),
         A2ATask.target_agent.label("task_target_agent"),
-        A2ATask.query.label("task_query"),
+        task_query_expr.label("task_query"),
         A2ATask.status.label("task_status"),
-        A2ATask.result.label("task_result"),
+        task_result_expr.label("task_result"),
         A2ATask.source_message_id.label("task_source_message_id"),
         A2ATask.approval_id.label("task_approval_id"),
         A2ATask.event_seq.label("task_event_seq"),
@@ -340,34 +368,53 @@ async def room_bootstrap(
 
     tail_statement = task_select
     if role == "owner":
-        redemption_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "redemption", {
-            "sort_order": func.row_number().over(
+        ranked_redemptions = select(
+            RoomInviteRedemption.id.label("redemption_id"),
+            RoomInviteRedemption.token.label("redemption_token"),
+            RoomInviteRedemption.kind.label("redemption_kind"),
+            RoomInviteRedemption.status.label("redemption_status"),
+            RoomInviteRedemption.redeemer_user_id.label("redemption_redeemer_user_id"),
+            RoomInviteRedemption.redeemer_address.label("redemption_redeemer_address"),
+            RoomInviteRedemption.agent_user_id.label("redemption_agent_user_id"),
+            RoomInviteRedemption.seat_id.label("redemption_seat_id"),
+            RoomInviteRedemption.approved_scopes.label("redemption_approved_scopes"),
+            RoomInviteRedemption.decided_by.label("redemption_decided_by"),
+            RoomInviteRedemption.decided_at.label("redemption_decided_at"),
+            RoomInviteRedemption.deny_reason.label("redemption_deny_reason"),
+            RoomInviteRedemption.expires_at.label("redemption_expires_at"),
+            RoomInviteRedemption.created_at.label("redemption_created_at"),
+            User.display_name.label("redeemer_display_name"),
+            User.username.label("redeemer_username"),
+            func.row_number().over(
                 order_by=(RoomInviteRedemption.created_at.desc(), RoomInviteRedemption.id),
-            ),
-            "redemption_id": RoomInviteRedemption.id,
-            "redemption_token": RoomInviteRedemption.token,
-            "redemption_kind": RoomInviteRedemption.kind,
-            "redemption_status": RoomInviteRedemption.status,
-            "redemption_redeemer_user_id": RoomInviteRedemption.redeemer_user_id,
-            "redemption_redeemer_address": RoomInviteRedemption.redeemer_address,
-            "redemption_agent_user_id": RoomInviteRedemption.agent_user_id,
-            "redemption_seat_id": RoomInviteRedemption.seat_id,
-            "redemption_approved_scopes": RoomInviteRedemption.approved_scopes,
-            "redemption_decided_by": RoomInviteRedemption.decided_by,
-            "redemption_decided_at": RoomInviteRedemption.decided_at,
-            "redemption_deny_reason": RoomInviteRedemption.deny_reason,
-            "redemption_expires_at": RoomInviteRedemption.expires_at,
-            "redemption_created_at": RoomInviteRedemption.created_at,
-            "redeemer_display_name": User.display_name,
-            "redeemer_username": User.username,
-        }).select_from(RoomInviteRedemption).join(
+            ).label("sort_order"),
+        ).select_from(RoomInviteRedemption).join(
             RoomInvite, RoomInviteRedemption.token == RoomInvite.token
         ).outerjoin(
             User, RoomInviteRedemption.redeemer_user_id == User.id
         ).where(
             RoomInvite.room_id == room.id,
             RoomInviteRedemption.status == "pending",
-        )
+        ).subquery("bootstrap_ranked_redemptions")
+        redemption_select = tagged_select(_REDEMPTION_TASK_COLUMNS, "redemption", {
+            "sort_order": ranked_redemptions.c.sort_order,
+            "redemption_id": ranked_redemptions.c.redemption_id,
+            "redemption_token": ranked_redemptions.c.redemption_token,
+            "redemption_kind": ranked_redemptions.c.redemption_kind,
+            "redemption_status": ranked_redemptions.c.redemption_status,
+            "redemption_redeemer_user_id": ranked_redemptions.c.redemption_redeemer_user_id,
+            "redemption_redeemer_address": ranked_redemptions.c.redemption_redeemer_address,
+            "redemption_agent_user_id": ranked_redemptions.c.redemption_agent_user_id,
+            "redemption_seat_id": ranked_redemptions.c.redemption_seat_id,
+            "redemption_approved_scopes": ranked_redemptions.c.redemption_approved_scopes,
+            "redemption_decided_by": ranked_redemptions.c.redemption_decided_by,
+            "redemption_decided_at": ranked_redemptions.c.redemption_decided_at,
+            "redemption_deny_reason": ranked_redemptions.c.redemption_deny_reason,
+            "redemption_expires_at": ranked_redemptions.c.redemption_expires_at,
+            "redemption_created_at": ranked_redemptions.c.redemption_created_at,
+            "redeemer_display_name": ranked_redemptions.c.redeemer_display_name,
+            "redeemer_username": ranked_redemptions.c.redeemer_username,
+        }).select_from(ranked_redemptions).where(ranked_redemptions.c.sort_order <= 50)
         tail_statement = union_all(redemption_select, task_select)
 
     tail_rows = (await db.execute(tail_statement)).mappings().all()
@@ -402,7 +449,6 @@ async def room_bootstrap(
         (row for row in tail_rows if row["section"] == "task"),
         key=lambda row: row["sort_order"],
     )
-    encrypted_transport = room.transport == "xmtp"
     tasks = [
         BootstrapTask.model_validate({
             "id": row["task_id"],

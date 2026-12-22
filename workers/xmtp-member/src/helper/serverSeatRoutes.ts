@@ -1,6 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { HelperHttpError } from "./helperHttpError.ts";
+import { HIDDEN_IDENTIFIER_RE as CONTROL_CHARS } from "../textBoundary.ts";
 import { HubError } from "./hubError.ts";
+import { serializedSeatLifecycle } from "./seatLifecycleLock.ts";
 import type { HelperServerDeps } from "./server.ts";
 import { structuredErrorInfo, type StructuredErrorInfo } from "../structuredError.ts";
 import type {
@@ -13,6 +15,26 @@ import type {
 
 function httpError(status: number, reason: string): never {
   throw new HelperHttpError(status, reason);
+}
+
+function boundedWireText(value: string, maxChars: number): boolean {
+  return value.length <= maxChars && !CONTROL_CHARS.test(value);
+}
+
+function isSafePathToken(value: string): boolean {
+  return value !== "." && value !== ".." && !value.includes("/") && !value.includes("\\");
+}
+
+function assertValidSeatId(seatId: string): void {
+  if (
+    typeof seatId !== "string" ||
+    seatId.length === 0 ||
+    seatId.length > 64 ||
+    !isSafePathToken(seatId) ||
+    CONTROL_CHARS.test(seatId)
+  ) {
+    httpError(400, "invalid_seat_id");
+  }
 }
 
 function responseModeOf(deps: HelperServerDeps, rec: SeatRecord): SeatResponseMode {
@@ -50,7 +72,7 @@ async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatV
  * POST /api/seats 的完整流程（重复运行也不会出问题：同一 agentKey + roomId 已有席位时直接返回它）：
  * 1. 生成新的 XMTP 私钥与本地库密钥，推出地址。
  * 2. 调 hub.createSeat（ticket 或 local 两种来源），拿到 SeatGrant。
- * 3. 分配端口，写 seat.json，启动成员进程。
+ * 3. 分配端口；同席重入先停旧进程，再把新密钥整体写入 seat.json 并启动新成员进程。
  * 4. 返回 SeatView。之后由房主的浏览器（或同一房间里本机的其他席位）把新地址加入加密群。
  * 第 2 步失败时不写任何文件；第 3 步失败时保留 seat.json 并把状态记为 crashed，如实返回错误。
  *
@@ -59,12 +81,17 @@ async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatV
  * 上行更新成我们刚发的新地址，所以本地旧席位记录要用新密钥覆盖并重启成员进程，
  * 否则运行中的进程还拿着 Hub 已不认识的旧地址。
  */
-export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): Promise<unknown> {
+async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): Promise<unknown> {
   const b = (body ?? {}) as Record<string, unknown>;
   const via = b.via;
   if (via !== "ticket" && via !== "local") httpError(400, "invalid_via");
+  if (typeof b.agent_key === "string" && CONTROL_CHARS.test(b.agent_key)) httpError(400, "invalid_agent_key");
+  if (via === "local" && typeof b.room_id === "string" && CONTROL_CHARS.test(b.room_id)) httpError(400, "invalid_room_id");
+  if (via === "ticket" && typeof b.ticket === "string" && CONTROL_CHARS.test(b.ticket)) httpError(400, "invalid_ticket");
   const agentKey = typeof b.agent_key === "string" ? b.agent_key.trim() : "";
   if (!agentKey) httpError(400, "agent_key_required");
+  if (!boundedWireText(agentKey, 256)) httpError(400, "invalid_agent_key");
+  if (!isSafePathToken(agentKey)) httpError(400, "invalid_agent_key");
   const hub = deps.hub();
   if (!hub) httpError(409, "not_paired");
   const agent = (await deps.agents()).find((a) => a.key === agentKey);
@@ -73,6 +100,8 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
 
   if (via === "local") {
     if (!roomId) httpError(400, "room_id_required");
+    if (!boundedWireText(roomId, 128)) httpError(400, "invalid_room_id");
+    if (!isSafePathToken(roomId)) httpError(400, "invalid_room_id");
     const existing = (await deps.store.list()).find((s) => s.agentKey === agentKey && s.roomId === roomId);
     if (existing) {
       let gone = false;
@@ -92,7 +121,7 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
         await deps.supervisor.stop(existing.seatId);
         await deps.store.remove(existing.seatId);
       } else {
-        await deps.supervisor.start(existing.seatId);
+        if (!existing.pausedAt) await deps.supervisor.start(existing.seatId);
         return await seatViewOf(deps, existing.seatId);
       }
     }
@@ -100,6 +129,7 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
 
   const ticket = via === "ticket" && typeof b.ticket === "string" ? b.ticket.trim() : "";
   if (via === "ticket" && !ticket) httpError(400, "ticket_required");
+  if (via === "ticket" && !boundedWireText(ticket, 4096)) httpError(400, "invalid_ticket");
 
   const { generatePrivateKey, privateKeyToAccount } = await import("viem/accounts");
   const walletKey = generatePrivateKey();
@@ -127,17 +157,9 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
   // Hub 失败直接向上抛：此时本地还没有任何落盘。
   const grant = await hub.createSeat(reqBody);
 
-  // 同一 (agentKey, roomId) 下 seatId 不同的记录是陈旧副本（换 helper 重配对留下的），
-  // Hub 行已被这次调用覆盖，本地副本留着只会误导，清掉。
-  for (const s of await deps.store.list()) {
-    if (s.seatId !== grant.seat_id && s.agentKey === agentKey && s.roomId === grant.room_id) {
-      await deps.supervisor.stop(s.seatId);
-      await deps.store.remove(s.seatId);
-    }
-  }
   const prev = await deps.store.get(grant.seat_id);
   // seatId 相同 = Hub 同一行的重新加入：Hub 已把地址换成新的，旧进程拿旧地址会失联，
-  // 必须停掉后用新密钥重启。
+  // 必须先停掉；停不下来就不切换本地密钥，避免新旧进程同时活着。
   if (prev) await deps.supervisor.stop(grant.seat_id);
 
   const record: SeatRecord = {
@@ -158,19 +180,39 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
     consolePort: prev?.consolePort ?? (await deps.store.nextFreePort()),
     createdAt: prev?.createdAt ?? new Date().toISOString(),
   };
-  await deps.store.save(record);
+  try {
+    await deps.store.save(record);
+  } catch (error) {
+    // 只有全新席位才适合补偿删除；重入座会覆盖 Hub 上的既有行，
+    // 本地落盘失败时删除它会把可恢复的密钥切换故障扩大成席位丢失。
+    if (!prev) await hub.deleteSeat(grant.seat_id).catch(() => {});
+    throw error;
+  }
+
+  // 新密钥已经原子落盘，之后才清理无关陈旧副本；它们的失败不能反过来
+  // 让本次密钥切换丢失 durable record。清掉前同样先停进程。
+  for (const s of await deps.store.list()) {
+    if (s.seatId !== grant.seat_id && s.agentKey === agentKey && s.roomId === grant.room_id) {
+      await deps.supervisor.stop(s.seatId);
+      await deps.store.remove(s.seatId);
+    }
+  }
 
   try {
     await deps.supervisor.start(grant.seat_id);
-  } catch (err) {
+  } catch {
     // 进程起不来不能假报成功：seat.json 保留（下次 start 可重试），状态如实记 crashed。
-    void err;
     return viewOfRecord(deps, record, "crashed", structuredErrorInfo("member_spawn_failed"));
   }
   return await seatViewOf(deps, grant.seat_id);
 }
 
-export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): Promise<unknown> {
+  return serializedSeatLifecycle(() => handleCreateSeatUnlocked(deps, body));
+}
+
+async function handleSetSeatResponseModeUnlocked(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+  assertValidSeatId(seatId);
   const b = (body ?? {}) as Record<string, unknown>;
   const mode = b.mode;
   if (mode !== "active" && mode !== "watch") throw new HelperHttpError(400, "invalid_response_mode");
@@ -181,7 +223,7 @@ export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: 
     rec.responseMode = mode;
     await deps.store.save(rec);
     const current = (await deps.supervisor.views()).find((view) => view.seatId === seatId);
-    const shouldRestart = !rec.pausedAt && current && current.status !== "stopped" && current.status !== "revoked";
+    const shouldRestart = !rec.pausedAt && current && current.status !== "stopped";
     if (shouldRestart) {
       await deps.supervisor.stop(seatId);
       try {
@@ -194,7 +236,12 @@ export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: 
   return seatViewOf(deps, seatId);
 }
 
-export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
+  return serializedSeatLifecycle(() => handleSetSeatResponseModeUnlocked(deps, seatId, body));
+}
+
+async function pauseSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  assertValidSeatId(seatId);
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   if (!rec.pausedAt) {
@@ -206,7 +253,12 @@ export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise
   return seatViewOf(deps, seatId);
 }
 
-export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+export async function pauseSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  return serializedSeatLifecycle(() => pauseSeatUnlocked(deps, seatId));
+}
+
+async function resumeSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  assertValidSeatId(seatId);
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   if (rec.pausedAt || rec.pausedSource) {
@@ -222,7 +274,12 @@ export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promis
   return seatViewOf(deps, seatId);
 }
 
-export async function deleteSeat(deps: HelperServerDeps, seatId: string): Promise<void> {
+export async function resumeSeat(deps: HelperServerDeps, seatId: string): Promise<SeatView> {
+  return serializedSeatLifecycle(() => resumeSeatUnlocked(deps, seatId));
+}
+
+async function deleteSeatUnlocked(deps: HelperServerDeps, seatId: string): Promise<void> {
+  assertValidSeatId(seatId);
   const rec = await deps.store.get(seatId);
   if (!rec) throw new HelperHttpError(404, "seat_not_found");
   await deps.supervisor.stop(seatId);
@@ -242,4 +299,8 @@ export async function deleteSeat(deps: HelperServerDeps, seatId: string): Promis
   } else {
     await deps.store.remove(seatId);
   }
+}
+
+export async function deleteSeat(deps: HelperServerDeps, seatId: string): Promise<void> {
+  return serializedSeatLifecycle(() => deleteSeatUnlocked(deps, seatId));
 }

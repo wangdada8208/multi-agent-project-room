@@ -15,7 +15,10 @@
  * 任何返回值/错误都不带令牌、签名或响应原文。
  */
 import { explicitRevocation } from "../pairingCredentials.ts";
+import { strictIsoTimestampMs } from "../textBoundary.ts";
+import { hubRequestInit, readJsonResponseBounded } from "../hubHttp.ts";
 import { createSeatLease, SEAT_POLL_INTERVAL_MS, type LeaseState } from "./hubClient.ts";
+import { SEAT_ID_RE } from "./seats.ts";
 
 export type CloudSeatState = "active" | "paused" | "removed" | "unknown";
 
@@ -41,6 +44,19 @@ export interface CloudSeatClientOptions {
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
+const PRINTABLE_ASCII_RE = /^[\x21-\x7E]+$/;
+
+function validAgentTokenText(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 2048 && PRINTABLE_ASCII_RE.test(value);
+}
+
+function validSeatTimestamp(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 64 &&
+    strictIsoTimestampMs(value) !== null
+  );
+}
 
 interface ApiResult {
   status: number;
@@ -58,18 +74,16 @@ async function callSeatApi(
 ): Promise<ApiResult> {
   let res: Response;
   try {
-    res = await fetchImpl(`${base}${apiPath}`, {
+    res = await fetchImpl(`${base}${apiPath}`, hubRequestInit({
       method,
       headers: { Authorization: `Bearer ${agentToken}` },
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
-      redirect: "error",
-    });
+    }, timeoutMs, signal));
   } catch {
     return { status: 0, body: null };
   }
   if (res.status === 204) return { status: res.status, body: null };
   try {
-    return { status: res.status, body: await res.json() };
+    return { status: res.status, body: await readJsonResponseBounded(res) };
   } catch {
     return { status: res.status, body: null };
   }
@@ -79,9 +93,15 @@ async function callSeatApi(
 export async function checkCloudSeat(
   options: CloudSeatClientOptions & { seatId: string; agentToken: string; renewToken?: boolean }
 ): Promise<CloudSeatCheck> {
+  if (!SEAT_ID_RE.test(options.seatId) || !validAgentTokenText(options.agentToken)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
+  if (!validHubOrigin(options.hubOrigin)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
   const base = options.hubOrigin.replace(/\/+$/, "");
   const fetchImpl = options.fetchImpl ?? fetch;
-  const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
+  const timeoutMs = validTimeoutMs(options.timeoutMs);
   const seatPath = `/api/v1/agent-seats/${encodeURIComponent(options.seatId)}`;
   const fail = (state: "removed" | "unknown" | "paused", httpStatus: number): CloudSeatCheck => ({
     state,
@@ -93,7 +113,7 @@ export async function checkCloudSeat(
   });
 
   const res = await callSeatApi(base, "GET", seatPath, options.agentToken, fetchImpl, timeoutMs, options.signal);
-  const detail = res.body && typeof res.body === "object" && "detail" in res.body ? res.body.detail : null;
+  const detail = ownDetail(res.body);
   if (explicitRevocation(res.status, res.body) ||
       (res.status === 403 && detail === "Agent account required") ||
       (res.status === 404 && detail === "Seat not found")) {
@@ -106,10 +126,14 @@ export async function checkCloudSeat(
   }
 
   const body = res.body as Record<string, unknown>;
+  const invalidTimestamp = (body.paused_at != null && !validSeatTimestamp(body.paused_at)) ||
+    (body.removed_at != null && !validSeatTimestamp(body.removed_at));
+  if (invalidTimestamp && body.seat_id === options.seatId && body.group_status === "removed") {
+    return { ...fail("removed", res.status), confirmedRemoval: true };
+  }
   if (body.seat_id !== options.seatId ||
       (body.group_status !== "pending" && body.group_status !== "added" && body.group_status !== "removed") ||
-      (body.paused_at != null && typeof body.paused_at !== "string") ||
-      (body.removed_at != null && typeof body.removed_at !== "string")) {
+      invalidTimestamp) {
     return fail("unknown", res.status);
   }
   const pausedAt = typeof body.paused_at === "string" ? body.paused_at : null;
@@ -125,6 +149,7 @@ export async function checkCloudSeat(
   let tokenRenewed = false;
   if (options.renewToken) {
     const renew = await callSeatApi(base, "POST", `${seatPath}/token`, options.agentToken, fetchImpl, timeoutMs, options.signal);
+    if (noDetail(renew)) return okNoRenew(agentToken, res.status);
     if (explicitRevocation(renew.status, renew.body) ||
         (renew.status === 409 && renew.body && typeof renew.body === "object" &&
           "detail" in renew.body && renew.body.detail === "Seat removed")) {
@@ -138,7 +163,7 @@ export async function checkCloudSeat(
       renew.body && typeof renew.body === "object"
         ? (renew.body as Record<string, unknown>).agent_token
         : null;
-    if (renew.status === 200 && typeof tok === "string" && tok) {
+    if (renew.status === 200 && validAgentTokenText(tok)) {
       agentToken = tok;
       tokenRenewed = true;
     }
@@ -171,11 +196,14 @@ export function startCloudSeatPolling(
     intervalMs?: number;
     now?: () => number;
     onState?: (state: LeaseState) => void;
-    onToken?: (agentToken: string) => void;
+    onToken?: (agentToken: string) => void | Promise<void>;
     onPaused?: (paused: boolean) => void;
     onRemoved?: (confirmed: boolean) => void | Promise<void>;
   }
 ): CloudSeatPoller {
+  if (!SEAT_ID_RE.test(options.seatId) || !validAgentTokenText(options.agentToken)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
   let stopped = false;
   let lastPaused: boolean | undefined;
   let agentToken = options.agentToken;
@@ -206,8 +234,9 @@ export function startCloudSeatPolling(
     });
     if (stopped) return;
     if (res.tokenRenewed) {
+      await options.onToken?.(res.agentToken);
+      if (stopped) return;
       agentToken = res.agentToken;
-      options.onToken?.(agentToken);
     }
     if (res.state === "removed") {
       lease.suspend("revoked");
@@ -229,8 +258,11 @@ export function startCloudSeatPolling(
     checking ??= tick(renewToken).finally(() => { checking = undefined; });
     return checking;
   };
-  void checkNow(options.renewToken);
-  timer = setInterval(() => void checkNow(options.renewToken), options.intervalMs ?? SEAT_POLL_INTERVAL_MS);
+  void checkNow(options.renewToken).catch(() => {});
+  const configuredInterval = options.intervalMs ?? SEAT_POLL_INTERVAL_MS;
+  const intervalMs = Number.isSafeInteger(configuredInterval) && configuredInterval >= 1 && configuredInterval <= 2_147_483_647
+    ? configuredInterval : SEAT_POLL_INTERVAL_MS;
+  timer = setInterval(() => void checkNow(options.renewToken).catch(() => {}), intervalMs);
   timer.unref();
   return {
     checkNow: () => checkNow(),
@@ -243,4 +275,40 @@ export function startCloudSeatPolling(
       if (timer) clearInterval(timer);
     },
   };
+}
+
+const MAX_REQUEST_TIMEOUT_MS = 60_000;
+
+function validHubOrigin(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > 2048 || value !== value.trim()) return false;
+  if (/[\s\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username && !url.password && !url.search && !url.hash && url.pathname === "/";
+  } catch {
+    return false;
+  }
+}
+
+function validTimeoutMs(value: number | undefined): number {
+  const timeout = value ?? REQUEST_TIMEOUT_MS;
+  if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > MAX_REQUEST_TIMEOUT_MS) {
+    throw new Error("invalid_cloud_seat_input");
+  }
+  return timeout;
+}
+
+function ownDetail(body: unknown): unknown {
+  return body && typeof body === "object" && Object.hasOwn(body, "detail")
+    ? (body as Record<string, unknown>).detail
+    : null;
+}
+
+function noDetail(res: ApiResult): boolean {
+  return res.status === 409 && res.body !== null && typeof res.body === "object" && !Object.hasOwn(res.body, "detail");
+}
+
+function okNoRenew(agentToken: string, httpStatus: number): CloudSeatCheck {
+  return { state: "active", pausedAt: null, removedAt: null, agentToken, tokenRenewed: false, httpStatus };
 }

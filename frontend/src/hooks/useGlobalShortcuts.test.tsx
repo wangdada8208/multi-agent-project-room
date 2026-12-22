@@ -203,6 +203,17 @@ describe("useGlobalShortcuts", () => {
     expect(actions.showShortcutHelp).not.toHaveBeenCalled();
   });
 
+  it("ignores input-method key events whose only composing signal is keyCode 229", () => {
+    const event = new KeyboardEvent("keydown", { key: "j", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "keyCode", { value: 229 });
+    act(() => {
+      document.body.dispatchEvent(event);
+    });
+
+    expect(actions.goNextRoom).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("does not navigate while a modal layer is open", () => {
     const modal = document.createElement("section");
     modal.setAttribute("role", "dialog");
@@ -223,4 +234,23 @@ describe("useGlobalShortcuts", () => {
     const event = press("Escape", {}, document.body);
     expect(event.defaultPrevented).toBe(false);
   });
+
+  it("uses Ctrl+F or Meta+F only when the room search trigger is available", () => {
+    const blocked = press("f", { ctrlKey: true }, document.body);
+    expect(actions.focusRoomSearch).not.toHaveBeenCalled();
+    expect(blocked.defaultPrevented).toBe(false);
+
+    const trigger = document.createElement("button");
+    trigger.setAttribute("data-room-search-trigger", "");
+    document.body.appendChild(trigger);
+    const accepted = press("f", { metaKey: true }, document.body);
+    expect(actions.focusRoomSearch).toHaveBeenCalledTimes(1);
+    expect(accepted.defaultPrevented).toBe(true);
+
+    trigger.disabled = true;
+    const disabled = press("f", { ctrlKey: true }, document.body);
+    expect(actions.focusRoomSearch).toHaveBeenCalledTimes(1);
+    expect(disabled.defaultPrevented).toBe(false);
+  });
+
 });

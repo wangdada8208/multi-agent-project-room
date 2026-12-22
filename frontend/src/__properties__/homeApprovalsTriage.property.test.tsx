@@ -36,7 +36,7 @@ function stripInputs(text: string, inputs: readonly string[]): string {
 
 function expectChromePlain(text: string) {
   expect(text).not.toMatch(jargon);
-  expect(text).not.toMatch(/正在干活|待验收(?![记条果])/u);
+  expect(text).not.toMatch(/待验收(?![记条果])/u);
 }
 
 function attentionItem(kind: AttentionItemVm["kind"], roomName: string, actorName: string): AttentionItemVm {
@@ -158,7 +158,7 @@ describe("home and approvals triage plain-language properties", () => {
           </MemoryRouter>,
         );
         const pill = host.querySelector(".wb-room-card__status");
-        expect(["等你拍板", "等你验收", "干活中", "空闲"]).toContain(pill?.textContent?.replace(/ \d+$/u, ""));
+        expect(["等你拍板", "已完成", "正在处理", "空闲"]).toContain(pill?.textContent?.replace(/ \d+$/u, ""));
         const text = stripInputs(host.textContent ?? "", [roomName, actorName]);
         expect(text).not.toMatch(jargon);
       }),

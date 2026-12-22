@@ -4,15 +4,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
-import logging
-from sqlalchemy import select, delete, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
-
-logger = logging.getLogger(__name__)
 
 from app.chat.models import Message
 from app.chat.plaintext_guard import PlaintextStorageForbidden
 from app.config import get_settings
+from app.core.text import message_text_is_clean
 from app.agent.identity import comparison_identity
 from app.models.room import Room
 from app.models.user import User
@@ -29,48 +27,6 @@ def retention_cutoff() -> datetime:
     return datetime.now(timezone.utc) - timedelta(days=settings.message_retention_days)
 
 
-async def cleanup_expired_messages() -> int:
-    """Delete messages older than the configured retention period with safe FK nullification.
-
-    Runs on its own session: a rollback here must never discard the caller's
-    uncommitted work, and its commit must never flush the caller's transaction
-    early.
-    """
-    from app.core.database import async_session
-
-    try:
-        async with async_session() as db:
-            cutoff = retention_cutoff()
-            expired_subquery = select(Message.id).where(Message.created_at < cutoff)
-
-            # 1. Nullify tasks referencing expired messages
-            from app.a2a.models import A2ATask
-            await db.execute(
-                update(A2ATask)
-                .where(A2ATask.source_message_id.in_(expired_subquery))
-                .values(source_message_id=None)
-            )
-
-            # 2. Nullify replies referencing expired parent messages
-            await db.execute(
-                update(Message)
-                .where(Message.parent_id.in_(expired_subquery))
-                .values(parent_id=None)
-            )
-
-            stmt = (
-                delete(Message)
-                .where(Message.created_at < cutoff)
-                .execution_options(synchronize_session=False)
-            )
-            result = await db.execute(stmt)
-            await db.commit()
-            return result.rowcount or 0
-    except Exception:
-        logger.warning("Failed to cleanup expired messages; details suppressed")
-        return 0
-
-
 async def save_message(
     db: AsyncSession,
     room_id: str,
@@ -81,11 +37,14 @@ async def save_message(
     msg_type: MessageType = "text",
     parent_id: str | None = None,
     client_message_id: str | None = None,
+    room_lock_held: bool = False,
 ) -> Message:
     """Persist a message and return it."""
     room = await db.get(Room, room_id)
     if room is not None and room.transport == "xmtp":
         raise PlaintextStorageForbidden(room_id)
+    if not message_text_is_clean(content):
+        raise ValueError("Invalid message content")
 
     if client_message_id is not None:
         import re
@@ -93,7 +52,11 @@ async def save_message(
             raise ValueError("Invalid message idempotency key")
         # Same lock as counter allocation: concurrent retry cannot pass this
         # existence check before the original writer commits or rolls back.
-        await db.execute(update(Room).where(Room.id == room_id).values(message_seq=Room.message_seq))
+        if db.get_bind().dialect.name == "postgresql":
+            if not room_lock_held:
+                await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+        else:
+            await db.execute(update(Room).where(Room.id == room_id).values(message_seq=Room.message_seq))
         previous = (await db.execute(select(Message).where(Message.room_id == room_id,
             Message.sender_id == sender_id, Message.client_message_id == client_message_id))).scalar_one_or_none()
         if previous is not None:
@@ -136,7 +99,6 @@ async def save_message(
     )
     db.add(message)
     await db.commit()
-    await db.refresh(message)
     return message
 
 
@@ -151,10 +113,15 @@ async def list_messages(
     Page 1 returns the newest retained messages, ordered oldest → newest for
     chat display. Older pages walk backward through history.
     """
+    if not isinstance(page, int) or isinstance(page, bool) or page < 1:
+        raise ValueError("Invalid page")
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
+        raise ValueError("Invalid limit")
     stmt = (
         select(Message)
         .where(
             Message.room_id == room_id,
+            Message.room.has(Room.transport == "hub"),
             Message.created_at >= retention_cutoff(),
         )
         .order_by(Message.room_seq.desc())
@@ -167,12 +134,19 @@ async def list_messages(
 
 async def resolve_room(db: AsyncSession, identifier: str) -> Room | None:
     """Resolve a room by exact ID first, or fallback to exact name match."""
+    if not isinstance(identifier, str):
+        return None
+    if not identifier or "\0" in identifier or any(0xD800 <= ord(ch) <= 0xDFFF for ch in identifier):
+        return None
     room = await db.get(Room, identifier)
     if room:
         return room
-    stmt = select(Room).where(Room.name == identifier, Room.is_active == True)
+    stmt = select(Room).where(Room.name == identifier, Room.is_active == True).limit(2)
     result = await db.execute(stmt)
-    return result.scalars().first()
+    matches = result.scalars().all()
+    # Name lookup is a legacy convenience, never an arbiter between same-named
+    # rooms. Exact ids remain unambiguous; ambiguous names fail closed.
+    return matches[0] if len(matches) == 1 else None
 
 
 async def get_or_create_room(
@@ -196,5 +170,4 @@ async def get_or_create_room(
     )
     db.add(room)
     await db.commit()
-    await db.refresh(room)
     return room

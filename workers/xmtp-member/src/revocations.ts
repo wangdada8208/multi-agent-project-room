@@ -1,8 +1,7 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import type { ConsentQueue } from "./consentQueue.ts";
 import type { Policy } from "./policy.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 /**
  * member_revoked 是不可信输入：只能当「重新核实群成员」的提示。
@@ -30,13 +29,64 @@ export interface RevokedEntry {
   conversation_id: string;
 }
 
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, DEFAULT_STATE_FILE_MAX_BYTES);
+}
+
 /** 群会话作用域的撤销名单；不会撤销同一地址在 DM 或其它会话里的授权。 */
+const DEFAULT_MAX_REVOCATION_ENTRIES = 4_096;
+const MAX_OVERFLOW_CONVERSATIONS = 64;
+const OVERFLOW_ALL = "*";
+
+type OverflowMarker = { revocation_overflow: true; conversation_id: string; at: string };
+
+function isOverflowMarker(raw: any): raw is OverflowMarker {
+  return raw?.revocation_overflow === true && typeof raw.conversation_id === "string" && raw.conversation_id.length > 0;
+}
+
 export class RevocationStore {
   private entries = new Map<string, RevokedEntry>();
+  private overflowConversations = new Map<string, string>();
+  private overflowAll: string | null = null;
   private readonly file: string;
+  private readonly maxEntries: number;
+  private operations: Promise<void> = Promise.resolve();
 
-  constructor(file: string) {
+  constructor(file: string, options: { maxEntries?: number } = {}) {
     this.file = file;
+    this.maxEntries = options.maxEntries ?? DEFAULT_MAX_REVOCATION_ENTRIES;
+    if (!Number.isInteger(this.maxEntries) || this.maxEntries <= 0) throw new Error("invalid_revocation_store_max_entries");
+  }
+
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this.operations.then(operation);
+    this.operations = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
+
+  private snapshotState(): {
+    entries: Map<string, RevokedEntry>;
+    overflowConversations: Map<string, string>;
+    overflowAll: string | null;
+  } {
+    return {
+      entries: new Map(this.entries),
+      overflowConversations: new Map(this.overflowConversations),
+      overflowAll: this.overflowAll,
+    };
+  }
+
+  private restoreState(snapshot: {
+    entries: Map<string, RevokedEntry>;
+    overflowConversations: Map<string, string>;
+    overflowAll: string | null;
+  }): void {
+    this.entries = snapshot.entries;
+    this.overflowConversations = snapshot.overflowConversations;
+    this.overflowAll = snapshot.overflowAll;
   }
 
   private key(address: string, conversationId: string): string {
@@ -44,33 +94,80 @@ export class RevocationStore {
   }
 
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
-    let raw: any;
-    try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
-    } catch {
-      throw new Error("Revocation store is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw)) throw new Error("Revocation store is corrupt; refusing to load");
-    const entries = new Map<string, RevokedEntry>();
-    for (const e of raw) {
-      if (!e || typeof e.address !== "string" || !/^0x[0-9a-f]{40}$/.test(e.address)
-        || typeof e.conversation_id !== "string" || e.conversation_id.length === 0) {
+    return this.enqueue(async () => {
+      const text = await readStateFileNoFollow(this.file, "Revocation store");
+      if (text === null) return;
+      let raw: any;
+      try {
+        raw = JSON.parse(text);
+      } catch {
         throw new Error("Revocation store is corrupt; refusing to load");
       }
-      const entry = {
-        address: e.address,
-        at: typeof e.at === "string" ? e.at : "",
-        sender: typeof e.sender === "string" ? e.sender : "",
-        conversation_id: e.conversation_id,
-      };
-      entries.set(this.key(entry.address, entry.conversation_id), entry);
+      if (!Array.isArray(raw)) throw new Error("Revocation store is corrupt; refusing to load");
+      const entries = new Map<string, RevokedEntry>();
+      const overflow = new Map<string, string>();
+      let overflowAll: string | null = null;
+      for (const e of raw) {
+        if (isOverflowMarker(e)) {
+          if (e.conversation_id === OVERFLOW_ALL) overflowAll = typeof e.at === "string" ? e.at : "";
+          else overflow.set(e.conversation_id, typeof e.at === "string" ? e.at : "");
+          continue;
+        }
+        if (!e || typeof e.address !== "string" || !/^0x[0-9a-f]{40}$/.test(e.address)
+          || typeof e.conversation_id !== "string" || e.conversation_id.length === 0) {
+          throw new Error("Revocation store is corrupt; refusing to load");
+        }
+        const entry = {
+          address: e.address,
+          at: typeof e.at === "string" ? e.at : "",
+          sender: typeof e.sender === "string" ? e.sender : "",
+          conversation_id: e.conversation_id,
+        };
+        const key = this.key(entry.address, entry.conversation_id);
+        if (entries.has(key)) throw new Error("Revocation store is corrupt; refusing to load");
+        entries.set(key, entry);
+      }
+      this.entries = entries;
+      this.overflowConversations = overflow;
+      this.overflowAll = overflowAll;
+      const beforeTrim = this.entries.size;
+      this.evictExactEntries(false);
+      if (beforeTrim > this.maxEntries || raw.length !== this.persisted().length) await writeJsonSecure(this.file, this.persisted());
+    });
+  }
+
+  private markOverflow(conversationId: string): void {
+    if (this.overflowAll !== null || this.overflowConversations.has(conversationId)) return;
+    const at = new Date().toISOString();
+    if (this.overflowConversations.size >= MAX_OVERFLOW_CONVERSATIONS) {
+      this.overflowAll = at;
+      this.overflowConversations.clear();
+      return;
     }
-    this.entries = entries;
+    this.overflowConversations.set(conversationId, at);
+  }
+
+  private evictExactEntries(forInsert = true): void {
+    while (forInsert ? this.entries.size >= this.maxEntries : this.entries.size > this.maxEntries) {
+      const oldestKey = this.entries.keys().next().value as string | undefined;
+      if (oldestKey === undefined) break;
+      const oldest = this.entries.get(oldestKey);
+      this.entries.delete(oldestKey);
+      if (oldest) this.markOverflow(oldest.conversation_id);
+    }
+  }
+
+  private persisted(): Array<RevokedEntry | OverflowMarker> {
+    const out: Array<RevokedEntry | OverflowMarker> = [...this.entries.values()];
+    if (this.overflowAll !== null) out.push({ revocation_overflow: true, conversation_id: OVERFLOW_ALL, at: this.overflowAll });
+    else for (const [conversation_id, at] of this.overflowConversations) out.push({ revocation_overflow: true, conversation_id, at });
+    return out;
   }
 
   has(address: string, conversationId: string): boolean {
-    return this.entries.has(this.key(address, conversationId));
+    return this.overflowAll !== null
+      || this.overflowConversations.has(conversationId)
+      || this.entries.has(this.key(address, conversationId));
   }
 
   list(): RevokedEntry[] {
@@ -78,15 +175,76 @@ export class RevocationStore {
   }
 
   async add(entry: RevokedEntry): Promise<void> {
-    this.entries.set(this.key(entry.address, entry.conversation_id), entry);
-    await writeJsonSecure(this.file, this.list());
+    return this.enqueue(async () => {
+      if (
+        !entry ||
+        typeof entry !== "object" ||
+        !revocationAddressText(entry.address) ||
+        !revocationAddressText(entry.sender) ||
+        !boundedRevocationIdText(entry.conversation_id) ||
+        typeof entry.at !== "string"
+      ) {
+        throw new Error("invalid_revocation_entry");
+      }
+      const previous = this.snapshotState();
+      const normalized: RevokedEntry = {
+        address: entry.address.toLowerCase(),
+        at: entry.at,
+        sender: entry.sender.toLowerCase(),
+        conversation_id: entry.conversation_id,
+      };
+      const key = this.key(normalized.address, normalized.conversation_id);
+      if (!this.entries.has(key)) this.evictExactEntries();
+      this.entries.set(key, normalized);
+      try {
+        await writeJsonSecure(this.file, this.persisted());
+      } catch (error) {
+        this.restoreState(previous);
+        throw error;
+      }
+    });
   }
 
   async remove(address: string, conversationId: string): Promise<void> {
-    const key = this.key(address, conversationId);
-    if (!this.entries.delete(key)) return;
-    await writeJsonSecure(this.file, this.list());
+    return this.enqueue(async () => {
+      const previous = this.snapshotState();
+      const key = this.key(address, conversationId);
+      const removed = this.entries.get(key);
+      if (!removed || !this.entries.delete(key)) return;
+      try {
+        await writeJsonSecure(this.file, this.persisted());
+      } catch (error) {
+        if (!this.entries.has(key)) this.entries.set(key, removed);
+        this.restoreState(previous);
+        throw error;
+      }
+    });
   }
+}
+
+const MAX_REVOCATION_WINDOW_ENTRIES = 100_000;
+const MAX_RETRY_DELAY_MS = 7 * 24 * 60 * 60_000;
+const MAX_REVOCATION_CLOCK_MS = Number.MAX_SAFE_INTEGER - MAX_RETRY_DELAY_MS;
+const MAX_REVOCATION_ID_CHARS = 256;
+
+function validWindowCount(value: number): boolean {
+  return Number.isSafeInteger(value) && value > 0 && value <= MAX_REVOCATION_WINDOW_ENTRIES;
+}
+
+function validWindowMs(value: number): boolean {
+  return Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+}
+
+function validRevocationClock(now: number): boolean {
+  return Number.isFinite(now) && now >= 0 && now <= MAX_REVOCATION_CLOCK_MS;
+}
+
+function requireRevocationClock(now: number): void {
+  if (!validRevocationClock(now)) throw new Error("invalid_revocation_clock");
+}
+
+function boundedRevocationIdText(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= MAX_REVOCATION_ID_CHARS && !hasUnicodeControlText(value);
 }
 
 /** 广播去重（request_id 有界集合）+ 每地址与全局核实限速。 */
@@ -94,15 +252,21 @@ export class RevocationDedup {
   private readonly maxSeen: number;
   private readonly verifyIntervalMs: number;
   private readonly globalVerifyIntervalMs: number;
+  private readonly maxVerifyAddresses: number;
   private seen: string[] = [];
   private seenSet = new Set<string>();
   private lastVerifyAt = new Map<string, number>();
   private lastGlobalVerifyAt: number | null = null;
 
-  constructor(opts: { maxSeen?: number; verifyIntervalMs?: number; globalVerifyIntervalMs?: number } = {}) {
+  constructor(opts: { maxSeen?: number; verifyIntervalMs?: number; globalVerifyIntervalMs?: number; maxVerifyAddresses?: number } = {}) {
     this.maxSeen = opts.maxSeen ?? 1000;
     this.verifyIntervalMs = opts.verifyIntervalMs ?? 15_000;
     this.globalVerifyIntervalMs = opts.globalVerifyIntervalMs ?? 1_000;
+    this.maxVerifyAddresses = opts.maxVerifyAddresses ?? 1_000;
+    if (!validWindowCount(this.maxSeen) || !validWindowMs(this.verifyIntervalMs)
+      || !validWindowMs(this.globalVerifyIntervalMs) || !validWindowCount(this.maxVerifyAddresses)) {
+      throw new Error("invalid_revocation_verify_window_limit");
+    }
   }
 
   /** 返回 false = 同 request_id 已见过。 */
@@ -118,17 +282,31 @@ export class RevocationDedup {
   }
 
   verifyAllowed(address: string, now: number, skipAddressWindow = false): boolean {
+    requireRevocationClock(now);
+    address = typeof address === "string" ? address.toLowerCase() : "";
+    if (this.lastGlobalVerifyAt !== null && now < this.lastGlobalVerifyAt) this.lastGlobalVerifyAt = null;
     if (this.lastGlobalVerifyAt !== null && now - this.lastGlobalVerifyAt < this.globalVerifyIntervalMs) {
       return false;
     }
     if (skipAddressWindow) return true;
     const last = this.lastVerifyAt.get(address);
+    if (last !== undefined && now < last) return true;
     return last === undefined || now - last >= this.verifyIntervalMs;
   }
 
   markVerify(address: string, now: number): void {
+    requireRevocationClock(now);
+    address = typeof address === "string" ? address.toLowerCase() : "";
+    if (this.lastVerifyAt.has(address)) this.lastVerifyAt.delete(address);
+    while (this.lastVerifyAt.size >= this.maxVerifyAddresses) {
+      this.lastVerifyAt.delete(this.lastVerifyAt.keys().next().value as string);
+    }
     this.lastVerifyAt.set(address, now);
     this.lastGlobalVerifyAt = now;
+  }
+
+  verificationWindowSize(): number {
+    return this.lastVerifyAt.size;
   }
 }
 
@@ -140,6 +318,23 @@ export interface PendingRevocation {
   requestId: string;
   attempts: number;
   nextAttemptAt: number;
+}
+
+function lowerIfString(value: unknown): unknown {
+  return typeof value === "string" ? value.toLowerCase() : value;
+}
+
+function revocationAddressText(value: unknown): value is string {
+  return typeof value === "string" && /^0x[0-9a-fA-F]{40}$/.test(value);
+}
+
+function validRetryEntryInput(value: unknown): value is Omit<PendingRevocation, "attempts" | "nextAttemptAt"> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const entry = value as Record<string, unknown>;
+  return revocationAddressText(entry.address)
+    && revocationAddressText(entry.sender)
+    && boundedRevocationIdText(entry.conversationId)
+    && boundedRevocationIdText(entry.requestId);
 }
 
 export class RevocationRetries {
@@ -162,11 +357,17 @@ export class RevocationRetries {
     this.baseDelayMs = opts.baseDelayMs ?? 60_000;
     this.stalledDelayMs = opts.stalledDelayMs ?? 60 * 60_000;
     this.maxPending = opts.maxPending ?? 100;
+    if (!Number.isSafeInteger(this.maxAttempts) || this.maxAttempts < 1 || this.maxAttempts > 1_024
+      || !validWindowMs(this.baseDelayMs) || this.baseDelayMs > MAX_RETRY_DELAY_MS
+      || !validWindowMs(this.stalledDelayMs) || this.stalledDelayMs > MAX_RETRY_DELAY_MS
+      || !Number.isSafeInteger(this.maxPending) || this.maxPending < 1 || this.maxPending > 4_096) {
+      throw new Error("invalid_revocation_retry_options");
+    }
     this.file = opts.file;
   }
 
   private key(address: string, conversationId: string): string {
-    return `${conversationId}:${address}`;
+    return `${conversationId}:${address.toLowerCase()}`;
   }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
@@ -183,23 +384,39 @@ export class RevocationRetries {
   }
 
   async load(): Promise<void> {
-    if (!this.file || !existsSync(this.file)) return;
-    let raw: unknown;
-    try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
-    } catch {
-      throw new Error("Pending revocation store is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw) || raw.length > this.maxPending) {
-      throw new Error("Pending revocation store is corrupt; refusing to load");
-    }
-    const restored = new Map<string, PendingRevocation>();
-    for (const value of raw) {
-      if (!this.isPending(value)) throw new Error("Pending revocation store is corrupt; refusing to load");
-      const entry = { ...value, address: value.address.toLowerCase() };
-      restored.set(this.key(entry.address, entry.conversationId), entry);
-    }
-    this.pending = restored;
+    if (!this.file) return;
+    return this.enqueue(async () => {
+      if (!this.file) return;
+      const text = await readStateFileNoFollow(this.file, "Pending revocation store");
+      if (text === null) return;
+      let raw: unknown;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error("Pending revocation store is corrupt; refusing to load");
+      }
+      if (!Array.isArray(raw) || raw.length > this.maxPending) {
+        throw new Error("Pending revocation store is corrupt; refusing to load");
+      }
+      const restored = new Map<string, PendingRevocation>();
+      let migratedCase = false;
+      for (const value of raw) {
+        // wave132d P1-2：旧文件可能存校验和大写地址；先归一大小写再走 isPending
+        // 小写校验，两份规约（RevocationStore / RevocationRetries）自此同键。
+        if (!value || typeof value !== "object" || Array.isArray(value) || typeof value.address !== "string") throw new Error("Pending revocation store corrupt");
+        if (Object.hasOwn(value, "__proto__") || Object.hasOwn(value, "constructor") || Object.hasOwn(value, "prototype")) {
+          throw new Error("Pending revocation store corrupt");
+        }
+        const entry = { ...value, address: value.address.toLowerCase(), sender: lowerIfString(value.sender) };
+        const key = this.key(entry.address, entry.conversationId);
+        if (restored.has(key)) throw new Error("Pending revocation store is corrupt; refusing to load");
+        if (!this.isPending(entry)) throw new Error("Pending revocation store corrupt");
+        restored.set(key, entry);
+        if (entry.address !== value.address || entry.sender !== value.sender) migratedCase = true;
+      }
+      this.pending = restored;
+      if (migratedCase) await this.save();
+    });
   }
 
   private isPending(value: unknown): value is PendingRevocation {
@@ -207,9 +424,9 @@ export class RevocationRetries {
     if (!("address" in value) || !("conversationId" in value) || !("sender" in value)
       || !("requestId" in value) || !("attempts" in value) || !("nextAttemptAt" in value)) return false;
     return typeof value.address === "string" && /^0x[0-9a-f]{40}$/.test(value.address)
-      && typeof value.conversationId === "string" && value.conversationId.length > 0
+      && boundedRevocationIdText(value.conversationId)
       && typeof value.sender === "string" && /^0x[0-9a-f]{40}$/.test(value.sender)
-      && typeof value.requestId === "string" && value.requestId.length > 0
+      && boundedRevocationIdText(value.requestId)
       && typeof value.attempts === "number" && Number.isInteger(value.attempts)
       && value.attempts >= 0 && value.attempts < this.maxAttempts
       && typeof value.nextAttemptAt === "number" && Number.isFinite(value.nextAttemptAt)
@@ -226,10 +443,12 @@ export class RevocationRetries {
 
   schedule(entry: Omit<PendingRevocation, "attempts" | "nextAttemptAt">, now: number): Promise<boolean> {
     return this.enqueue(async () => {
+      if (!validRetryEntryInput(entry)) throw new Error("invalid_revocation_retry_entry");
+      requireRevocationClock(now);
       const key = this.key(entry.address, entry.conversationId);
       if (this.pending.has(key)) return true;
       if (this.pending.size >= this.maxPending) return false;
-      const pending = { ...entry, attempts: 0, nextAttemptAt: now };
+      const pending = { ...entry, address: entry.address.toLowerCase(), sender: entry.sender.toLowerCase(), attempts: 0, nextAttemptAt: now };
       this.pending.set(key, pending);
       try {
         await this.save();
@@ -242,12 +461,14 @@ export class RevocationRetries {
   }
 
   due(now: number): PendingRevocation[] {
+    requireRevocationClock(now);
     return this.list().filter((entry) => entry.nextAttemptAt <= now);
   }
 
   /** 每轮重试有界；耗尽后保留待核记录并降低频率，而不是永久失去复查机会。 */
   fail(entry: PendingRevocation, now: number): Promise<boolean> {
     return this.enqueue(async () => {
+      requireRevocationClock(now);
       const key = this.key(entry.address, entry.conversationId);
       const current = this.pending.get(key);
       if (!current) return false;
@@ -285,6 +506,8 @@ export class RevocationRetries {
 
   defer(entry: PendingRevocation, now: number, delayMs = 1_500): Promise<void> {
     return this.enqueue(async () => {
+      requireRevocationClock(now);
+      if (!validWindowMs(delayMs) || delayMs > MAX_RETRY_DELAY_MS) throw new Error("invalid_revocation_retry_delay");
       const key = this.key(entry.address, entry.conversationId);
       const current = this.pending.get(key);
       if (!current) return;
@@ -392,6 +615,7 @@ export async function applyMemberRevoked(
   const target = input.address.toLowerCase();
   const none = { deniedRequestIds: [] };
   const now = deps.now().getTime();
+  requireRevocationClock(now);
 
   // 只有本房 active group 的广播才可能触发核实；DM/其它群到此为止。
   if (!deps.activeGroupId() || input.conversationId !== deps.activeGroupId()) {

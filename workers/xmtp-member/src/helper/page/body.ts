@@ -39,6 +39,40 @@ export const HELPER_PAGE_BODY = `<body>
     <a id="handoff-link" class="btn btn-primary" href="#">返回线上房间继续协作</a>
   </div>
 
+  <section id="permission-receipt-section" class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">权限收据：装好之后它会做什么</h2>
+        <p class="card-sub">白话三栏，只写代码能验证的事；与控制台同意卡同一份文案来源。</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px">会做什么</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13px">
+          <li>只在你这台电脑上运行，不把你的内容发到别处中转</li>
+          <li>只连接你批准过的房间</li>
+          <li>每次对外动手前都会先问你一句</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px">永远不会做</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13px">
+          <li>永远不会把消息正文交出去——加密在本机完成，服务器收不到正文</li>
+          <li>永不收集你的账号密码之外的东西；需要凭据时只存在你这台电脑上</li>
+          <li>不会在你没点头时自己发邮件或办事</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin:0 0 6px;font-size:14px">随时停</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13px">
+          <li>随时收回已批准、还没执行的事</li>
+          <li>一键暂停全部助手，暂停期间一个都不跑</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="pair-section" class="card" style="display:none">
     <div class="card-head">
       <div>
@@ -48,8 +82,17 @@ export const HELPER_PAGE_BODY = `<body>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <input id="pair-code" size="38" placeholder="粘贴配对码（如 mpc_…）">
+      <input id="pair-device-label" size="20" maxlength="24" placeholder="给这台电脑起个名字（可选，如：我的工作电脑）">
       <button id="pair-btn" class="btn btn-primary" type="button">完成配对</button>
       <span id="pair-msg" class="inline-msg"></span>
+    </div>
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,.18)">
+      <ol style="margin:0 0 10px 18px;padding:0;color:var(--text-secondary);font-size:13px;line-height:1.7">
+        <li>先完成配对；配对码只使用一次，不会保存在网页地址里。</li>
+        <li>配对后，在「本机可用 Agent」里选择房间一键入座。</li>
+        <li>需要连接 OpenClaw、Hermes、PicoClaw、Cursor 等个人 Agent 时，再到「个人 Agent 的 Parlor 连接」里显式确认。</li>
+      </ol>
+      <div id="pair-discovery" class="empty-state">正在查看这台电脑已发现的 Agent…</div>
     </div>
   </section>
 
@@ -69,6 +112,23 @@ export const HELPER_PAGE_BODY = `<body>
         <button id="rescan-btn" class="btn" type="button">重新扫描本机</button>
       </div>
       <div id="agents" class="empty-state">正在读取可用 Agent…</div>
+    </section>
+
+    <section class="card" id="agent-integrations-card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            个人 Agent 的 Parlor 连接
+          </h2>
+          <p class="card-sub">只有你点击按钮时才会写入对应产品的 MCP 配置；配置内容不会显示在网页里，也不会上传到平台服务器。</p>
+        </div>
+        <button id="integrations-refresh-btn" class="btn" type="button">刷新连接状态</button>
+      </div>
+      <div id="agent-integrations" class="empty-state">正在读取个人 Agent 连接状态…</div>
     </section>
 
     <section class="card" id="preset-card">

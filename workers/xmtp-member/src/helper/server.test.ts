@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import http from "node:http";
-import type { AddressInfo } from "node:net";
+import net, { type AddressInfo } from "node:net";
 import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -353,6 +353,7 @@ function rawRequest(
   opts: { method?: string; path: string; headers?: Record<string, string>; body?: unknown }
 ): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: any }> {
   return new Promise((resolve, reject) => {
+    const payload = opts.body === undefined ? undefined : JSON.stringify(opts.body);
     const req = http.request(
       {
         host: "127.0.0.1",
@@ -362,7 +363,7 @@ function rawRequest(
         // 不用全局 keep-alive 代理，避免 server.close() 等空闲连接超时。
         agent: false,
         headers: {
-          ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...(payload !== undefined ? { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(payload)) } : {}),
           ...(opts.headers ?? {}),
         },
       },
@@ -381,10 +382,82 @@ function rawRequest(
       }
     );
     req.on("error", reject);
-    if (opts.body !== undefined) req.write(JSON.stringify(opts.body));
+    if (payload !== undefined) req.write(payload);
     req.end();
   });
 }
+
+function rawExchange(port: number, requestText: string): Promise<{ status: number; response: string; closed: boolean }> {
+  return new Promise((resolve) => {
+    const socket = net.connect(port, "127.0.0.1");
+    let response = "";
+    let done = false;
+    const finish = (closed: boolean) => {
+      if (done) return;
+      done = true;
+      socket.destroy();
+      const status = Number(/^HTTP\/1\.1 (\d{3})/.exec(response)?.[1] ?? 0);
+      resolve({ status, response, closed });
+    };
+    socket.once("connect", () => socket.write(requestText));
+    socket.on("data", (chunk) => { response += chunk.toString("utf8"); });
+    socket.once("close", () => finish(true));
+    socket.once("error", () => {});
+    socket.setTimeout(1_000, () => finish(false));
+  });
+}
+
+test("helper server：请求入口统一拒绝超限 body 与无 body 方法的 body", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const head = (method: string, path: string, extra = "") =>
+        `${method} ${path} HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\n${extra}\r\n`;
+      const oversize = await rawExchange(port, head("POST", "/api/seats", `Content-Length: ${16 * 1024 + 1}\r\n`));
+      assert.equal(oversize.status, 413);
+      assert.match(oversize.response, /body_too_large/);
+      assert.equal(oversize.closed, true);
+
+      const exactCapBody = "x".repeat(16 * 1024);
+      const exactCap = await rawExchange(port, head("POST", "/api/seats", `Content-Length: ${16 * 1024}\r\nConnection: close\r\n`) + exactCapBody);
+      assert.equal(exactCap.status, 400);
+      assert.match(exactCap.response, /bad_json/);
+      assert.doesNotMatch(exactCap.response, /body_too_large/);
+
+      const hugeLength = await rawExchange(port, head("POST", "/api/seats", "Content-Length: 999999999999999999999999\r\n"));
+      assert.ok([400, 413].includes(hugeLength.status));
+      assert.equal(hugeLength.closed, true);
+
+      const getWithLength = await rawExchange(port, head("GET", "/api/health", "Content-Length: 1\r\n"));
+      assert.equal(getWithLength.status, 400);
+      assert.match(getWithLength.response, /body_not_allowed/);
+      assert.equal(getWithLength.closed, true);
+
+      const getChunked = await rawExchange(port, head("GET", "/api/health", "Transfer-Encoding: chunked\r\n"));
+      assert.equal(getChunked.status, 400);
+      assert.match(getChunked.response, /body_not_allowed/);
+      assert.equal(getChunked.closed, true);
+
+      const headWithLength = await rawExchange(port, head("HEAD", "/api/health", "Content-Length: 1\r\n"));
+      assert.equal(headWithLength.status, 400);
+      assert.equal(headWithLength.closed, true);
+
+      const headChunked = await rawExchange(port, head("HEAD", "/api/health", "Transfer-Encoding: chunked\r\n"));
+      assert.equal(headChunked.status, 400);
+      assert.equal(headChunked.closed, true);
+
+      const optionsWithLength = await rawExchange(port, head("OPTIONS", "/api/health", "Content-Length: 1\r\n"));
+      assert.equal(optionsWithLength.status, 400);
+      assert.equal(optionsWithLength.closed, true);
+
+      const normal = await rawExchange(port, head("GET", "/api/health", "Connection: close\r\n"));
+      assert.equal(normal.status, 200);
+      assert.equal(normal.closed, true);
+    });
+  });
+});
 
 test("helper server：hello、页面、Host 伪造拦截", async () => {
   await withTmp(async (root) => {
@@ -856,7 +929,7 @@ test("helper server：DELETE /api/agents/manual/:key 与 POST /api/agents/:key/t
       const delOk = await rawRequest(port, {
         method: "DELETE",
         path: "/api/agents/manual/manual%3Aabc-1",
-        headers: { Origin: "http://127.0.0.1:8790", "X-MAPR-Owner": "1" },
+        headers: { Origin: `http://127.0.0.1:${port}`, "X-MAPR-Owner": "1" },
       });
       assert.equal(delOk.status, 200);
       assert.deepEqual(delOk.body, { ok: true });
@@ -873,7 +946,7 @@ test("helper server：DELETE /api/agents/manual/:key 与 POST /api/agents/:key/t
       const probeOk = await rawRequest(port, {
         method: "POST",
         path: "/api/agents/manual%3Aabc-1/test",
-        headers: { Origin: "http://127.0.0.1:8790", "X-MAPR-Owner": "1" },
+        headers: { Origin: `http://127.0.0.1:${port}`, "X-MAPR-Owner": "1" },
         body: {},
       });
       assert.equal(probeOk.status, 200);
@@ -1137,6 +1210,7 @@ test("HELPER_PAGE_HTML：已配对助手打开 #pair=mpc_old&preset=grok&room=r1
     "GET /api/rooms",
     "GET /api/agents",
     "GET /api/seats",
+    "GET /api/agent-integrations",
   ]);
   assert.equal(getEl("m-name").value, "Grok");
   assert.equal(getEl("m-room").value, "r1");
@@ -1395,5 +1469,80 @@ test("SEC-P1-08 sentinel: crashing member stderr never appears in Helper HTTP se
       assert.equal(typeof seat.error.occurredAt, "string");
     });
     await supervisor.stopAll();
+  });
+});
+
+test("helper server：慢速请求头与空闲连接洪峰 fail-closed", { timeout: 8_000 }, async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const sup = fakeSupervisor(store);
+    const deps = fakeDeps(store, sup.supervisor, fakeHub());
+    await withServer(deps, async (port) => {
+      const neverWritten = await new Promise<"closed" | "timeout">((resolve) => {
+        const socket = net.connect(port, "127.0.0.1");
+        let done = false;
+        const finish = (kind: "closed" | "timeout") => {
+          if (done) return;
+          done = true;
+          socket.destroy();
+          resolve(kind);
+        };
+        socket.once("close", () => finish("closed"));
+        socket.once("error", () => {});
+        socket.setTimeout(3_500, () => finish("timeout"));
+      });
+      assert.equal(neverWritten, "closed", "an idle connection that never sends a request must be timed out and closed");
+
+      const slow = await new Promise<"closed" | "timeout">((resolve) => {
+        const socket = net.connect(port, "127.0.0.1");
+        let done = false;
+        const finish = (kind: "closed" | "timeout") => {
+          if (done) return;
+          done = true;
+          socket.destroy();
+          resolve(kind);
+        };
+        socket.once("connect", () => socket.write(`GET /api/health HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\n`));
+        socket.once("close", () => finish("closed"));
+        socket.once("error", () => {});
+        socket.setTimeout(3_500, () => finish("timeout"));
+      });
+      assert.equal(slow, "closed", "a half-written request head must be timed out and closed");
+
+      const idle: net.Socket[] = [];
+      const openIdle = () => new Promise<net.Socket>((resolve, reject) => {
+        const socket = net.connect(port, "127.0.0.1");
+        socket.once("connect", () => {
+          socket.removeListener("error", reject);
+          socket.on("error", () => {});
+          resolve(socket);
+        });
+        socket.once("error", reject);
+      });
+      try {
+        for (let index = 0; index < 64; index += 1) idle.push(await openIdle());
+        const overflow = await new Promise<"response" | "closed" | "timeout">((resolve) => {
+          const probe = net.connect(port, "127.0.0.1");
+          let sawResponse = false;
+          let done = false;
+          const finish = (kind: "response" | "closed" | "timeout") => {
+            if (done) return;
+            done = true;
+            probe.destroy();
+            resolve(kind);
+          };
+          probe.on("data", (chunk) => { if (chunk.length) sawResponse = true; });
+          probe.once("error", () => {});
+          probe.once("close", () => finish(sawResponse ? "response" : "closed"));
+          probe.setTimeout(1_000, () => finish(sawResponse ? "response" : "timeout"));
+          probe.once("connect", () => {
+            probe.write(`GET /api/health HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nConnection: close\r\n\r\n`);
+          });
+        });
+        assert.equal(overflow, "closed", "the 65th idle connection must not receive HTTP service");
+      } finally {
+        for (const socket of idle) socket.destroy();
+      }
+    });
   });
 });

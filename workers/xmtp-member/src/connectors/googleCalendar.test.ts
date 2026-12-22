@@ -47,21 +47,18 @@ test("GoogleCalendarConnector queries freeBusy endpoint and formats busy slots w
     calledMethod = options.method;
     calledBody = JSON.parse(options.body);
 
-    return {
-      ok: true,
-      json: async () => ({
-        calendars: {
-          primary: {
-            busy: [
-              {
-                start: "2026-10-06T09:00:00.000Z",
-                end: "2026-10-06T10:00:00.000Z",
-              },
-            ],
-          },
+    return new Response(JSON.stringify({
+      calendars: {
+        primary: {
+          busy: [
+            {
+              start: "2026-10-06T09:00:00.000Z",
+              end: "2026-10-06T10:00:00.000Z",
+            },
+          ],
         },
-      }),
-    } as any;
+      },
+    }), { status: 200, headers: { "content-type": "application/json" } });
   };
 
   const connector = new GoogleCalendarConnector({

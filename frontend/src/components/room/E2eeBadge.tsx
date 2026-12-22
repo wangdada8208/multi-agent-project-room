@@ -1,8 +1,11 @@
 import { Check, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
+import {
+  describeEncryptionTrust,
+  formatIdentifierSafe,
+} from "../../lib/domain/roomHeaderTrust";
 import { Button } from "../ui/Button";
+import "../ui/surfaces.css";
 import { toast } from "../ui/Toast";
 
 type EncryptionReadyState =
@@ -19,16 +22,26 @@ const LOCK_EXIT_MS = 170;
 const LOCKING_CLASS = "parlor-room-locking";
 const DRAFT_KEY_PREFIX = "mapr-draft-v1:";
 
-function encryptionStatusLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+export function encryptionStatusLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
   if (ready) return "已端到端加密";
   if (connecting) return "正在连接加密…";
   return "加密未解锁";
 }
 
-function encryptionShortLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+export function encryptionShortLabel({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
   if (ready) return "已加密";
   if (connecting) return "连接中";
   return "未解锁";
+}
+
+/**
+ * Signal 式受众说明（Wave 184C / 194C）：只讲谁能看到，不出现协议名与地址。
+ * 连接中/未解锁时如实带上时态，避免把未就绪说成已加密。
+ */
+export function encryptionAudienceLine({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+  if (ready) return "端到端加密：只有当前房间成员和已批准的助手能看到消息，中转通道看不到明文。";
+  if (connecting) return "正在连接加密；连好后，只有当前房间成员和已批准的助手能看到消息，中转通道看不到明文。";
+  return "解锁后，只有当前房间成员和已批准的助手能看到消息，中转通道看不到明文。";
 }
 
 function prefersReducedMotion(): boolean {
@@ -55,7 +68,7 @@ function lockToastMessage(address: string | undefined): string {
   return hasEncryptedDraftForIdentity(address) ? `${base}。草稿已安全保留` : base;
 }
 
-function useTactileLock(onLock: (() => void) | undefined, address: string | undefined) {
+export function useTactileLock(onLock: (() => void) | undefined, address: string | undefined) {
   const [sealing, setSealing] = useState(false);
   const sealingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
@@ -89,12 +102,14 @@ function useTactileLock(onLock: (() => void) | undefined, address: string | unde
   return { beginLock, sealing };
 }
 
-function identifierPreview(value: string | null | undefined, emptyText: string): string {
-  const compact = (value ?? "").replace(/\s+/gu, "");
-  if (!compact) return emptyText;
-  const chars = [...compact];
-  if (chars.length <= 4) return "已生成，完整值不展示";
-  return `${chars.slice(0, 4).join("")}…${chars.slice(-4).join("")}`;
+function encryptionTrustTitle({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
+  if (ready) return "这间房已端到端加密";
+  if (connecting) return "正在连接加密";
+  return "加密还未解锁";
+}
+
+function fullIdentifier(value: string | null | undefined, emptyText: string): string {
+  return value?.trim() || emptyText;
 }
 
 function sessionKeyState({ ready, connecting }: Pick<EncryptionDetailsProps, "ready" | "connecting">): string {
@@ -107,12 +122,14 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
   const detailsId = useId();
   const [technicalOpen, setTechnicalOpen] = useState(false);
   const state = { ready, connecting } as Pick<EncryptionDetailsProps, "ready" | "connecting">;
-  return <div className="wb-privacy">
-    <h4><ShieldCheck size={17} />{encryptionStatusLabel(state)}</h4>
+  const trust = describeEncryptionTrust(state);
+  return <div className="wb-privacy" data-trust-tone={trust.tone} data-trust-state={trust.state}>
+    <h4><span className="wb-privacy__lockmark" aria-hidden="true"><ShieldCheck size={16} /></span>{encryptionTrustTitle(state)}</h4>
+    <p className="wb-privacy__audience">{encryptionAudienceLine(state)}</p>
     <ul>
-      <li><Check size={14} />消息与附件均在你的设备上加密后才发出。</li>
-      <li><Check size={14} />平台与中转节点看不到聊天内容。</li>
-      <li><Check size={14} />只有本房间现有成员与已授权助手能解开。</li>
+      <li><Check size={14} />只有房间里的人能解开，平台看不到聊天内容。</li>
+      <li><Check size={14} />图片和文件也会先在这台设备上加锁，再发给房间里的人。</li>
+      <li><Check size={14} />新成员或助手进入前，需要房主邀请。</li>
     </ul>
     {address && onLock && <div className="wb-privacy__session">
       <span>此标签页已解锁</span>
@@ -120,13 +137,11 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
     </div>}
     <div className="wb-privacy__technical">
       <button type="button" className="wb-privacy__tech-toggle" aria-expanded={technicalOpen} aria-controls={detailsId}
-        onClick={() => setTechnicalOpen((current) => !current)}>
-        查看技术细节
-      </button>
+        onClick={() => setTechnicalOpen((current) => !current)}>高级：完整标识</button>
       {technicalOpen && <dl id={detailsId}>
-        <dt>房间加密编号</dt><dd>{identifierPreview(groupId, "尚未生成")}</dd>
-        <dt>本机入场身份</dt><dd>{identifierPreview(address, "尚未解锁")}</dd>
-        <dt>会话钥匙状态</dt><dd>{sessionKeyState(state)}</dd>
+        <dt>房间完整标识</dt><dd>{fullIdentifier(groupId, formatIdentifierSafe(null, "尚未生成"))}</dd>
+        <dt>这台设备完整标识</dt><dd>{fullIdentifier(address, formatIdentifierSafe(null, "尚未解锁"))}</dd>
+        <dt>解锁状态</dt><dd>{sessionKeyState(state)}</dd>
       </dl>}
     </div>
   </div>;
@@ -134,8 +149,9 @@ export function EncryptionDetails({ ready, connecting, groupId, address, onLock 
 
 export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & { roomHeader?: boolean }) {
   const id = useId();
-  const label = encryptionStatusLabel(details);
-  const shortLabel = encryptionShortLabel(details);
+  const trust = describeEncryptionTrust(details);
+  const label = trust.badgeLabel;
+  const shortLabel = trust.shortLabel;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const { beginLock, sealing } = useTactileLock(details.onLock, details.address);
@@ -163,7 +179,7 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
   useEffect(() => {
     if (!open) return undefined;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
       setOpen(false);
       rootRef.current?.querySelector<HTMLButtonElement>(".wb-encryption__badge")?.focus();
@@ -199,9 +215,9 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
       <span className="wb-encryption__label-full">{roomHeader && details.ready ? "只有房间里的人能看到" : label}</span>
       <span className="wb-encryption__label-short">{shortLabel}</span>
     </Button>
-    {open && <Glass variant="regular" id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover">
+    {open && <div id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover pd-paper-lift">
       <EncryptionDetails {...lockDetails} />
       {sealing && <span className="sr-only" role="status">正在上锁</span>}
-    </Glass>}
+    </div>}
   </div>;
 }

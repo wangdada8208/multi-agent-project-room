@@ -1,4 +1,5 @@
-.wb-room.wb-paper-room { padding: 0; background: transparent; }
+.wb-room.wb-paper-room { position: relative; isolation: isolate; padding: 0; background: var(--bg-canvas); }
+.wb-paper-room .wb-room-body { position: relative; z-index: 1; min-width: 0; }
 .wb-paper-room .wb-chat { flex: 1 1 0; min-height: 0; background: transparent; }
 .wb-paper-room .wb-room-head-wrap {
   position: relative;
@@ -9,9 +10,10 @@
 }
 .wb-paper-room .wb-room-head-wrap .wb-room-head {
   border: 0;
-  min-height: 56px;
+  min-height: var(--header-h);
   background: transparent;
   backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .wb-paper-room .wb-room-head__content {
   width: 100%;
@@ -19,7 +21,16 @@
   padding: 0 12px 0 24px;
   gap: 5px;
 }
-.wb-paper-room .wb-room-head__title h1 { font-size: 14.5px; }
+.wb-paper-room .wb-room-head__glass { border-radius: 0; }
+.wb-paper-room .wb-room-head__title h1 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
+.wb-paper-room .wb-checklist-toggle { background: transparent; box-shadow: none; }
+.wb-paper-room .wb-checklist-toggle:hover { background: var(--bg-hover); }
+.wb-paper-room .wb-checklist-toggle:focus-visible,
+.wb-paper-room .wb-room-head__actions .wb-room-info:focus-visible,
+.wb-paper-room .wb-room-head__title .wb-encryption__badge:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
 .wb-paper-room .wb-encryption__badge { color: var(--text-3); padding-inline: 4px; }
 .wb-paper-room .wb-inspector-status-pill-wrap {
   position: relative;
@@ -42,7 +53,7 @@
   padding: 0 10px;
   border-radius: var(--r-md);
   background: var(--paper-card);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-card);
   color: var(--text-1);
   white-space: nowrap;
   font-size: 13px;
@@ -58,7 +69,8 @@
   transition: width 400ms var(--ease-paper);
 }
 .wb-checklist-pane[data-open="true"] { width: 352px; }
-.wb-checklist-pane > .wb-checklist-card { width: 342px; height: calc(100% - 20px); margin: 9px 10px 11px 0; }
+.wb-checklist-pane[data-open="true"] { max-width: 42vw; }
+.wb-checklist-pane > .wb-checklist-card { width: min(342px, calc(100% - 10px)); height: calc(100% - 20px); margin: 9px 10px 11px 0; }
 .wb-checklist-drawer {
   position: fixed;
   inset: auto 0 0;
@@ -71,6 +83,7 @@
   background: var(--paper-card);
   color: var(--text-1);
   border: 0;
+  border-top: 1px solid var(--border-2);
   border-radius: 16px 16px 0 0;
   box-shadow: var(--sh-pop);
   animation: wb-checklist-slide var(--dur-3) var(--ease-paper) both;
@@ -95,12 +108,13 @@
   scroll-behavior: auto;
 }
 .wb-paper-room .wb-chat .wb-stream__inner {
-  width: min(660px, calc(100% - 34px));
-  padding: 16px 0;
-  gap: 0;
+  width: min(var(--lane-w), calc(100% - 48px));
+  min-width: 0;
+  padding: var(--fade-edge) 0;
+  gap: 2px;
 }
 .wb-paper-room .wb-stream__inner:not(.wb-stream__inner--virtual) { min-height: 100%; justify-content: flex-end; }
-.wb-paper-room .wb-chat .wb-stream__inner--virtual { padding: 6px 0; }
+.wb-paper-room .wb-chat .wb-stream__inner--virtual { padding-block: var(--fade-edge); }
 .wb-paper-room .wb-stream-jump { bottom: 12px; }
 .wb-stream-day { text-align: center; padding: 12px 0 8px; font-size: 12px; color: var(--text-3); }
 .wb-paper-room .wb-chat .wb-message {
@@ -110,30 +124,11 @@
   border: 0;
 }
 .wb-paper-room .wb-chat .wb-message--continued { padding-block: 0 4px; }
-.wb-paper-room .wb-message > .ui-avatar { --avatar-size: 28px; }
+.wb-paper-room .wb-message > .ui-avatar { --avatar-size: 24px; }
 .wb-paper-room .wb-message header .ui-tag { padding: 0; background: transparent; color: var(--text-3); font-size: 12px; }
 .wb-paper-room .wb-markdown { font-size: 14.5px; line-height: 1.7; }
 .wb-paper-room .wb-system { justify-content: flex-start; padding-inline-start: 42px; overflow-wrap: anywhere; }
-.wb-paper-room .wb-decision-card {
-  max-width: 540px;
-  margin: 11px 0 13px 42px;
-  width: calc(100% - 42px);
-  border: 0;
-  border-radius: 14px;
-  background: var(--paper-card);
-  box-shadow: var(--sh-3);
-}
-.wb-paper-room .wb-decision-card__glass { display: none; }
-.wb-paper-room .wb-decision-card__eyebrow { color: var(--attn); }
-.wb-paper-room .wb-decision-card__copy > strong { font-size: 15.5px; }
-.wb-paper-room .encrypted-attachment-message { width: fit-content; max-width: min(100%, 320px); }
-.wb-paper-room .encrypted-attachment-message .encrypted-attachment-message__card {
-  border: 0;
-  border-radius: 10px;
-  background: var(--paper-card);
-  box-shadow: var(--sh-2);
-}
-.wb-paper-room .encrypted-attachment-message__icon { background: var(--bg-thumb); color: var(--text-2); }
+.wb-paper-room .encrypted-attachment-message { width: fit-content; min-width: 0; max-width: min(100%, 320px); }
 
 .wb-paper-room .wb-room-dock {
   position: relative;
@@ -147,35 +142,20 @@
   justify-content: flex-start;
   overflow: visible;
 }
-.wb-paper-room .wb-room-dock::before {
-  content: "";
-  position: absolute;
-  inset: -14px 0 100%;
-  background: linear-gradient(to bottom, transparent, var(--bg-canvas));
-  opacity: .65;
-  pointer-events: none;
-}
 .wb-paper-room .wb-assistant-strip { max-width: 680px; padding-inline: 4px; border: 0; background: transparent; }
 .wb-paper-room .wb-assistant-strip__glass { display: none; }
 .wb-paper-room .wb-composer-wrap {
-  width: min(680px, calc(100% - 26px));
+  width: min(var(--lane-w), calc(100% - 48px));
   margin: 0 auto;
   padding: 3px 0 20px;
   border: 0;
   background: transparent;
 }
-.wb-paper-room .wb-chat .wb-composer {
-  display: block;
-  border: 0;
-  border-radius: 14px;
-  background: var(--paper-card);
-  box-shadow: var(--sh-3);
-  backdrop-filter: none;
-}
 .wb-paper-room .wb-composer .composer-attachment-dock__note { display: none; }
-.wb-paper-room .wb-composer .wb-composer__input { display: block; width: 100%; min-height: 41px; height: auto; padding: 12px 14px 0; line-height: 23px; }
-.wb-paper-room .wb-composer__bar { display: flex; flex-wrap: nowrap; min-width: 0; gap: 3px; padding: 5px 10px 8px; }
-.wb-paper-room .wb-composer__bar > .wb-mention-trigger { display: grid; }
+.wb-paper-room .wb-composer .wb-composer__input { display: block; width: 100%; min-height: calc(2lh + 8px); max-height: 13rem; height: auto; padding: 12px 14px 0; line-height: var(--lh-chat); }
+.wb-paper-room .wb-composer__bar { display: flex; flex-wrap: nowrap; align-items: center; min-width: 0; gap: 6px; padding: 6px 10px 9px; }
+.wb-paper-room .wb-composer__bar > .wb-mention-trigger { display: inline-flex; }
+.wb-paper-room .wb-composer__bar > .wb-action-trigger { display: inline-flex; }
 .wb-paper-room .composer-intent {
   position: relative;
   order: -1;
@@ -203,15 +183,20 @@
 .wb-paper-room .wb-composer .wb-send {
   flex: none;
   margin-inline-start: auto;
-  border-radius: var(--r-md);
-  background: var(--key-bg);
-  color: var(--accent-fg);
-  box-shadow: var(--key-shadow);
+  border-radius: var(--composer-send-radius, var(--r-full));
+  box-shadow: none;
 }
-.wb-paper-room .wb-composer .wb-send:disabled { opacity: 0.7; }
 .wb-paper-room .wb-composer .wb-send svg { color: inherit; }
-.wb-paper-room .wb-composer__hint { margin-inline-start: auto; white-space: nowrap; }
+.wb-paper-room .wb-composer__bar { container-type: inline-size; }
+.wb-paper-room .wb-composer__hint { margin-inline-start: auto; white-space: nowrap; font-size: 12px; }
+@container (max-width: 510px) {
+  .wb-paper-room .wb-composer__bar .wb-composer__hint { display: none; }
+}
 .wb-paper-room .wb-composer-notice { margin: 0; }
+
+@media (max-width: 1023px) {
+  .wb-paper-room .wb-composer .wb-composer__input { min-height: 44px; font-size: max(var(--fs-chat), 16px); }
+}
 
 @media (max-width: 1100px) {
   .wb-paper-room:has(.wb-checklist-pane[data-open="true"], .wb-inspector) .wb-room-head__title {
@@ -232,17 +217,114 @@
   .wb-paper-room .wb-room-head .wb-encryption__badge { min-width: 44px; min-height: 44px; padding-inline: 4px; }
   .wb-paper-room .wb-encryption__label-short { display: inline; font-size: 11px; }
   .wb-paper-room .wb-encryption__label-full { display: none; }
-  .wb-paper-room .wb-chat .wb-stream__inner { width: calc(100% - 24px); padding: 8px 0 12px; }
+  .wb-paper-room .wb-chat .wb-stream__inner { width: calc(100% - 24px); }
   .wb-paper-room .wb-chat .wb-message { gap: 8px; }
-  .wb-paper-room .wb-decision-card { margin-inline-start: 0; width: 100%; }
-  .wb-paper-room .wb-room-dock { background: var(--bg-canvas); }
-  .wb-paper-room .wb-room-dock::before { content: none; }
   .wb-paper-room .wb-mobile-command-deck { position: relative; inset: auto; margin: 0 8px; }
   .wb-paper-room .wb-composer-wrap { width: calc(100% - 20px); padding-bottom: calc(8px + var(--safe-bottom)); }
+  .wb-paper-room .wb-composer__bar { flex-wrap: wrap; row-gap: 6px; padding: 6px 8px 8px; }
+  .wb-paper-room .composer-intent { order: 4; }
   .wb-paper-room .wb-composer__hint { display: none; }
-  .wb-paper-room .wb-composer :is(.composer-intent button, .wb-send, .wb-mention-trigger, .composer-attachment-dock__trigger) { min-width: 44px; min-height: 44px; }
+  .wb-paper-room .wb-composer :is(.composer-intent button, .wb-send, .wb-mention-trigger, .wb-action-trigger, .composer-attachment-dock__trigger) { min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wb-checklist-pane, .wb-paper-room .composer-intent::before { transition: none; }
   .wb-checklist-drawer { animation: none; }
+}
+
+/* ---- Wave 162C 方案 C：暖白对话优先房间 ----
+   顶栏：标题 + 加密说明，右侧成员头像与「房间操作」胶囊；无毛玻璃、无渐变。
+   阅读列 740px 居中；底部浮动胶囊输入框；右栏默认收起。 */
+.wb-room.wb-paper-room { background: var(--bg-canvas); }
+.wb-paper-room .wb-room-head-wrap .wb-room-head,
+.wb-paper-room .wb-room-head__glass { background: var(--bg-canvas); box-shadow: none; }
+.wb-paper-room .wb-room-head__content { min-height: var(--header-h); padding: 0 16px 0 28px; gap: 8px; }
+.wb-paper-room .wb-room-head__title { flex-direction: column; align-items: flex-start; gap: 0; }
+.wb-paper-room .wb-room-head__title h1 { max-width: 100%; font-size: var(--fs-lg); line-height: 22px; font-weight: var(--fw-semibold); }
+.wb-paper-room .wb-room-head__title .wb-encryption__badge {
+  min-width: 40px;
+  min-height: 40px;
+  margin-block: -8px;
+  margin-left: -4px;
+  padding: 0 4px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+}
+@media (max-width: 1023px) {
+  .wb-paper-room .wb-room-head__title .wb-encryption__badge {
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -10px;
+  }
+}
+.wb-paper-room .wb-room-head__actions { gap: 4px; }
+.wb-paper-room .wb-room-head__actions .ui-glisse-button.ui-button--secondary.wb-room-info,
+.wb-paper-room .wb-room-head__actions .ui-button--secondary.wb-room-info {
+  gap: 6px;
+  margin-left: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-2);
+  color: var(--text-1);
+}
+.wb-paper-room .wb-room-head__actions .wb-room-info[aria-pressed="true"] { background: var(--bg-muted); }
+.wb-paper-room .wb-room-head__actions .ui-glisse-button.ui-button--secondary:not(.wb-room-info) {
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--text-2);
+}
+.wb-paper-room .wb-room-head__actions .ui-glisse-button.ui-icon-button { border-radius: var(--r-full); color: var(--text-3); }
+.wb-paper-room .wb-room-more__dot { inset: 6px 8px auto auto; }
+
+.wb-paper-room .wb-stream-shell .wb-stream__inner { max-width: var(--lane-w); }
+.wb-paper-room .wb-room-dock { background: transparent; }
+.wb-paper-room .wb-chat .wb-composer {
+  max-width: var(--composer-max);
+  margin-inline: auto;
+  border-radius: 26px;
+}
+.wb-paper-room .wb-composer__bar .ui-icon-button,
+.wb-paper-room .wb-composer__bar .wb-mention-trigger { border-radius: var(--r-full); }
+
+@media (max-width: 767px) {
+  .wb-paper-room .wb-inspector-status-pill-wrap { display: none; }
+  /* 单层 44px 手机顶栏：左侧导航按钮叠在同一条栏里，不再另起一行。 */
+  .wb-room.wb-paper-room .wb-room-head-wrap .wb-room-head { min-height: var(--mobile-bar-h); height: var(--mobile-bar-h); border-bottom: 1px solid var(--border-1); }
+  .wb-room.wb-paper-room .wb-room-head__content { min-height: var(--mobile-bar-h); height: var(--mobile-bar-h); padding: 0 2px 0 48px; gap: 0; }
+  .wb-room.wb-paper-room .wb-room-head__actions .ui-icon-button,
+  .wb-room.wb-paper-room .wb-room-head__actions .wb-room-info { height: 44px; }
+  .wb-paper-room .wb-room-head__title h1 { font-size: var(--fs-body); line-height: 20px; }
+  .wb-paper-room .wb-room-head__title .wb-encryption__badge { display: none; }
+  .wb-paper-room .wb-room-head .wb-room-back { display: none; }
+  .wb-paper-room .wb-room-info__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .wb-paper-room .wb-room-head__actions .ui-glisse-button.ui-button--secondary.wb-room-info,
+  .wb-paper-room .wb-room-head__actions .ui-button--secondary.wb-room-info {
+    width: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; justify-content: center;
+    background: transparent; box-shadow: none; color: var(--text-2);
+  }
+  .wb-paper-room .wb-chat .wb-composer { border-radius: 24px; }
+  /* 底部淡出带有 54px，留足空白，最后一条（例如决策条按钮）不被淡掉。 */
+  .wb-room.wb-paper-room .wb-chat .wb-stream__inner { padding-bottom: 56px; }
+}
+.wb-paper-room .wb-room-head__title .wb-encryption__badge,
+.wb-paper-room .wb-room-head__title .wb-encryption__badge.ui-glisse-button { border: 0; background: transparent; box-shadow: none; }
+.wb-paper-room .wb-room-head__title .wb-encryption__badge:hover { background: var(--bg-hover); color: var(--text-1); }
+.wb-paper-room .wb-room-head__title .wb-encryption__badge svg { width: 13px; height: 13px; }
+.wb-paper-room .wb-room-head__title .wb-encryption__badge :is(.lg-drawn, [class*="__glass"]),
+.wb-paper-room .wb-room-head__title .wb-encryption__badge::before,
+.wb-paper-room .wb-room-head__title .wb-encryption__badge::after { display: none; }
+.wb-paper-room .wb-composer-notice {
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto 14px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--bg-surface);
+  box-shadow: var(--sh-card);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
 }

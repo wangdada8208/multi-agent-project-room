@@ -47,7 +47,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function renderGuide(onGenerate = vi.fn()) {
+async function renderGuide(onGenerate = vi.fn(), guided = false) {
   const pairing = {
     code: "mpc_test.code",
     expires_at: new Date(Date.now() + 600_000).toISOString(),
@@ -63,6 +63,7 @@ async function renderGuide(onGenerate = vi.fn()) {
           pairing={pairing}
           error=""
           hubOrigin="http://localhost:8000"
+          presentation={guided ? "guided" : "standard"}
           onGenerate={onGenerate}
         />
       </QueryClientProvider>,
@@ -111,6 +112,19 @@ describe("Q14 pairing wait feedback", () => {
     expect(container.textContent).toContain("命令是不是在这台电脑上运行");
     expect(container.textContent).toContain("点此重新生成配对码");
     expect(container.textContent).not.toContain("正在等待电脑助手连接… 终端命令运行成功后，这个页面会自动更新。");
+  });
+
+  it("keeps the exact command folded in guided mode and labels the copy action plainly", async () => {
+    await renderGuide(vi.fn(), true);
+    await advanceTime(1);
+
+    expect(buttonByText("复制安装指令")).toBeTruthy();
+    expect(container.textContent).not.toContain("一键复制终端配对命令");
+    const advanced = container.querySelector<HTMLDetailsElement>("details.wb-pairing__advanced");
+    expect(advanced).toBeTruthy();
+    expect(advanced!.open).toBe(false);
+    expect(advanced!.textContent).toContain("查看完整安装命令");
+    expect(container.textContent).toContain("页面还没连上电脑助手");
   });
 
   it("manually retries detection and renders the fresh probe result", async () => {

@@ -20,6 +20,7 @@ interface ChatState {
 const TASK_STATUSES = new Set(["submitted", "queued", "working", "input_required", "completed", "failed", "canceled"]);
 const TERMINAL_STATUSES = new Set(["completed", "failed", "canceled"]);
 const PROGRESS_PHASES = new Set(["queued", "running", "waiting", "finishing"]);
+const MAX_RETAINED_MESSAGES_PER_ROOM = 2000;
 const own = (value: object, key: string) => Object.prototype.hasOwnProperty.call(value, key);
 const validSeq = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 const text = (value: unknown, limit = 256): value is string => typeof value === "string" && value.length <= limit;
@@ -124,7 +125,12 @@ function mergeMessages(existing: ChatMessage[], incoming: ChatMessage[], roomId?
     const ordered = slots.map((index) => messages[index]).sort((a, b) => a.room_seq! - b.room_seq! || a.id.localeCompare(b.id));
     slots.forEach((index, offset) => { messages[index] = ordered[offset]; });
   }
-  return messages;
+  const retainedCounts = new Map<string, number>();
+  return messages.reverse().filter((message) => {
+    const count = (retainedCounts.get(message.room_id) ?? 0) + 1;
+    retainedCounts.set(message.room_id, count);
+    return count <= MAX_RETAINED_MESSAGES_PER_ROOM;
+  }).reverse();
 }
 
 function normalizeParticipants(participants: PresenceParticipant[]): PresenceParticipant[] {

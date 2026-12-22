@@ -117,7 +117,7 @@ describe("PermissionsPanel markup", () => {
     const html = renderToStaticMarkup(
       <PermissionsPanel roomId="room-1" isEncrypted={true} isOwner={true} />,
     );
-    expect(html).toContain("按用户名添加房间成员权限");
+    expect(html).toContain("按用户名添加成员");
     const host = document.createElement("div");
     host.innerHTML = html;
     const text = host.textContent ?? "";
@@ -200,6 +200,127 @@ describe("PermissionsPanel invite link card", () => {
     expect(host.textContent).not.toContain("invite-human-1");
   });
 
+  it("requires confirmation before changing a member role", async () => {
+    const member = {
+      user_id: "member-1",
+      username: "member_one",
+      display_name: "周一",
+      role: "member",
+      user_type: "human",
+      xmtp_address: null,
+    };
+    const calls: { url: string; method: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.includes("/permissions")) {
+        return Response.json({ members: [member] });
+      }
+      if (url.includes("/role")) return Response.json({});
+      return Response.json({});
+    }));
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={false} isOwner={true} />);
+    });
+    await flush(6);
+    const roleSelect = host.querySelector<HTMLSelectElement>(".permission-row .role-select");
+    if (!roleSelect) throw new Error("missing member role select");
+    await act(async () => {
+      roleSelect.value = "viewer";
+      roleSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await flush();
+
+    expect(host.textContent).toContain("要把 周一 改为观察者吗？");
+    expect(calls.some((call) => call.url.includes("/role"))).toBe(false);
+
+    await act(async () => buttonWithText("确认修改").click());
+    await flush(6);
+    const roleWrites = calls.filter((call) => call.url.includes("/role") && call.method === "PUT");
+    expect(roleWrites).toHaveLength(1);
+    expect(host.textContent).toContain("已把 周一 改为观察者");
+  });
+
+
+  it("keeps a failed direct removal confirmation open with its error visible", async () => {
+    const member = {
+      user_id: "member-1",
+      username: "member_one",
+      display_name: "周一",
+      role: "member",
+      user_type: "human",
+      xmtp_address: ADDR,
+    };
+    const calls: { url: string; method: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.includes("/permissions")) return Response.json({ members: [member] });
+      if (url.includes("/members/member-1") && init?.method === "DELETE") {
+        return Response.json({ detail: "网络刚才断开了，请再试一次。" }, { status: 500 });
+      }
+      if (url.includes("/revocations")) return Response.json({ revocations: [] });
+      return Response.json({});
+    }));
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={false} isOwner={true} />);
+    });
+    await flush(6);
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('button[title="移除成员"]')?.click();
+    });
+    await flush();
+    expect(host.textContent).toContain("要把 周一 移出房间吗？");
+    expect(calls.some((call) => call.method === "DELETE")).toBe(false);
+
+    await act(async () => buttonWithText("确认移出").click());
+    await flush(8);
+    expect(calls.filter((call) => call.url.includes("/members/member-1") && call.method === "DELETE")).toHaveLength(1);
+    expect(host.textContent).toContain("要把 周一 移出房间吗？");
+    expect(host.textContent).toContain("网络刚才断开了，请再试一次。");
+  });
+
+  it("keeps the strict missing-address warning open when removal fails", async () => {
+    const member = {
+      user_id: "member-2",
+      username: "member_two",
+      display_name: "周二",
+      role: "member",
+      user_type: "human",
+      xmtp_address: null,
+    };
+    const calls: { url: string; method: string }[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.includes("/permissions")) return Response.json({ members: [member] });
+      if (url.includes("/members/member-2") && init?.method === "DELETE") {
+        return Response.json({ detail: "移除成员失败" }, { status: 500 });
+      }
+      if (url.includes("/revocations")) return Response.json({ revocations: [] });
+      return Response.json({});
+    }));
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={true} isOwner={true} />);
+    });
+    await flush(6);
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('button[title="移除成员"]')?.click();
+    });
+    await flush();
+    expect(host.textContent).toContain("该成员未登记加密地址");
+    expect(calls.some((call) => call.method === "DELETE")).toBe(false);
+
+    await act(async () => buttonWithText("仍要移出并记录").click());
+    await flush(8);
+    expect(calls.filter((call) => call.url.includes("/members/member-2") && call.method === "DELETE")).toHaveLength(1);
+    expect(host.textContent).toContain("该成员未登记加密地址");
+    expect(host.textContent).toContain("移除成员失败");
+  });
+
   it("hides the full token by default and makes the copied feedback primary", async () => {
     await renderAndGenerateInvite();
 
@@ -209,6 +330,17 @@ describe("PermissionsPanel invite link card", () => {
     expect(host.textContent).toContain("链接尾号");
     expect(host.textContent).not.toContain(INVITE_TOKEN);
     expect(buttonWithText("查看完整链接").getAttribute("aria-expanded")).toBe("false");
+  });
+
+
+  it("keeps the invite card on tokenized classes without inline layout styles", async () => {
+    await renderAndGenerateInvite();
+
+    const invite = host.querySelector(".permissions-invite-card");
+    expect(invite).not.toBeNull();
+    expect(invite?.querySelector("[style]")).toBeNull();
+    expect(invite?.querySelector(".permissions-invite__generated--copied")).not.toBeNull();
+    expect(invite?.querySelector('[role="status"]')?.textContent).toContain("已复制");
   });
 
   it("writes the complete usable invite link when the copy button is clicked", async () => {
@@ -237,5 +369,181 @@ describe("PermissionsPanel invite link card", () => {
     expect(host.textContent).toContain(expectedInviteUrl());
     expect(host.textContent).toContain(INVITE_TOKEN);
     expect(buttonWithText("收起完整链接").getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("renders the Signal-style encryption trust banner for encrypted rooms", async () => {
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={true} isOwner={true} />);
+    });
+    await flush();
+
+    const banner = host.querySelector(".permissions-trust-banner");
+    expect(banner).not.toBeNull();
+    expect(banner?.textContent).toContain("端到端加密保护中");
+    expect(banner?.textContent).toContain("不会泄露旧聊天记录");
+  });
+
+  it("omits the encryption trust banner in plain rooms", async () => {
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={false} isOwner={true} />);
+    });
+    await flush();
+
+    expect(host.querySelector(".permissions-trust-banner")).toBeNull();
+  });
+
+  it("sorts members owner-first, humans next, assistants last with zero inline styles", async () => {
+    const members = [
+      { user_id: "bot-1", username: "writer_bot", display_name: "写作助手", role: "member", user_type: "agent", xmtp_address: null },
+      { user_id: "hum-1", username: "lin", display_name: "林小满", role: "member", user_type: "human", xmtp_address: ADDR },
+      { user_id: "own-1", username: "owner", display_name: "陈默", role: "owner", user_type: "human", xmtp_address: ADDR },
+    ];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).includes("/permissions")) return Response.json({ members });
+      return Response.json({ revocations: [] });
+    }));
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="members" isEncrypted={true} isOwner={true} />);
+    });
+    await flush(6);
+
+    const names = Array.from(host.querySelectorAll(".permission-row__info strong")).map((el) => el.textContent);
+    expect(names).toEqual(["陈默", "林小满", "写作助手"]);
+    expect(host.textContent).toContain("共 3 位 · 1 位房主 · 1 位成员 · 1 位助手");
+    expect(host.textContent).toContain("加密已就绪");
+    expect(host.textContent).toContain("待绑定");
+    expect(host.querySelector("[style]")).toBeNull();
+  });
+
+  it("shows existing invite status cards with masked token tail and plain revoke button", async () => {
+    vi.mocked(listRoomInvites).mockResolvedValue([
+      {
+        ...inviteView(),
+        token: "very-secret-invite-98ab",
+        max_uses: 5,
+        use_count: 2,
+        expires_at: "2099-01-01T00:00:00Z",
+        requires_approval: true,
+        role: "viewer",
+      },
+      {
+        ...inviteView(),
+        token: "expired-secret-token-77cd",
+        max_uses: 1,
+        use_count: 1,
+      },
+    ]);
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="invite" isEncrypted={true} isOwner={true} />);
+    });
+    await flush(6);
+
+    expect(host.textContent).toContain("1 个可用 · 共 2 个");
+    expect(host.textContent).toContain("尾号 98ab");
+    expect(host.textContent).not.toContain("very-secret-invite-98ab");
+    expect(host.textContent).toContain("可用 · 剩 3 次");
+    expect(host.textContent).toContain("观察者");
+    expect(host.textContent).toContain("需批准");
+    expect(host.textContent).toContain("已用完");
+    expect(buttonWithText("撤销")).toBeDefined();
+    expect(host.querySelector("[style]")).toBeNull();
+  });
+
+  it("shows plain-language scope labels inside invite advanced options", async () => {
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="invite" isEncrypted={true} isOwner={true} />);
+    });
+    await flush();
+
+    const advanced = host.querySelector(".permissions-invite__advanced");
+    expect(advanced?.textContent).toContain("发邮件");
+    expect(advanced?.textContent).toContain("查空闲时段");
+    expect(advanced?.textContent).toContain("运行任务");
+  });
+
+  it("renders house rules live summary box, forbidden warning, and zero inline styles", async () => {
+    await act(async () => {
+      root.render(
+        <PermissionsPanel
+          roomId="room-1"
+          section="rules"
+          isEncrypted={true}
+          isOwner={true}
+          room={{
+            id: "room-1",
+            name: "测试房",
+            settings_version: 2,
+            settings_json: {
+              house_rules: {
+                scopes: { "gmail.send": "ask", "payment.charge": "ask" },
+                notes: ["发布前先发摘要"],
+              },
+            },
+          } as never}
+        />,
+      );
+    });
+    await flush();
+
+    expect(host.querySelector(".permissions-rules__summary-box")?.textContent).toContain("发邮件前必须我确认");
+    expect(host.querySelector(".permissions-rules__summary-box")?.textContent).toContain("附加说明 1 条");
+    expect(host.textContent).toContain("支付、银行、密码或全量导出类操作平台不会放行");
+    expect(host.querySelector(".permissions-tech-details")?.textContent).toContain("v2");
+    expect(host.querySelector("[style]")).toBeNull();
+  });
+
+  it("handles malformed redemption timestamps cleanly without Invalid Date", async () => {
+    vi.mocked(listRoomRedemptions).mockResolvedValue([
+      humanRedemption({
+        redeemer_display_name: "周岚",
+        redeemer_username: "zhou_lan",
+        created_at: "not-a-valid-iso",
+      }),
+    ]);
+
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" isEncrypted={true} isOwner={true} />);
+    });
+    await flush(6);
+
+    expect(host.textContent).toContain("周岚");
+    expect(host.textContent).not.toContain("Invalid Date");
+    expect(host.querySelector(".permissions-redemptions")?.querySelector("[style]")).toBeNull();
+  });
+
+  it("allows adding a new house rule row and removing it via accessible button", async () => {
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="rules" isEncrypted={true} isOwner={true} />);
+    });
+    await flush();
+
+    await act(async () => buttonWithText("+ 添加规则建议").click());
+    await flush();
+    expect(host.querySelectorAll(".permissions-rules__row")).toHaveLength(1);
+
+    const removeBtn = host.querySelector<HTMLButtonElement>(".permissions-rules__remove");
+    expect(removeBtn?.getAttribute("aria-label")).toContain("删除第 1 条规则建议");
+    await act(async () => removeBtn?.click());
+    await flush();
+    expect(host.querySelectorAll(".permissions-rules__row")).toHaveLength(0);
+  });
+
+  it("triggers approve action on pending redemption row", async () => {
+    vi.mocked(listRoomRedemptions).mockResolvedValue([
+      humanRedemption({
+        redeemer_display_name: "宋知",
+        redeemer_username: "song_zhi",
+      }),
+    ]);
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" isEncrypted={true} isOwner={true} />);
+    });
+    await flush(6);
+
+    expect(host.querySelector(".permissions-redemptions__title")?.textContent).toContain("待审批的入群申请（1）");
+    expect(buttonWithText("批准")).toBeDefined();
+    expect(buttonWithText("拒绝")).toBeDefined();
   });
 });

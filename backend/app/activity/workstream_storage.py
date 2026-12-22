@@ -1,8 +1,12 @@
 """Redis circuit breaker and bounded in-process mirror for workstreams."""
 from __future__ import annotations
 
+import asyncio
 import logging
+import math
+import threading
 import time
+import weakref
 from collections import OrderedDict
 from typing import Any
 
@@ -75,12 +79,48 @@ class _BoundedMirror(OrderedDict[str, WorkstreamMetadataRecord]):
         self.move_to_end(key)
         return value
 
+    def setdefault(self, key: str, default: Any = None) -> Any:
+        if key in self:
+            return self[key]
+        self[key] = default
+        return default
+
 
 _fallback: _BoundedMirror = _BoundedMirror()
 _redis_async_client: Any = None
 _redis_async_loop: Any = None
+_redis_async_client_locks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_clients: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_registry_lock = threading.Lock()
 _redis_state: str = _STATE_CLOSED
 _redis_opened_at = 0.0
+
+def _redis_async_lock_for(loop: asyncio.AbstractEventLoop) -> asyncio.Lock:
+    with _redis_async_registry_lock:
+        lock = _redis_async_client_locks.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _redis_async_client_locks[loop] = lock
+        return lock
+
+
+def _redis_async_client_for(loop: asyncio.AbstractEventLoop) -> Any:
+    with _redis_async_registry_lock:
+        return _redis_async_clients.get(loop)
+
+
+def _remember_redis_async_client(loop: asyncio.AbstractEventLoop, client: Any) -> None:
+    global _redis_async_client, _redis_async_loop
+    with _redis_async_registry_lock:
+        _redis_async_clients[loop] = client
+    _redis_async_client = client
+    _redis_async_loop = loop
+
+
+def _clear_redis_async_clients() -> None:
+    with _redis_async_registry_lock:
+        _redis_async_clients.clear()
+
 
 def _set_redis_state(state: str, reason: str = "") -> None:
     global _redis_state
@@ -93,6 +133,7 @@ def _trip_breaker() -> None:
     global _redis_async_client, _redis_async_loop, _redis_opened_at
     _redis_async_client = None
     _redis_async_loop = None
+    _clear_redis_async_clients()
     _redis_opened_at = time.time()
     _set_redis_state(_STATE_OPEN, "(Redis unavailable, using in-process mirror)")
 
@@ -108,6 +149,8 @@ async def _trip_breaker_async(client: Any) -> None:
 
 
 def _breaker_allows_attempt(now: float) -> bool:
+    if not isinstance(now, (int, float)) or isinstance(now, bool) or not math.isfinite(now):
+        return False
     if _redis_state == _STATE_OPEN:
         if now - _redis_opened_at < _REDIS_DISABLE_COOLOFF_SECONDS:
             return False
@@ -116,36 +159,35 @@ def _breaker_allows_attempt(now: float) -> bool:
 
 
 async def open_redis_async() -> Any:
-    global _redis_async_client, _redis_async_loop
     if not _breaker_allows_attempt(time.time()):
         return None
-    loop = __import__("asyncio").get_running_loop()
-    if _redis_async_client is not None and _redis_async_loop is not loop:
-        _redis_async_client = None
-        _redis_async_loop = None
+    loop = asyncio.get_running_loop()
     if _redis_async_client is None:
-        try:
-            import redis.asyncio as redis_asyncio
+        _clear_redis_async_clients()
+    client = _redis_async_client_for(loop)
+    if client is not None:
+        return client
 
-            client = redis_asyncio.Redis.from_url(
-                redis_settings.effective_redis_url(),
-                socket_timeout=_REDIS_TIMEOUT_SECONDS,
-                socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-                decode_responses=True,
-            )
-            await client.ping()
-        except Exception:
-            _trip_breaker()
+    async with _redis_async_lock_for(loop):
+        if not _breaker_allows_attempt(time.time()):
             return None
-        _redis_async_client = client
-        _redis_async_loop = loop
+        if _redis_async_client is None:
+            _clear_redis_async_clients()
+        client = _redis_async_client_for(loop)
+        if client is None:
+            try:
+                import redis.asyncio as redis_asyncio
+
+                client = redis_asyncio.Redis.from_url(
+                    redis_settings.effective_redis_url(),
+                    socket_timeout=_REDIS_TIMEOUT_SECONDS,
+                    socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
+                    decode_responses=True,
+                )
+                await client.ping()
+            except Exception:
+                _trip_breaker()
+                return None
+            _remember_redis_async_client(loop, client)
         _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
-    return _redis_async_client
-
-
-def reset_redis_circuit() -> None:
-    global _redis_async_client, _redis_async_loop, _redis_opened_at, _redis_state
-    _redis_async_client = None
-    _redis_async_loop = None
-    _redis_opened_at = 0.0
-    _redis_state = _STATE_CLOSED
+        return client

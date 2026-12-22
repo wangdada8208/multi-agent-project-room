@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import type { RoomTemplateInfo } from "../../lib/api";
+import { plainTemplateText, templatePlainDescription } from "../../lib/domain/roomCreationRoutines";
 import { TemplateIcon } from "./templateMeta";
 
 export interface TemplatePickerProps {
@@ -18,30 +19,11 @@ export function plainTemplateLanguage(value: string): string {
     .trim();
 }
 
-function humanTemplateDescription(template: RoomTemplateInfo): string {
-  const normalized = `${template.key} ${template.name}`.toLowerCase();
-  if (normalized.includes("code_review") || normalized.includes("review") || normalized.includes("评审")) {
-    return "几位助手互相检查代码，找出问题和改进建议";
-  }
-  if (normalized.includes("brainstorm") || normalized.includes("头脑") || normalized.includes("创意")) {
-    return "几位助手从不同角度出主意，帮你打开思路";
-  }
-  if (normalized.includes("debate") || normalized.includes("辩论")) {
-    return "几位助手分别说明利弊，帮你看清取舍";
-  }
-  if (normalized.includes("dev_team") || normalized.includes("开发") || normalized.includes("架构")) {
-    return "几位助手分工协作，陪你推进开发任务";
-  }
-  return plainTemplateLanguage(template.description || "预置分工，适合快速开始");
-}
-
 export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePickerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const options: readonly (RoomTemplateInfo | null)[] = [...templates, null];
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((template) => (template ? template.key === selectedKey : selectedKey === null)),
-  );
+  const match = templates.findIndex((template) => template.key === selectedKey);
+  const selectedIndex = match === -1 ? options.length - 1 : match;
 
   function moveSelection(nextIndex: number) {
     const bounded = Math.max(0, Math.min(options.length - 1, nextIndex));
@@ -70,7 +52,7 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
   return (
     <div className="wb-tpl-list" role="radiogroup" aria-label="选择模板" ref={listRef} onKeyDown={handleKeyDown}>
       {options.map((template, index) => {
-        const selected = template ? selectedKey === template.key : selectedKey === null;
+        const selected = index === selectedIndex;
         return (
           <button
             key={template?.key ?? "blank"}
@@ -78,20 +60,18 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
             role="radio"
             aria-checked={selected}
             tabIndex={index === selectedIndex ? 0 : -1}
-            className={`wb-tpl-opt${selected ? " wb-tpl-opt--selected" : ""}`}
+            className={`wb-tpl-opt pd-row${selected ? " wb-tpl-opt--selected" : ""}`}
             onClick={() => onSelect(template)}
           >
-            {selected && (
-              <span className="wb-tpl-opt__check" aria-hidden="true">
-                <Check size={11} strokeWidth={2.6} />
-              </span>
-            )}
             <span className="wb-tpl-opt__icon">
               <TemplateIcon templateKey={template?.key ?? null} name={template?.name ?? ""} size={16} />
             </span>
             <span className="wb-tpl-opt__copy">
-              <strong>{template?.name ?? "空白房间"}</strong>
-              <small>{template ? humanTemplateDescription(template) : "不预置规则，适合任意讨论"}</small>
+              <strong>{template ? plainTemplateText(template.name) : "空白房间"}</strong>
+              <small>{template ? templatePlainDescription(template) : "不预置规则，适合任意讨论"}</small>
+            </span>
+            <span className="wb-tpl-opt__check-wrap" aria-hidden="true">
+              {selected && <Check className="wb-tpl-opt__check" size={14} strokeWidth={2.6} />}
             </span>
           </button>
         );

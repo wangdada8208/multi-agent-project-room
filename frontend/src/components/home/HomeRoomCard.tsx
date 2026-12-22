@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 import { PaperIcon } from "../ui/PaperIcon";
 import type { HubActivityFeed } from "../../lib/activityApi";
 import type { HubSeatView } from "../../lib/localHelper";
-import { trustTierOf } from "../../lib/localHelper";
+import { trustTierOf } from "../../lib/seatIdentity";
 import type { Room } from "../../types/chat";
 import { AvatarStack } from "../ui/AvatarStack";
 import type { AvatarProps } from "../ui/Avatar";
 import { ConfirmInline } from "../ui/ConfirmInline";
+import { StatusDot } from "../ui/StatusDot";
+import { formatRoomStatusBadge } from "../../lib/domain/homeWorkspace";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import type { HomeRoomStatusVm } from "./plainStatus";
 
@@ -23,6 +25,9 @@ export interface HomeRoomCardProps {
   onRequestDelete: () => void;
   onCancelDelete: () => void;
   onConfirmDelete: () => void;
+  /** 已收进已完成：显示恢复入口，语义与删除完全分离。 */
+  archived?: boolean;
+  onToggleArchived?: () => void;
 }
 
 
@@ -56,6 +61,8 @@ export function HomeRoomCard({
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
+  archived = false,
+  onToggleArchived,
 }: HomeRoomCardProps) {
   const isOwner = Boolean(currentUserId && room.created_by === currentUserId);
   const isEncrypted = (room.transport ?? "xmtp") === "xmtp";
@@ -88,30 +95,53 @@ export function HomeRoomCard({
   }
 
   const summary = safeActivitySummary(room, liveSeats, activity);
-  const needsAttention = visibleAttention && (visibleAttention.kind === "decide" || visibleAttention.kind === "review");
+  const statusDotKind = visibleAttention?.kind === "decide" ? "attention" : visibleAttention?.kind === "working" ? "working" : visibleAttention?.kind === "review" ? "done" : "idle";
+  const statusTone = visibleAttention?.kind ?? "idle";
 
   return (
-    <article className="wb-room-card">
-      <Link className="wb-room-card__row" to={`/rooms/${encodeURIComponent(room.id)}`}>
-        <span className={needsAttention ? "wb-room-card__dot" : undefined} aria-hidden="true" />
-        <div className="wb-room-card__copy">
-          <div className="wb-room-card__heading">
-            <h3 className="wb-room-card__title">{room.name}</h3>
-            {isGroupReady && <span title="已端到端加密" role="img" aria-label="已端到端加密"><PaperIcon name="lock" size={13} /></span>}
-            {visibleAttention && <span className={`wb-room-card__status${visibleAttention.kind === "idle" ? " sr-only" : ""}`}>
-              {visibleAttention.label}{visibleAttention.count > 1 ? ` ${visibleAttention.count}` : ""}
-            </span>}
-            {isEncrypted && !isGroupReady && <span className="sr-only">进入后启用加密</span>}
+    <article
+      className={`wb-room-card pd-card wb-room-card--${statusTone}${archived ? " wb-room-card--archived" : ""}`}
+      data-room-status={statusTone}
+    >
+      <div className="wb-room-card__main">
+        <Link className="wb-room-card__row" to={`/rooms/${encodeURIComponent(room.id)}`}>
+          <StatusDot kind={statusDotKind} className={`wb-room-card__dot${statusDotKind === "attention" ? " wb-room-card__dot--attention" : ""}`} />
+          <div className="wb-room-card__copy">
+            <div className="wb-room-card__heading">
+              <h3 className="wb-room-card__title">{room.name}</h3>
+              {isGroupReady && <span className="wb-room-card__lock" title="已端到端加密" role="img" aria-label="已端到端加密"><PaperIcon name="lock" size={13} /></span>}
+              {visibleAttention && <span
+                className={`wb-room-card__status wb-room-card__status--${visibleAttention.kind}${visibleAttention.kind === "idle" && liveSeats.length === 0 ? " sr-only" : ""}`}
+                data-tone={visibleAttention.kind}
+              >
+                {formatRoomStatusBadge(visibleAttention)}
+              </span>}
+              {isEncrypted && !isGroupReady && <span className="sr-only">进入后启用加密</span>}
+            </div>
+            <p className="wb-room-card__last">{summary.text}</p>
           </div>
-          <p className="wb-room-card__last">{summary.text}</p>
+          <AvatarStack avatars={avatars} max={4} />
+          <time dateTime={summary.at} className="wb-room-card__time">{formatRelativeTime(summary.at) || "刚创建"}</time>
+        </Link>
+        <div className="wb-room-card__actions">
+          {onToggleArchived && (
+            <button
+              type="button"
+              className={`wb-room-card__archive${archived ? " wb-room-card__archive--restore" : ""}`}
+              title={archived ? "恢复到房间列表" : "收进已完成"}
+              aria-label={archived ? `恢复房间 ${room.name}` : `收进已完成 ${room.name}`}
+              onClick={onToggleArchived}
+            >
+              <PaperIcon name={archived ? "tick" : "archive"} size={15} />
+              <span>{archived ? "恢复" : "收进已完成"}</span>
+            </button>
+          )}
+          {isOwner && <button type="button" className="wb-room-card__delete" title="删除房间" aria-label={`删除房间 ${room.name}`}
+            disabled={deleting} onClick={onRequestDelete}>
+            <PaperIcon name="trash" size={15} />
+          </button>}
         </div>
-        <AvatarStack avatars={avatars} max={4} />
-        <time dateTime={summary.at} className="wb-room-card__time">{formatRelativeTime(summary.at) || "刚创建"}</time>
-      </Link>
-      {isOwner && <button type="button" className="wb-room-card__delete" title="删除房间" aria-label={`删除房间 ${room.name}`}
-        disabled={deleting} onClick={onRequestDelete}>
-        <PaperIcon name="trash" size={15} />
-      </button>}
+      </div>
       {confirmingDelete && <div className="wb-room-card__confirm">
         <ConfirmInline confirmLabel="删除房间" loading={deleting} onCancel={onCancelDelete} onConfirm={onConfirmDelete}>
           删除「{room.name}」后将停用该房间的入口。

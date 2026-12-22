@@ -108,7 +108,7 @@ describe("CreateRoomDrawer", () => {
     vi.unstubAllGlobals();
   });
 
-  function mountDrawer() {
+  function mountDrawer(initialRoomName?: string) {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -124,7 +124,7 @@ describe("CreateRoomDrawer", () => {
             <Routes>
               <Route
                 path="/home"
-                element={<CreateRoomDrawer open onClose={onClose} />}
+                element={<CreateRoomDrawer open onClose={onClose} initialRoomName={initialRoomName ?? null} />}
               />
               <Route path="/rooms/:roomId" element={<LocationEcho />} />
             </Routes>
@@ -151,7 +151,7 @@ describe("CreateRoomDrawer", () => {
       expect(host.textContent).toContain("审查者");
       expect(host.textContent).toContain("查看日程空闲");
       expect(host.textContent).toContain("不允许");
-      expect(host.textContent).toContain("创建后，聊天内容只有房间成员能看");
+      expect(host.textContent).toContain("平台看不到聊天内容；忘记口令无法找回");
 
       const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name")!;
       expect(nameInput.value).toMatch(/^代码评审 · \d+月\d+日$/);
@@ -331,6 +331,111 @@ describe("CreateRoomDrawer", () => {
         description: "自由讨论",
       });
       expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-blank-1");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("prefills the room name carried from the command palette no-match state", async () => {
+    const { host, unmount } = mountDrawer("周末计划室");
+    try {
+      await flush();
+      const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name")!;
+      expect(nameInput.value).toBe("周末计划室");
+      const submitBtn = Array.from(host.querySelectorAll("button")).find((b) =>
+        b.textContent?.includes("创建并进入"),
+      )!;
+      await act(async () => {
+        submitBtn.click();
+      });
+      await flush();
+      const createCall = fetcher.mock.calls.find(
+        ([u]) => typeof u === "string" && u === "/api/v1/templates/create-room",
+      );
+      expect(createCall).toBeTruthy();
+      expect(JSON.parse(String(createCall?.[1]?.body))).toEqual({
+        template_key: "code_review",
+        name: "周末计划室",
+      });
+    } finally {
+      unmount();
+    }
+  });
+
+  it("displays the selected template archetype badge and updates it when switching to blank", async () => {
+    const { host, unmount } = mountDrawer();
+    try {
+      await flush();
+      expect(host.querySelector(".wb-create-drawer__archetype")?.textContent).toBe("代码把关");
+      const brainstorm = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find(
+        (b) => b.textContent?.includes("头脑风暴"),
+      )!;
+      await act(async () => brainstorm.click());
+      expect(host.querySelector(".wb-create-drawer__archetype")?.textContent).toBe("灵感共创");
+      const blank = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find(
+        (b) => b.textContent?.includes("空白房间"),
+      )!;
+      await act(async () => blank.click());
+      expect(host.querySelector(".wb-create-drawer__archetype")?.textContent).toBe("自由开聊");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("preserves user-edited room name when switching between templates", async () => {
+    const { host, unmount } = mountDrawer();
+    try {
+      await flush();
+      const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name")!;
+      await act(async () => setNativeValue(nameInput, "我的自定义项目房"));
+      const brainstorm = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find(
+        (b) => b.textContent?.includes("头脑风暴"),
+      )!;
+      await act(async () => brainstorm.click());
+      expect(nameInput.value).toBe("我的自定义项目房");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("disables submit when room name is blank whitespace and keeps privacy banner visible", async () => {
+    const { host, unmount } = mountDrawer();
+    try {
+      await flush();
+      const nameInput = host.querySelector<HTMLInputElement>("#wb-create-room-name")!;
+      await act(async () => setNativeValue(nameInput, "   "));
+      const submitBtn = Array.from(host.querySelectorAll("button")).find((b) =>
+        b.textContent?.includes("创建并进入"),
+      )!;
+      expect(submitBtn.disabled).toBe(true);
+      expect(host.querySelector(".wb-create-drawer__privacy")?.textContent).toContain("私密房间");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("surfaces a readable error alert when room creation fails", async () => {
+    fetcher.mockImplementation(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (url === "/api/v1/templates") return Response.json({ templates: SAMPLE_TEMPLATES });
+      if (url === "/api/v1/templates/create-room" && init?.method === "POST") {
+        return new Response(JSON.stringify({ detail: "服务暂时繁忙，请稍后再试" }), {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return Response.json({});
+    });
+    const { host, onClose, unmount } = mountDrawer();
+    try {
+      await flush();
+      const submitBtn = Array.from(host.querySelectorAll("button")).find((b) =>
+        b.textContent?.includes("创建并进入"),
+      )!;
+      await act(async () => submitBtn.click());
+      await flush();
+      expect(host.querySelector('[role="alert"]')?.textContent).toContain("创建房间失败，请稍后重试。");
+      expect(onClose).not.toHaveBeenCalled();
     } finally {
       unmount();
     }

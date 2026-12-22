@@ -9,21 +9,33 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.invite_schemas import RoomInviteView
-from app.permissions.service import require_role
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role
 from app.core.database import get_db
 from app.core.eip191 import (
+    ACTION_AGENT_REGISTER,
+    ACTION_INVITE_REDEEM,
     issue_nonce,
+    nonce_identifier_is_canonical,
+    normalize_address,
 )
 from app.core.security import get_current_user
 from app.core.timestamps import as_utc
+from app.models.room import Room
 from app.models.room_invite import RoomInvite
+from app.models.room_permission import RoomPermission
 from app.models.user import User
 from app.api.invites_support import (
     CreateInviteRequest,
     NonceRequest,
     _get_invite_or_404,
+    _require_role_for_update,
     validate_scope_list,
 )
+
+def _g(room_id: str) -> None:
+    if not _is_storable_id(room_id):
+        raise PermissionDenied("No access to this room")
+
 
 async def create_room_invite(
     room_id: str,
@@ -32,7 +44,8 @@ async def create_room_invite(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Generate an invite token for an agent to join the room. Owner only."""
-    await require_role(room_id, current_user, db, min_role="owner")
+    _g(room_id)
+    await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     scopes = validate_scope_list(payload.proposed_scopes)
 
@@ -62,13 +75,23 @@ async def list_room_invites(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """List all invite tokens for a room. Owner only."""
-    await require_role(room_id, current_user, db, min_role="owner")
-
-    stmt = select(RoomInvite).where(
-        RoomInvite.room_id == room_id
-    ).order_by(RoomInvite.created_at.desc())
-    result = await db.execute(stmt)
-    invites = result.scalars().all()
+    stmt = (
+        select(RoomInvite, RoomPermission, Room)
+        .select_from(RoomPermission)
+        .join(Room, Room.id == RoomPermission.room_id)
+        .outerjoin(RoomInvite, RoomInvite.room_id == Room.id)
+        .where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == current_user.id,
+        )
+        .order_by(RoomInvite.created_at.desc())
+    )
+    rows = (await db.execute(stmt)).all()
+    if not rows:
+        raise PermissionDenied("No access to this room")
+    _, permission, room = rows[0]
+    ensure_room_role(room, permission, min_role="owner")
+    invites = [invite for invite, _, _ in rows if invite is not None]
     return {"invites": [RoomInviteView.model_validate(invite).model_dump() for invite in invites]}
 
 async def get_invite_info(
@@ -76,6 +99,8 @@ async def get_invite_info(
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     """Public read endpoint to check invite status (multi-use semantics)."""
+    if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
     invite = await _get_invite_or_404(db, token)
 
     now = datetime.now(timezone.utc)
@@ -113,8 +138,17 @@ async def issue_signature_nonce(
     global auth rate limiter is deliberately not reused: its 5-per-5-min
     quota would lock out legitimate concurrent redemptions.
     """
+    normalized_address = normalize_address(payload.address)
+
+    if payload.action in (ACTION_INVITE_REDEEM, ACTION_AGENT_REGISTER):
+        resource_exists = (await db.get(RoomInvite, payload.resource)) is not None
+    else:
+        resource_exists = (await db.get(Room, payload.resource)) is not None
+    if not resource_exists:
+        raise HTTPException(status_code=404, detail="签名目标不存在")
+
     nonce, message, expires_at = await issue_nonce(
-        db, action=payload.action, resource=payload.resource, address=payload.address
+        db, action=payload.action, resource=payload.resource, address=normalized_address
     )
     await db.commit()
     return {"nonce": nonce, "message": message, "expires_at": expires_at.isoformat()}

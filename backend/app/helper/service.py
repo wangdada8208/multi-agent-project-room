@@ -38,6 +38,8 @@ from app.helper.service_common import (
     _find_helper_by_token,
     _get_or_create_agent_user,
     _limit_attempt,
+    _lock_helper_for_seat_lifecycle,
+    _lock_room_for_seat_lifecycle,
     _mint,
     _now,
     _reject_helper,
@@ -64,6 +66,9 @@ from app.helper.service_revocation import (
 )
 from app.helper.service_seats import (
     _can_manage_seat,
+    _fresh_seat_under_room_lock,
+    _require_seat_agent_membership,
+    _require_seat_sponsor_authority_under_room_lock,
     _seat_owner_user_id,
     create_seat,
     get_agent_seat_status,
@@ -87,7 +92,7 @@ from app.helper.service_work_states import (
 from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
-from app.permissions.service import PermissionDenied, ensure_room_role, require_role
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role, require_role
 
 
 async def ensure_revocation_intent(
@@ -173,19 +178,16 @@ async def ensure_member_revocation(
     )
 
 
-async def _retire_seat(
-    db: AsyncSession,
-    seat: AgentSeat,
-    *,
-    requested_by: str | None = None,
-    reason: str = "seat_removed",
-) -> None:
-    """Terminate Hub authorization now and persist the XMTP removal debt."""
+def _fresh_seat(db, seat):
+    return db.get(AgentSeat, seat.id, populate_existing=True)
+
+
+async def _retire_seat(db: AsyncSession, seat: AgentSeat, *, requested_by=None, reason="seat_removed") -> None:
+    await _lock_room_for_seat_lifecycle(db, seat.room_id)
+    seat = await _fresh_seat(db, seat) or seat
     await ensure_seat_revocation(db, seat, requested_by=requested_by, reason=reason)
-    if seat.removed_at is not None:
-        return
-    now = _now()
-    seat.removed_at = now
+    if seat.removed_at is not None: return
+    now = _now(); seat.removed_at = now
     seat.group_status = "removed"
     await db.flush()
     await _release_membership(db, seat.agent_user_id, seat.room_id)
@@ -220,14 +222,15 @@ def _seat_view(seat: AgentSeat, owner_user_id: str, agent_display_name: str) -> 
 
 async def revoke_helper(db: AsyncSession, owner_user_id: str, helper_id: str) -> None:
     """Sets revoked_at and marks all its seats removed. Next heartbeat returns revoked=true."""
-    helper = await db.get(HelperDevice, helper_id)
+    helper = await _lock_helper_for_seat_lifecycle(db, helper_id)
     if helper is None or helper.owner_user_id != owner_user_id:
         raise HTTPException(404, "Helper not found")
     now = _now()
     if helper.revoked_at is None:
         helper.revoked_at = now
     live = (await db.execute(select(AgentSeat).where(
-        AgentSeat.helper_id == helper.id, AgentSeat.removed_at.is_(None)))).scalars().all()
+        AgentSeat.helper_id == helper.id, AgentSeat.removed_at.is_(None))
+        .order_by(AgentSeat.room_id, AgentSeat.created_at, AgentSeat.id))).scalars().all()
     for seat in live:
         await _retire_seat(db, seat, requested_by=owner_user_id, reason="helper_revoked")
     await db.commit()
@@ -270,6 +273,10 @@ async def list_seat_peers(db: AsyncSession, user: User, room_id: str) -> list[Se
     人类按房间成员身份放行（viewer 及以上）；Agent 账号须自己在本房有活跃席位。
     成员进程据此区分「发消息的是人还是 Agent」（连环护栏用），地址本就群成员互见。
     """
+    if not _is_storable_id(room_id):
+        if user.user_type == "agent":
+            raise HTTPException(403, "Agent seat required in this room")
+        raise PermissionDenied("No access to this room")
     if user.user_type == "agent":
         own = await db.scalar(select(func.count()).select_from(AgentSeat).where(
             AgentSeat.room_id == room_id,
@@ -289,6 +296,14 @@ async def list_seat_peers(db: AsyncSession, user: User, room_id: str) -> list[Se
                      source=seat.source,
                      paused_at=as_utc(seat.paused_at).isoformat() if seat.paused_at else None)
             for seat, display_name in rows]
+
+
+async def require_seat_write_room(db: AsyncSession, room_id: str, user: User) -> None:
+    """Authorize room writes."""
+    await _lock_room_for_seat_lifecycle(db, room_id)
+    permission = await _room_permission(db, room_id, user.id)
+    if permission is None or permission.role not in ("owner", "member"):
+        raise PermissionDenied("No access to this room")
 
 
 async def remove_seat_by_human(db: AsyncSession, user: User, room_id: str, seat_id: str) -> None:

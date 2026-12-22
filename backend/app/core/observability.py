@@ -7,7 +7,7 @@ E-group (third audit) deliverable. Two independent, dependency-free facilities:
   before a record reaches a sink, including values embedded in ``record.args``
   mappings/tuples and in ``extra`` attributes. DSN credentials inside otherwise
   innocuous strings are scrubbed too.
-* ``Metrics`` — a small lock-protected counter/gauge/timing registry with a
+* ``Metrics`` — a small lock-protected counter/timing registry with a
   ``snapshot()`` for tests and future exporters. No network, no threads, no
   background tasks.
 
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import functools
 import logging
+import math
 import re
 import threading
 import time
@@ -62,7 +63,7 @@ _PRIVATE_KEY_RE = re.compile(
 _DSN_CREDENTIALS = re.compile(r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.\-]*://)[^/@\s]+@")
 # Bare key=value pairs that frequently carry secrets inside free-form strings.
 _INLINE_SECRET = re.compile(
-    '(?i)\\b(token|secret|password|passwd|api[_-]?key)\\b\\s*[=:]\\s*(?:\\"[^\\"]*\\"|\'[^\']*\'|([^\\s,;]+))'
+    '(?i)\\b((?:[a-z0-9]+[_-])*(?:token|secret|password|passwd|api[_-]?key|private[_-]?key|authorization|cookie))\\b\\s*[=:]\\s*(?!bearer\\s)(?:\\"[^\\"]*\\"|\'[^\']*\'|([^\\s,;]+))'
 )
 _BEARER_AUTH = re.compile('(?i)\\b(bearer)\\s+([^\\s,;\\"\']+)')
 # Credentials that travel in the URL *path*. Anchored to the known routes, so
@@ -78,7 +79,7 @@ _PATH_SECRET_SEGMENT = re.compile(
 )
 # Credentials smuggled into a query string: ?token= / &access_token= / ...
 _QUERY_SECRET = re.compile(
-    r"(?i)([?&](?:token|access_token|refresh_token|invite_token|invite|key|api_key|secret)=)[^&\s\"']+"
+    r"(?i)([?&](?:token|access_token|refresh_token|id_token|refresh|invite_token|helper_token|pair_code|join_ticket|ticket|invite|key|api_key|secret|client_secret|password|code|otp|session|signature|auth|jwt|credential)=)[^&\s\"']+"
 )
 # A bare capability token: no scheme, no ``key=`` context, just the value. It
 # shows up as a bound SQL parameter (``('generated in 0.0004s', ('<token>',))``),
@@ -464,14 +465,11 @@ def install_redacting_filter(logger: logging.Logger | None = None) -> RedactingF
 
 @dataclass
 class Metrics:
-    """Minimal counter/gauge/timing registry with bounded memory. Thread-safe and dependency-free."""
+    """Minimal counter/timing registry with bounded memory. Thread-safe and dependency-free."""
 
     max_samples_per_timing: int = 1000
     max_series: int = 1000
     _counters: OrderedDict[tuple[str, tuple[tuple[str, str], ...]], float] = field(
-        default_factory=OrderedDict
-    )
-    _gauges: OrderedDict[tuple[str, tuple[tuple[str, str], ...]], float] = field(
         default_factory=OrderedDict
     )
     _timings: OrderedDict[tuple[str, tuple[tuple[str, str], ...]], deque[float]] = field(
@@ -479,43 +477,64 @@ class Metrics:
     )
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
+    def __post_init__(self) -> None:
+        if type(self.max_samples_per_timing) is not int or self.max_samples_per_timing < 1:
+            raise ValueError("max_samples_per_timing must be a positive integer")
+        if type(self.max_series) is not int or self.max_series < 1:
+            raise ValueError("max_series must be a positive integer")
+
     @staticmethod
-    def _labels(labels: dict[str, Any]) -> tuple[tuple[str, str], ...]:
-        return tuple(sorted((str(key), str(value)) for key, value in labels.items()))
+    def _bounded_text(value: Any, limit: int) -> str:
+        return "".join(char if char.isprintable() else "_" for char in str(value)[:limit])
+
+    @staticmethod
+    def _finite(value: float) -> float | None:
+        if isinstance(value, bool):
+            return None
+        try:
+            number = float(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return number if math.isfinite(number) else None
+
+    @classmethod
+    def _series_key(cls, name: str, labels: dict[str, Any]) -> tuple[str, tuple[tuple[str, str], ...]] | None:
+        metric_name = cls._bounded_text(name, 64)
+        if not metric_name:
+            return None
+        normalized = {}
+        for key, value in labels.items():
+            label_key = cls._bounded_text(key, 16)
+            if label_key and label_key not in normalized:
+                normalized[label_key] = cls._bounded_text(value, 32)
+        return metric_name, tuple(sorted(normalized.items())[:3])
 
     def increment(self, name: str, value: float = 1, **labels: Any) -> None:
-        key = (name, self._labels(labels))
+        key = self._series_key(name, labels)
+        number = self._finite(value)
+        if key is None or number is None:
+            return
         with self._lock:
             if key in self._counters:
-                self._counters[key] += float(value)
+                updated = self._counters[key] + number
+                if math.isfinite(updated):
+                    self._counters[key] = updated
                 self._counters.move_to_end(key)
-            else:
-                if len(self._counters) >= self.max_series:
-                    self._counters.popitem(last=False)
-                self._counters[key] = float(value)
-
-    def gauge(self, name: str, value: float, **labels: Any) -> None:
-        key = (name, self._labels(labels))
-        with self._lock:
-            if key in self._gauges:
-                self._gauges[key] = float(value)
-                self._gauges.move_to_end(key)
-            else:
-                if len(self._gauges) >= self.max_series:
-                    self._gauges.popitem(last=False)
-                self._gauges[key] = float(value)
+            elif len(self._counters) < self.max_series:
+                self._counters[key] = number
 
     def observe(self, name: str, seconds: float, **labels: Any) -> None:
-        key = (name, self._labels(labels))
+        key = self._series_key(name, labels)
+        number = self._finite(seconds)
+        if key is None or number is None or number < 0:
+            return
         with self._lock:
             if key in self._timings:
-                self._timings[key].append(float(seconds))
+                self._timings[key].append(number)
                 self._timings.move_to_end(key)
-            else:
-                if len(self._timings) >= self.max_series:
-                    self._timings.popitem(last=False)
+            elif len(self._timings) < self.max_series:
                 dq: deque[float] = deque(maxlen=self.max_samples_per_timing)
-                dq.append(float(seconds))
+                dq.append(number)
                 self._timings[key] = dq
 
     @contextmanager
@@ -534,34 +553,36 @@ class Metrics:
         return f"{name}{{{rendered}}}"
 
     def snapshot(self) -> dict[str, Any]:
+        # Copy under the lock, sort/aggregate outside it: sorting up to
+        # max_samples_per_timing values per series must not block
+        # concurrent increments (Wave 127B P2-3).
         with self._lock:
             counters = {
                 self._key_to_text(name, labels): value
                 for (name, labels), value in self._counters.items()
             }
-            gauges = {
-                self._key_to_text(name, labels): value
-                for (name, labels), value in self._gauges.items()
+            timings_copy = {
+                (name, labels): list(samples)
+                for (name, labels), samples in self._timings.items()
             }
-            timings = {}
-            for (name, labels), samples in self._timings.items():
-                if not samples:
-                    continue
-                ordered = sorted(samples)
-                timings[self._key_to_text(name, labels)] = {
-                    "count": len(ordered),
-                    "min": ordered[0],
-                    "max": ordered[-1],
-                    "avg": sum(ordered) / len(ordered),
-                    "p50": ordered[len(ordered) // 2],
-                    "p95": ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))],
-                }
-        return {"counters": counters, "gauges": gauges, "timings": timings}
+        timings = {}
+        for (name, labels), samples in timings_copy.items():
+            if not samples:
+                continue
+            ordered = sorted(samples)
+            timings[self._key_to_text(name, labels)] = {
+                "count": len(ordered),
+                "min": ordered[0],
+                "max": ordered[-1],
+                "avg": math.fsum(sample / len(ordered) for sample in ordered),
+                "p50": ordered[len(ordered) // 2],
+                "p95": ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))],
+            }
+        return {"counters": counters, "timings": timings}
 
     def reset(self) -> None:
         with self._lock:
             self._counters.clear()
-            self._gauges.clear()
             self._timings.clear()
 
 

@@ -1,8 +1,9 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { chmod, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { chmod, lstat, mkdir, readdir, rename, rm } from "node:fs/promises";
 import path from "node:path";
-import { writeJsonSecure, writeTextSecure } from "./secureFile.ts";
-import { trustFrame, type MessageSource } from "./trustFrame.ts";
+import { readStateFileNoFollow, writeJsonSecure, writeTextSecureExclusive as writeTextSecure } from "./secureFile.ts";
+import { strictIsoTimestampMs } from "./textBoundary.ts";
+import { boundedUtf8, trustFrame, type MessageSource } from "./trustFrame.ts";
 
 export interface RoomMessage {
   id: string;
@@ -11,7 +12,6 @@ export interface RoomMessage {
   verifiedOwner?: string;
 }
 
-type Entry = { id: string; handled: boolean; message?: RoomMessage };
 export type InboxOptions = { cursor?: number; limit?: number; peek?: boolean; ack?: boolean };
 export type RoomInboxSyncCursor = { sentAtNs: string; messageId: string };
 
@@ -46,6 +46,12 @@ export type RoomInboxStorageOptions = {
   compactionSegments?: number;
   /** 测试注入的毫秒时钟；生产缺省 Date.now。 */
   now?: () => number;
+  /**
+   * 运维显式密钥轮换：仅当键文件缺失但 v3 密文（快照/段）存在时，
+   * 把旧密文归档到同目录 `.pre-rotation-*` 后以新键建空库。
+   * 缺省 false = 拒绝静默建新键，抛 inbox_key_missing_with_data。
+   */
+  rotateKeyWithData?: boolean;
 };
 
 const DEFAULT_RETENTION_MESSAGES = 2000;
@@ -56,6 +62,53 @@ const SEGMENT_RE = /^\d{16}\.json$/;
 const SNAPSHOT_AAD = "parlor-room-inbox-snapshot-v3";
 const SEGMENT_EVENT_AAD = "parlor-room-inbox-segment-event-v3";
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MAX_STORED_TEXT_BYTES = 16 * 1024;
+const MAX_STORED_FIELD_BYTES = 256;
+const MAX_STORED_ID_BYTES = 256;
+const MAX_KEY_BYTES = 128;
+const MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024;
+const MAX_SEGMENT_BYTES = 32 * 1024 * 1024;
+const MAX_RESTORE_BATCH = 1_000;
+const MAX_RETENTION = DEFAULT_RETENTION_MESSAGES;
+const MAX_DEDUPE = DEFAULT_DEDUPE_LIMIT;
+const MAX_COMPACTION = 1_024;
+
+function boundedMessageId(value: string): string {
+  if (Buffer.byteLength(value, "utf8") <= MAX_STORED_ID_BYTES) return value;
+  return `sha256:${createHash("sha256").update(value, "utf8").digest("hex")}`;
+}
+
+function clockMs(now: () => number): number {
+  const value = now();
+  if (!Number.isFinite(value) || value < 0) throw new Error("invalid_room_inbox_clock");
+  return Math.floor(value);
+}
+
+function monoNow(raw: () => number): () => number {
+  let highWater: number | undefined;
+  return () => {
+    const value = raw();
+    if (!Number.isFinite(value) || value < 0) throw new Error("invalid_room_inbox_clock");
+    if (highWater === undefined || value > highWater) highWater = value;
+    return highWater;
+  };
+}
+
+function boundedRoomMessage(message: RoomMessage): RoomMessage {
+  if (strictIsoTimestampMs(message.source.sentAt) === null) throw new Error("invalid_room_message_timestamp");
+  return {
+    id: boundedMessageId(message.id),
+    text: boundedUtf8(message.text, MAX_STORED_TEXT_BYTES),
+    source: {
+      sender: boundedUtf8(message.source.sender, MAX_STORED_FIELD_BYTES),
+      role: message.source.role,
+      roomId: boundedUtf8(message.source.roomId, MAX_STORED_FIELD_BYTES),
+      sentAt: boundedUtf8(message.source.sentAt, MAX_STORED_FIELD_BYTES),
+      ...(message.source.seat === undefined ? {} : { seat: boundedUtf8(message.source.seat, MAX_STORED_FIELD_BYTES) }),
+    },
+    ...(message.verifiedOwner === undefined ? {} : { verifiedOwner: boundedUtf8(message.verifiedOwner, MAX_STORED_FIELD_BYTES) }),
+  };
+}
 
 type EncryptedPayload = {
   alg: "aes-256-gcm";
@@ -119,11 +172,12 @@ function asMessage(value: unknown): RoomMessage {
     (source.role !== "agent" && source.role !== "human" && source.role !== "unknown") ||
     typeof source.roomId !== "string" ||
     typeof source.sentAt !== "string" ||
+    strictIsoTimestampMs(source.sentAt) === null ||
     (source.seat !== undefined && typeof source.seat !== "string")
   ) {
     throw new Error("corrupt_room_inbox");
   }
-  return {
+  return boundedRoomMessage({
     id: value.id,
     text: value.text,
     source: {
@@ -134,12 +188,13 @@ function asMessage(value: unknown): RoomMessage {
       ...(source.seat === undefined ? {} : { seat: source.seat }),
     },
     ...(value.verifiedOwner === undefined ? {} : { verifiedOwner: value.verifiedOwner }),
-  };
+  });
 }
 
 function asSyncCursor(value: unknown): RoomInboxSyncCursor | undefined {
   if (value === undefined) return undefined;
-  if (!isRecord(value) || typeof value.sentAtNs !== "string" || !/^\d+$/.test(value.sentAtNs) || typeof value.messageId !== "string" || !value.messageId) {
+  if (!isRecord(value) || typeof value.sentAtNs !== "string" || !/^\d{1,32}$/.test(value.sentAtNs) ||
+      typeof value.messageId !== "string" || !value.messageId || Buffer.byteLength(value.messageId, "utf8") > MAX_STORED_ID_BYTES) {
     throw new Error("corrupt_room_inbox");
   }
   return { sentAtNs: value.sentAtNs, messageId: value.messageId };
@@ -151,7 +206,7 @@ function asInboxEvent(value: unknown): InboxEvent {
     if (typeof value.id !== "string") throw new Error("corrupt_room_inbox");
     return {
       kind: "claim",
-      id: value.id,
+      id: boundedMessageId(value.id),
       ...(value.message === undefined ? {} : { message: asMessage(value.message) }),
     };
   }
@@ -190,6 +245,100 @@ function asEncryptedPayload(value: unknown): EncryptedPayload {
   return { alg, iv: value.iv, tag: value.tag, data: value.data };
 }
 
+function payloadShapeValid(raw: unknown): boolean {
+  try {
+    asEncryptedPayload(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 是否存在依赖既有密钥的 v3 密文。明文 v2/旧版不算（可新建密钥迁移）；
+ * 形状无法证明为明文的工件按密文处理（fail-closed）。仅键缺失时调用。
+ */
+async function encryptedInboxDataPresent(file: string): Promise<boolean> {
+  const plaintextSnapshot = (raw: unknown): boolean =>
+    isRecord(raw) && (raw.version === 2 || Array.isArray(raw.entries));
+  try {
+    const st = await lstat(file);
+    if (!st.isSymbolicLink() && st.isFile()) {
+      const text = await readStateFileNoFollow(file, "inbox", MAX_SNAPSHOT_BYTES, { requirePrivate: true });
+      if (text !== null) {
+        let raw: unknown;
+        try {
+          raw = JSON.parse(text) as unknown;
+        } catch {
+          return true;
+        }
+        if (!plaintextSnapshot(raw)) return true;
+      }
+    } else {
+      return true;
+    }
+  } catch (error) {
+    if (!isEnoent(error)) return true;
+  }
+  const segmentDir = `${file}.segments`;
+  let entries;
+  try {
+    entries = await readdir(segmentDir, { withFileTypes: true });
+  } catch {
+    return false;
+  }
+  for (const entry of entries) {
+    if (!entry.isFile() || !SEGMENT_RE.test(entry.name)) continue;
+    const text = await readStateFileNoFollow(path.join(segmentDir, entry.name), "inbox segment", MAX_SEGMENT_BYTES, { requirePrivate: true }).catch(() => null);
+    if (text === null) return true;
+    let raw: unknown;
+    try {
+      raw = JSON.parse(text) as unknown;
+    } catch {
+      return true;
+    }
+    if (!(isRecord(raw) && raw.version === 2)) return true;
+  }
+  return false;
+}
+
+async function renameAside(source: string, stamp: string): Promise<void> {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const target = attempt === 0 ? `${source}.pre-rotation-${stamp}` : `${source}.pre-rotation-${stamp}-${attempt + 1}`;
+    try {
+      await rename(source, target);
+      return;
+    } catch (error) {
+      if (isEnoent(error)) return;
+      const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+      if (code !== "EEXIST" && code !== "ENOTEMPTY") throw error;
+    }
+  }
+  throw new Error("inbox_key_rotation_archive_failed");
+}
+
+/** 显式轮换时归档旧密文工件（保留字节供取证），不删除。 */
+async function archiveEncryptedInbox(file: string, now: () => number): Promise<void> {
+  const stamp = String(clockMs(now));
+  await renameAside(file, stamp);
+  await renameAside(`${file}.segments`, stamp);
+}
+
+/**
+ * 开库密钥三态（wave132d P0-1）：键存在用既有键；键缺失且无 v3 密文新建；
+ * 键缺失但有 v3 密文拒绝静默建新键，显式 rotateKeyWithData 才归档并建空库。
+ */
+async function loadKeyForOpen(file: string, options: RoomInboxStorageOptions): Promise<{ key: Buffer; rotated: boolean }> {
+  const existing = await readInboxKey(`${file}.key`);
+  if (existing) return { key: existing, rotated: false };
+  if (!(await encryptedInboxDataPresent(file))) {
+    return { key: await loadOrCreateInboxKey(file), rotated: false };
+  }
+  if (!options.rotateKeyWithData) throw new Error("inbox_key_missing_with_data");
+  await archiveEncryptedInbox(file, options.now ?? Date.now);
+  return { key: await loadOrCreateInboxKey(file), rotated: true };
+}
+
 function encryptJson(key: Buffer, aad: string, value: unknown): EncryptedPayload {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -221,12 +370,17 @@ function isEnoent(error: unknown): boolean {
   return Boolean(error && typeof error === "object" && "code" in error && error.code === "ENOENT");
 }
 
-async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
-  const keyFile = `${file}.key`;
+function syncCursorIsAdvance(current: RoomInboxSyncCursor | undefined, next: RoomInboxSyncCursor): boolean {
+  return !current || BigInt(next.sentAtNs) > BigInt(current.sentAtNs);
+}
+
+async function readInboxKey(keyFile: string): Promise<Buffer | null> {
   try {
-    const st = await stat(keyFile);
+    const st = await lstat(keyFile);
+    if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_key_symlink");
     if (st.mode & 0o077) throw new Error("insecure_room_inbox_key");
-    const encoded = (await readFile(keyFile, "utf8")).trim();
+    const encoded = (await readStateFileNoFollow(keyFile, "inbox", MAX_KEY_BYTES, { requirePrivate: true }))?.trim();
+    if (encoded === undefined) return null;
     let key: Buffer;
     try {
       key = decodeBase64(encoded);
@@ -235,12 +389,20 @@ async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
     }
     if (key.length !== 32) throw new Error("corrupt_room_inbox_key");
     return key;
-  } catch (error) {
-    if (!isEnoent(error)) throw error;
-  }
+  } catch (e) { if (isEnoent(e)) return null; throw e; }
+}
+
+async function loadOrCreateInboxKey(file: string): Promise<Buffer> {
+  const keyFile = `${file}.key`;
+  const ex = await readInboxKey(keyFile);
+  if (ex) return ex;
   const key = randomBytes(32);
-  await writeTextSecure(keyFile, `${key.toString("base64")}\n`);
-  return key;
+  try { await writeTextSecure(keyFile, `${key.toString("base64")}\n`); return key; } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+    const winner = await readInboxKey(keyFile);
+    if (winner) return winner;
+    throw new Error("corrupt_room_inbox_key");
+  }
 }
 
 export class RoomInbox {
@@ -272,26 +434,28 @@ export class RoomInbox {
     this.retentionDays = options.retentionDays ?? inboxRetentionDaysFromEnv();
     this.dedupeLimit = options.dedupeLimit ?? DEFAULT_DEDUPE_LIMIT;
     this.compactionSegments = options.compactionSegments ?? DEFAULT_COMPACTION_SEGMENTS;
-    this.now = options.now ?? Date.now;
+    this.now = monoNow(options.now ?? Date.now);
     this.key = key;
-    if (!Number.isSafeInteger(this.retentionMessages) || this.retentionMessages < 1) throw new Error("invalid_room_inbox_options");
-    if (!Number.isSafeInteger(this.dedupeLimit) || this.dedupeLimit < 1) throw new Error("invalid_room_inbox_options");
-    if (!Number.isSafeInteger(this.compactionSegments) || this.compactionSegments < 1) throw new Error("invalid_room_inbox_options");
-    if (!Number.isFinite(this.retentionDays) || this.retentionDays <= 0) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.retentionMessages) || this.retentionMessages < 1 || this.retentionMessages > MAX_RETENTION) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.dedupeLimit) || this.dedupeLimit < 1 || this.dedupeLimit > MAX_DEDUPE) throw new Error("invalid_room_inbox_options");
+    if (!Number.isSafeInteger(this.compactionSegments) || this.compactionSegments < 1 || this.compactionSegments > MAX_COMPACTION) throw new Error("invalid_room_inbox_options");
+    if (!Number.isFinite(this.retentionDays) || this.retentionDays <= 0 || this.retentionDays > 3650) throw new Error("invalid_room_inbox_options");
   }
 
   static async open(file: string, options: RoomInboxStorageOptions = {}): Promise<RoomInbox> {
-    const key = await loadOrCreateInboxKey(file);
+    const { key, rotated } = await loadKeyForOpen(file, options);
     const inbox = new RoomInbox(file, options, key);
     let plaintextMigration = false;
     let snapshotPresent = false;
     try {
-      const st = await stat(file);
+      const st = await lstat(file);
+      if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_symlink");
       if (st.mode & 0o077) throw new Error("insecure_room_inbox");
-      const raw = JSON.parse(await readFile(file, "utf8")) as unknown;
+      const raw = JSON.parse((await readStateFileNoFollow(file, "inbox", MAX_SNAPSHOT_BYTES, { requirePrivate: true }))!) as unknown;
       snapshotPresent = true;
       if (isRecord(raw) && raw.version === 3 && raw.kind === "room-inbox-snapshot") {
-        const payload = decryptJson(key, SNAPSHOT_AAD, raw.payload, "corrupt_room_inbox");
+        let payload: unknown;
+        try { payload = decryptJson(key, SNAPSHOT_AAD, raw.payload, "corrupt_room_inbox"); } catch { throw new Error(payloadShapeValid(raw.payload) ? "inbox_key_mismatch" : "corrupt_room_inbox"); }
         inbox.loadSnapshotData(payload);
       } else if (isRecord(raw) && raw.version === 2) {
         plaintextMigration = true;
@@ -305,8 +469,13 @@ export class RoomInbox {
     } catch (error) {
       if (!isEnoent(error)) throw error;
     }
+    if (rotated) inbox.keyRotations = 1;
 
     await mkdir(inbox.segmentDir, { recursive: true, mode: 0o700 });
+    const segmentDirStat = await lstat(inbox.segmentDir);
+    if (segmentDirStat.isSymbolicLink() || !segmentDirStat.isDirectory()) {
+      throw new Error("insecure_room_inbox_segment_dir_symlink");
+    }
     await chmod(inbox.segmentDir, 0o700);
     const names = (await readdir(inbox.segmentDir, { withFileTypes: true }).catch(() => []))
       .filter((entry) => entry.isFile() && SEGMENT_RE.test(entry.name))
@@ -314,11 +483,14 @@ export class RoomInbox {
       .sort();
     for (const name of names) {
       const full = path.join(inbox.segmentDir, name);
-      const st = await stat(full);
+      const st = await lstat(full);
+      if (st.isSymbolicLink() || !st.isFile()) throw new Error("insecure_room_inbox_segment_symlink");
       if (st.mode & 0o077) throw new Error("insecure_room_inbox_segment");
       let raw: unknown;
       try {
-        raw = JSON.parse(await readFile(full, "utf8")) as unknown;
+        const text = await readStateFileNoFollow(full, "inbox segment", MAX_SEGMENT_BYTES, { requirePrivate: true });
+        if (text === null) throw new Error("missing_room_inbox_segment");
+        raw = JSON.parse(text) as unknown;
       } catch {
         throw new Error("corrupt_room_inbox_segment");
       }
@@ -355,15 +527,39 @@ export class RoomInbox {
     this.acknowledged = asNumber(raw.acknowledged);
     this.delivered = asNumber(raw.delivered);
     this.nextSegment = Math.max(1, asNumber(raw.nextSegment));
+    if (this.baseCursor > this.nextCursor || this.acknowledged > this.delivered || this.delivered > this.nextCursor) {
+      throw new Error("corrupt_room_inbox");
+    }
     if (!Array.isArray(raw.ids) || !Array.isArray(raw.messages)) throw new Error("corrupt_room_inbox");
-    this.ids = new Map(raw.ids.map(([id, record]) => {
+    const seenIds = new Set<string>();
+    this.ids = new Map(raw.ids.map((entry) => {
+      if (!Array.isArray(entry) || entry.length !== 2) throw new Error("corrupt_room_inbox");
+      const [id, record] = entry;
       if (typeof id !== "string" || !isRecord(record) || typeof record.handled !== "boolean") throw new Error("corrupt_room_inbox");
-      return [id, { handled: record.handled, ...(typeof record.messageSeq === "number" ? { messageSeq: record.messageSeq } : {}) }];
+      const boundedId = boundedMessageId(id);
+      if (seenIds.has(boundedId)) throw new Error("corrupt_room_inbox");
+      seenIds.add(boundedId);
+      return [boundedMessageId(id), { handled: record.handled, ...(record.messageSeq === undefined ? {} : { messageSeq: asNumber(record.messageSeq) }) }];
     }));
     this.messages = raw.messages.map((item) => {
       if (!isRecord(item) || typeof item.id !== "string") throw new Error("corrupt_room_inbox");
-      return { seq: asNumber(item.seq), id: item.id, message: asMessage(item.message) };
+      return { seq: asNumber(item.seq), id: boundedMessageId(item.id), message: asMessage(item.message) };
     });
+    const messageSeqs = new Set<number>();
+    const messageIds = new Set<string>();
+    let previousSeq = this.baseCursor - 1;
+    for (const item of this.messages) {
+      const outsideWindowOrDuplicateSeq = item.seq < this.baseCursor || item.seq >= this.nextCursor || messageSeqs.has(item.seq);
+      if (
+        outsideWindowOrDuplicateSeq || item.seq <= previousSeq || messageIds.has(item.id) ||
+        item.id !== item.message.id
+      ) throw new Error("corrupt_room_inbox");
+      const idRecord = this.ids.get(item.id);
+      if (!idRecord || idRecord.messageSeq !== item.seq) throw new Error("corrupt_room_inbox");
+      messageSeqs.add(item.seq);
+      messageIds.add(item.id);
+      previousSeq = item.seq;
+    }
     this.lastSync = asSyncCursor(raw.lastSync);
   }
 
@@ -373,16 +569,20 @@ export class RoomInbox {
     this.delivered = asNumber(raw.delivered);
     for (const entry of raw.entries) {
       if (!isRecord(entry) || typeof entry.id !== "string" || typeof entry.handled !== "boolean") throw new Error("corrupt_room_inbox");
+      const id = boundedMessageId(entry.id);
       const record: IdRecord = { handled: entry.handled };
+      if (this.ids.has(id)) throw new Error("corrupt_room_inbox");
       if (entry.message !== undefined) {
         const seq = this.nextCursor++;
         const message = asMessage(entry.message);
-        this.messages.push({ seq, id: entry.id, message });
+        if (message.id !== id) throw new Error("corrupt_room_inbox");
+        this.messages.push({ seq, id, message });
         record.messageSeq = seq;
       }
-      this.ids.set(entry.id, record);
+      this.ids.set(id, record);
     }
     this.baseCursor = this.messages[0]?.seq ?? this.nextCursor;
+    if (this.acknowledged > this.delivered || this.delivered > this.nextCursor) throw new Error("corrupt_room_inbox");
     this.trimRetention();
   }
 
@@ -397,10 +597,13 @@ export class RoomInbox {
       if (event.kind === "claim") this.applyClaim(event.id, event.message);
       else if (event.kind === "restore") this.applyRestore(event.messages);
       else if (event.kind === "cursors") {
+        if (event.acknowledged > event.delivered || event.delivered > this.nextCursor) {
+          throw new Error("corrupt_room_inbox_segment");
+        }
         this.delivered = Math.max(this.delivered, event.delivered);
         this.acknowledged = Math.max(this.acknowledged, event.acknowledged);
       } else if (event.kind === "sync") {
-        this.lastSync = event.cursor;
+        if (syncCursorIsAdvance(this.lastSync, event.cursor)) this.lastSync = event.cursor;
       }
     }
     this.trimRetention();
@@ -440,12 +643,15 @@ export class RoomInbox {
       const sentAt = Date.parse(item.message.source.sentAt);
       return Number.isFinite(sentAt) && sentAt >= cutoff;
     });
-    while (this.messages.length > this.retentionMessages) this.messages.shift();
+    const messageLimit = Math.min(this.retentionMessages, this.dedupeLimit);
+    while (this.messages.length > messageLimit) this.messages.shift();
     this.baseCursor = this.messages[0]?.seq ?? this.nextCursor;
-    while (this.ids.size > this.dedupeLimit) {
-      const oldest = this.ids.keys().next();
-      if (oldest.done) break;
-      this.ids.delete(oldest.value);
+    if (this.ids.size > this.dedupeLimit) {
+      const retainedIds = new Set(this.messages.map(({ id }) => id));
+      for (const id of this.ids.keys()) {
+        if (!retainedIds.has(id)) this.ids.delete(id);
+        if (this.ids.size <= this.dedupeLimit) break;
+      }
     }
     const changed = this.messages.length !== beforeMessages || this.ids.size !== beforeIds;
     if (changed) this.retentionPruned = true;
@@ -514,14 +720,24 @@ export class RoomInbox {
     return this.lastSync ? { ...this.lastSync } : null;
   }
 
+  private keyRotations = 0;
+
+  /** 本实例开库时是否经运维显式轮换归档旧密文并以新键建库（审计计数，不含正文/密钥材料）。 */
+  get keyRotationRecoveries(): number {
+    return this.keyRotations;
+  }
+
   // Claim in the same durable segment as appending the live message, before any automatic reply.
   // 语义与旧版一致：claim 成功后崩溃不重放自动动作，避免不可撤销动作执行两次。
   claim(id: string, message?: RoomMessage): Promise<boolean> {
     return this.serial(async () => {
-      const existing = this.ids.get(id);
+      const boundedId = boundedMessageId(id);
+      const boundedMessage = message ? boundedRoomMessage(message) : undefined;
+      if (boundedMessage && boundedMessage.id !== boundedId) throw new Error("invalid_room_message_id");
+      const existing = this.ids.get(boundedId);
       if (existing?.handled) return false;
-      const willAddMessage = existing?.messageSeq === undefined && Boolean(message);
-      await this.appendEvents([{ kind: "claim", id, ...(willAddMessage ? { message } : {}) }]);
+      const willAddMessage = existing?.messageSeq === undefined && Boolean(boundedMessage);
+      await this.appendEvents([{ kind: "claim", id: boundedId, ...(willAddMessage ? { message: boundedMessage } : {}) }]);
       return true;
     });
   }
@@ -529,26 +745,45 @@ export class RoomInbox {
   // History fills gaps in the inbox. It never runs a model or sends a reply.
   restore(messages: RoomMessage[], options: { syncCursor?: RoomInboxSyncCursor } = {}): Promise<void> {
     return this.serial(async () => {
+      assertPlainRoomMessages(messages);
+      if (messages.length > MAX_RESTORE_BATCH) throw new Error("invalid_room_inbox_restore_batch");
       const fresh: RoomMessage[] = [];
       const seen = new Set<string>();
-      for (const message of messages) {
+      for (const rawMessage of messages) {
+        const message = boundedRoomMessage(rawMessage);
         if (this.ids.has(message.id) || seen.has(message.id)) continue;
         seen.add(message.id);
         fresh.push(message);
       }
       const events: InboxEvent[] = [];
       if (fresh.length) events.push({ kind: "restore", messages: fresh });
-      const cursorChanged = options.syncCursor &&
-        (!this.lastSync || this.lastSync.sentAtNs !== options.syncCursor.sentAtNs || this.lastSync.messageId !== options.syncCursor.messageId);
-      if (options.syncCursor && cursorChanged) events.push({ kind: "sync", cursor: options.syncCursor });
+      const syncCursor = asSyncCursor(options.syncCursor);
+      if (syncCursor && syncCursorIsAdvance(this.lastSync, syncCursor)) events.push({ kind: "sync", cursor: syncCursor });
       await this.appendEvents(events);
     });
   }
 
   read(options: InboxOptions = {}) {
     return this.serial(async () => {
-      const start = options.cursor ?? this.acknowledged;
+      const requested = options.cursor ?? this.acknowledged;
+      const start = requested;
       const maxCursor = options.peek ? this.nextCursor : this.delivered;
+      // wave132d P1-3：已 ack 段被保留裁剪淘汰后（cursor < baseCursor 且不越上界），
+      // 迟到 read 返回空页 + cursor=acknowledged 的幂等成功，不再抛 invalid_cursor；
+      // cursor < acknowledged 在此一并归一到 acknowledged。窗内（>= baseCursor）
+      // 的重读游标语义不变；上界闸门不放宽。limit/peek 校验在幂等返回前先行。
+      const staleAckSegment = Number.isSafeInteger(start) && start >= 0 && start < this.baseCursor && start <= maxCursor;
+      if (staleAckSegment) {
+        const staleLimit = options.limit ?? 20;
+        if (!Number.isSafeInteger(staleLimit) || staleLimit < 1 || staleLimit > 100) throw new Error("invalid_limit");
+        if (options.peek && options.ack) throw new Error("peek_cannot_ack");
+        return {
+          cursor: this.acknowledged,
+          acknowledged: this.acknowledged,
+          messages: [],
+          hasMore: this.messages.some((item) => item.seq >= this.acknowledged),
+        };
+      }
       if (!Number.isSafeInteger(start) || start < this.baseCursor || start > maxCursor) throw new Error("invalid_cursor");
       const limit = options.limit ?? 20;
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("invalid_limit");
@@ -588,17 +823,18 @@ export class RoomInbox {
   }
 
   async wait(options: InboxOptions, timeoutMs: number, signal: AbortSignal) {
-    const deadline = Date.now() + timeoutMs;
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2_147_483_647) throw new Error("invalid_wait_timeout");
+    const started = performance.now();
     for (;;) {
       let notify: () => void = () => {};
       const changed = new Promise<void>((resolve) => { notify = resolve; });
       this.listeners.add(notify);
       signal.addEventListener("abort", notify, { once: true });
-      const timer = setTimeout(notify, Math.max(0, deadline - Date.now()));
+      const timer = setTimeout(notify, Math.max(0, timeoutMs - (performance.now() - started)));
       try {
         if (signal.aborted) throw new Error("wait_cancelled");
         const result = await this.read(options);
-        if (result.messages.length || Date.now() >= deadline) return result;
+        if (result.messages.length || performance.now() - started >= timeoutMs) return result;
         await changed;
       } finally {
         clearTimeout(timer);
@@ -606,5 +842,13 @@ export class RoomInbox {
         this.listeners.delete(notify);
       }
     }
+  }
+}
+
+function assertPlainRoomMessages(messages: unknown): asserts messages is RoomMessage[] {
+  if (!Array.isArray(messages)) throw new Error("invalid_room_inbox_restore_batch");
+  if (messages.length > MAX_RESTORE_BATCH) throw new Error("invalid_room_inbox_restore_batch");
+  for (const message of messages) {
+    if (!isRecord(message) || !isRecord(message.source)) throw new Error("invalid_room_message");
   }
 }

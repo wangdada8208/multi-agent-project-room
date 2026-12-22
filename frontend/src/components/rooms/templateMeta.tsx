@@ -56,11 +56,6 @@ export function TemplateIcon({
   return <MessageSquare size={size} strokeWidth={1.8} aria-hidden="true" />;
 }
 
-export function templateDisplayName(templateKey?: string | null): string {
-  if (!templateKey) return "空白房间";
-  return TEMPLATE_LABELS[templateKey] ?? templateKey;
-}
-
 export function defaultRoomName(templateName?: string | null, now = new Date()): string {
   const base = templateName?.trim() || "新房间";
   return `${base} · ${now.getMonth() + 1}月${now.getDate()}日`;

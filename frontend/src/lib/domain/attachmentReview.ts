@@ -419,6 +419,47 @@ export function summarizeCodePatchInPlainLanguage(files: readonly CodePatchFile[
   return `这份代码变更${detail}${truncated}`;
 }
 
+export interface CodeChangeTourItem {
+  displayPath: string;
+  kindLabel: string;
+  /** 一行白话原因，普通人不用读代码也能先有个概念。 */
+  reason: string;
+  detail: string;
+  anchorId: string;
+}
+
+const TOUR_KIND_LABELS: Record<CodePatchFileKind, string> = {
+  added_file: "新文件",
+  deleted_file: "要删掉",
+  modified_file: "有修改",
+};
+
+function tourReasonForFile(file: CodePatchFile): string {
+  if (file.isBinary) return "这种文件没法一行行看，先确认来源对不对。";
+  if (file.kind === "added_file") return "这是一份全新的文件，先看它多了什么。";
+  if (file.kind === "deleted_file") return "这份文件要删掉，确认没人再用它。";
+  const sections: string[] = [];
+  for (const hunk of file.hunks) {
+    const section = hunk.section.trim();
+    if (section && !sections.includes(section)) sections.push(section);
+    if (sections.length >= 2) break;
+  }
+  if (sections.length > 0) return `主要改在「${sections.join("、")}」附近。`;
+  if (file.hunks.length > 1) return `改了 ${file.hunks.length} 处地方，挨个看最稳妥。`;
+  return "就改了一处，对照前后内容看就行。";
+}
+
+/** 引导巡览（Devin Review 2.0 式）：按文件分组，每块给一行白话原因 + 锚点。 */
+export function buildCodeChangeTour(files: readonly CodePatchFile[]): CodeChangeTourItem[] {
+  return files.map((file, index) => ({
+    displayPath: file.displayPath,
+    kindLabel: TOUR_KIND_LABELS[file.kind],
+    reason: tourReasonForFile(file),
+    detail: `新增 ${file.addedCount} 行 · 删除 ${file.deletedCount} 行${file.hunks.length > 0 ? ` · 改了 ${file.hunks.length} 处` : ""}`,
+    anchorId: `code-change-file-${index}`,
+  }));
+}
+
 function normalizeByteSize(byteSize: number): number {
   if (!Number.isFinite(byteSize) || byteSize <= 0) return 0;
   return Math.floor(byteSize);

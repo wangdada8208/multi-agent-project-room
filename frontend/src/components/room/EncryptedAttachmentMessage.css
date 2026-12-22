@@ -12,6 +12,9 @@
   align-items: center;
   gap: 12px;
   cursor: pointer;
+  appearance: none;
+  font: inherit;
+  text-align: left;
   touch-action: manipulation;
 }
 
@@ -21,6 +24,11 @@
   height: 40px;
   display: grid;
   place-items: center;
+  border: 1px solid var(--border-1);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--text-1);
+
 }
 
 .encrypted-attachment-message__copy {
@@ -35,24 +43,24 @@
 .encrypted-attachment-message__copy small,
 .encrypted-attachment-message__meta {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .encrypted-attachment-message__copy strong {
-  overflow-wrap: anywhere;
-  white-space: normal;
+  max-width: 100%;
+  color: var(--text-1);
   font-size: 13.5px;
   line-height: 18px;
 }
 
 .encrypted-attachment-message__meta {
+  color: var(--text-2);
   font-size: 11.5px;
   line-height: 15px;
 }
 
 .encrypted-attachment-message__copy small {
+  color: var(--text-2);
   font-size: 11.5px;
   line-height: 15px;
 }
@@ -70,5 +78,107 @@
 
   .encrypted-attachment-message__card {
     min-height: 68px;
+  }
+}
+
+
+.encrypted-attachment-message__card > svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+
+.encrypted-attachment-message__card {
+  padding: 11px 13px;
+  border: 1px solid var(--border-2);
+  border-radius: 14px;
+  background: var(--bg-surface);
+  background-clip: padding-box;
+  color: var(--text-1);
+  transition: border-color var(--dur-1), background-color var(--dur-1);
+}
+
+.encrypted-attachment-message__card:hover {
+  border-color: var(--border-3);
+  background: var(--bg-raised);
+}
+
+.encrypted-attachment-message__card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.encrypted-attachment-message__icon {
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  color: var(--text-1);
+}
+
+.encrypted-attachment-message__icon--code_patch,
+.encrypted-attachment-message__icon--image,
+.encrypted-attachment-message__icon--pdf {
+  border-color: var(--jade-border);
+  background: var(--jade-bg);
+  color: var(--jade);
+}
+
+.encrypted-attachment-message__card {
+  box-shadow: var(--sh-card);
+}
+
+.encrypted-attachment-message__card:active {
+  background: var(--bg-pressed);
+}
+
+.encrypted-attachment-message__chunk-hint {
+  color: var(--text-2);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+}
+
+.encrypted-attachment-message__meta {
+  color: var(--text-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.encrypted-attachment-message__copy small {
+  color: var(--text-2);
+}
+
+.encrypted-attachment-message__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.encrypted-attachment-message__secure > svg {
+  flex: none;
+  color: var(--ok);
+}
+
+.encrypted-attachment-message__secure > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.encrypted-attachment-preview .ui-button,
+.encrypted-attachment-preview .lg-sheet-close.lg-button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+@media (max-width: 1023px) {
+  .encrypted-attachment-preview .lg-sheet-close.lg-button,
+  .composer-attachment-dock__card-foot .ui-glisse-button.ui-button,
+  .encrypted-attachment-preview .ui-glisse-button.ui-button--secondary {
+    min-height: 44px;
+  }
+
+  .encrypted-attachment-preview .lg-sheet-close.lg-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
   }
 }

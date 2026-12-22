@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { Avatar, type AvatarProps } from "../ui/Avatar";
 import { PaperIcon } from "../ui/PaperIcon";
@@ -16,22 +16,11 @@ import "./RoomChecklistCard.css";
 
 const statuses = ["doing", "needs_review", "done"] satisfies RoomChecklistStatus[];
 
-export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen, onClose, assignees = [] }: {
-  roomId: string;
-  checklist: RoomChecklistController;
-  currentUserLabel: string;
-  onOpen?: () => void;
-  onClose?: () => void;
-  assignees?: readonly AvatarProps[];
-}) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const manualInputRef = useRef<HTMLInputElement>(null);
-  const editInputRef = useRef<HTMLInputElement>(null);
+export function useRoomChecklistEditorState(roomId: string) {
   const [manualOpen, setManualOpen] = useState(false);
   const [manualTitle, setManualTitle] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
   useEffect(() => {
     setManualOpen(false);
@@ -39,6 +28,61 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
     setEditingId(null);
     setEditingTitle("");
   }, [roomId]);
+
+  return useMemo(() => ({
+    manualOpen,
+    setManualOpen,
+    manualTitle,
+    setManualTitle,
+    editingId,
+    setEditingId,
+    editingTitle,
+    setEditingTitle,
+  }), [manualOpen, manualTitle, editingId, editingTitle]);
+}
+
+export function RoomChecklistCard({ roomId, checklist, currentUserLabel, editor, onOpen, onClose, assignees = [] }: {
+  roomId: string;
+  checklist: RoomChecklistController;
+  currentUserLabel: string;
+  editor: ReturnType<typeof useRoomChecklistEditorState>;
+  onOpen?: () => void;
+  onClose?: () => void;
+  assignees?: readonly AvatarProps[];
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const manualInputRef = useRef<HTMLInputElement>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
+  const {
+    manualOpen,
+    setManualOpen,
+    manualTitle,
+    setManualTitle,
+    editingId,
+    setEditingId,
+    editingTitle,
+    setEditingTitle,
+  } = editor;
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const imeEnterRef = useRef(false);
+
+  const noteImeEnter = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter") return;
+    if (!event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
+      imeEnterRef.current = false;
+      return;
+    }
+    imeEnterRef.current = true;
+    window.setTimeout(() => {
+      imeEnterRef.current = false;
+    }, 0);
+  };
+
+  const ignoreImeEnterSubmit = () => {
+    const ignore = imeEnterRef.current;
+    imeEnterRef.current = false;
+    return ignore;
+  };
 
   useEffect(() => {
     if (manualOpen) manualInputRef.current?.focus();
@@ -81,6 +125,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
 
   const items = checklist.state === "ready" ? sortRoomChecklistItems(checklist.items) : [];
   const done = items.filter((item) => item.status === "done").length;
+  const completionPercent = items.length === 0 ? 0 : Math.round((done / items.length) * 100);
   const locked = checklist.state === "locked";
 
   const startManual = () => {
@@ -106,9 +151,9 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
   };
 
   return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card" aria-label="核对清单">
-    <header className="wb-checklist-card__head">
+    <header className="wb-checklist-card__head" data-complete={completionPercent === 100 && items.length > 0 ? "true" : undefined}>
       <h2>核对清单</h2>
-      {!locked && <span className="wb-checklist-card__count">{done}/{items.length}</span>}
+      {!locked && <span className="wb-checklist-card__count">{items.length === 0 ? "0 项" : `${done}/${items.length} · ${completionPercent}%`}</span>}
       {onClose && <IconButton label="关闭清单" onClick={onClose}><PaperIcon name="close" size={15} /></IconButton>}
       {!locked && <progress aria-label="清单完成进度" value={done} max={Math.max(1, items.length)} />}
     </header>
@@ -132,9 +177,9 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
         )}
 
         {manualOpen && (
-          <form className="wb-checklist-card__editor" onSubmit={(event) => { event.preventDefault(); saveManual(); }}>
+          <form className="wb-checklist-card__editor" onSubmit={(event) => { event.preventDefault(); if (!ignoreImeEnterSubmit()) saveManual(); }}>
             <input ref={manualInputRef} value={manualTitle} maxLength={96} aria-label="新待办内容"
-              placeholder="要写哪件事？" onChange={(event) => setManualTitle(event.currentTarget.value)} />
+              placeholder="要写哪件事？" onChange={(event) => setManualTitle(event.currentTarget.value)} onKeyDown={noteImeEnter} />
             <button type="submit" className="wb-checklist-card__primary" disabled={!manualTitle.trim()}><Check size={14} />记下</button>
             <button type="button" className="wb-checklist-card__secondary" onClick={() => { setManualOpen(false); setManualTitle(""); }}>
               <X size={14} />取消
@@ -158,17 +203,18 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, onOpen,
               const editing = editingId === item.id;
               const action = roomChecklistActionLabel(item.status);
               const assignee = assignees.find((avatar) => avatar.name === item.assigneeLabel);
-              return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`} data-checklist-item-id={item.id}>
+              return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`}
+                  data-checklist-item-id={item.id} data-checklist-assignee={item.assigneeLabel}>
                 {editing ? (
-                  <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); saveEdit(item.id); }}>
+                  <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); if (!ignoreImeEnterSubmit()) saveEdit(item.id); }}>
                     <input ref={editInputRef} value={editingTitle} maxLength={96} aria-label="编辑待办内容"
-                      onChange={(event) => setEditingTitle(event.currentTarget.value)} />
+                      onChange={(event) => setEditingTitle(event.currentTarget.value)} onKeyDown={noteImeEnter} />
                     <button type="submit" className="wb-checklist-card__primary" disabled={!editingTitle.trim()}><Check size={14} />保存</button>
                     <button type="button" className="wb-checklist-card__secondary" onClick={() => setEditingId(null)}><X size={14} />取消</button>
                   </form>
                 ) : (
                   <>
-                    <button type="button" className="wb-checklist-item__action" aria-label={`${action}：${item.title}`}
+                    <button type="button" className="wb-checklist-item__action" data-checklist-action="advance" aria-label={`${action}：${item.title}`}
                       onClick={() => checklist.advanceItem(item.id)}>
                       {item.status === "done" && <PaperIcon name="tick" size={13} />}
                       {item.status === "needs_review" && <PaperIcon name="chev" size={12} />}

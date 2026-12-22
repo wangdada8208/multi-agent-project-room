@@ -2,7 +2,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-window);
+  background: var(--bg-canvas);
   color: var(--text-1);
   font-family: var(--font-sans);
 }
@@ -59,28 +59,109 @@
 
 .wb-auth__center {
   flex: 1;
-  background: var(--bg-sheet-glow), var(--bg-canvas);
+  background: var(--bg-canvas);
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 20px 20px calc(52px + var(--safe-bottom));
+  padding: 20px 24px calc(52px + var(--safe-bottom));
+  overflow: auto;
+}
+
+.wb-auth__stage {
+  position: relative;
+  margin-block: auto;
+  z-index: 1;
+  width: min(560px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 28px;
+}
+
+.wb-auth-intro {
+  max-width: 560px;
+  min-width: 0;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.wb-auth-intro__eyebrow {
+  margin: 0 0 13px;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+}
+
+.wb-auth-intro h1 {
+  margin: 0 auto;
+  max-width: 540px;
+  color: var(--text-1);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.6vw, 54px);
+  line-height: 1.08;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-display);
+}
+
+.wb-auth-intro__lead {
+  margin: 17px auto 0;
+  max-width: 470px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 25px;
+}
+
+.wb-auth-intro__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-auth-intro__facts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  box-shadow: var(--ring-hair);
+  text-align: left;
+}
+
+.wb-auth-intro__facts strong {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-auth-intro__facts span {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
 }
 
 .wb-auth-card {
   position: relative;
-  width: min(424px, 100%);
-  border-radius: var(--r-xl);
+  width: min(400px, 100%);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-2xl);
   background: var(--bg-surface);
   box-shadow: var(--sh-lift);
-  padding: 34px 32px 28px;
 }
 
 .wb-auth-card__content {
   display: flex;
   flex-direction: column;
+  padding: 28px 31px 22px;
 }
 
-.wb-auth-card h1 {
+.wb-auth-card h2 {
   font-family: var(--font-display);
   font-size: 28px;
   line-height: 36px;
@@ -94,10 +175,6 @@
   color: var(--text-2);
   font-size: var(--fs-body);
   line-height: 22px;
-}
-
-.wb-nowrap {
-  white-space: nowrap;
 }
 
 .wb-auth-mode {
@@ -132,7 +209,7 @@
   min-height: 40px;
   padding-inline: 14px;
   border-radius: 8px;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
   transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
@@ -187,6 +264,7 @@
 
 .wb-auth-google {
   margin-top: 20px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -194,9 +272,112 @@
 
 .wb-auth-google__slot {
   width: 100%;
-  min-height: 42px;
+  height: 44px;
+  max-height: 44px;
+  overflow: hidden;
+  position: relative;
   display: flex;
+  align-items: center;
   justify-content: center;
+}
+
+.wb-auth-google__slot .S9gUrf-YoZ4jf {
+  width: 100%;
+  height: 44px;
+  max-height: 44px;
+  position: relative;
+  overflow: hidden;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-2);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  min-width: 0;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-Bz112c,
+.wb-auth-google__slot svg.LgbsSe-Bz112c {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  max-height: 18px;
+  flex: none;
+  display: block;
+  overflow: hidden;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-Bz112c {
+  position: relative;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-Bz112c::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20fill%3D%22%23EA4335%22%20d%3D%22M24%209.5c3.54%200%206.71%201.22%209.21%203.6l6.85-6.85C35.9%202.38%2030.47%200%2024%200%2014.62%200%206.51%205.38%202.56%2013.22l7.98%206.19C12.43%2013.72%2017.74%209.5%2024%209.5z%22%2F%3E%3Cpath%20fill%3D%22%234285F4%22%20d%3D%22M46.98%2024.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58%202.96-2.26%205.48-4.78%207.18l7.73%206c4.51-4.18%207.09-10.36%207.09-17.65z%22%2F%3E%3Cpath%20fill%3D%22%23FBBC05%22%20d%3D%22M10.53%2028.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92%2016.46%200%2020.12%200%2024c0%203.88.92%207.54%202.56%2010.78l7.97-6.19z%22%2F%3E%3Cpath%20fill%3D%22%2334A853%22%20d%3D%22M24%2048c6.48%200%2011.93-2.13%2015.89-5.81l-7.73-6c-2.15%201.45-4.92%202.3-8.16%202.3-6.26%200-11.57-4.22-13.47-9.91l-7.98%206.19C6.51%2042.62%2014.62%2048%2024%2048z%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+
+.wb-auth-google__slot svg.LgbsSe-Bz112c image {
+  opacity: 0;
+}
+
+.wb-auth-google__slot .nsm7Bb-HzV7m-LgbsSe-BPrWId {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wb-auth-google__slot .L6cTce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wb-auth-google__slot iframe.L5Fo6c-PQbLGe {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 44px !important;
+  border: 0 !important;
 }
 
 .wb-auth-google__fallback {
@@ -215,245 +396,64 @@
   gap: 8px;
 }
 
-.wb-auth-or {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--text-3);
-  font-size: var(--fs-caption);
-  margin: 16px 0;
-}
-
-.wb-auth-or::before,
-.wb-auth-or::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border-1);
-}
-
-.wb-auth-form {
-  margin-top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.wb-auth-form--after-or {
-  margin-top: 0;
-}
-
-.wb-auth-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.wb-auth-field__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.wb-auth-field label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  color: var(--text-1);
-}
-
-.wb-auth-field__meta {
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-regular);
-  color: var(--text-3);
-}
+.wb-auth-or { display: flex; align-items: center; gap: 12px; color: var(--text-3); font-size: var(--fs-caption); margin: 16px 0; }
+.wb-auth-or::before, .wb-auth-or::after { content: ""; flex: 1; height: 1px; background: var(--border-1); }
+.wb-auth-form { margin-top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.wb-auth-form--after-or { margin-top: 0; }
+.wb-auth-field { display: flex; flex-direction: column; gap: 6px; }
+.wb-auth-field__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wb-auth-field label { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-1); }
+.wb-auth-field__meta { font-size: var(--fs-caption); font-weight: var(--fw-regular); color: var(--text-3); }
 
 .wb-auth-input {
-  height: 42px;
-  width: 100%;
-  padding: 0 13px;
-  border-radius: 10px;
-  border: 1px solid var(--border-2);
-  background: var(--bg-subtle);
-  font-size: var(--fs-body);
-  color: var(--text-1);
-  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  height: 44px; width: 100%; padding: 0 13px; border-radius: 11px;
+  border: 1px solid var(--border-2); background: var(--bg-canvas);
+  font-size: var(--fs-body); color: var(--text-1);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
 }
-
-.wb-auth-input:hover:not(:disabled):not(:focus) {
-  border-color: var(--border-3);
-}
-
-.wb-auth-input::placeholder {
-  color: var(--text-3);
-}
-
-.wb-auth-input:focus {
-  outline: none;
-  border-color: var(--border-3);
-  box-shadow: var(--focus-field);
-}
-
-.wb-auth-input[aria-invalid="true"] {
-  border-color: var(--danger);
-}
-
-.wb-otp-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
-
+.wb-auth-input:hover:not(:disabled):not(:focus) { border-color: var(--border-3); background: var(--bg-surface); }
+.wb-auth-input::placeholder { color: var(--text-3); }
+.wb-auth-input:focus { outline: none; border-color: var(--border-3); background: var(--bg-surface); box-shadow: var(--focus-field); }
+.wb-auth-input[aria-invalid="true"] { border-color: var(--danger); }
+.wb-otp-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .wb-otp-cell {
-  height: 48px;
-  width: 100%;
-  text-align: center;
-  border-radius: 10px;
-  border: 1px solid var(--border-2);
-  background: var(--bg-surface);
-  color: var(--text-1);
-  font-family: var(--font-mono);
-  font-size: 18px;
-  font-weight: var(--fw-semibold);
-  font-variant-numeric: tabular-nums;
-  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  height: 50px; width: 100%; text-align: center; border-radius: 11px;
+  border: 1px solid var(--border-2); background: var(--bg-canvas); color: var(--text-1);
+  font-family: var(--font-mono); font-size: 18px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums;
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
 }
+.wb-otp-cell:hover:not(:disabled):not(:focus) { border-color: var(--border-3); background: var(--bg-surface); }
+.wb-otp-cell:focus { outline: none; border-color: var(--text-1); background: var(--bg-surface); box-shadow: var(--focus-field); }
 
-.wb-otp-cell:hover:not(:disabled):not(:focus) {
-  border-color: var(--border-3);
-}
-
-.wb-otp-cell:focus {
-  outline: none;
-  border-color: var(--border-3);
-  box-shadow: var(--focus-field);
-}
-
-.wb-auth-password {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.wb-auth-password__input {
-  width: 100%;
-  padding-right: 48px;
-}
-
+.wb-auth-password { position: relative; display: flex; align-items: center; }
+.wb-auth-password__input { width: 100%; padding-right: 48px; }
 .wb-auth-password__toggle {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text-3);
-  cursor: pointer;
-  transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+  position:absolute; right:0; top:50%; transform:translateY(-50%); width:40px; height:40px;
+  display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:var(--r-md);
+  background:transparent; color:var(--text-3); cursor:pointer;
+  transition:color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
-
-.wb-auth-password__toggle:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
-}
-
-.wb-auth-password__toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.wb-auth-field-error {
-  margin: 4px 0 0;
-  font-size: var(--fs-caption);
-  line-height: 1.5;
-  color: var(--danger);
-}
-
-.wb-auth-submit {
-  width: 100%;
-  margin-top: 4px;
-  min-height: 42px;
-  border-radius: 10px;
-  font-size: var(--fs-body);
-  font-weight: var(--fw-medium);
-}
-
-.wb-auth-links {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  font-size: var(--fs-sm);
-}
-
+.wb-auth-password__toggle:hover { color: var(--text-1); background: var(--bg-hover); }
+.wb-auth-password__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wb-auth-field-error { margin: 4px 0 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--danger); }
+.wb-auth-submit { width: 100%; margin-top: 4px; min-height: 46px; border-radius: 11px; font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.wb-auth-links { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: var(--fs-sm); }
 .wb-auth-link-btn {
-  min-height: 40px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text-2);
-  cursor: pointer;
-  font-size: var(--fs-sm);
+  min-height: 40px; padding: 4px 6px; border: 0; border-radius: var(--r-sm); background: transparent;
+  color: var(--text-2); cursor: pointer; font-size: var(--fs-sm);
   transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
+.wb-auth-link-btn:hover:not(:disabled) { color: var(--text-1); text-decoration: underline; text-underline-offset: 2px; }
+.wb-auth-link-btn:disabled { color: var(--text-3); opacity: 0.92; cursor: default; }
 
-.wb-auth-link-btn:hover:not(:disabled) {
-  color: var(--text-1);
-}
+.wb-auth-notice, .wb-auth-error { padding: 10px 12px; border-radius: 10px; font-size: var(--fs-sm); line-height: 19px; }
+.wb-auth-notice { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+.wb-auth-error { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
 
-.wb-auth-link-btn:disabled {
-  opacity: 0.52;
-  cursor: default;
-}
+.wb-auth-foot { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-caption); color: var(--text-3); line-height: 18px; text-align: center; }
+.wb-auth-foot svg { flex: none; color: var(--text-2); }
 
-.wb-auth-notice,
-.wb-auth-error {
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: var(--fs-sm);
-  line-height: 19px;
-}
-
-.wb-auth-notice {
-  background: var(--ok-bg);
-  border: 1px solid var(--ok-border);
-  color: var(--ok);
-}
-
-.wb-auth-error {
-  background: var(--danger-bg);
-  border: 1px solid var(--danger-border);
-  color: var(--danger);
-}
-
-.wb-auth-foot {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: var(--fs-caption);
-  color: var(--text-3);
-  line-height: 18px;
-  text-align: center;
-}
-
-.wb-auth-foot svg {
-  flex: none;
-  color: var(--text-2);
-}
-
-@media (max-width: 767px), (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .wb-auth__brand,
   .wb-auth__top .ui-button,
   .wb-auth-mode span,
@@ -474,6 +474,53 @@
   }
 }
 
+.wb-otp-cell[data-filled="true"] {
+  border-color: var(--text-1);
+  background: var(--bg-surface);
+}
+
+.wb-auth-otp-hint {
+  margin: 2px 0 0;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-auth-trust {
+  margin-top: 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--jade-bg);
+  border: 1px solid var(--jade-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--jade);
+  line-height: 18px;
+}
+
+.wb-auth-trust__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--jade);
+  flex: none;
+}
+
+.wb-auth-trust svg {
+  flex: none;
+}
+
+@media (max-width: 940px) {
+  .wb-auth-intro h1 {
+    font-size: clamp(28px, 5vw, 38px);
+  }
+}
+
 @media (max-width: 640px) {
   .wb-auth__top {
     padding: calc(14px + var(--safe-top)) 16px 8px;
@@ -481,11 +528,45 @@
 
   .wb-auth__center {
     align-items: flex-start;
-    padding: 16px 16px calc(36px + var(--safe-bottom));
+    padding: 10px 16px calc(36px + var(--safe-bottom));
+  }
+
+  .wb-auth__stage {
+    gap: 14px;
+  }
+
+  .wb-auth-intro {
+    text-align: left;
+  }
+
+  .wb-auth-intro__eyebrow {
+    display: none;
+  }
+
+  .wb-auth-intro h1 {
+    max-width: 330px;
+    margin: 0;
+    font-size: 22px;
+    line-height: 29px;
+  }
+
+  .wb-auth-intro__lead {
+    max-width: 330px;
+    margin: 5px 0 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-sm);
+  }
+
+  .wb-auth-intro__facts {
+    display: none;
   }
 
   .wb-auth-card {
-    padding: 26px 20px 22px;
+    border-radius: var(--r-xl);
+  }
+
+  .wb-auth-card__content {
+    padding: 24px 17px 20px;
   }
 
   .wb-auth-input {
@@ -498,8 +579,13 @@
     padding-inline: 10px;
   }
 
-  .wb-auth-card {
-    padding-inline: 14px;
+  .wb-auth-card__content {
+    padding-inline: 13px;
+  }
+
+  .wb-auth-intro h1,
+  .wb-auth-intro__lead {
+    max-width: 300px;
   }
 
   .wb-otp-grid {
@@ -520,5 +606,126 @@
 
   .wb-auth-password__toggle {
     transform: translateY(-50%);
+  }
+}
+
+/* ---- Wave 162C 方案 C：更安静的登录页 ----
+   标题收小；三张说明卡改成一行轻文字，不再叠卡片；登录卡纯白细边。 */
+@media (min-width: 641px) {
+  .wb-auth-intro h1 { font-size: 36px; line-height: 1.25; }
+  .wb-auth-intro__lead { margin-top: 12px; }
+  .wb-auth-intro__facts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin-top: 12px;
+  }
+  .wb-auth__stage { gap: 20px; }
+  .wb-auth-mode,
+  .wb-auth-google { margin-top: 14px; }
+  .wb-auth-or { margin: 10px 0; }
+  .wb-auth-form { gap: 10px; }
+  .wb-auth-foot {
+    margin-top: 10px;
+    padding-top: 0;
+  }
+  .wb-auth-intro__facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .wb-auth-intro__facts li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-full);
+    background: var(--jade);
+  }
+  .wb-auth-intro__facts strong { color: var(--text-2); font-weight: var(--fw-medium); }
+  .wb-auth-intro__facts span { display: none; }
+}
+
+/* ---- Wave 201C 方案 C：OTP 聚焦环、加密信任条与手机端触控精雕 ---- */
+.wb-otp-cell:focus-visible {
+  outline: none;
+  border-color: var(--text-1);
+  background: var(--bg-surface);
+  box-shadow: var(--focus-field);
+}
+
+.wb-otp-cell[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.wb-auth-trust {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--jade-bg);
+  border: 1px solid var(--jade-border);
+  color: var(--jade);
+  letter-spacing: 0.01em;
+}
+
+.wb-auth-card {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.wb-auth-card__content {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .wb-auth-card__content {
+    padding: 22px 16px 20px;
+  }
+
+  .wb-auth-form {
+    gap: 12px;
+  }
+
+  .wb-otp-grid {
+    gap: 6px;
+  }
+
+  .wb-otp-cell {
+    min-height: 48px;
+  }
+
+  .wb-auth-trust {
+    padding: 10px 12px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+}
+
+[data-theme="dark"] .wb-otp-cell {
+  background: var(--bg-subtle);
+  border-color: var(--border-2);
+}
+
+[data-theme="dark"] .wb-otp-cell[data-filled="true"],
+[data-theme="dark"] .wb-otp-cell:focus {
+  background: var(--bg-raised);
+  border-color: var(--text-1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wb-otp-cell {
+    background: var(--bg-subtle);
+    border-color: var(--border-2);
+  }
+
+  :root:not([data-theme]) .wb-otp-cell[data-filled="true"],
+  :root:not([data-theme]) .wb-otp-cell:focus {
+    background: var(--bg-raised);
+    border-color: var(--text-1);
   }
 }

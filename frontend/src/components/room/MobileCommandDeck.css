@@ -14,12 +14,6 @@
     pointer-events: none;
   }
 
-  .wb-mobile-command-deck__glass {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--r-xl);
-    pointer-events: none;
-  }
 
   .wb-mobile-command-deck__content {
     position: relative;
@@ -27,8 +21,50 @@
     display: grid;
     gap: 8px;
     padding: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-xl);
+    background: var(--bg-surface);
+    background-clip: padding-box;
+    box-shadow: var(--sh-pop);
+    box-sizing: border-box;
     animation: wb-mobile-command-deck-enter var(--dur-3) var(--ease-sheet) both;
     pointer-events: auto;
+  }
+
+  .wb-mobile-command-deck__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 4px 0;
+    color: var(--text-2);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-medium);
+    line-height: var(--lh-micro);
+  }
+
+  .wb-mobile-command-deck__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-full);
+    background: var(--text-3);
+  }
+
+  .wb-mobile-command-deck__meta--attn {
+    color: var(--attn);
+  }
+
+  .wb-mobile-command-deck__meta--attn .wb-mobile-command-deck__dot {
+    background: var(--attn);
+  }
+
+  .wb-mobile-command-deck__meta--jade {
+    color: var(--jade);
+  }
+
+  .wb-mobile-command-deck__meta--jade .wb-mobile-command-deck__dot {
+    background: var(--jade);
   }
 
   .wb-mobile-command-deck__button {
@@ -39,9 +75,11 @@
     width: 100%;
     min-height: 56px;
     padding: 6px 8px;
+    overflow: hidden;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--r-sm);
     background-color: var(--accent);
+    background-clip: padding-box;
     color: var(--accent-fg);
     cursor: pointer;
     text-align: left;
@@ -124,9 +162,10 @@
     gap: 5px;
     min-height: 44px;
     padding: 0 12px;
-    border: 1px solid var(--border-1);
-    border-radius: 10px;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-sm);
     background-color: var(--bg-button-secondary);
+    background-clip: padding-box;
     color: var(--text-1);
     cursor: pointer;
     font-size: 13px;

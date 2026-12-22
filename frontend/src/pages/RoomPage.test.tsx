@@ -7,6 +7,7 @@ import { isHex, recoverMessageAddress } from "viem";
 import { generatePrivateKey } from "viem/accounts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "../stores/authStore";
+import { useChatStore } from "../stores/chatStore";
 import { hasUnlockedXmtpKey, inboxAddress, lockXmtpIdentity } from "../lib/xmtpLocalIdentity";
 import { saveEncryptedRoomChecklist } from "../lib/encryptedRoomChecklist";
 import { RoomPage } from "./RoomPage";
@@ -105,6 +106,7 @@ beforeEach(() => {
       case "/api/v1/rooms/room/invites": return Response.json({ invites: [] });
       case "/api/v1/rooms/room/redemptions": return Response.json({ redemptions: redemptionRows });
       case "/api/v1/rooms/room/seat-work-states": return Response.json(workStateRows);
+      case "/api/v1/rooms/room/docs": return Response.json({ docs: [], has_more: false });
       case "/api/v1/rooms/room/tasks": return Response.json({ tasks: [] });
       case "/api/v1/rooms/room/messages":
         if (messageStatusCode !== 200) return Response.json({}, { status: messageStatusCode });
@@ -125,6 +127,7 @@ afterEach(() => {
   client.clear();
   container.remove();
   useAuthStore.setState(undoSession);
+  useChatStore.setState(useChatStore.getInitialState());
   lockXmtpIdentity();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -206,7 +209,10 @@ describe("room security and state integration", () => {
     roomStatusCode = status;
     await renderRoom();
     expect(container.querySelector(".page-error")?.textContent).toContain(message);
-    expect(container.querySelector('.page-error a[href="/home"]')).not.toBeNull();
+    const homeLink = container.querySelector<HTMLAnchorElement>('.page-error a[href="/home"]');
+    expect(homeLink).not.toBeNull();
+    expect(homeLink?.className).toContain("btn");
+    expect(homeLink?.className).toContain("btn-secondary");
     expect(calls("/api/v1/rooms/room")).toHaveLength(1);
   });
 
@@ -517,6 +523,58 @@ describe("room security and state integration", () => {
     expect(container.querySelector(".wb-inspector-status-pill")).toBeNull();
   });
 
+  it("opens both composer menus and toggles the desktop inspector from the room", async () => {
+    roomTransport = "hub";
+    useChatStore.setState({ connectionStatus: "open" });
+    setViewportWidth(1440);
+    await renderRoom();
+    const input = container.querySelector("textarea.wb-composer__input");
+    if (!(input instanceof HTMLTextAreaElement)) throw new Error("Missing composer");
+    expect(input.disabled).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+    const press = (key: string, init?: KeyboardEventInit) => {
+      const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
+      act(() => (document.activeElement ?? document.body).dispatchEvent(event));
+      return event.defaultPrevented;
+    };
+
+    expect(press("/", { isComposing: true })).toBe(false);
+    expect(press("/")).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("/");
+    expect(input.selectionStart).toBe(1);
+    expect(container.querySelector('[role="listbox"][aria-label="可用动作"]')).not.toBeNull();
+    expect(press(".", { ctrlKey: true })).toBe(false);
+    expect(press("Escape")).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(container.querySelector('[role="listbox"]')).toBeNull();
+    act(() => input.blur());
+
+    expect(press("/")).toBe(true);
+    expect(input.value).toBe("/");
+    act(() => input.blur());
+    expect(press("@", { shiftKey: true })).toBe(true);
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("/ @");
+    expect(container.querySelector('[role="listbox"][aria-label="提及候选"]')).not.toBeNull();
+    act(() => input.blur());
+
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    document.body.append(dialog);
+    try {
+      expect(press(".", { metaKey: true })).toBe(false);
+      expect(press("@", { shiftKey: true })).toBe(false);
+      expect(document.activeElement).toBe(document.body);
+    } finally {
+      dialog.remove();
+    }
+    expect(press(".", { ctrlKey: true })).toBe(true);
+    expect(container.querySelector(".wb-inspector--peek")).not.toBeNull();
+    expect(press(".", { metaKey: true })).toBe(true);
+    expect(container.querySelector(".wb-inspector")).toBeNull();
+  });
+
   it("keeps panel deep links on the full focus inspector", async () => {
     roomTransport = "hub";
     await renderRoom("/rooms/room?panel=invite");
@@ -536,7 +594,7 @@ describe("room security and state integration", () => {
 
     const card = container.querySelector(".wb-stream__inner .wb-decision-card");
     expect(card?.textContent).toContain("林溪 想加入房间");
-    expect(card?.textContent).toContain("同意后，林溪可以进入这个房间一起协作。拒绝后，对方不会进入。");
+    expect(card?.textContent).toContain("同意后可以进房一起协作；拒绝后不会进入。");
     expect(container.querySelector(".wb-pending")).toBeNull();
     expect(container.querySelector(".wb-inspector-status-pill")?.textContent).toContain("1 件等你处理");
 
@@ -582,7 +640,7 @@ describe("room security and state integration", () => {
   });
 
 
-  it("advances the mobile action queue after unlock and after one approval is completed", async () => {
+  it("renders exactly one inline decision strip per pending request and keeps decisions out of the mobile deck", async () => {
     setViewportWidth(390);
     redemptionRows = [
       pendingRedemption(),
@@ -604,16 +662,13 @@ describe("room security and state integration", () => {
     await unlock();
     await advance();
 
-    const deck = container.querySelector(".wb-mobile-command-deck");
-    expect(deck?.textContent).toContain("拍板审批");
-    expect(deck?.textContent).toContain("林溪 想加入房间");
-    expect(deck?.textContent).toContain("还有 1 件");
-    expect(deck?.textContent).toContain("成员页");
-    expect(deck?.textContent).toContain("下一条");
-    expect(deck?.textContent).not.toContain("解锁房间");
+    const cards = () => [...container.querySelectorAll<HTMLElement>(".wb-decision-card")];
+    expect(cards().filter((card) => card.textContent?.includes("林溪"))).toHaveLength(1);
+    expect(cards().filter((card) => card.textContent?.includes("阿澈"))).toHaveLength(1);
+    expect(container.querySelector(".wb-permission-dock")).toBeNull();
+    expect(container.querySelector(".wb-mobile-command-deck")?.textContent ?? "").not.toContain("拍板审批");
 
-    const approve = [...container.querySelectorAll<HTMLButtonElement>(".wb-decision-card")]
-      .find((card) => card.textContent?.includes("林溪"))
+    const approve = cards().find((card) => card.textContent?.includes("林溪"))
       ?.querySelector<HTMLButtonElement>(".wb-decision-card__actions button:last-child");
     expect(approve?.textContent).toBe("同意");
     await act(async () => approve?.click());
@@ -621,13 +676,11 @@ describe("room security and state integration", () => {
     await advance();
 
     expect(calls("/api/v1/rooms/room/redemptions/redemption-1/approve")).toHaveLength(1);
-    const advanced = container.querySelector(".wb-mobile-command-deck");
-    expect(advanced?.textContent).toContain("阿澈 想加入房间");
-    expect(advanced?.querySelector(".wb-mobile-command-deck__next")).toBeNull();
-    expect(advanced?.textContent).not.toContain("林溪 想加入房间");
+    expect(cards().filter((card) => card.textContent?.includes("林溪"))).toHaveLength(0);
+    expect(cards().filter((card) => card.textContent?.includes("阿澈"))).toHaveLength(1);
   });
 
-  it("keeps the remaining mobile queue visible beside the directly reachable composer", async () => {
+  it("keeps the composer directly reachable beside a pending inline decision on mobile", async () => {
     setViewportWidth(390);
     redemptionRows = [pendingRedemption()];
     sdk.group.mockResolvedValue({
@@ -637,17 +690,28 @@ describe("room security and state integration", () => {
     await unlock();
     await advance();
 
-    const deck = container.querySelector(".wb-mobile-command-deck");
-    expect(deck?.textContent).toContain("拍板审批");
+    expect(container.querySelectorAll(".wb-decision-card")).toHaveLength(1);
     const composer = container.querySelector<HTMLTextAreaElement>('textarea[aria-label="输入消息"]');
     expect(composer).not.toBeNull();
     expect(composer?.closest("[hidden]")).toBeNull();
     await act(async () => composer?.focus());
     expect(document.activeElement).toBe(composer);
-    const remainingDeck = container.querySelector(".wb-mobile-command-deck");
-    expect(remainingDeck?.textContent).toContain("拍板审批");
-    expect(remainingDeck?.textContent).toContain("林溪 想加入房间");
-    expect(remainingDeck?.textContent).not.toContain("回复消息");
+    expect(container.querySelectorAll(".wb-decision-card")).toHaveLength(1);
+  });
+
+  it("cancels a pending decision focus callback when the room unmounts", async () => {
+    roomTransport = "hub";
+    redemptionRows = [pendingRedemption()];
+    const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");
+    await renderRoom("/rooms/room?focus=approval&redemption=redemption-1");
+    await advance();
+    await advance();
+    expect(container.querySelectorAll(".wb-decision-card")).toHaveLength(1);
+    act(() => root.render(null));
+    focusSpy.mockClear();
+
+    await act(async () => vi.advanceTimersByTimeAsync(250));
+    expect(focusSpy).not.toHaveBeenCalled();
   });
 
 });

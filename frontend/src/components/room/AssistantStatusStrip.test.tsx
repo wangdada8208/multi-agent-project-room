@@ -173,6 +173,7 @@ describe("AssistantStatusStrip", () => {
     const stream = appendRenderedAssistantMessage({ id: "m-secret", name: "Muse", content: "这是一句不能出现在锁房态的明文。" });
     const badge = document.createElement("div");
     badge.className = "wb-encryption__badge";
+    badge.dataset.state = "locked";
     badge.textContent = "加密未解锁";
     document.body.append(badge);
     const host = document.createElement("div");
@@ -183,6 +184,32 @@ describe("AssistantStatusStrip", () => {
       act(() => root.render(stripElement([row("review", "Muse", "needs_review")], () => {})));
       expect(host.textContent).toContain("解锁后查看助手成果摘要");
       expect(host.textContent).not.toContain("不能出现在锁房态");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      stream.remove();
+      badge.remove();
+    }
+  });
+
+  it.each([
+    ["missing", null],
+    ["unknown", "connecting"],
+  ])("keeps plaintext summaries hidden when the encryption badge data-state is %s", (stateName, state) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const stream = appendRenderedAssistantMessage({ id: `m-secret-${stateName}`, name: "Muse", content: "这是一句状态不明时不能露出的明文。" });
+    const badge = document.createElement("div");
+    badge.className = "wb-encryption__badge";
+    if (state !== null) badge.dataset.state = state;
+    document.body.append(badge);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("review", "Muse", "needs_review")], () => {})));
+      expect(host.textContent).toContain("解锁后查看助手成果摘要");
+      expect(host.textContent).not.toContain("状态不明时不能露出");
     } finally {
       act(() => root.unmount());
       host.remove();
@@ -278,7 +305,8 @@ describe("AssistantStatusStrip", () => {
     window.history.replaceState({}, "", "/rooms/room-1");
     const badge = document.createElement("div");
     badge.className = "wb-encryption__badge";
-    badge.textContent = "已端到端加密";
+    badge.dataset.state = "ready";
+    badge.textContent = "只有房间里的人能看到已加密";
     document.body.append(badge);
     const fetcher = vi.fn<typeof fetch>(async () => Response.json(workstreamPayload()));
     vi.stubGlobal("fetch", fetcher);
@@ -387,6 +415,104 @@ describe("AssistantStatusStrip", () => {
       window.history.replaceState({}, "", "/");
       vi.useRealTimers();
     }
+  });
+
+  it("renders a done status dot for needs_review rows and strips control characters from labels", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("rev", "小\u0000林\u202e", "needs_review")], () => {})));
+      const button = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
+      expect(button?.className).toContain("wb-assistant-strip__row--needs_review");
+      expect(button?.querySelector(".pd-status-dot")?.getAttribute("data-kind")).toBe("done");
+      expect(button?.textContent).not.toContain("\u0000");
+      expect(button?.textContent).not.toContain("\u202e");
+      expect(button?.getAttribute("aria-label")).toContain("等你验收");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("handles overflow button click by selecting the first hidden row", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const onSelect = vi.fn();
+    const hidden = row("c", "第三位", "needs_review");
+
+    try {
+      act(() => root.render(stripElement([row("a", "一", "working"), row("b", "二", "blocked"), hidden], onSelect)));
+      const more = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__more");
+      act(() => more?.click());
+      expect(onSelect).toHaveBeenCalledWith(hidden);
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("keeps assistant status strip CSS tokenized with 40px desktop and 44px mobile targets", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/AssistantStatusStrip.css`, "utf8");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/u);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/u);
+    expect(css).toContain("min-height: 40px");
+    expect(css).toContain("min-height: 44px");
+    expect(css).toContain("var(--attn-bg)");
+    expect(css).toContain("var(--jade-bg)");
+  });
+
+  it("displays an attention dot and attn class for blocked rows", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("blk", "阿澈", "blocked")], () => {})));
+      const button = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
+      expect(button?.className).toContain("wb-assistant-strip__row--blocked");
+      expect(button?.querySelector(".pd-status-dot")?.getAttribute("data-kind")).toBe("attention");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("displays a working dot and shimmer text for working rows", () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    try {
+      act(() => root.render(stripElement([row("wrk", "小林", "working")], () => {})));
+      const button = host.querySelector<HTMLButtonElement>(".wb-assistant-strip__row");
+      expect(button?.querySelector(".pd-status-dot")?.getAttribute("data-kind")).toBe("working");
+      expect(button?.querySelector(".sr-only")?.textContent).toBe("干活中");
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("preserves semantic attn and jade backgrounds on hover instead of washing out", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const processLike = (globalThis as { process?: { cwd(): string } }).process;
+    if (!processLike) throw new Error("missing node process");
+    const css: string = fs.readFileSync(`${processLike.cwd()}/src/components/room/AssistantStatusStrip.css`, "utf8");
+    expect(css).toMatch(/\.wb-assistant-strip__row--blocked:hover\s*\{[^}]*background:\s*var\(--attn-bg\)/u);
+    expect(css).toMatch(/\.wb-assistant-strip__row--needs_review:hover\s*\{[^}]*background:\s*var\(--jade-bg\)/u);
+    expect(css).toContain(":active");
   });
 
 });

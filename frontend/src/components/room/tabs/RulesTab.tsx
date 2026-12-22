@@ -3,15 +3,25 @@ import { PermissionsPanel, type PermissionsPanelProps } from "../../panels/Permi
 import { Button } from "../../ui/Button";
 import { ConfirmInline } from "../../ui/ConfirmInline";
 import { EncryptionDetails, type EncryptionDetailsProps } from "../E2eeBadge";
+import { RoutinesPanel } from "../../panels/RoutinesPanel";
+import type { HubSeatView } from "../../../lib/localHelper";
 
-export function RulesTab({ permissions, encryption, onDelete, onLeave, deleting, error }: {
+export function RulesTab({ permissions, encryption, seats = [], onDelete, onLeave, deleting, error }: {
   permissions: PermissionsPanelProps;
   encryption?: EncryptionDetailsProps;
+  seats?: readonly HubSeatView[];
   onDelete: () => void;
   onLeave: () => void;
   deleting: boolean;
   error: string;
 }) {
+  const routineAssistants = seats
+    .filter((seat) => seat.group_status !== "removed")
+    .map((seat) => ({
+      id: seat.seat_id,
+      name: seat.agent_display_name?.trim() || seat.seat_id,
+      source: (seat.source === "invite" || seat.kind === "cloud-agent" ? "cloud" : "local") as "cloud" | "local",
+    }));
   const [confirm, setConfirm] = useState<"leave" | "delete" | null>(null);
   return <div className="wb-tab-content">
     {encryption && <section className="wb-panel-card"><EncryptionDetails {...encryption} /></section>}
@@ -21,6 +31,7 @@ export function RulesTab({ permissions, encryption, onDelete, onLeave, deleting,
       {permissions.isOwner && <PermissionsPanel {...permissions} section="rules" />}
       {!permissions.isOwner && permissions.room?.settings_json == null && <p className="wb-muted">服务器暂未提供此房间的规则详情。</p>}
     </section>
+    <RoutinesPanel enabled roomId={permissions.roomId} assistants={routineAssistants} isOwner={Boolean(permissions.isOwner)} settings={permissions.room?.settings_json ?? null} />
     <section className="wb-panel-card">
       <h3>房间操作</h3>
       {error && <p className="wb-error" role="alert">{error}</p>}

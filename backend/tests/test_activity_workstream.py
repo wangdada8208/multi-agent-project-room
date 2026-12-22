@@ -1,12 +1,15 @@
 """Behavior and property tests for multi-assistant workstream metadata."""
 from __future__ import annotations
 
+import json
 import re
+import unicodedata
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
 import pytest
+from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests, reset_workstream_redis_circuit_for_tests
 import pytest_asyncio
 from hypothesis import given, settings, strategies as st
 from pydantic import ValidationError
@@ -15,6 +18,8 @@ from sqlalchemy import event, select
 from app.a2a.models import A2ATask
 from app.activity.models import ActivityEvent
 from app.activity import workstream
+from app.activity import workstream_storage
+from app.activity.workstream_models import _contains_secret_like_text
 from app.core.security import create_access_token
 from app.core.text import normalize_visible_name
 from app.helper import work_state as work_state_store
@@ -50,6 +55,36 @@ class FakeRedis:
         self.store[key] = value
         return True
 
+    @staticmethod
+    def _numstr_lt(left, right):
+        return left < right if len(left) == len(right) else len(left) < len(right)
+
+    async def eval(self, script, key_count, key, updated_at, serialized, ttl, epoch, seq, fingerprint):
+        current = self.store.get(key)
+        if current:
+            try:
+                remote = json.loads(current)
+            except json.JSONDecodeError:
+                remote = {}
+            remote_updated_at = str(remote.get("updated_at", ""))
+            remote_epoch = str(remote.get("epoch", "")) if "epoch" in remote else None
+            remote_seq = str(remote.get("seq", "")) if "seq" in remote else None
+            remote_fingerprint = remote.get("fingerprint")
+            candidate_epoch = str(epoch)
+            candidate_seq = str(seq)
+            if candidate_epoch and candidate_seq and remote_epoch and remote_seq:
+                if self._numstr_lt(candidate_epoch, remote_epoch):
+                    return 0
+                if candidate_epoch == remote_epoch:
+                    if self._numstr_lt(candidate_seq, remote_seq):
+                        return 0
+                    if candidate_seq == remote_seq:
+                        return 2 if remote_fingerprint == fingerprint else 0
+            elif remote_updated_at and self._numstr_lt(str(updated_at), remote_updated_at):
+                return 0
+        self.store[key] = serialized
+        return 1
+
     async def mget(self, keys):
         self.mget_calls += 1
         return [self.store.get(key) for key in keys]
@@ -74,8 +109,8 @@ def fake_redis(monkeypatch):
     monkeypatch.setattr(workstream, "_get_redis_async", get_fake)
     work_state_store._fallback.clear()
     workstream._fallback.clear()
-    work_state_store.reset_work_state_circuit_for_tests()
-    workstream.reset_workstream_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
+    reset_workstream_redis_circuit_for_tests()
     yield fake
     work_state_store._fallback.clear()
     workstream._fallback.clear()
@@ -129,7 +164,7 @@ def heartbeat(seat_id, state="working", phase="editing", action="整理实现", 
 async def test_heartbeat_roundtrip_collapses_and_updates_existing_seat_state(client, db, room_owner, paired):
     owner, room = room_owner
     seat = await make_seat(client, paired, room.id, "0x" + "1" * 40)
-    artifact = {"kind": "checklist_item", "id": "item-1", "label": "验收清单第一项"}
+    artifact = {"kind": "checklist_item", "id": "item-1", "label": "验收清单条目"}
     for seq in range(1, 6):
         resp = await client.post(
             f"{ROOMS}/{room.id}/workstreams/heartbeat", headers=helper_headers(paired),
@@ -329,11 +364,18 @@ async def test_workstream_get_sql_is_constant_for_1_and_12_seats(client, db):
 
 safe_text = st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789 中文-", min_size=1, max_size=20).map(lambda s: s.strip() or "工作")
 seat_ids = st.from_regex(r"seat-[a-z0-9]{3,8}", fullmatch=True)
-artifact_strategy = st.builds(
-    workstream.WorkstreamArtifactRef,
-    kind=st.sampled_from(["checklist_item", "encrypted_attachment", "link_meta"]),
-    id=st.from_regex(r"art-[a-z0-9]{3,8}", fullmatch=True),
-    label=safe_text,
+_ARTIFACT_LABELS = {
+    "checklist_item": "验收清单条目",
+    "encrypted_attachment": "加密附件",
+    "link_meta": "链接信息",
+}
+artifact_strategy = st.sampled_from(list(_ARTIFACT_LABELS)).flatmap(
+    lambda kind: st.builds(
+        workstream.WorkstreamArtifactRef,
+        kind=st.just(kind),
+        id=st.from_regex(r"art-[a-z0-9]{3,8}", fullmatch=True),
+        label=st.just(_ARTIFACT_LABELS[kind]),
+    )
 )
 heartbeat_strategy = st.builds(
     workstream.WorkstreamHeartbeatIn,
@@ -423,7 +465,7 @@ def test_property_older_epoch_seq_never_replaces_newer(seat_id, newer_seq, age):
 
 
 @given(st.text(min_size=0, max_size=180))
-@settings(max_examples=40, deadline=None)
+@settings(max_examples=40, deadline=None, derandomize=True)
 def test_property_text_boundary_never_preserves_controls_or_oversize(raw):
     data = {
         "seat_id": "seat-prop",
@@ -432,14 +474,26 @@ def test_property_text_boundary_never_preserves_controls_or_oversize(raw):
         "current_action": raw,
         "next_step": "继续",
     }
+    forbidden = any(
+        char in "\u115f\u1160\u2800\u3164\uffa0"
+        or (
+            char not in "\t\n\r\u200c\u200d"
+            and unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+        )
+        for char in raw
+    )
+    if forbidden:
+        with pytest.raises(ValidationError):
+            workstream.WorkstreamHeartbeatIn.model_validate(data)
+        return
     try:
         parsed = workstream.WorkstreamHeartbeatIn.model_validate(data)
     except ValidationError:
-        assert len(raw) > 120 or normalize_visible_name(raw) is None or workstream._contains_secret_like_text(normalize_visible_name(raw) or "")
+        assert len(raw) > 120 or normalize_visible_name(raw) is None or _contains_secret_like_text(normalize_visible_name(raw) or "")
         return
     assert len(parsed.current_action) <= 120
     assert re.search(r"[\x00-\x1f\x7f-\x9f]", parsed.current_action) is None
-    assert not workstream._contains_secret_like_text(parsed.current_action)
+    assert not _contains_secret_like_text(parsed.current_action)
 
 
 @given(st.text(min_size=1, max_size=40))

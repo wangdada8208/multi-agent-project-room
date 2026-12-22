@@ -1,6 +1,6 @@
 import type { LocalAgent } from "./types.ts";
 
-export const DEFAULT_AGENT_SCAN_TTL_MS = 5 * 60_000;
+const DEFAULT_AGENT_SCAN_TTL_MS = 5 * 60_000;
 
 export interface AgentScanEvent {
   generation: number;
@@ -34,9 +34,24 @@ interface InFlightScan {
   promise: Promise<LocalAgent[]>;
 }
 
+// 扫描结果只含标量字段的一层记录；浅拷贝每一项并新建数组，
+// 使调用方拿到手的元素改动不会反写进缓存快照（反之扫描函数的原数组后续被改也不影响快照）。
+function cloneAgents(agents: readonly LocalAgent[]): LocalAgent[] {
+  return agents.map((agent) => ({ ...agent }));
+}
+
 export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanCache {
   const ttlMs = options.ttlMs ?? DEFAULT_AGENT_SCAN_TTL_MS;
-  const now = options.now ?? (() => performance.now());
+  if (!Number.isFinite(ttlMs) || ttlMs < 0) throw new Error("invalid_agent_scan_ttl");
+  const rawNow = options.now ?? (() => performance.now());
+  let lastNow = Number.NEGATIVE_INFINITY;
+  const now = (): number => {
+    const t = rawNow();
+    if (!Number.isFinite(t)) return Number.NaN;
+    if (t < lastNow && snapshot) snapshot.completedAt = Number.NEGATIVE_INFINITY;
+    lastNow = t;
+    return t;
+  };
   let generation = 0;
   let snapshot: Snapshot | null = null;
   let inFlight: InFlightScan | null = null;
@@ -50,7 +65,7 @@ export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanC
 
   const startScan = (): Promise<LocalAgent[]> => {
     if (inFlight) {
-      if (inFlight.generation === generation) return inFlight.promise;
+      if (inFlight.generation === generation) return inFlight.promise.then((agents) => cloneAgents(agents));
       return inFlight.promise.then(
         () => startScan(),
         () => startScan()
@@ -61,21 +76,22 @@ export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanC
     const promise = (async () => {
       const startedAt = now();
       try {
-        const agents = await options.scan();
+        const result = await options.scan();
+        const agents = cloneAgents(result);
         if (scanGeneration === generation) {
           snapshot = { agents, completedAt: now(), generation: scanGeneration };
         }
         emit({
           generation: scanGeneration,
-          durationMs: Math.max(0, now() - startedAt),
+          durationMs: safeDuration(startedAt, now()),
           status: "ok",
           agentCount: agents.length,
         });
-        return agents;
+        return cloneAgents(agents);
       } catch (err) {
         emit({
           generation: scanGeneration,
-          durationMs: Math.max(0, now() - startedAt),
+          durationMs: safeDuration(startedAt, now()),
           status: "error",
         });
         throw err;
@@ -89,15 +105,15 @@ export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanC
         if (inFlight === current) inFlight = null;
       })
       .catch(() => {});
-    return promise;
+    return promise.then((agents) => cloneAgents(agents));
   };
 
   return {
     async read() {
       if (!snapshot) return startScan();
-      if (now() - snapshot.completedAt < ttlMs) return snapshot.agents;
+      if (now() - snapshot.completedAt < ttlMs) return cloneAgents(snapshot.agents);
       void startScan().catch(() => {});
-      return snapshot.agents;
+      return cloneAgents(snapshot.agents);
     },
     refresh() {
       return startScan();
@@ -110,4 +126,9 @@ export function createAgentScanCache(options: AgentScanCacheOptions): AgentScanC
       void startScan().catch(() => {});
     },
   };
+}
+
+function safeDuration(startedAt: number, finishedAt: number): number {
+  const elapsed = finishedAt - startedAt;
+  return Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : 0;
 }

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HOME_SUMMARY_QUERY_KEY } from "../../hooks/useWorkspaceAttention";
 import { fetchRooms, getHomeSummary, type HomeRoomSummary, type HomeSummaryResponse } from "../../lib/api";
 import { listRoomRedemptions } from "../../lib/localHelper";
+import { loadAgentsPage, loadApprovalsPage, loadRoomPage } from "../../lib/routeLoaders";
 import { setThemePreference } from "../../lib/theme";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
@@ -46,6 +47,15 @@ vi.mock("../../lib/localHelper", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../lib/localHelper")>(),
   listRoomRedemptions: vi.fn(),
 }));
+
+vi.mock("../../lib/routeLoaders", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../lib/routeLoaders")>();
+  return {
+    loadApprovalsPage: vi.fn(() => actual.loadApprovalsPage()),
+    loadAgentsPage: vi.fn(() => actual.loadAgentsPage()),
+    loadRoomPage: vi.fn(() => actual.loadRoomPage()),
+  };
+});
 
 const room: Room = {
   id: "room-1",
@@ -133,6 +143,8 @@ describe("AppShell approvals navigation", () => {
 
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    HTMLElement.prototype.scrollIntoView ??= vi.fn();
     localStorage.clear();
     undoSession = useAuthStore.getState();
     useAuthStore.setState({
@@ -192,12 +204,81 @@ describe("AppShell approvals navigation", () => {
     return host.querySelector('[data-testid="location"]')?.textContent ?? "";
   }
 
+  function pointerEnter(element: Element) {
+    act(() => {
+      element.dispatchEvent(new MouseEvent("pointerover", { bubbles: true, cancelable: true }));
+    });
+  }
+
   function buttonByText(scope: ParentNode, text: string): HTMLButtonElement {
     const button = [...scope.querySelectorAll<HTMLButtonElement>("button")]
       .find((candidate) => candidate.textContent?.includes(text));
     if (!button) throw new Error(`missing button ${text}`);
     return button;
   }
+
+  it("opens the shared navigation drawer and closes it when choosing a room", async () => {
+    vi.stubGlobal("matchMedia", vi.fn((media: string) => ({
+      media, matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    })));
+    await renderShell();
+    const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="打开导航"]')!;
+    await act(async () => trigger.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    await vi.waitFor(() => {
+      expect(document.querySelector(".pd-shell-drawer")?.querySelector('nav[aria-label="主导航"] a[aria-current="page"]')?.textContent).toBe("首页");
+    });
+    const drawer = document.querySelector(".pd-shell-drawer");
+    expect(drawer?.querySelector(".app-rail__rooms > a")?.textContent).toContain(room.name);
+    const roomLink = drawer?.querySelector<HTMLAnchorElement>(".app-rail__rooms > a");
+    await act(async () => roomLink?.click());
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(locationText()).toBe(`/rooms/${room.id}`);
+  });
+
+  it("adjusts desktop rail width in keyboard steps and resets saved preferences", async () => {
+    localStorage.setItem("parlor-rail-w", "bad width");
+    await renderShell();
+    const handle = host.querySelector<HTMLElement>('[role="separator"]')!;
+    expect(handle.getAttribute("aria-valuenow")).toBe("272");
+    press("ArrowRight", {}, handle);
+    expect(localStorage.getItem("parlor-rail-w")).toBe("280");
+    press("ArrowLeft", { altKey: true }, handle);
+    expect(handle.getAttribute("aria-valuenow")).toBe("279");
+    for (let i = 0; i < 20; i += 1) press("ArrowRight", {}, handle);
+    expect(handle.getAttribute("aria-valuenow")).toBe("360");
+    press("Home", {}, handle);
+    expect(handle.getAttribute("aria-valuenow")).toBe("272");
+    expect(localStorage.getItem("parlor-rail-w")).toBeNull();
+  });
+
+  it("drags rail width live, saves only on release, and restores after cancellation", async () => {
+    await renderShell();
+    const handle = host.querySelector<HTMLElement>('[role="separator"]')!;
+    const shell = host.querySelector<HTMLElement>(".app-shell")!;
+    handle.setPointerCapture = vi.fn();
+    const pointer = (type: string, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX, button: type === "pointerdown" ? 0 : -1 });
+      Object.defineProperty(event, "pointerId", { value: 7 });
+      act(() => handle.dispatchEvent(event));
+    };
+
+    pointer("pointerdown", 100);
+    expect(shell.hasAttribute("data-rail-dragging")).toBe(true);
+    pointer("pointermove", 132);
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("304px");
+    expect(localStorage.getItem("parlor-rail-w")).toBeNull();
+    pointer("pointerup", 132);
+    expect(shell.hasAttribute("data-rail-dragging")).toBe(false);
+    expect(localStorage.getItem("parlor-rail-w")).toBe("304");
+
+    pointer("pointerdown", 132);
+    pointer("pointermove", 92);
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("264px");
+    pointer("pointercancel", 92);
+    expect(shell.style.getPropertyValue("--pd-rail-w")).toBe("304px");
+    expect(localStorage.getItem("parlor-rail-w")).toBe("304");
+  });
 
   it.each([
     ["MacIntel", "⌘K", "Meta+K"],
@@ -225,10 +306,37 @@ describe("AppShell approvals navigation", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("returns focus to the palette trigger after a room drawer opened from the palette is closed", async () => {
+    await renderShell();
+    const trigger = host.querySelector<HTMLButtonElement>(".app-rail__quick-jump");
+    if (!trigger) throw new Error("missing quick jump button");
+    trigger.focus();
+    await act(async () => trigger.click());
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="combobox"][aria-label="搜索房间或命令"]')).toBe(document.activeElement);
+    });
+
+    const createCommand = [...document.querySelectorAll<HTMLButtonElement>(".command-palette [role=option]")]
+      .find((button) => button.textContent?.includes("新建房间"));
+    if (!createCommand) throw new Error("missing create room command");
+    await act(async () => createCommand.click());
+    await vi.waitFor(() => expect(document.querySelector("dialog.wb-create-drawer")?.hasAttribute("open")).toBe(true));
+
+    const close = document.querySelector<HTMLButtonElement>("dialog.wb-create-drawer button[aria-label=\"关闭\"]");
+    if (!close) throw new Error("missing create room close button");
+    await act(async () => close.click());
+    await vi.waitFor(() => expect(document.querySelector("dialog.wb-create-drawer")?.hasAttribute("open")).not.toBe(true));
+
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("keeps rail and command palette room labels in the same four-state vocabulary", async () => {
     await renderShell();
     press("k", { ctrlKey: true });
-    const labels = ["等你拍板", "等你验收", "干活中", "空闲"];
+    await vi.waitFor(() => {
+      expect(document.querySelector(".command-palette [role=option]")).not.toBeNull();
+    });
+    const labels = ["等你拍板", "已完成", "正在处理", "空闲"];
 
     await fc.assert(fc.asyncProperty(
       fc.integer({ min: 1, max: 3 }),
@@ -267,6 +375,53 @@ describe("AppShell approvals navigation", () => {
     expect(host.querySelector(".app-rail__nav")?.getAttribute("aria-label")).toBe("主导航");
     expect(host.querySelector(".app-mobile-tabs")?.getAttribute("aria-label")).toBe("主导航");
     expect(host.querySelector(".app-account__menu")?.getAttribute("aria-label")).toBe("账号和外观");
+  });
+
+  it("warms high-frequency route chunks once only for signed-in members without new API requests", async () => {
+    await renderShell();
+    vi.mocked(loadApprovalsPage).mockClear();
+    vi.mocked(loadAgentsPage).mockClear();
+    vi.mocked(loadRoomPage).mockClear();
+    vi.mocked(fetchRooms).mockClear();
+    vi.mocked(getHomeSummary).mockClear();
+    vi.mocked(listRoomRedemptions).mockClear();
+
+    const approvals = host.querySelector<HTMLAnchorElement>('.app-rail__nav a[href="/approvals"]');
+    const agents = host.querySelector<HTMLAnchorElement>('.app-rail__nav a[href="/agents"]');
+    const roomLink = host.querySelector<HTMLAnchorElement>('.app-rail__rooms a[href="/rooms/room-1"]');
+    if (!approvals || !agents || !roomLink) throw new Error("missing navigation links");
+
+    pointerEnter(approvals);
+    pointerEnter(approvals);
+    act(() => agents.focus());
+    act(() => agents.focus());
+    pointerEnter(roomLink);
+    act(() => roomLink.focus());
+    await act(async () => {
+      await Promise.resolve();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(vi.mocked(loadApprovalsPage)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(loadAgentsPage)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(loadRoomPage)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
+    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
+  });
+
+  it("does not warm route chunks when the visitor is not signed in", async () => {
+    useAuthStore.setState({ user: null, token: null, isAuthenticated: false });
+    await renderShell();
+    vi.mocked(loadApprovalsPage).mockClear();
+
+    const approvals = host.querySelector<HTMLAnchorElement>('.app-rail__nav a[href="/approvals"]');
+    if (!approvals) throw new Error("missing approvals link");
+    pointerEnter(approvals);
+    act(() => approvals.focus());
+    await act(async () => { await Promise.resolve(); });
+
+    expect(vi.mocked(loadApprovalsPage)).not.toHaveBeenCalled();
   });
 
   it("links desktop and mobile approvals entries directly to /approvals", async () => {
@@ -444,7 +599,7 @@ describe("AppShell approvals navigation", () => {
     press("g");
     press("u");
 
-    expect(locationText()).toBe("/rooms/room-1?panel=members");
+    expect(locationText()).toBe("/rooms/room-1?panel=members&focus=approval&redemption=join-1");
     expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
     expect(vi.mocked(fetchRooms)).not.toHaveBeenCalled();
     expect(vi.mocked(listRoomRedemptions)).not.toHaveBeenCalled();
@@ -507,6 +662,31 @@ describe("AppShell approvals navigation", () => {
 
     expect(host.querySelector(".app-rail__status-pill")?.textContent).toBe("空闲");
     expect(host.querySelector(".app-rail__pending-dot")).toBeNull();
+  });
+
+  it("never shows 还没有房间 while a directly-opened room defers home-summary behind the placeholder", async () => {
+    // 房间直达冷进：bootstrap 已把当前房间写入 ["rooms", id] 缓存，
+    // home-summary 被延后释放（summaryReady=false），期间左栏不得误报空状态。
+    queryClient.setQueryData(["rooms", room.id], room);
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={[`/rooms/${room.id}`]}>
+            <AppShell roomId={room.id} summaryReady={false}><div>内容</div></AppShell>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      );
+    });
+    for (let index = 0; index < 3; index += 1) {
+      await act(async () => {
+        await Promise.resolve();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
+    expect(vi.mocked(getHomeSummary)).not.toHaveBeenCalled();
+    expect(host.querySelector(".app-rail__rooms")?.textContent).not.toContain("还没有房间");
+    expect(host.querySelector(".app-rail__empty")).toBeNull();
+    expect(host.querySelector(".app-rail__rooms > a")?.textContent).toContain(room.name);
   });
 
   it("shows a quiet text status pill for a blocked room", async () => {
@@ -618,6 +798,7 @@ describe("visual accessibility CSS guards", () => {
   it("keeps semantic color tokens in the dark-mode critical surfaces", async () => {
     const criticalFiles = [
       "./AppShell.css",
+      "./CommandPalette.css",
       "../room/RoomShell.css",
       "../room/MessageStream.css",
       "../rooms/Rooms.css",
@@ -664,8 +845,10 @@ describe("visual accessibility CSS guards", () => {
     const roomShell = await cssSource("../room/RoomShell.css");
     expect(appShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
     expect(appShell).toContain("width: 184px");
+    expect(appShell).toContain("width: var(--pd-rail-w, var(--rail-w))");
     expect(appShell).toContain("min-height: 44px");
     expect(appShell).toContain('.app-rail__nav > a[aria-current="page"]:not(:focus-visible)');
+    expect(appShell).toMatch(/\.app-rail__nav > a\[aria-current="page"\]:not\(:focus-visible\)[^{]*\{[^}]*background: var\(--bg-surface\)/);
     expect(roomShell).toContain("@media (min-width: 768px) and (max-width: 1023px)");
     expect(roomShell).toContain(".wb-room-head__actions .ui-icon-button { width: 44px; min-height: 44px; }");
   });

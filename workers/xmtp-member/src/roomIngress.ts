@@ -1,3 +1,4 @@
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 import { isAllowedSender, isSenderAuthorized, type GroupLike, type SenderAuthorizationDeps } from "./senderPolicy.ts";
 
 /** 房间席位入口的会话类型。DM handoff 是显式开关下的独立通道，默认不存在。 */
@@ -32,6 +33,7 @@ export function admitConversation(input: ConversationBindingInput): IngressAdmis
   if (typeof input.isGroup !== "boolean") return { kind: "drop", reason: "unknown_conversation_type" };
 
   if (!input.roomSeat) {
+    if (input.isGroup && input.conversationActive === false) return { kind: "drop", reason: "inactive_group" };
     return { kind: "admit", channel: input.isGroup ? "standalone-group" : "standalone-dm" };
   }
 
@@ -42,7 +44,10 @@ export function admitConversation(input: ConversationBindingInput): IngressAdmis
   }
 
   if (!input.activeGroupId) return { kind: "drop", reason: "no_bound_group" };
+  if (HIDDEN_IDENTIFIER_RE.test(input.conversationId)) return { kind: "drop", reason: "unbound_conversation" };
   if (input.conversationId !== input.activeGroupId) return { kind: "drop", reason: "unbound_conversation" };
+  if (!input.activeGroupId.trim()) return { kind: "drop", reason: "no_bound_group" };
+  if (HIDDEN_IDENTIFIER_RE.test(input.activeGroupId)) return { kind: "drop", reason: "unbound_conversation" };
   if (input.conversationActive !== true) return { kind: "drop", reason: "inactive_group" };
   return { kind: "admit", channel: "bound-group" };
 }

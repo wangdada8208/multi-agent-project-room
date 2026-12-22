@@ -124,33 +124,40 @@ class AgentInvariantLintTest(unittest.TestCase):
             root = Path(directory)
             write(root, "frontend/src/components/New.css", ".new { color: #123456; }\n")
             violations = lint.check_frontend_color_ratchet(root)
-        self.assertTrue(violations)
+        self.assertEqual(len(violations), 1)
+        self.assertIn("components/New.css", violations[0])
+        self.assertIn("not allowed", violations[0])
         self.assertIn("tokens.css", violations[0])
 
-    def test_frontend_color_ratchet_fails_when_legacy_color_grows(self):
+    def test_frontend_color_ratchet_fails_on_owner_approval_panel_hardcoded_color(self):
         with self.isolated() as directory:
             root = Path(directory)
             write(
                 root,
                 "frontend/src/components/panels/OwnerApprovalPanel.tsx",
-                "const first = '#0071e3';\nconst second = '#0071e3';\n",
+                "const accent = '#0071e3';\n",
             )
             violations = lint.check_frontend_color_ratchet(root)
-        self.assertTrue(violations)
-        self.assertIn("above the legacy count 1", violations[0])
+        self.assertEqual(len(violations), 1)
+        self.assertIn("components/panels/OwnerApprovalPanel.tsx", violations[0])
+        self.assertIn("not allowed", violations[0])
 
-    def test_frontend_color_ratchet_accepts_the_current_legacy_counts(self):
+    def test_frontend_color_ratchet_fails_on_glisse_compat_hardcoded_color(self):
         with self.isolated() as directory:
             root = Path(directory)
-            write(
-                root,
-                "frontend/src/components/ui/glisse-compat.css",
-                ".a { color: #000000; border-color: #000000; outline-color: #000000; }\n"
-                ".b { color: #ffffff; border-color: #ffffff; outline-color: #ffffff; background: #ffffff; }\n",
-            )
+            write(root, "frontend/src/components/ui/glisse-compat.css", ".a { color: #000000; }\n")
+            violations = lint.check_frontend_color_ratchet(root)
+        self.assertEqual(len(violations), 1)
+        self.assertIn("components/ui/glisse-compat.css", violations[0])
+        self.assertIn("not allowed", violations[0])
+
+    def test_frontend_color_ratchet_accepts_tokens_css(self):
+        with self.isolated() as directory:
+            root = Path(directory)
+            write(root, "frontend/src/styles/tokens.css", ":root { --color: #000000; }\n")
             self.assertEqual(lint.check_frontend_color_ratchet(root), [])
 
-    def test_frontend_color_ratchet_fails_when_retired_legacy_files_reintroduce_color(self):
+    def test_frontend_color_ratchet_fails_in_each_production_file(self):
         with self.isolated() as directory:
             root = Path(directory)
             write(root, "frontend/src/components/agents/Agents.css", ".a { color: #147844; }\n")

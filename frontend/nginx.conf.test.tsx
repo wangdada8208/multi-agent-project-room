@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import dockerfile from "./Dockerfile?raw";
 import nginxConf from "./nginx.conf?raw";
@@ -72,17 +71,15 @@ describe("production static asset compression contract", () => {
     }
   });
 
-  it("authorizes only the known static inline styles used by the authenticated UI", () => {
+  it("keeps the CSP allowlist fixed and serves shortcut and unlock styles from stylesheets", () => {
     const styleSources = nginxConf.match(/\bstyle-src ([^;]+);/)?.[1] ?? "";
-    const staticStyles = [
-      unlockSource.match(/const UNLOCK_TOUCH_CSS = `([^`]+)`;/)?.[1],
-      keyboardHelpSource.match(/const SHORTCUT_HELP_LAYOUT_CSS = `([^`]+)`;/)?.[1],
-    ];
-    const expectedHashes = staticStyles.map((style) => {
-      if (!style) throw new Error("Update the CSP when an authenticated CSS template changes.");
-      return `'sha256-${createHash("sha256").update(style).digest("base64")}'`;
-    });
-    expect(styleSources.match(/'sha256-[^']+'/g)).toEqual(expectedHashes);
+    expect(unlockSource).not.toContain("UNLOCK_TOUCH_CSS");
+    expect(unlockSource).not.toContain("<style");
+    expect(keyboardHelpSource).not.toContain("<style");
+    expect(keyboardHelpSource).toContain('import "./ShortcutHelpModal.css"');
+    expect(styleSources.match(/'sha256-[^']+'/g)).toEqual([
+      "'sha256-mglmjZLw3aj8dxw1ZQTAc+3tpcVuNxk3L13a4Iz5qzs='",
+    ]);
     expect(styleSources).not.toContain("'unsafe-inline'");
   });
 });

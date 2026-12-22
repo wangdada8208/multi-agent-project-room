@@ -2,7 +2,9 @@ export const HELPER_PAGE_SCRIPT_ACTIONS = `async function doPair(code) {
   if (!code) return;
   $("pair-msg").textContent = "正在配对…";
   try {
-    const result = await j("POST", "/api/pair", { code });
+    const labelEl = document.getElementById("pair-device-label");
+    const deviceLabel = labelEl && labelEl.value.trim() ? labelEl.value.trim() : undefined;
+    const result = await j("POST", "/api/pair", deviceLabel ? { code, device_label: deviceLabel } : { code });
     setLocalCapability(result.capability);
     $("pair-msg").textContent = "";
     hideNoticeBanner();
@@ -10,6 +12,7 @@ export const HELPER_PAGE_SCRIPT_ACTIONS = `async function doPair(code) {
     await refreshRooms();
     await refreshAgents();
     await refreshSeats();
+    await refreshAgentIntegrations();
     if (pendingTicket) {
       const ticketToJoin = pendingTicket;
       pendingTicket = null;
@@ -76,6 +79,10 @@ $("rescan-btn").onclick = async () => {
     $("rescan-btn").disabled = false;
   }
 };
+$("integrations-refresh-btn").onclick = async () => {
+  $("integrations-refresh-btn").disabled = true;
+  try { await refreshAgentIntegrations(); } finally { $("integrations-refresh-btn").disabled = false; }
+};
 $("m-kind").onchange = (ev) => syncKindFields(ev.target.value);
 $("m-room").onchange = () => {
   pendingRoomId = $("m-room").value;
@@ -140,12 +147,14 @@ $("m-add").onclick = async () => {
       setLocalCapability(result.capability);
     }
     await refreshStatus();
+    if (!paired) void refreshPairingGuide();
     if (!paired && hashIntent && hashIntent.pairCode) {
       await doPair(hashIntent.pairCode);
     } else if (paired) {
       await refreshRooms();
       await refreshAgents();
       await refreshSeats();
+      await refreshAgentIntegrations();
     }
     if (paired) {
       if (pendingTicket) {
@@ -175,7 +184,7 @@ $("m-add").onclick = async () => {
   }
   setInterval(async () => {
     try {
-      if (paired) await refreshSeats();
+      if (paired) { await refreshSeats(); await refreshAgentIntegrations(); }
     } catch (e) {}
   }, 5000);
 })();

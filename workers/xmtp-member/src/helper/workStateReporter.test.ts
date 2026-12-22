@@ -357,3 +357,22 @@ test("workStateReporter：stop 中止在飞请求，关停不会被慢网络卡�
   await pending;
   assert.equal(aborted, true);
 });
+
+test("status-only Hub responses are cancelled so keep-alive resources are released", async () => {
+  let cancelled = 0;
+  const response = {
+    ok: true,
+    status: 204,
+    body: { cancel: async () => { cancelled += 1; } },
+  } as unknown as Response;
+  const fetchImpl = (async () => response) as typeof fetch;
+  const reporter = createWorkStateReporter({
+    credentials: () => ({ hubOrigin: "https://hub.example", helperToken: "tok" }),
+    fetchImpl,
+    debounceMs: 0,
+    retryBaseMs: 1,
+  });
+  reporter.report({ roomId: "room", seatId: "seat" }, "idle");
+  await reporter.flush();
+  assert.equal(cancelled, 1);
+});
