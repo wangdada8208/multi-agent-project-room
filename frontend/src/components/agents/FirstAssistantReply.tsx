@@ -10,6 +10,11 @@ import {
   type RevocationGateSnapshot,
 } from "../../lib/xmtpSend";
 import { listRoomRevocations } from "../../lib/seatGroupSync";
+import {
+  deriveEchoVerificationState,
+  echoVerificationMeta,
+  matchesAssistantEcho,
+} from "../../lib/domain/homeAttentionTriage";
 import type { HubSeatView } from "../../lib/localHelper";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
@@ -82,12 +87,30 @@ function ReplyCheck({ roomId, groupId, seat, step: Step, revocationGate }: {
   const [timedOut, setTimedOut] = useState(false);
   const [error, setError] = useState(false);
   const reply = test && rawXmtpMessages.find((message) =>
-    inboxAddresses[message.senderInboxId]?.toLowerCase() === seat.xmtp_address.toLowerCase() &&
-    message.content.trim() === test
+    matchesAssistantEcho(
+      inboxAddresses[message.senderInboxId],
+      seat.xmtp_address,
+      message.content,
+      test,
+    ),
   );
   const gateState = revocationGate.gate.state;
   const gateMessage = revocationGateMessage(gateState);
   const gateClear = gateState === "clear";
+  const echoState = deriveEchoVerificationState({
+    hasSeat: true,
+    hasGroup: true,
+    checking: true,
+    unlocked: Boolean(draftKeyMaterial),
+    ready,
+    gateState,
+    sending,
+    hasChallenge: Boolean(test),
+    hasReply: Boolean(reply),
+    timedOut,
+    sendError: error,
+  });
+  const echoMeta = echoVerificationMeta(echoState, seat.agent_display_name);
 
   useEffect(() => {
     if (!test || reply) return;
@@ -125,6 +148,7 @@ function ReplyCheck({ roomId, groupId, seat, step: Step, revocationGate }: {
       timedOut ? "测试消息已发送，暂未收到匹配回复。请检查助手是否在线，再重试。" :
       test ? `已发送测试消息，等待 ${seat.agent_display_name} 回复…` :
       ready ? `向 ${seat.agent_display_name} 发送测试消息。` : "正在连接房间的加密聊天。"}>
+    <span className="sr-only" data-echo-state={echoMeta.state}>{echoMeta.label}</span>
     {reply ? <Link className="ui-button ui-button--secondary" to={`/rooms/${encodeURIComponent(roomId)}`}>在房间查看回复</Link> :
       !draftKeyMaterial ? <XmtpUnlock onUnlock={setUnlockedKey} /> :
       ready ? gateClear ? <Button loading={sending} disabled={Boolean(test && !timedOut && !error)} onClick={() => void sendTest()}>
