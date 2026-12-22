@@ -72,7 +72,7 @@
   overflow: clip;
   opacity: 0;
   transform: translateX(16px);
-  transition: transform var(--dur-3) var(--ease-paper), opacity var(--dur-3) var(--ease-paper);
+  transition: transform var(--motion-panel-enter) var(--ease-paper), opacity var(--motion-panel-enter) var(--ease-paper);
 }
 .wb-checklist-pane[data-open="true"] { width: 352px; }
 .wb-checklist-pane[data-open="true"] { max-width: 42vw; }

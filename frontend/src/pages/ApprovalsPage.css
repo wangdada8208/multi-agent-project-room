@@ -360,7 +360,7 @@
   background: var(--text-2);
   opacity: 0.72;
   transform-origin: left center;
-  animation: approval-undo-countdown 5s linear forwards;
+  animation: approval-undo-countdown var(--motion-countdown) var(--ease-linear) forwards;
 }
 
 @keyframes approval-undo-countdown {
@@ -822,11 +822,7 @@
 }
 
 .approval-spin {
-  animation: approval-spin 900ms linear infinite;
-}
-
-@keyframes approval-spin {
-  to { transform: rotate(1turn); }
+  animation: ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite;
 }
 
 .approval-item__reject-confirm {
@@ -1061,7 +1057,7 @@
 .approvals-skeleton {
   border-radius: var(--r-full);
   background: var(--bg-muted);
-  animation: approvals-skeleton-pulse 1400ms var(--ease-standard) infinite alternate;
+  animation: approvals-skeleton-pulse var(--motion-shimmer-duration) var(--ease-standard) infinite alternate;
 }
 
 .approvals-skeleton--heading {

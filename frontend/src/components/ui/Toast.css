@@ -1,11 +1,30 @@
-.ui-toast-list .ui-toast.ui-toast {
+:where(.ui-toast-list) [data-sonner-toast] {
+  width: var(--width);
+}
+
+.ui-toast-list .ui-toast {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
   min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-2);
   border-radius: var(--r-lg);
   color: var(--text-1);
-  border-color: var(--border-2);
   background: var(--bg-surface);
+  font-family: var(--font-sans);
   box-shadow: var(--elev-overlay);
+}
+
+.ui-toast-list .ui-toast--ok {
+  border-color: var(--ok-border);
+}
+
+.ui-toast-list .ui-toast--danger {
+  border-color: var(--danger-border);
 }
 
 .ui-toast__mark {
@@ -67,5 +86,11 @@
   .ui-toast-list .ui-toast__close {
     width: 44px;
     height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast-list .ui-toast__close {
+    transition: none;
   }
 }

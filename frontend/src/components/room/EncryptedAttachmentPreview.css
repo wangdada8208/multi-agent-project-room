@@ -335,7 +335,7 @@
   box-shadow: none;
   color: var(--text-2);
   backdrop-filter: none;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--motion-control-duration) var(--motion-control-ease), color var(--motion-control-duration) var(--motion-control-ease);
 }
 
 .encrypted-attachment-preview .lg-sheet-close.lg-button::before,

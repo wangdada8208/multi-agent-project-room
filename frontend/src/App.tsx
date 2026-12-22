@@ -1,37 +1,29 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useVisualViewport } from "./hooks/useVisualViewport";
 import { useAuthStore } from "./stores/authStore";
-import { loadRoomPage } from "./lib/routeLoaders";
 
+const WorkspaceMotion = lazy(() => import("./components/motion/WorkspaceMotion"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
-const HomePage = lazy(() => import("./pages/HomePage"));
-const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
-const AgentsPage = lazy(() => import("./pages/AgentsPage"));
-const ApprovalsPage = lazy(() => import("./pages/ApprovalsPage"));
-const SettingsPage = lazy(() => import("./pages/SettingsPage"));
-const HelperPage = lazy(() => import("./pages/HelperPage"));
-const SetupPage = lazy(() => import("./pages/SetupPage"));
-const RoomPage = lazy(() => loadRoomPage());
 const SharedRoomPage = lazy(() => import("./pages/SharedRoomPage"));
 const ConnectDemoPage = lazy(() => import("./pages/ConnectDemoPage"));
+const AuthenticatedRoutes = lazy(() => import("./AuthenticatedRoutes"));
+
+const AUTH_PATH = /^\/(?:home|agents|settings|approvals|setup|rooms|helper)(?:\/|$)/;
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const location = useLocation();
+  if (!AUTH_PATH.test(location.pathname)) {
+    return <Navigate to="/" replace />;
+  }
   if (!isAuthenticated) {
     const target = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to={`/login?next=${encodeURIComponent(target)}`} replace />;
   }
   return children;
-}
-
-function RoomRoute() {
-  const { roomId } = useParams();
-  const userId = useAuthStore((state) => state.user?.id);
-  return <RoomPage key={`${userId}:${roomId}`} />;
 }
 
 function LoginRoute() {
@@ -50,23 +42,16 @@ export function App() {
           </div>
         }
       >
-        <Routes>
-          <Route path="/login" element={<LoginRoute />} />
-          <Route path="/register" element={<LoginRoute />} />
-          <Route path="/shared/:token" element={<SharedRoomPage />} />
-          <Route path="/connect-demo" element={<ConnectDemoPage />} />
-
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
-          <Route path="/agents" element={<RequireAuth><AgentsPage /></RequireAuth>} />
-          <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
-          <Route path="/approvals" element={<RequireAuth><ApprovalsPage /></RequireAuth>} />
-          <Route path="/setup" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
-          <Route path="/setup/:roomId" element={<RequireAuth><SetupPage /></RequireAuth>} />
-          <Route path="/rooms/:roomId" element={<RequireAuth><RoomRoute /></RequireAuth>} />
-          <Route path="/helper" element={<RequireAuth><HelperPage /></RequireAuth>} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <WorkspaceMotion>
+          <Routes>
+            <Route path="/login" element={<LoginRoute />} />
+            <Route path="/register" element={<LoginRoute />} />
+            <Route path="/shared/:token" element={<SharedRoomPage />} />
+            <Route path="/connect-demo" element={<ConnectDemoPage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="*" element={<RequireAuth><AuthenticatedRoutes /></RequireAuth>} />
+          </Routes>
+        </WorkspaceMotion>
       </Suspense>
     </ErrorBoundary>
   );

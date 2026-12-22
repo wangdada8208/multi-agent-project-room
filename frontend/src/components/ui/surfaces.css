@@ -71,9 +71,9 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, black 40%, black 60%, transparent);
   mask-image: linear-gradient(90deg, transparent, black 40%, black 60%, transparent);
   mask-size: 5.2ch 100%; -webkit-mask-size: 5.2ch 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
-  animation: pd-shimmer-sweep 1200ms linear infinite; animation-delay: calc(var(--i, 0) * 45ms);
-  transition: opacity 220ms var(--ease-standard); }
-.pd-shimmer { transition: opacity 220ms var(--ease-standard); }
+  animation: pd-shimmer-sweep var(--motion-shimmer-duration) var(--ease-linear) infinite; animation-delay: calc(var(--i, 0) * var(--motion-stagger-delay));
+  transition: opacity var(--motion-disclosure-duration) var(--ease-standard); }
+.pd-shimmer { transition: opacity var(--motion-disclosure-duration) var(--ease-standard); }
 @keyframes pd-shimmer-sweep { from { mask-position: 120% 0; -webkit-mask-position: 120% 0; } to { mask-position: -20% 0; -webkit-mask-position: -20% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .pd-shimmer__top { display: none; animation: none; }
