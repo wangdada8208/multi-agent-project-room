@@ -219,23 +219,26 @@ function ApprovalRow({
   const batchUndo = entry?.status === "undo" && batchSize > 1;
   const decisionLabel = entry ? approvalDecisionActionLabel(entry.action) : "";
   const expiry = approvalExpiryLabel(item.redemption.expires_at);
+  const isLeaving = entry?.status === "succeeded";
   const classes = [
     "approval-item",
     batchMode ? "approval-item--selectable" : "",
     keyboardActive ? "approval-item--keyboard-active" : "",
-    entry?.status === "succeeded" ? "approval-item--leaving" : "",
+    isLeaving ? "approval-item--leaving" : "",
     entry?.status === "submitting" ? "approval-item--busy" : "",
   ].filter(Boolean).join(" ");
 
   return (
-    <article
-      className={classes}
-      aria-labelledby={`approval-${item.id}-name`}
-      aria-describedby={`approval-${item.id}-facts`}
-      tabIndex={-1}
-      data-approval-item-id={item.id}
-      data-triage-active={keyboardActive ? "true" : undefined}
-    >
+    <div className={`approval-item-slot${isLeaving ? " approval-item-slot--leaving" : ""}`} data-leaving={isLeaving ? "true" : undefined}>
+      <div className="approval-item-slot__inner">
+        <article
+          className={classes}
+          aria-labelledby={`approval-${item.id}-name`}
+          aria-describedby={`approval-${item.id}-facts`}
+          tabIndex={-1}
+          data-approval-item-id={item.id}
+          data-triage-active={keyboardActive ? "true" : undefined}
+        >
       {batchMode && (
         <label className="approval-item__select">
           <input
@@ -353,7 +356,9 @@ function ApprovalRow({
         </div>
       )}
       {error && !entry && <p className="approval-item__error" role="alert">{error}</p>}
-    </article>
+        </article>
+      </div>
+    </div>
   );
 }
 
@@ -781,22 +786,25 @@ function ApprovalsPageContent() {
           </section>
         ))}
 
-        {center.isPending ? <LoadingSkeleton /> : center.isError ? (
-          <section className="approvals-error-state pd-card">
-            <h2>暂时没能读取审批列表</h2>
-            <p>检查网络连接后再试。</p>
-            <Button variant="secondary" onClick={() => void center.reload()}>重新加载</Button>
-          </section>
-        ) : displayedGroups.length === 0 ? (
-          <EmptyState
-            copy={emptyCopy}
-            onResetFilter={() => {
-              setFilter("all");
-              setRoomFilter("all");
-            }}
-          />
-        ) : (
-          <div className="approvals-list">
+        <div className="approvals-reveal" data-loading={center.isPending ? "true" : "false"}>
+          {center.isPending ? <LoadingSkeleton /> : (
+            <div className="approvals-reveal__content">
+              {center.isError ? (
+                <section className="approvals-error-state pd-card">
+                  <h2>暂时没能读取审批列表</h2>
+                  <p>检查网络连接后再试。</p>
+                  <Button variant="secondary" onClick={() => void center.reload()}>重新加载</Button>
+                </section>
+              ) : displayedGroups.length === 0 ? (
+                <EmptyState
+                  copy={emptyCopy}
+                  onResetFilter={() => {
+                    setFilter("all");
+                    setRoomFilter("all");
+                  }}
+                />
+              ) : (
+                <div className="approvals-list">
             {displayedGroups.map((group) => {
               const encrypted = isEncryptedRoom(group.room);
               const roomSelectable = group.items.filter((item) => selectableItems.some((selectable) => selectable.id === item.id));
@@ -841,8 +849,11 @@ function ApprovalsPageContent() {
                 </section>
               );
             })}
-          </div>
-        )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
         <p className="approvals-notice" role="status">{notice?.text}</p>
       </div>
       <PeekDrawer

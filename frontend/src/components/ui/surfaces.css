@@ -66,19 +66,43 @@
   border-radius: var(--r-xs); font: var(--fw-medium) var(--fs-micro)/20px var(--font-sans); color: var(--text-2);
   background: var(--bg-hover); box-shadow: var(--ring-hair); text-align: center; }
 
-.pd-shimmer { position: relative; display: inline-block; color: var(--text-3); }
-.pd-shimmer__top { position: absolute; inset: 0; color: var(--text-1); overflow: hidden; white-space: nowrap; pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, black 40%, black 60%, transparent);
-  mask-image: linear-gradient(90deg, transparent, black 40%, black 60%, transparent);
-  mask-size: 5.2ch 100%; -webkit-mask-size: 5.2ch 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
-  animation: pd-shimmer-sweep var(--motion-shimmer-duration) var(--ease-linear) infinite; animation-delay: calc(var(--i, 0) * var(--motion-stagger-delay));
-  transition: opacity var(--motion-disclosure-duration) var(--ease-standard); }
-.pd-shimmer { transition: opacity var(--motion-disclosure-duration) var(--ease-standard); }
-@keyframes pd-shimmer-sweep { from { mask-position: 120% 0; -webkit-mask-position: 120% 0; } to { mask-position: -20% 0; -webkit-mask-position: -20% 0; } }
+.pd-shimmer {
+  display: inline-block;
+  color: var(--text-3);
+  transition: opacity var(--duration-fast) var(--motion-ease-out);
+}
+.pd-shimmer.t-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    var(--text-2) 0%,
+    var(--text-2) 38%,
+    var(--text-1) 50%,
+    var(--text-2) 62%,
+    var(--text-2) 100%
+  );
+  background-size: 220% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: t-shimmer-sweep 2.2s var(--motion-ease-linear) infinite;
+}
+@keyframes t-shimmer-sweep {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .pd-shimmer__top { display: none; animation: none; }
+  .pd-shimmer { transition: none; }
+  .pd-shimmer.t-shimmer {
+    animation: none;
+    background-image: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--text-2);
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 .pd-grain { background-image: var(--grain-image); background-size: 256px; }
 .pd-section-label { font-size: var(--fs-micro); line-height: var(--lh-micro); font-weight: var(--fw-medium); letter-spacing: 0.04em; color: var(--text-3); }
-.pd-shimmer__char { position: relative; display: inline-block; }

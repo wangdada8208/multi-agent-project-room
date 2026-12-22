@@ -102,11 +102,28 @@
   }
 }
 
+.wb-rooms-reveal__content {
+  animation: wb-rooms-skeleton-reveal var(--motion-reveal-duration) var(--motion-ease-in-out) both;
+}
+
+@keyframes wb-rooms-skeleton-reveal {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-blur));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wb-rooms-skeleton__line::after,
   .wb-rooms-skeleton__search::after,
-  .wb-rooms-skeleton__filter::after {
+  .wb-rooms-skeleton__filter::after,
+  .wb-rooms-reveal__content {
     animation: none;
+    filter: none;
   }
 }
 

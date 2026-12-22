@@ -9,6 +9,28 @@
   overflow-wrap: anywhere;
 }
 
+.wb-markdown--stream > * {
+  animation: t-stream-chunk-resolve var(--duration-fast) var(--ease-out) both;
+}
+
+@keyframes t-stream-chunk-resolve {
+  from {
+    opacity: 0.35;
+    filter: blur(var(--blur-small));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-markdown--stream > * {
+    animation: none;
+    filter: none;
+  }
+}
+
 .wb-markdown--stream a {
   color: var(--text-link);
   text-decoration: underline;

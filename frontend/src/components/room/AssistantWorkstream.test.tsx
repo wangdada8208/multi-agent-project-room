@@ -138,19 +138,24 @@ describe("AssistantWorkstream", () => {
   it("keeps the progress count available while collapsed across an incoming update", () => {
     const onOpenLane = vi.fn();
     render([lane("seat-1", "小林", "working")], onOpenLane);
-    const panel = host.querySelector("details");
-    const summary = panel?.querySelector("summary");
-    expect(panel?.open).toBe(true);
+    const content = host.querySelector<HTMLElement>(".wb-assistant-workstream__content");
+    const summary = host.querySelector<HTMLButtonElement>(".wb-assistant-workstream__head");
+    const panel = host.querySelector<HTMLElement>(".wb-assistant-workstream__panel");
+    expect(summary?.getAttribute("aria-expanded")).toBe("true");
+    expect(content?.dataset.open).toBe("true");
+    expect(panel?.dataset.open).toBe("true");
     act(() => summary?.click());
-    expect(panel?.open).toBe(false);
+    expect(summary?.getAttribute("aria-expanded")).toBe("false");
+    expect(content?.dataset.open).toBe("false");
+    expect(panel?.dataset.open).toBe("false");
     expect(summary?.textContent).toContain("1 位干活中");
 
     const updated = lane("seat-1", "小林", "review");
     render([updated], onOpenLane);
-    expect(panel?.open).toBe(false);
+    expect(summary?.getAttribute("aria-expanded")).toBe("false");
     expect(summary?.textContent).toContain("1 项等你验收");
     act(() => summary?.click());
-    expect(panel?.open).toBe(true);
+    expect(summary?.getAttribute("aria-expanded")).toBe("true");
     act(() => panel?.querySelector<HTMLButtonElement>(".wb-assistant-workstream__lane")?.click());
     expect(onOpenLane).toHaveBeenCalledExactlyOnceWith(updated);
   });
@@ -159,7 +164,7 @@ describe("AssistantWorkstream", () => {
     const onAskLane = vi.fn();
     const completed = lane("seat-1", "小林", "review", { currentAction: "已把改好的内容放好" });
     const onOpenLane = render([completed], vi.fn(), onAskLane);
-    const button = host.querySelector<HTMLButtonElement>("details button");
+    const button = host.querySelector<HTMLButtonElement>(".wb-assistant-workstream__lane");
     expect(button?.textContent).toContain("等你验收");
     expect(button?.textContent).toContain("已把改好的内容放好");
     act(() => button?.click());

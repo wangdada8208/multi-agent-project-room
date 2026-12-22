@@ -254,6 +254,14 @@
   --ease-morph: var(--ease-in-out);
   --ease-lock-out: var(--ease-out);
 
+  /* ---- transitions-dev semantic aliases ---- */
+  --motion-panel-duration: var(--duration-fast);
+  --motion-ease-out: var(--ease-smooth-out);
+  --motion-ease-in-out: var(--ease-in-out);
+  --motion-ease-bounce: var(--ease-bounce);
+  --motion-ease-linear: var(--ease-linear);
+  --motion-blur: var(--blur-small);
+
   /* ---- 布局（侧栏 272、阅读列 740、输入胶囊 700、手机顶栏 44） ---- */
   --rail-w: 272px; --inspector-w: 340px; --header-h: 60px; --composer-max: 700px;
   --sheet-gap: 0px;
