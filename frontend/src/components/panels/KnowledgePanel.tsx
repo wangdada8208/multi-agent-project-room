@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Copy, FileText, Plus } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { isRecord } from "../../lib/api/io";
 import { apiJson } from "../../lib/apiError";
+import { formatKnowledgeCardMeta } from "../../lib/domain/panelShellAndCloudConnect";
 import { summarizeRoomKnowledge } from "../../lib/domain/roomPermissionsMembers";
 import { roomPersonLabel } from "./roomPanelText";
 import "./RoomPanel.css";
@@ -97,6 +98,7 @@ function KnowledgeCard({ summary, roomId, userId, names, onQuote, onFeedback }: 
   const date = knowledgeDate(summary.updated_at);
   const title = roomPersonLabel(summary.title) || "未命名资料";
   const author = doc?.author_id ? roomPersonLabel(names.get(doc.author_id)) : "";
+  const metaLabel = formatKnowledgeCardMeta(doc ? (author || "房间成员") : undefined, date);
 
   async function perform(action: "open" | "copy" | "quote") {
     if (inFlight.current) return;
@@ -133,8 +135,12 @@ function KnowledgeCard({ summary, roomId, userId, names, onQuote, onFeedback }: 
       <FileText size={17} aria-hidden="true" />{title}
     </button></h4>
     <div className="room-panel__meta">
-      {doc && <span>{author || "房间成员"}</span>}
-      {date && <time dateTime={summary.updated_at}>{date} 更新</time>}
+      {date ? (
+        <>
+          {doc && <span>{author || "房间成员"}</span>}
+          <time dateTime={summary.updated_at}>{date} 更新</time>
+        </>
+      ) : metaLabel ? <span>{metaLabel}</span> : null}
     </div>
     <p className="room-panel__body" id={contentId} hidden={!expanded}>{expanded && doc?.content}</p>
     <div className="room-panel__actions">

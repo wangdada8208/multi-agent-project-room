@@ -1,8 +1,12 @@
 import "../ui/DockCard.css";
 import "./PermissionsPanel.css";
 import { HelperLink } from "../HelperLink";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, ShieldCheck } from "lucide-react";
+import {
+  isApprovalActionDisabled,
+  summarizeApprovalPanelSections,
+} from "../../lib/domain/panelShellAndCloudConnect";
 import {
   OWNER_APPROVAL_EMPTY_COPY,
   plainConsentScopeLabel,
@@ -82,6 +86,8 @@ export function ConsentCard({
   const canDecide = consent.status === "pending" && !expired;
   const canDeny = canDecide || consent.status === "approved";
   const canResend = consent.status === "awaiting_receipt";
+  const actionDisabled = (action: "approve" | "deny" | "resend") =>
+    isApprovalActionDisabled(action, consent.status, expired, busy);
   const preview = detail && detail !== "loading" && !("error" in detail) ? detail.params : undefined;
   const previewError =
     detail && detail !== "loading" && "error" in detail ? detail.error : undefined;
@@ -121,6 +127,7 @@ export function ConsentCard({
           className="btn btn-ghost btn-sm owner-approval-card__toggle"
           onClick={onToggleDetail}
           aria-expanded={expanded}
+          aria-label={expanded ? `收起 ${plainTitle} 详情` : `展开 ${plainTitle} 详情`}
         >
           {expanded ? "收起" : "详情"}
         </button>
@@ -181,7 +188,7 @@ export function ConsentCard({
             <button
               type="button"
               className="btn btn-primary btn-sm owner-approval-card__btn"
-              disabled={busy}
+              disabled={actionDisabled("approve")}
               onClick={() => onDecide("approve")}
             >
               批准
@@ -191,7 +198,7 @@ export function ConsentCard({
             <button
               type="button"
               className="btn btn-ghost btn-sm owner-approval-card__btn"
-              disabled={busy}
+              disabled={actionDisabled("deny")}
               onClick={() => onDecide("deny")}
             >
               拒绝
@@ -201,7 +208,7 @@ export function ConsentCard({
             <button
               type="button"
               className="btn btn-ghost btn-sm owner-approval-card__btn"
-              disabled={busy}
+              disabled={actionDisabled("resend")}
               onClick={() => onDecide("resend")}
               title="重发已签名的回执信封；不会重新执行外部动作"
             >
@@ -265,21 +272,31 @@ export function OwnerApprovalPanel({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const mountedRef = useRef(true);
+  const decideInFlightRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const consentSummary = useMemo(
     () => summarizeOwnerConsents(sections.flatMap((section) => section.consents)),
     [sections],
   );
+  const sectionSummary = useMemo(() => summarizeApprovalPanelSections(sections), [sections]);
 
   const refresh = useCallback(async () => {
     let seats: SeatViewLocal[];
     try {
       seats = await listSeats(fetchImpl);
     } catch {
+      if (!mountedRef.current) return;
       setHelperDown(true);
       setSections([]);
       return;
     }
+    if (!mountedRef.current) return;
     setHelperDown(false);
     const roomSeats = seats.filter((s) => s.roomId === roomId && s.consolePort > 0);
     const unique = new Map<number, SeatViewLocal>();
@@ -305,7 +322,7 @@ export function OwnerApprovalPanel({
         }
       }),
     );
-    setSections(next);
+    if (mountedRef.current) setSections(next);
   }, [fetchImpl, listSeats, roomId]);
 
   useEffect(() => {
@@ -334,10 +351,13 @@ export function OwnerApprovalPanel({
   }
 
   async function decide(port: number, consent: OwnerConsentSummary, action: OwnerDecisionAction) {
+    if (decideInFlightRef.current === consent.request_id) return;
+    decideInFlightRef.current = consent.request_id;
     setBusyId(consent.request_id);
     setActionFeedback(null);
     try {
       const result = await decideOwnerConsent(port, consent.request_id, action, fetchImpl);
+      if (!mountedRef.current) return;
       if (result.ok) {
         setActionFeedback({
           kind: "ok",
@@ -349,12 +369,15 @@ export function OwnerApprovalPanel({
         setActionFeedback({ kind: "err", text: result.reason ?? "操作未完成" });
       }
     } catch (err) {
-      setActionFeedback({
-        kind: "err",
-        text: err instanceof Error ? err.message : "操作失败，请重试",
-      });
+      if (mountedRef.current) {
+        setActionFeedback({
+          kind: "err",
+          text: err instanceof Error ? err.message : "操作失败，请重试",
+        });
+      }
     } finally {
-      setBusyId(null);
+      decideInFlightRef.current = null;
+      if (mountedRef.current) setBusyId(null);
     }
   }
 
@@ -366,8 +389,8 @@ export function OwnerApprovalPanel({
       </p>
 
       {!helperDown && sections.length > 0 && (
-        <div className="owner-approval-panel__summary">
-          <span>待拍板汇总</span>
+        <div className="owner-approval-panel__summary" role="status" aria-live="polite">
+          <span>{sectionSummary.headline}</span>
           <span className={`permissions-pill${consentSummary.pending > 0 ? " permissions-pill--warn" : " permissions-pill--ok"}`}>
             {consentSummary.headline}
           </span>
@@ -435,7 +458,8 @@ export function OwnerApprovalPanel({
       ))}
 
       {actionFeedback && (
-        <p className={`${actionFeedback.kind === "ok" ? "ok-text" : "panel-error"} permissions-feedback-text`}>
+        <p role={actionFeedback.kind === "ok" ? "status" : "alert"} aria-live="polite"
+          className={`${actionFeedback.kind === "ok" ? "ok-text" : "panel-error"} permissions-feedback-text`}>
           {actionFeedback.text}
         </p>
       )}
