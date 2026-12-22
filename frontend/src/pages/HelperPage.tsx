@@ -22,6 +22,7 @@ import {
   HELPER_PRIVACY_PROMISES,
   helperHeroStatusText,
 } from "../lib/domain/helperSetup";
+import { computeHelperWaitStatus } from "../lib/domain/approvalsAndWorkspaceHooks";
 import "../components/agents/Agents.css";
 import "./HelperPage.css";
 
@@ -45,6 +46,7 @@ function HelperPageContent() {
   const platform = getHelperPlatformMeta(mobile ? "mobile" : detectHelperPlatform());
   const hero = helperHeroStatusText({ mobile, running, paired });
   const steps = buildHelperOnboardingSteps({ running, paired });
+  const waitStatus = computeHelperWaitStatus(helper.waitingSeconds);
 
   useEffect(() => {
     if (!mobile && !paired) ensurePairing(false);
@@ -117,6 +119,11 @@ function HelperPageContent() {
           <p>选好房间，接入助手后，在聊天里 @ 它就能交办。</p>
           <Link className="ui-button ui-button--primary" to="/agents">去选择房间<ArrowRight size={15} aria-hidden="true" /></Link>
         </div> : null}
+        {!mobile && !paired && !running && (
+          <p className="helper-page__eyebrow" data-wait-tone={waitStatus.tone} role="status">
+            {waitStatus.label} · {waitStatus.hint}
+          </p>
+        )}
         {!paired && <PermissionReceipt context="install" />}
       </section>
 
