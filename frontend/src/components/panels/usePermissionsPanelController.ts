@@ -1,3 +1,7 @@
+import {
+  clampCountBadge,
+  summarizeSeatCounts,
+} from "../../domain/shellPanelsAndPermissionsUx";
 import { useState } from "react";
 import type { PermissionsPanelProps } from "./permissionsPanelTypes";
 import type { CreateMemberRemovalHandler } from "./permissionsPanelShared";
@@ -44,6 +48,16 @@ export function usePermissionsPanelController(
     pendingRequests,
   });
   const rules = usePermissionsHouseRules({ roomId, room });
+  const seatCounts = summarizeSeatCounts(membership.members);
+  const panelSummary = {
+    activeRevocationCount: membership.activeRevocations.length,
+    pendingRedemptionCount: invites.redemptions.length,
+    pendingRedemptionBadge: clampCountBadge(invites.redemptions.length),
+    memberCount: seatCounts.humanCount,
+    assistantCount: seatCounts.assistantCount,
+    lockTone: membership.encryptionLockStatus.tone,
+    lockTitle: membership.encryptionLockStatus.title,
+  };
 
   return {
     roomId,
@@ -53,6 +67,7 @@ export function usePermissionsPanelController(
     xmtpGroupId,
     inviteRole,
     setInviteRole,
+    panelSummary,
     ...membership,
     ...invites,
     ...rules,
