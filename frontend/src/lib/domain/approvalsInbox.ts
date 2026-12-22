@@ -1,3 +1,9 @@
+import {
+  clampNonNegativeInt,
+  compareTextStable,
+  safeStringField,
+} from "../../domain/coreDomainAndClientGuards";
+
 export type ApprovalInboxActorFilter = "all" | "human" | "agent";
 
 export interface ApprovalInboxItemLike {
@@ -33,8 +39,10 @@ export function dedupeApprovalGroups<TGroup extends ApprovalInboxGroupLike>(
   const seen = new Set<string>();
   const result: TGroup[] = [];
   for (const group of groups) {
+    if (!safeStringField(group.room.id)) continue;
     const uniqueItems: TGroup["items"] = [];
     for (const item of group.items) {
+      if (!safeStringField(item.id)) continue;
       const key = `${group.room.id}\u0000${item.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -65,13 +73,16 @@ export function approvalRoomOptions<TGroup extends ApprovalInboxGroupLike>(
   }
   return [...byRoom.values()].sort(
     (left, right) => right.count - left.count || left.roomName.localeCompare(right.roomName, "zh-CN"),
-  );
+  ).sort((l, r) => (r.count - l.count) || compareTextStable(l.roomName, r.roomName, "zh-CN") || compareTextStable(l.roomId, r.roomId, "en"));
 }
 
 export function normalizeApprovalRoomFilter<TGroup extends ApprovalInboxGroupLike>(
   roomFilter: string,
   groups: readonly TGroup[],
 ): string {
+  const cleanedFilter = safeStringField(roomFilter);
+  if (!cleanedFilter) return "all";
+  roomFilter = cleanedFilter;
   if (roomFilter === "all") return "all";
   return groups.some((group) => group.room.id === roomFilter && group.items.length > 0) ? roomFilter : "all";
 }
@@ -102,7 +113,8 @@ export function approvalsClearStateCopy(options: {
   actorFilter: ApprovalInboxActorFilter;
   roomFilter: string;
 }): ApprovalsEmptyCopy {
-  const { totalVisible, actorFilter, roomFilter } = options;
+  const { actorFilter, roomFilter } = options;
+  const totalVisible = clampNonNegativeInt(options.totalVisible);
   if (totalVisible > 0 && (actorFilter !== "all" || roomFilter !== "all")) {
     return {
       kind: "filtered-empty",

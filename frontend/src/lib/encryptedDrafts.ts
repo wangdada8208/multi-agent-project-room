@@ -3,6 +3,14 @@ import { hkdf } from "@noble/hashes/hkdf";
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex, hexToBytes } from "viem";
 import { subscribeSessionInvalidation } from "./xmtpUnlockSession";
+import {
+  isSafeNonNegativeInteger,
+  parseSafeJsonObject,
+  safeStorageGetItem,
+  safeStorageKey,
+  safeStorageLength,
+  safeStorageRemoveItem,
+} from "../domain/e2eeStorageAndTriageInvariants";
 
 const DRAFT_KEY_PREFIX = "mapr-draft-v1";
 const DRAFT_GENERATION_PREFIX = "mapr-draft-generation-v1";
@@ -44,18 +52,15 @@ function draftGenerationStorageKey(identityAddress: string): string {
 
 function readDraftGeneration(storage: DraftStorage | undefined, identityAddress: string): number {
   if (!storage) return 0;
-  try {
-    const raw = storage.getItem(draftGenerationStorageKey(identityAddress));
-    if (!raw) return 0;
-    const generation = Number(raw);
-    return Number.isSafeInteger(generation) && generation >= 0 ? generation : 0;
-  } catch {
-    return 0;
-  }
+  const raw = safeStorageGetItem(storage, draftGenerationStorageKey(identityAddress));
+  if (!raw) return 0;
+  const generation = Number(raw);
+  if (!isSafeNonNegativeInteger(generation)) return 0;
+  return Number.isSafeInteger(generation) && generation >= 0 ? generation : 0;
 }
 
 function writeDraftGeneration(storage: DraftStorage | undefined, identityAddress: string, generation: number): boolean {
-  if (!storage) return false;
+  if (!storage || !isSafeNonNegativeInteger(generation)) return false;
   try {
     const key = draftGenerationStorageKey(identityAddress);
     const serialized = String(generation);
@@ -67,14 +72,10 @@ function writeDraftGeneration(storage: DraftStorage | undefined, identityAddress
 }
 
 function draftRecordGeneration(raw: string): number | null {
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
-    if (!("g" in parsed)) return 0;
-    return typeof parsed.g === "number" && Number.isSafeInteger(parsed.g) && parsed.g >= 0 ? parsed.g : null;
-  } catch {
-    return null;
-  }
+  const parsed = parseSafeJsonObject(raw, 4);
+  if (!parsed) return null;
+  if (!("g" in parsed)) return 0;
+  return typeof parsed.g === "number" && Number.isSafeInteger(parsed.g) && parsed.g >= 0 ? parsed.g : null;
 }
 
 function isHex(value: unknown): value is `0x${string}` {
@@ -320,11 +321,12 @@ function draftKeyBelongsToIdentity(key: string, identityAddress: string): boolea
 export function purgeDraftsForIdentity(identityAddress: string, storage: DraftStorage | undefined = draftStorage()): number {
   if (!storage) return 0;
   const keys: string[] = [];
-  for (let index = 0; index < storage.length; index += 1) {
-    const key = storage.key(index);
+  const total = safeStorageLength(storage);
+  for (let index = 0; index < total; index += 1) {
+    const key = safeStorageKey(storage, index);
     if (key && draftKeyBelongsToIdentity(key, identityAddress)) keys.push(key);
   }
-  for (const key of keys) storage.removeItem(key);
+  for (const key of keys) safeStorageRemoveItem(storage, key);
   return keys.length;
 }
 
@@ -348,14 +350,15 @@ function untrackDraftHandle(identityAddress: string, handles: Set<EncryptedDraft
 function purgeRetiredDraftsForIdentity(identityAddress: string, storage: DraftStorage | undefined, generation: number): number {
   if (!storage) return 0;
   const keys: string[] = [];
-  for (let index = 0; index < storage.length; index += 1) {
-    const key = storage.key(index);
+  const total = safeStorageLength(storage);
+  for (let index = 0; index < total; index += 1) {
+    const key = safeStorageKey(storage, index);
     if (!key || !draftKeyBelongsToIdentity(key, identityAddress)) continue;
-    const raw = storage.getItem(key);
+    const raw = safeStorageGetItem(storage, key);
     const recordGeneration = raw === null ? null : draftRecordGeneration(raw);
     if (recordGeneration === null || recordGeneration < generation) keys.push(key);
   }
-  for (const key of keys) storage.removeItem(key);
+  for (const key of keys) safeStorageRemoveItem(storage, key);
   return keys.length;
 }
 
@@ -377,13 +380,9 @@ export function retireUnencryptedDraftIdentity(identityAddress: string, storage:
 
 function identityFromStoredAuthUser(raw: string | null): string | null {
   if (!raw) return null;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || !("id" in parsed) || typeof parsed.id !== "string") return null;
-    return parsed.id.toLowerCase();
-  } catch {
-    return null;
-  }
+  const parsed = parseSafeJsonObject(raw, 8);
+  if (!parsed || !("id" in parsed) || typeof parsed.id !== "string") return null;
+  return parsed.id.toLowerCase();
 }
 
 function retireInactiveUnencryptedIdentities(activeIdentity: string | null): void {
@@ -404,7 +403,7 @@ if (typeof window !== "undefined") {
 }
 
 function decryptDraft(raw: string, key: Uint8Array): string {
-  const parsed: unknown = JSON.parse(raw);
+  const parsed: unknown = parseSafeJsonObject(raw, 4);
   const validGeneration = !parsed || typeof parsed !== "object" || !("g" in parsed)
     || (typeof parsed.g === "number" && Number.isSafeInteger(parsed.g) && parsed.g >= 0);
   if (!parsed || typeof parsed !== "object" || !("v" in parsed) || (parsed.v !== 1 && parsed.v !== 2)
@@ -423,19 +422,24 @@ export function openEncryptedDraft(scope: DraftScope, material: string | null, s
   const baseKey = draftStorageKey(scope);
   const revisionPrefix = `${baseKey}:revision:`;
   const candidates = [baseKey];
-  for (let index = 0; index < storage.length; index += 1) {
-    const candidate = storage.key(index);
+  const total = safeStorageLength(storage);
+  for (let index = 0; index < total; index += 1) {
+    const candidate = safeStorageKey(storage, index);
     if (candidate?.startsWith(revisionPrefix)) candidates.push(candidate);
   }
 
   let observed = new Map<string, string>();
   const recovered = new Set<string>();
   for (const candidate of candidates.sort()) {
-    const raw = storage.getItem(candidate);
+    const raw = safeStorageGetItem(storage, candidate);
     if (raw === null) continue;
     const recordGeneration = draftRecordGeneration(raw);
     if (recordGeneration === null || recordGeneration < generation) {
-      if (storage.getItem(candidate) === raw) storage.removeItem(candidate);
+      try {
+        if (storage.getItem(candidate) === raw) storage.removeItem(candidate);
+      } catch {
+        // 存储不可用时静默跳过清理。
+      }
       continue;
     }
     if (recordGeneration !== generation) continue;
@@ -443,7 +447,7 @@ export function openEncryptedDraft(scope: DraftScope, material: string | null, s
       recovered.add(decryptDraft(raw, key));
       observed.set(candidate, raw);
     } catch {
-      if (storage.getItem(candidate) === raw) storage.removeItem(candidate);
+      safeStorageRemoveItem(storage, candidate);
     }
   }
 

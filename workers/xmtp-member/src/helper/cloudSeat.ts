@@ -99,6 +99,10 @@ export async function checkCloudSeat(
   if (!validHubOrigin(options.hubOrigin)) {
     throw new Error("invalid_cloud_seat_input");
   }
+  validTimeoutMs(options.timeoutMs);
+  if (!validHubOrigin(options.hubOrigin)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
   const base = options.hubOrigin.replace(/\/+$/, "");
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = validTimeoutMs(options.timeoutMs);
@@ -121,6 +125,7 @@ export async function checkCloudSeat(
   }
   // Preserve fail-closed on ambiguous 403/404 responses without deleting local credentials.
   if (res.status === 403 || res.status === 404) return fail("removed", res.status);
+  if (Array.isArray(res.body)) return fail("unknown", res.status);
   if (res.status !== 200 || !res.body || typeof res.body !== "object") {
     return fail("unknown", res.status);
   }
@@ -150,19 +155,11 @@ export async function checkCloudSeat(
   if (options.renewToken) {
     const renew = await callSeatApi(base, "POST", `${seatPath}/token`, options.agentToken, fetchImpl, timeoutMs, options.signal);
     if (noDetail(renew)) return okNoRenew(agentToken, res.status);
-    if (explicitRevocation(renew.status, renew.body) ||
-        (renew.status === 409 && renew.body && typeof renew.body === "object" &&
-          "detail" in renew.body && renew.body.detail === "Seat removed")) {
-      return { ...fail("removed", renew.status), confirmedRemoval: true };
-    }
-    if (renew.status === 409 && renew.body && typeof renew.body === "object" &&
-        "detail" in renew.body && renew.body.detail === "Seat paused") {
+    if (explicitRevocation(renew.status, renew.body) || (renew.status === 409 && renew.body && typeof renew.body === "object" && "detail" in renew.body && renew.body.detail === "Seat removed")) return { ...fail("removed", renew.status), confirmedRemoval: true };
+    if (renew.status === 409 && renew.body && typeof renew.body === "object" && "detail" in renew.body && renew.body.detail === "Seat paused") {
       return fail("paused", renew.status);
     }
-    const tok =
-      renew.body && typeof renew.body === "object"
-        ? (renew.body as Record<string, unknown>).agent_token
-        : null;
+    const tok = hasOwnRenewField(renew.body, "agent_token") ? (renew.body as Record<string, unknown>).agent_token : null;
     if (renew.status === 200 && validAgentTokenText(tok)) {
       agentToken = tok;
       tokenRenewed = true;
@@ -204,6 +201,10 @@ export function startCloudSeatPolling(
   if (!SEAT_ID_RE.test(options.seatId) || !validAgentTokenText(options.agentToken)) {
     throw new Error("invalid_cloud_seat_input");
   }
+  if (!validHubOrigin(options.hubOrigin)) {
+    throw new Error("invalid_cloud_seat_input");
+  }
+  validTimeoutMs(options.timeoutMs);
   let stopped = false;
   let lastPaused: boolean | undefined;
   let agentToken = options.agentToken;
@@ -273,6 +274,7 @@ export function startCloudSeatPolling(
       lifetime.abort();
       lease.suspend("paused");
       if (timer) clearInterval(timer);
+      timer = null;
     },
   };
 }
@@ -299,14 +301,18 @@ function validTimeoutMs(value: number | undefined): number {
   return timeout;
 }
 
+function hasOwnRenewField(body: unknown, key: string): boolean {
+  return body !== null && typeof body === "object" && !Array.isArray(body) && Object.hasOwn(body, key);
+}
+
 function ownDetail(body: unknown): unknown {
-  return body && typeof body === "object" && Object.hasOwn(body, "detail")
+  return body && typeof body === "object" && !Array.isArray(body) && Object.hasOwn(body, "detail")
     ? (body as Record<string, unknown>).detail
     : null;
 }
 
 function noDetail(res: ApiResult): boolean {
-  return res.status === 409 && res.body !== null && typeof res.body === "object" && !Object.hasOwn(res.body, "detail");
+  return res.status === 409 && res.body !== null && typeof res.body === "object" && !Array.isArray(res.body) && !Object.hasOwn(res.body, "detail");
 }
 
 function okNoRenew(agentToken: string, httpStatus: number): CloudSeatCheck {

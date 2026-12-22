@@ -3,6 +3,8 @@
 // - 「安静到我打开它」：dueAt = 一个远期哨兵；下次进房（记录时间早于本次挂载）时自动清除。
 // 静默只关非紧急提醒，高风险待拍板（pending 红点、拍板卡）永不隐藏——由调用方保证。
 
+import { isQuietTimestampValidFuture, normalizeQuietTimestamp } from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export const ROOM_QUIET_ONE_HOUR_MS = 60 * 60 * 1000;
 export const ROOM_QUIET_UNTIL_OPEN_SENTINEL = Number.MAX_SAFE_INTEGER;
 
@@ -28,4 +30,12 @@ export function shouldClearRoomQuietOnOpen(input: {
   return input.quietUntil === ROOM_QUIET_UNTIL_OPEN_SENTINEL
     && input.quietRecordAt !== null
     && input.quietRecordAt < input.mountedAtMs;
+}
+
+export function normalizeRoomQuietUntil(value: unknown): number | null {
+  return normalizeQuietTimestamp(value, ROOM_QUIET_UNTIL_OPEN_SENTINEL);
+}
+
+export function isRoomQuietActiveSafe(quietUntil: unknown, nowMs: unknown): boolean {
+  return isQuietTimestampValidFuture(quietUntil, nowMs, ROOM_QUIET_UNTIL_OPEN_SENTINEL);
 }

@@ -9,6 +9,7 @@ export function ownerNotesBindAddress(): string {
 
 export function allowOwnerNotesOrigin(origin: string | undefined | null): string | null {
   if (!origin) return null;
+  if (typeof origin !== "string" || origin.length > 2048) return null;
   if (hasUnicodeControlText(origin) || /\s/.test(origin)) return null;
   try {
     const url = new URL(origin);
@@ -71,6 +72,7 @@ function projectOwnerNote(note: OwnerNote): OwnerNote {
 }
 
 export async function handleOwnerNotes(input: HandleOwnerNotesInput): Promise<HandleOwnerNotesResponse> {
+  if (!isValidHandleInput(input)) return { status: 403, body: { notes: [] } };
   if (!isLoopbackHost(input.host)) return { status: 403, body: { notes: [] } };
   const validNotes = (Array.isArray(input.notes) ? input.notes : []).filter(validOwnerNote).slice(-OWNER_NOTES_MAX_COUNT);
   const hostname = input.host ? hostnameFromHostHeader(input.host) : null;
@@ -92,7 +94,7 @@ export async function handleOwnerNotes(input: HandleOwnerNotesInput): Promise<Ha
   return {
     status: 200,
     body: {
-      notes: safeNotes,
+      notes: safeNotes.filter(hasNonBlankOwnerNote),
     },
   };
 }
@@ -106,6 +108,8 @@ export async function readOwnerNotesFile(filePath: string): Promise<OwnerNote[]>
     for (const line of lines) {
       try {
         const item = JSON.parse(line);
+        if (item && typeof item === "object" && typeof item.self_name === "string" && item.self_name.trim().length === 0) continue;
+        if (item && typeof item === "object" && typeof item.block_reason === "string" && item.block_reason.trim().length === 0) continue;
         if (validOwnerNote(item)) notes.push(projectOwnerNote(item));
       } catch {
         // ignore malformed lines
@@ -120,6 +124,14 @@ export async function readOwnerNotesFile(filePath: string): Promise<OwnerNote[]>
 function hasOwnOwnerNoteKeys(value: object): boolean {
   return Object.hasOwn(value, "self_name") && Object.hasOwn(value, "turns_seen") &&
     Object.hasOwn(value, "action") && Object.hasOwn(value, "block_reason");
+}
+
+function hasNonBlankOwnerNote(note: OwnerNote): boolean {
+  return note.self_name.trim().length > 0 && (note.block_reason === null || note.block_reason.trim().length > 0);
+}
+
+function isValidHandleInput(input: unknown): input is HandleOwnerNotesInput {
+  return Boolean(input) && typeof input === "object" && typeof (input as HandleOwnerNotesInput).host === "string";
 }
 
 function isLoopbackHost(host: string | null | undefined): boolean {

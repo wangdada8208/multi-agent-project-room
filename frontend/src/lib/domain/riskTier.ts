@@ -1,11 +1,23 @@
+import {
+  escalateRiskTier as joinRiskTier,
+  riskTierRank,
+  type MonotonicRiskLevel,
+} from "../../domain/e2eeStorageAndTriageInvariants";
+
 /**
  * 风险分层呈现（P1-3）：后端 risk_level 为唯一事实源，前端只做白话映射 + 图标文字双标。
  * high 逐条确认由后端守卫强制，前端批量遇 high 自动拆出提示，不绕过守卫。
  */
-export type RiskTier = "low" | "medium" | "high";
+export type RiskTier = MonotonicRiskLevel;
+
+export { riskTierRank };
 
 export function riskTierOf(value: unknown): RiskTier {
   return value === "high" || value === "medium" ? value : "low";
+}
+
+export function escalateRiskTier(current: unknown, next: unknown): RiskTier {
+  return joinRiskTier(riskTierOf(current), riskTierOf(next));
 }
 
 export function riskTierLabel(tier: RiskTier): string {

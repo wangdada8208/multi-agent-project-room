@@ -1,4 +1,10 @@
 import { scrubEngineeringJargon } from "./decisionStream";
+import {
+  capInputLength,
+  clampSafeInt,
+  MAX_ACTION_CARD_INPUT_CHARS,
+  stripControlAndZeroWidthChars,
+} from "../../domain/coreDomainAndClientGuards";
 
 export type ActionStepStatus = "pending" | "running" | "done" | "attention";
 
@@ -32,7 +38,7 @@ export const ACTION_CARD_DEFAULT_DETAIL_LINES = 8;
 const MAX_SUMMARY_CHARS = 72;
 
 function clipSummaryText(value: string, maxChars = MAX_SUMMARY_CHARS): string {
-  const clean = scrubEngineeringJargon(value.replace(/\s+/gu, " ").trim());
+  const clean = scrubEngineeringJargon(stripControlAndZeroWidthChars(value).replace(/\s+/gu, " ").trim());
   const chars = [...clean];
   return chars.length > maxChars ? `${chars.slice(0, maxChars).join("")}…` : clean;
 }
@@ -126,6 +132,8 @@ function buildCardFromLines(titleInput: string, bodyLines: readonly string[]): A
  */
 export function extractAssistantActionCard(text: string): ExtractedActionCard | null {
   if (!text || text.trim().length === 0) return null;
+  if (capInputLength(text, MAX_ACTION_CARD_INPUT_CHARS).length < text.length) return null;
+  text = text.split("\n").map((l) => stripControlAndZeroWidthChars(l)).join("\n");
 
   // 1) Explicit fenced block: ```progress / ```steps / ```action
   const fenceMatch = /```(?:progress|steps|action)(?:[ \t]+([^\r\n]*))?\r?\n([\s\S]*?)\r?\n```/u.exec(text);
@@ -207,6 +215,9 @@ export function clipActionDetail(
   detail: string,
   maxLines = ACTION_CARD_DEFAULT_DETAIL_LINES,
 ): { visible: string; hiddenLineCount: number; clipped: boolean } {
+  if (!Number.isFinite(maxLines) || maxLines < 1) {
+    maxLines = clampSafeInt(maxLines, 1, 10_000, ACTION_CARD_DEFAULT_DETAIL_LINES);
+  }
   const normalizedLimit = Math.max(1, Math.floor(maxLines));
   const lines = detail.split(/\r?\n/u);
   if (lines.length <= normalizedLimit) {

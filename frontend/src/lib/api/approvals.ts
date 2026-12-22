@@ -1,3 +1,8 @@
+import {
+  dedupeByIdStable,
+  formatPlainErrorMessage,
+  stripPrototypeKeys,
+} from "../../domain/roomHooksAndApiResilience";
 import type { Room } from "../../types/chat";
 import { apiFetch, isRecord } from "./io";
 import type { HomeSummaryRoom } from "./home";
@@ -51,7 +56,7 @@ function nullableStringArray(value: unknown, label: string): string[] | null {
 
 function parseGlobalApprovalRoom(value: unknown): GlobalApprovalRoom {
   if (!isRecord(value)) throw new Error("invalid global approvals room");
-  if (typeof value.is_active !== "boolean" || typeof value.settings_version !== "number") {
+  if (typeof value.is_active !== "boolean" || typeof value.settings_version !== "number" || !Number.isFinite(value.settings_version)) {
     throw new Error("invalid global approvals room");
   }
   return {
@@ -101,9 +106,20 @@ function parseGlobalApprovalsResponse(value: unknown): GlobalApprovalsResponse {
   ) {
     throw new Error("invalid global approvals");
   }
+  const safe = stripPrototypeKeys(value);
+  const rooms = dedupeByIdStable(
+    (safe.rooms as unknown[]).map(parseGlobalApprovalRoom),
+    (room) => room.id,
+    { prefer: "last" },
+  );
+  const redemptions = dedupeByIdStable(
+    (safe.redemptions as unknown[]).map(parseGlobalApprovalRedemption),
+    (row) => row.id,
+    { prefer: "last" },
+  );
   return {
-    rooms: value.rooms.map(parseGlobalApprovalRoom),
-    redemptions: value.redemptions.map(parseGlobalApprovalRedemption),
+    rooms,
+    redemptions,
     count: value.count,
   };
 }
@@ -125,7 +141,7 @@ export async function getGlobalApprovals(): Promise<GlobalApprovalsResponse | nu
   const response = await apiFetch("/api/v1/approvals", { cache: "no-store" });
   if (response.status === 404) return null;
   if (!response.ok) {
-    throw new Error("Failed to load approvals");
+    throw new Error(formatPlainErrorMessage(undefined, "待审批列表暂时没能加载出来，请稍后重试。", response.status));
   }
   return parseGlobalApprovalsResponse(await response.json());
 }

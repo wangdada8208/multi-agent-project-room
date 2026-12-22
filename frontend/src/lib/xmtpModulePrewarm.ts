@@ -1,4 +1,10 @@
 import { prewarmXmtpModule } from "./xmtpLocalIdentity";
+import {
+  clampRoundedMs,
+  isSafePrewarmNetworkType,
+  isSlowEffectiveNetworkType,
+  isValidUnlockProgressStage,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 export type XmtpPrewarmIntent = "none" | "focus" | "type" | "submit";
 
@@ -50,8 +56,9 @@ type NetworkInformationLike = {
 export function readXmtpNetworkSignal(): XmtpNetworkSignal {
   const nav = typeof navigator === "undefined" ? undefined : navigator as Navigator & { connection?: NetworkInformationLike };
   const connection = nav?.connection;
-  const effectiveType = typeof connection?.effectiveType === "string" ? connection.effectiveType : null;
-  const downlink = typeof connection?.downlink === "number" ? connection.downlink : null;
+  const rawEffectiveType = typeof connection?.effectiveType === "string" ? connection.effectiveType.trim() : null;
+  const effectiveType = rawEffectiveType && isSafePrewarmNetworkType(rawEffectiveType) ? rawEffectiveType.toLowerCase() : rawEffectiveType;
+  const downlink = typeof connection?.downlink === "number" && Number.isFinite(connection.downlink) ? connection.downlink : null;
   return {
     online: nav?.onLine !== false,
     saveData: connection?.saveData === true,
@@ -63,7 +70,7 @@ export function readXmtpNetworkSignal(): XmtpNetworkSignal {
 
 export function constrainedByNetwork(signal: XmtpNetworkSignal): boolean {
   if (!signal.online || signal.saveData) return true;
-  if (signal.effectiveType && SLOW_EFFECTIVE_TYPES.has(signal.effectiveType)) return true;
+  if (signal.effectiveType && (SLOW_EFFECTIVE_TYPES.has(signal.effectiveType) || isSlowEffectiveNetworkType(signal.effectiveType))) return true;
   return signal.narrowScreen && signal.downlinkMbps !== null && signal.downlinkMbps > 0 && signal.downlinkMbps < 1.5;
 }
 
@@ -137,7 +144,7 @@ function unlockNow(): number {
 }
 
 function roundedMs(value: number): number {
-  return Math.max(0, Math.round(value * 10) / 10);
+  return clampRoundedMs(value);
 }
 
 export function beginXmtpUnlockTiming(): void {
@@ -157,6 +164,7 @@ export function beginXmtpUnlockTiming(): void {
 }
 
 export function markXmtpUnlockStage(stage: XmtpUnlockProgressStage): void {
+  if (!isValidUnlockProgressStage(stage)) return;
   if (typeof performance !== "undefined") {
     const markName = `${UNLOCK_STAGE_MARK_PREFIX}${stage}`;
     performance.clearMarks(markName);
@@ -192,6 +200,7 @@ export function markXmtpUnlockStage(stage: XmtpUnlockProgressStage): void {
 }
 
 export function finishXmtpUnlockTiming(stage: XmtpUnlockProgressStage, status: XmtpUnlockTerminalStatus): void {
+  if (!isValidUnlockProgressStage(stage)) return;
   const timing = unlockTimingState;
   if (!timing || timing.outcome !== "in-progress") return;
   const now = unlockNow();
@@ -256,8 +265,8 @@ function measurementLine(measurement: XmtpUnlockStageMeasurement): string {
 
 function diagnosticNetworkLine(network: XmtpUnlockDiagnosticNetwork | undefined): string {
   if (!network) return "网络：未采集";
-  const knownType = network.effectiveType && /^(?:slow-2g|2g|3g|4g)$/i.test(network.effectiveType)
-    ? network.effectiveType.toUpperCase()
+  const knownType = network.effectiveType && isSafePrewarmNetworkType(network.effectiveType)
+    ? network.effectiveType.trim().toUpperCase()
     : "未知";
   return `网络：${network.online ? "在线" : "离线"}；省流模式：${network.saveData ? "开启" : "关闭"}；类型：${knownType}`;
 }

@@ -1,4 +1,11 @@
 import { useRef, useState } from "react";
+import {
+  buildDecisionLockKey,
+  createIdempotentActionLock,
+  dedupeByIdStable,
+  formatPlainErrorMessage,
+  isScopedStateMatch,
+} from "../../domain/roomHooksAndApiResilience";
 import type { PendingRequest } from "../../lib/domain/pendingRequests";
 import type { usePendingRequests } from "./usePendingRequests";
 
@@ -14,14 +21,21 @@ export function useRoomRequestDecisions(
   const [approved, setApproved] = useState<ScopedRequest[]>([]);
   const [scopedError, setScopedError] = useState<ScopedError | null>(null);
   const busyRooms = useRef(new Set<string>());
-  const groupAddresses = new Set(Object.values(addresses));
-  const roomApproved = approved.filter((entry) => entry.roomId === roomId).map((entry) => entry.request);
+  const actionLock = useRef(createIdempotentActionLock());
+  const groupAddresses = new Set(Object.values(addresses).map((addr) => addr.toLowerCase()));
+  const roomApproved = dedupeByIdStable(
+    approved.filter((entry) => isScopedStateMatch(entry.roomId, roomId)).map((entry) => entry.request),
+    (req) => req.id,
+    { prefer: "last" },
+  );
   const syncingRequest = roomApproved.find(({ redeemer_address }) => redeemer_address && !groupAddresses.has(redeemer_address.toLowerCase()));
   const joined = roomApproved.filter(({ redeemer_address }) => redeemer_address && groupAddresses.has(redeemer_address.toLowerCase()));
 
   async function onDecide(request: PendingRequest, allow: boolean) {
     const decisionRoomId = roomId;
+    const lockKey = buildDecisionLockKey(decisionRoomId, request.id, allow ? "approve" : "deny");
     if (busyRooms.current.has(decisionRoomId)) return;
+    if (!actionLock.current.tryAcquire(lockKey)) return;
     busyRooms.current.add(decisionRoomId);
     setScopedError((current) => (current?.roomId === decisionRoomId ? null : current));
     try {
@@ -32,10 +46,11 @@ export function useRoomRequestDecisions(
     } catch (err) {
       setScopedError({
         roomId: decisionRoomId,
-        text: err instanceof Error ? err.message : "更新入房申请失败，请重试。",
+        text: formatPlainErrorMessage(err, "更新入房申请失败，请重试。"),
       });
     } finally {
       busyRooms.current.delete(decisionRoomId);
+      actionLock.current.release(lockKey);
     }
   }
 

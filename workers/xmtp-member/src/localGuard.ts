@@ -2,9 +2,14 @@ import { isIP } from "node:net";
 
 export const OWNER_HEADER = "x-mapr-owner";
 
+const MAX_HOST_HEADER_CHARS = 255;
+const MAX_ORIGIN_CHARS = 2048;
+
 export function hostnameFromHostHeader(host: string): string | null {
   if (typeof host !== "string") return null;
+  if (/[\x00-\x1f\x7f]/.test(host)) return null;
   const trimmed = host.trim();
+  if (trimmed.length > MAX_HOST_HEADER_CHARS) return null;
   if (!trimmed || /[\s\x00-\x1f\x7f@/?#\\]/.test(trimmed)) return null;
   try {
     const url = new URL(`http://${trimmed}`);
@@ -25,8 +30,10 @@ function hasValidOptionalPort(trimmed: string): boolean {
 }
 
 export function isLoopbackHostname(hostname: string): boolean {
+  if (typeof hostname !== "string" || hostname.length === 0 || hostname.length > MAX_HOST_HEADER_CHARS) return false;
   // 末尾点（"localhost."）是合法 FQDN 写法，部分浏览器与 mDNS 环境会带上它。
   const lower = hostname.toLowerCase();
+  if (lower.includes(":") && lower.endsWith(".")) return false;
   const h = lower.endsWith(".") ? lower.slice(0, -1) : lower;
   if (h === "localhost" || h === "::1") return true;
   // 整个 127.0.0.0/8 都是回环；浏览器实际只用 127.0.0.1，但放行整段不影响
@@ -36,6 +43,9 @@ export function isLoopbackHostname(hostname: string): boolean {
 }
 
 export function parseHttpOrigin(origin: string): URL | null {
+  if (typeof origin !== "string" || origin.length === 0 || origin.length > MAX_ORIGIN_CHARS || /[\s\x00-\x1f\x7f]/.test(origin)) {
+    return null;
+  }
   try {
     const url = new URL(origin);
     if ((url.protocol === "http:" || url.protocol === "https:") && url.origin === origin) return url;
@@ -51,11 +61,12 @@ export function checkLocalRequest(input: {
   origin?: string | null;
   ownerHeader?: string | null;
 }): boolean {
+  if (!input || typeof input !== "object") return false;
   const hostname = input.host ? hostnameFromHostHeader(input.host) : null;
   if (!hostname || !isLoopbackHostname(hostname)) return false;
   const origin = input.origin == null ? null : parseHttpOrigin(input.origin);
   if (input.origin != null && (!origin || !isLoopbackHostname(origin.hostname.replace(/^\[|\]$/g, "")))) return false;
-  if (typeof input.method !== "string") return false;
+  if (typeof input.method !== "string" || !/^[A-Za-z]{1,16}$/.test(input.method)) return false;
   const method = input.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     if (input.ownerHeader !== "1") return false;

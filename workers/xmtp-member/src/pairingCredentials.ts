@@ -80,8 +80,16 @@ async function replaceEnvFileAtomic(envFile: string, original: string, contents:
   }
 }
 
+const PAIRING_MAGIC_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 export async function recordPairingKeys(stateDir: string, seatId: string, values: ReadonlyMap<string, string>,
   generated: readonly string[]) {
+  if (typeof stateDir !== "string" || !stateDir || stateDir.includes("\0") || typeof seatId !== "string" || !seatId || /[\r\n\0]/.test(seatId)) {
+    throw new Error("invalid_pairing_keys");
+  }
+  if (!Array.isArray(generated) || generated.some((key) => typeof key !== "string" || PAIRING_MAGIC_KEYS.has(key))) {
+    throw new Error("invalid_pairing_keys");
+  }
   const keys = Object.fromEntries(generated.map((key) => [key, digest(values.get(key) || "")]));
   await writeJsonSecure(path.join(stateDir, ownershipFile), { seatId, keys });
 }
@@ -183,6 +191,8 @@ export async function rotatePairingToken(options: {
   nextToken: string;
 }): Promise<PairingTokenRotation> {
   const { envFile, seatId, previousToken, nextToken } = options;
+  if (typeof envFile !== "string" || !envFile || envFile.includes("\0")) throw new Error("invalid_pairing_token_rotation");
+  if (typeof seatId !== "string" || typeof previousToken !== "string" || typeof nextToken !== "string") throw new Error("invalid_pairing_token_rotation");
   if (!seatId || !previousToken || !nextToken || /[\r\n\0]/.test(nextToken)) throw new Error("invalid_pairing_token_rotation");
   if (/[\r\n\0]/.test(previousToken)) throw new Error("invalid_pairing_token_rotation");
   if (!isPrintableAsciiText(nextToken, 4096)) throw new Error("invalid_pairing_token_rotation");
@@ -236,23 +246,17 @@ async function readPairingOwnershipText(file: string): Promise<string> {
 
 export async function clearRevokedPairing(options: { envFile: string; stateDir: string; seatId: string; token: string }) {
   const { envFile, stateDir, seatId, token } = options;
+  if (!validClearPairingArgs(envFile, stateDir, seatId, token)) return;
   let release: () => Promise<void>;
-  try {
-    release = await acquirePairingEnvLock(envFile);
-  } catch (error) {
+  try { release = await acquirePairingEnvLock(envFile); } catch (error) {
     if (errorCode(error) === "ENOENT") return;
     throw error;
   }
   try {
     const ownership = path.join(stateDir, ownershipFile);
     let recorded: unknown;
-    try {
-      const st = await lstat(ownership);
-      if (st.isFile() && !(st.mode & 0o077)) recorded = JSON.parse(await readPairingOwnershipText(ownership));
-    } catch {}
-    const owned = recorded && typeof recorded === "object" && "seatId" in recorded && recorded.seatId === seatId &&
-      "keys" in recorded && recorded.keys && typeof recorded.keys === "object" ? recorded.keys : {};
-
+    try { const st = await lstat(ownership); if (st.isFile() && !(st.mode & 0o077)) recorded = JSON.parse(await readPairingOwnershipText(ownership)); } catch {}
+    const owned = ownedKeysFromRecord(recorded, seatId);
     const stored = await readSecureEnvFile(envFile);
     if (!stored) return;
     const lines = parseEnvLines(stored.contents);
@@ -261,7 +265,6 @@ export async function clearRevokedPairing(options: { envFile: string; stateDir: 
     const valueOf = (key: string) => values.get(key);
     if (!seatId || !token || valueOf("MAPR_SEAT_ID") !== seatId ||
         (valueOf("MAPR_AGENT_TOKEN") !== token && valueOf("HUB_TOKEN") !== token)) return;
-
     const contents = lines.filter(({ key, value }) => {
       if (!key || !value) return true;
       if (key === "MAPR_SEAT_ID" && value === seatId) return false;
@@ -296,4 +299,19 @@ export function explicitRevocation(status: number, body: unknown): boolean {
 
 function hasSingleSeatId(lines: EnvLine[]): boolean {
   return lines.filter((l) => l.key === "MAPR_SEAT_ID" && l.value !== undefined).length === 1;
+}
+
+function validClearPairingArgs(envFile: string, stateDir: string, seatId: string, token: string): boolean {
+  return typeof envFile === "string" && envFile.length > 0 && !envFile.includes("\0")
+    && typeof stateDir === "string" && stateDir.length > 0 && !stateDir.includes("\0")
+    && typeof seatId === "string" && seatId.length > 0 && !/[\r\n\0]/.test(seatId)
+    && typeof token === "string" && token.length > 0 && !/[\r\n\0]/.test(token);
+}
+
+function ownedKeysFromRecord(recorded: unknown, seatId: string): object {
+  return recorded && typeof recorded === "object" && !Array.isArray(recorded) &&
+    !Object.hasOwn(recorded, "__proto__") && "seatId" in recorded && Object.hasOwn(recorded, "seatId") && recorded.seatId === seatId &&
+    "keys" in recorded && Object.hasOwn(recorded, "keys") && recorded.keys && typeof recorded.keys === "object" && !Array.isArray(recorded.keys)
+    ? recorded.keys
+    : {};
 }

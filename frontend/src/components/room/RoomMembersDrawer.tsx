@@ -169,7 +169,7 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
   return <div className="wb-members-drawer__overlay" data-state={state} data-testid="room-members-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget && open) onClose(); }}>
     <section className="wb-members-drawer" data-state={state} role="dialog" aria-modal="true" aria-labelledby={headingId} ref={panelRef} onAnimationEnd={(event) => { if (event.target === event.currentTarget && !open) setRendered(false); }}>
       <div className="wb-members-drawer__header">
-        <div className="wb-members-drawer__head-copy"><h2 id={headingId}>房间成员与助手</h2><p className="wb-members-drawer__summary">{summaryText}</p><DrawerSummaryPills counts={roleCounts} /></div>
+        <div className="wb-members-drawer__head-copy"><h2 id={headingId}>房间成员与助手</h2><p className="wb-members-drawer__summary" aria-live="polite">{summaryText}</p><DrawerSummaryPills counts={roleCounts} /></div>
         <IconButton label="关闭成员列表" className="wb-members-drawer__close" onClick={onClose}><X size={17} aria-hidden="true" /></IconButton>
       </div>
       <div className="wb-members-drawer__body">

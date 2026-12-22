@@ -31,6 +31,9 @@ export interface OnInboundTextInput {
 export const MAX_INBOUND_TEXT_BYTES = 16 * 1024;
 
 export async function onInboundText(rawInput: OnInboundTextInput): Promise<LocalLoopState> {
+  if (!rawInput || typeof rawInput !== "object" || typeof rawInput.text !== "string") {
+    return rawInput?.state;
+  }
   const input = { ...rawInput, text: boundedUtf8(rawInput.text, MAX_INBOUND_TEXT_BYTES) };
   if (hasInvisibleUnicodeControlText(input.text, { allowJoiners: true })) return input.state;
   const result = ingest(input.state, input.text, {

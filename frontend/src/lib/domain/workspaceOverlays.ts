@@ -4,6 +4,15 @@
  * Zero React or DOM dependencies.
  */
 
+import {
+  INITIAL_OVERLAY_STACK,
+  safeOwnGet,
+  safeParseTimestampMs,
+  transitionOverlayStack,
+  type OverlayStackEvent,
+  type OverlayStackState,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export type OverlayTone = "neutral" | "jade" | "attention" | "danger";
 
 export type ApprovalUrgency = "none" | "calm" | "soon" | "expired";
@@ -236,7 +245,7 @@ export function classifyApprovalUrgency(
   nowMs = Date.now(),
 ): ApprovalUrgency {
   if (!expiresAt || !Number.isFinite(nowMs)) return "none";
-  const parsed = Date.parse(expiresAt);
+  const parsed = safeParseTimestampMs(expiresAt) ?? NaN;
   if (!Number.isFinite(parsed)) return "none";
   const remaining = parsed - nowMs;
   if (remaining <= 0) return "expired";
@@ -363,21 +372,22 @@ export function formatApprovalPositionText(index: number, total: number): string
 }
 
 export function fleetPriorityRank(state: FleetBucketState): number {
-  return FLEET_PRIORITY[state];
+  return safeOwnGet(FLEET_PRIORITY, state) ?? FLEET_PRIORITY.idle;
 }
 
 export function presentFleetStatus(state: FleetBucketState): FleetStatusPresentation {
-  const meta = FLEET_META[state];
+  const safeState: FleetBucketState = safeOwnGet(FLEET_META, state) ? state : "idle";
+  const meta = FLEET_META[safeState];
   return {
-    rawState: state,
-    priority: FLEET_PRIORITY[state],
+    rawState: safeState,
+    priority: FLEET_PRIORITY[safeState],
     ...meta,
   };
 }
 
 export function sortFleetRosterStable<T extends FleetRosterEntry>(rows: readonly T[]): T[] {
   return [...rows].sort((left, right) => (
-    FLEET_PRIORITY[left.state] - FLEET_PRIORITY[right.state]
+    fleetPriorityRank(left.state) - fleetPriorityRank(right.state)
     || left.name.localeCompare(right.name, "zh-CN")
     || left.id.localeCompare(right.id)
   ));
@@ -400,7 +410,8 @@ export function summarizeFleetRoster(rows: readonly FleetRosterEntry[]): FleetRo
     if (row.source === "cloud") cloudCount += 1;
     else localCount += 1;
     if (row.state === "paused") pausedCount += 1;
-    buckets[FLEET_META[row.state].bucket] += 1;
+    const meta = safeOwnGet(FLEET_META, row.state) ?? FLEET_META.idle;
+    buckets[meta.bucket] += 1;
   }
 
   const attentionCount = buckets.blocked + buckets.needs_review;
@@ -527,10 +538,14 @@ export function resolveEmptyStateCopy(
   customTitle?: string | null,
   customDescription?: string | null,
 ): EmptyStateCopy {
-  const defaults = DEFAULT_EMPTY_COPY[scene];
+  const safeScene: EmptySceneKind = safeOwnGet(DEFAULT_EMPTY_COPY, scene) ? scene : "room";
+  const defaults = DEFAULT_EMPTY_COPY[safeScene];
   return {
-    scene,
+    scene: safeScene,
     title: sanitizeOverlayText(customTitle, defaults.title, 48),
     description: sanitizeOverlayText(customDescription, defaults.description, 120),
   };
 }
+
+export { INITIAL_OVERLAY_STACK as initialOverlayStack, transitionOverlayStack };
+export type { OverlayStackEvent, OverlayStackState };

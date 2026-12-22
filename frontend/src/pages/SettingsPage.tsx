@@ -18,6 +18,7 @@ import {
   resetLocalXmtpIdentity,
 } from "../lib/xmtpLocalIdentity";
 import { useAuthStore } from "../stores/authStore";
+import { buildEncryptionReassurance } from "../lib/domain/agentSteeringAutonomyTrust";
 import {
   classifyPasswordChangeError,
   deriveEncryptionPosture,
@@ -88,6 +89,12 @@ function SettingsPageContent() {
 
   const posture = deriveEncryptionPosture({ vaultExists, unlocked });
   const recoverySummary = formatRecoveryTimestampLabel(recoveryPassedAt);
+  const trustReassurance = buildEncryptionReassurance({
+    encrypted: true,
+    ready: unlocked,
+    vaultMissing: !vaultExists,
+    hasBackupDrill: recoveryPassedAt !== null,
+  });
 
   function clearPasswordError(field: PasswordFieldName) {
     setPasswordErrors((errors) => {
@@ -191,6 +198,7 @@ function SettingsPageContent() {
         </header>
 
         <SettingsPostureCard posture={posture} recoverySummary={recoverySummary} />
+        <SettingsHealingGuide trustReassurance={trustReassurance} />
 
         <div className="settings-layout">
           <div className="settings-layout__identity">
@@ -455,6 +463,33 @@ function SettingsPostureCard({ posture, recoverySummary }: {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+function SettingsHealingGuide({ trustReassurance }: {
+  trustReassurance: ReturnType<typeof buildEncryptionReassurance>;
+}) {
+  return (
+    <section className="settings-healing-guide" aria-label="换锁换钥匙自愈指引" data-trust-state={trustReassurance.state}>
+      <div className="settings-healing-guide__head">
+        <h2>{trustReassurance.headline}</h2>
+        <span className={`settings-posture__badge settings-posture__badge--${trustReassurance.tone === "ok" ? "ok" : "attn"}`}>
+          {trustReassurance.badgeLabel}
+        </span>
+      </div>
+      <p className="settings-healing-guide__metaphor">{trustReassurance.metaphor}</p>
+      <ol className="settings-healing-guide__steps">
+        {trustReassurance.recoverySteps.map((step) => (
+          <li key={step.step}>
+            <span className="settings-healing-guide__num" aria-hidden="true">{step.step}</span>
+            <div>
+              <strong>{step.title}</strong>
+              <small>{step.detail}</small>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

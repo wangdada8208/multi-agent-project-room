@@ -1,3 +1,8 @@
+import {
+  isSafeEntityId,
+  safeFiniteNonNegativeInt,
+  safeParseTimestampMs,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
 import type { AttentionItemVm } from "./attentionQueue";
 import { homePlainStatusRank, type HomePlainStatusKind, type HomeRoomStatusVm } from "../../components/home/plainStatus";
 import type { Room } from "../../types/chat";
@@ -112,8 +117,10 @@ export function dedupeAttentionItems(items: readonly AttentionItemVm[]): Attenti
   const seenRedemptions = new Set<string>();
   const result: AttentionItemVm[] = [];
   for (const item of items) {
+    if (!item || !isSafeEntityId(item.id)) continue;
     if (seenIds.has(item.id)) continue;
     if (item.kind === "approval") {
+      if (!isSafeEntityId(item.redemptionId)) continue;
       if (seenRedemptions.has(item.redemptionId)) continue;
       seenRedemptions.add(item.redemptionId);
     }
@@ -226,8 +233,7 @@ export function matchesHomeFilter<TRoom extends Pick<Room, "id" | "created_by">>
 }
 
 export function safeTimestampMs(iso: string | null | undefined): number {
-  if (!iso) return 0;
-  const parsed = Date.parse(iso);
+  const parsed = safeParseTimestampMs(iso) ?? NaN;
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
@@ -351,6 +357,7 @@ export function summarizeHomeWorkspace({
     else idleRooms += 1;
   }
 
+  archivedCount = safeFiniteNonNegativeInt(archivedCount, 0);
   const safeArchived = Math.max(0, Math.trunc(archivedCount));
   const totalAttention = deduped.length;
   const isAllClear = totalAttention === 0;
@@ -393,10 +400,12 @@ export function summarizeSidebarRooms(
   let unreadCount = 0;
   let pinnedCount = 0;
 
-  for (const room of rooms) {
+  for (let room of rooms) {
     if (room.status === "decide") decideCount += 1;
     else if (room.status === "review") reviewCount += 1;
     else if (room.status === "working") workingCount += 1;
+    const safeRoomUnread = safeFiniteNonNegativeInt(room.unread, 0);
+    room = { ...room, unread: safeRoomUnread };
     if (room.unread > 0) unreadCount += Math.trunc(room.unread);
     if (room.pinned) pinnedCount += 1;
   }
@@ -488,8 +497,8 @@ export function homeEmptyStateCopy(
  * Formats a compact plain-language badge label for sidebar summary chips.
  */
 export function formatCompactCount(count: number, cap = 99): string {
-  const safe = Math.max(0, Math.trunc(count));
-  const safeCap = Math.max(1, Math.trunc(cap));
+  const safe = safeFiniteNonNegativeInt(count, 0);
+  const safeCap = Math.max(1, safeFiniteNonNegativeInt(cap, 99));
   return safe > safeCap ? `${safeCap}+` : String(safe);
 }
 

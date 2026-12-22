@@ -1,4 +1,9 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  dedupeByIdStable,
+  encodePathSegment,
+  isRetryableHttpStatus,
+} from "../../domain/roomHooksAndApiResilience";
 import { fetchRoomBootstrap, type RoomBootstrapResponse } from "../../lib/api";
 import { ApiError, apiJson } from "../../lib/apiError";
 import { listRoomSeats } from "../../lib/localHelper";
@@ -64,14 +69,14 @@ export function hydrateRoomBootstrapCache(queryClient: QueryClient, roomId: stri
   });
   queryClient.setQueryData(["rooms", roomId], roomFromBootstrap(bootstrap.room));
   queryClient.setQueryData(roomPermissionsKey(roomId), { members: bootstrap.permissions });
-  queryClient.setQueryData(roomSeatsKey(roomId), bootstrap.seats);
+  queryClient.setQueryData(roomSeatsKey(roomId), dedupeByIdStable(bootstrap.seats, (seat) => seat.seat_id, { prefer: "last" }));
   queryClient.setQueryData(seatWorkStatesKey(roomId), (bootstrap.work_states ?? []).map((state) => ({
     seatId: state.seat_id,
     workState: state.work_state,
     updatedAt: state.updated_at,
   })));
-  queryClient.setQueryData([...redemptionsKey(roomId), "pending"], bootstrap.pending_redemptions);
-  queryClient.setQueryData(roomTasksKey(roomId), tasksFromBootstrap(bootstrap.tasks));
+  queryClient.setQueryData([...redemptionsKey(roomId), "pending"], dedupeByIdStable(bootstrap.pending_redemptions, (row) => row.id, { prefer: "last" }));
+  queryClient.setQueryData(roomTasksKey(roomId), dedupeByIdStable(tasksFromBootstrap(bootstrap.tasks), (task) => task.id, { prefer: "last" }));
 }
 
 export function useRoomBootstrap(roomId: string, enabled: boolean) {
@@ -98,14 +103,14 @@ export function useRoomData(roomId: string, userId: string | undefined, enabled:
   const childQueriesEnabled = enabled && roomBootstrapSettled;
   const roomQuery = useQuery({
     queryKey: ["rooms", roomId],
-    queryFn: async () => (await apiJson<{ room: Room }>(`/api/v1/rooms/${roomId}`)).room,
+    queryFn: async () => (await apiJson<{ room: Room }>(`/api/v1/rooms/${encodePathSegment(roomId, "房间编号")}`)).room,
     enabled: childQueriesEnabled,
     staleTime: ROOM_BOOTSTRAP_CACHE_STALE_MS,
-    retry: (count, error) => !(error instanceof ApiError && error.status >= 400 && error.status < 500) && count < 3,
+    retry: (count, error) => (error instanceof ApiError ? isRetryableHttpStatus(error.status) : true) && count < 3,
   });
   const permissionsQuery = useQuery({
     queryKey: roomPermissionsKey(roomId),
-    queryFn: () => apiJson<RoomPermissions>(`/api/v1/rooms/${roomId}/permissions`),
+    queryFn: () => apiJson<RoomPermissions>(`/api/v1/rooms/${encodePathSegment(roomId, "房间编号")}/permissions`),
     enabled: childQueriesEnabled,
     staleTime: ROOM_BOOTSTRAP_CACHE_STALE_MS,
     retry: false,

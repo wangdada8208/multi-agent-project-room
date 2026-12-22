@@ -26,6 +26,7 @@ import {
   preserveWaitingDraftBeforeRelock,
   restoreWaitingDraftAfterRelock,
 } from "./waitingDraftRoomSlots";
+import { isPlainRecord, isValidGroupId, remainingDeadlineMs } from "../../domain/xmtpE2eeAndSeatSyncGuards";
 
 export type RoomXmtpClient = Awaited<ReturnType<typeof createLocalXmtpClient>>;
 export const XMTP_SYNC_TIMEOUT_MS = 15_000;
@@ -156,8 +157,8 @@ function bindFailureMessage(error: unknown): string {
 function refreshedGroupId(result: unknown): string | null {
   if (!result || typeof result !== "object") return null;
   const container = result as { data?: unknown; xmtp_group_id?: unknown };
-  const data = container.data && typeof container.data === "object" ? container.data as { xmtp_group_id?: unknown } : container;
-  return typeof data.xmtp_group_id === "string" && data.xmtp_group_id ? data.xmtp_group_id : null;
+  const data = isPlainRecord(container.data) ? container.data as { xmtp_group_id?: unknown } : container;
+  return typeof data.xmtp_group_id === "string" && isValidGroupId(data.xmtp_group_id) ? data.xmtp_group_id : null;
 }
 
 export function useXmtpSession({ roomId, userId = "", groupId, enabled, refreshRoom, autoBind = false }: {
@@ -324,7 +325,7 @@ export function useXmtpSession({ roomId, userId = "", groupId, enabled, refreshR
       return;
     }
     armConnectionDeadline(deadline);
-    const creationTimeout = Math.min(XMTP_CLIENT_CREATE_TIMEOUT_MS, Math.max(1, Math.ceil(deadline.remainingMs())));
+    const creationTimeout = Math.min(XMTP_CLIENT_CREATE_TIMEOUT_MS, Math.max(1, Math.ceil(remainingDeadlineMs(performance.now() + deadline.remainingMs(), performance.now()))));
     const creation = createLocalXmtpClientTask(key, creationTimeout, createLocalXmtpClient);
     const cancelCreation = () => {
       finished = true;

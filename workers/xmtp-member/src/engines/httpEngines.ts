@@ -48,11 +48,12 @@ function validOpenAiModel(model: unknown): boolean {
 
 function assertPromptString(req: ReplyRequest): void {
   if (!req || typeof req !== "object" || typeof req.prompt !== "string") throw new Error("invalid_engine_prompt");
+  if (req.signal !== undefined && !(req.signal instanceof AbortSignal)) throw new Error("invalid_engine_signal");
 }
 
 function openAiBaseOrThrow(config: HttpConfig<"openai-compatible">): string {
   if (!config || typeof config !== "object") throw new Error("openai-compatible baseUrl must be https or loopback http");
-  if (typeof config.baseUrl !== "string" || /[\x00-\x1F\x7F]/.test(config.baseUrl)) throw new Error("openai-compatible baseUrl must be https or loopback http");
+  if (typeof config.baseUrl !== "string" || /[\x00-\x1F\x7F]/.test(config.baseUrl) || hasUnicodeControlText(config.baseUrl)) throw new Error("openai-compatible baseUrl must be https or loopback http");
   if (!validOpenAiApiKey(config.apiKey)) throw new Error("invalid_openai_api_key");
   if (!validOpenAiModel(config.model)) throw new Error("invalid_openai_model");
   return config.baseUrl;
@@ -60,7 +61,7 @@ function openAiBaseOrThrow(config: HttpConfig<"openai-compatible">): string {
 
 function assertWebhookStrings(config: HttpConfig<"webhook">): void {
   if (!config || typeof config !== "object") throw new Error("webhook url must be https or loopback http");
-  if (typeof config.url !== "string" || /[\x00-\x1F\x7F]/.test(config.url)) throw new Error("webhook url must be https or loopback http");
+  if (typeof config.url !== "string" || /[\x00-\x1F\x7F]/.test(config.url) || hasUnicodeControlText(config.url)) throw new Error("webhook url must be https or loopback http");
   if (typeof config.secret !== "string") throw new Error("invalid_webhook_secret");
   if (config.secret.length > MAX_WEBHOOK_SECRET_CHARS || hasUnicodeControlText(config.secret)) throw new Error("invalid_webhook_secret");
 }
@@ -91,6 +92,7 @@ export function openAiCompatibleEngine(config: HttpConfig<"openai-compatible">, 
         signal: req.signal,
       });
       if (!res.ok) { await closeResponseBody(res); throw new Error(`openai-compatible request failed with status ${res.status}`); }
+      if (res.redirected) { await closeResponseBody(res); throw new Error("openai-compatible redirect blocked"); }
       let data: any;
       try { data = await readJsonResponseBounded(res); } catch (err) {
         if (err instanceof HubResponseTooLargeError) throw err;
@@ -110,25 +112,14 @@ export function webhookEngine(config: HttpConfig<"webhook">, fetchImpl: typeof f
   return {
     kind: "webhook",
     async reply(req: ReplyRequest): Promise<string> {
-      assertPromptString(req);
-      assertWebhookStrings(config);
-      if (!isAllowedHttpsOrLoopbackHttpUrl(config.url)) {
-        throw new Error("webhook url must be https or loopback http");
-      }
+      assertPromptString(req); assertWebhookStrings(config);
+      if (!isAllowedHttpsOrLoopbackHttpUrl(config.url)) { throw new Error("webhook url must be https or loopback http"); }
       const url = config.url.trim();
       const body = JSON.stringify({ prompt: req.prompt });
       const signature = createHmac("sha256", config.secret).update(body).digest("hex");
-      const res = await fetchImpl(url, {
-        redirect: "error",
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-MAPR-Signature": signature,
-        },
-        body,
-        signal: req.signal,
-      });
+      const res = await fetchImpl(url, { redirect: "error", method: "POST", headers: { "Content-Type": "application/json", "X-MAPR-Signature": signature, }, body, signal: req.signal, });
       if (!res.ok) { await closeResponseBody(res); throw new Error(`webhook request failed with status ${res.status}`); }
+      if (res.redirected) { await closeResponseBody(res); throw new Error("webhook redirect blocked"); }
       let data: any;
       try { data = await readJsonResponseBounded(res); } catch (err) {
         if (err instanceof HubResponseTooLargeError) throw err;
@@ -144,7 +135,7 @@ export function webhookEngine(config: HttpConfig<"webhook">, fetchImpl: typeof f
 
 function assertHttpModelInput(config: HttpConfig<"http-model">, req: ReplyRequest): void {
   assertPromptString(req);
-  if (!config || typeof config !== "object" || typeof config.url !== "string" || /[\x00-\x1F\x7F]/.test(config.url)) {
+  if (!config || typeof config !== "object" || typeof config.url !== "string" || /[\x00-\x1F\x7F]/.test(config.url) || hasUnicodeControlText(config.url)) {
     throw new Error("http-model url must be https or loopback http");
   }
 }

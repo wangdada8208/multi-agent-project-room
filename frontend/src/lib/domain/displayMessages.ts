@@ -2,6 +2,7 @@ import { resolveXmtpSender } from "../roomIdentity";
 import type { HubSeatView, TrustTier } from "../localHelper";
 import { toLocalChatMessage } from "../xmtpSend";
 import type { ChatMessage } from "../../types/chat";
+import { stripControlCharacters } from "../../domain/e2eeStorageAndTriageInvariants";
 
 export type ActorKind = "me" | "human" | "cloud" | "local";
 export interface RawXmtpMessage {
@@ -41,6 +42,10 @@ export function deriveDisplayMessages(source: Source): DisplayMessage[] {
       source.seats.find((seat) => seat.agent_user_id === message.sender_id)));
   }
   const { messages, inboxAddresses, seats, roomId, myInboxId, myUsername, userId, humanNames } = source;
+  const sanitizedMemberNames = source.memberNames
+    ? new Map([...source.memberNames].map(([k, v]) => [k, stripControlCharacters(v, false).trim()]))
+    : undefined;
+  source = { ...source, memberNames: sanitizedMemberNames };
   return messages.map((raw) => {
     const resolved = resolveXmtpSender({ senderInboxId: raw.senderInboxId, myInboxId, myUsername, inboxAddresses, seats });
     const me = Boolean(myInboxId && raw.senderInboxId === myInboxId);
@@ -48,10 +53,11 @@ export function deriveDisplayMessages(source: Source): DisplayMessage[] {
       ?? seats.find((item) => item.xmtp_address.toLowerCase() === resolved.address);
     const humanName = !me && !seat ? humanNames?.get(inboxAddresses[raw.senderInboxId]) : undefined;
     const seatOwner = seat && seat.owner_user_id !== userId ? source.memberNames?.get(seat.owner_user_id) : undefined;
+    const cleanSenderName = stripControlCharacters(humanName || resolved.senderName, false).trim() || resolved.senderName;
     const message = toLocalChatMessage({
       id: raw.id, roomId, content: raw.content,
       senderId: me ? userId ?? raw.senderInboxId : raw.senderInboxId,
-      senderName: humanName || resolved.senderName, senderType: resolved.senderType, createdAt: raw.createdAt,
+      senderName: cleanSenderName, senderType: resolved.senderType, createdAt: raw.createdAt,
     });
     const display = enrich(message, me, seat, resolved.trustTier);
     return {

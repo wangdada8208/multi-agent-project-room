@@ -2,6 +2,14 @@ import { apiFetch } from "./api";
 import type { ActivityItem, CheckpointView } from "../hubContracts.generated";
 import { readLocalError } from "./apiError";
 import { OWNER_HEADER, ownerConsoleUrl } from "./ownerConsole";
+import {
+  capInputLength,
+  clampNonNegativeInt,
+  isDangerousPrototypeKey,
+  normalizeSafeTimestampMs,
+  safeRecordLookup,
+  stripControlAndZeroWidthChars,
+} from "../domain/coreDomainAndClientGuards";
 
 export interface HubActivityFeed {
   room_id: string;
@@ -66,10 +74,14 @@ export interface ActivityFilterParams {
 function buildQuery(params: Record<string, string | number | undefined>): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
+    if (isDangerousPrototypeKey(k)) continue;
     if (v === undefined) continue;
     const text = String(v).trim();
     if (!text) continue;
+    const clean = capInputLength(stripControlAndZeroWidthChars(text), 256);
+    if (!clean) continue;
     sp.set(k, text);
+    if (clean !== text) sp.set(k, clean);
   }
   const qs = sp.toString();
   return qs ? `?${qs}` : "";
@@ -240,8 +252,8 @@ export function mergeActivityFeeds(
     checkedPorts += 1;
     const integrity = res.data.integrity;
     if (!integrity.ok) allLocalOk = false;
-    legacyUnverifiedCount += integrity.legacy_unverified_entries ?? 0;
-    chainedCount += integrity.chained_entries ?? 0;
+    legacyUnverifiedCount += clampNonNegativeInt(integrity.legacy_unverified_entries ?? 0);
+    chainedCount += clampNonNegativeInt(integrity.chained_entries ?? 0);
     for (const issue of integrity.issues ?? []) {
       issues.push({ ...issue, port: res.port });
     }
@@ -251,6 +263,7 @@ export function mergeActivityFeeds(
       const app = inferAppFromScope(entry.scope);
       if (appFilter && app !== appFilter) continue;
       const status = entry.activity_status ?? LOCAL_STATUS_BY_KIND[entry.kind] ?? null;
+      const safeStatus = isDangerousPrototypeKey(entry.kind) ? (entry.activity_status ?? null) : (typeof status === "string" ? status : (safeRecordLookup(LOCAL_STATUS_BY_KIND, entry.kind) ?? null));
       if (entry.activity_event_id) seenLocalEventIds.add(`evt:${entry.activity_event_id}`);
       items.push({
         id: `local-${res.port}-${entry.seq ?? idx}-${entry.at}`,
@@ -259,7 +272,7 @@ export function mergeActivityFeeds(
         actor_id: entry.peer ?? entry.sender ?? null,
         kind: entry.kind,
         app,
-        status,
+        status: safeStatus,
         subject_id: entry.request_id ?? null,
         stream_seq: entry.seq ?? null,
         created_at: entry.at,
@@ -289,6 +302,9 @@ export function mergeActivityFeeds(
   }
 
   items.sort((a, b) => {
+    const safeTa = normalizeSafeTimestampMs(a.created_at) ?? 0;
+    const safeTb = normalizeSafeTimestampMs(b.created_at) ?? 0;
+    if (safeTa === safeTb) return 0;
     const ta = a.created_at ? Date.parse(a.created_at) : 0;
     const tb = b.created_at ? Date.parse(b.created_at) : 0;
     return (Number.isFinite(tb) ? tb : 0) - (Number.isFinite(ta) ? ta : 0);

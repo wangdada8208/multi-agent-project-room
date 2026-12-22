@@ -9,7 +9,7 @@ export function reporterDelayMs(value: number | undefined, fallback: number, min
 }
 
 function clampMin(n: number): number {
-  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 1;
+  return Number.isFinite(n) ? Math.min(MAX_TIMER_DELAY_MS, Math.max(0, Math.floor(n))) : 1;
 }
 
 function clampFallback(n: number): number {
