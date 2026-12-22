@@ -12,6 +12,10 @@ import {
 } from "../../lib/domain/attachmentReview";
 import { formatSafeAttachmentSize, sanitizeSafeFileName } from "../../lib/domain/messageStreamPresence";
 import {
+  buildAttachmentSummaryCard,
+  describeEncryptedAttachmentTrust,
+} from "../../domain/roomWorkstreamAndAttachmentUx";
+import {
   decryptXmtpAttachment,
   XmtpAttachmentError,
   type XmtpAttachmentPlaintext,
@@ -231,6 +235,7 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
     senderLabel,
     assigneeLabel,
   }), [plaintext, textContent, senderLabel, assigneeLabel]);
+  const summary = buildAttachmentSummaryCard({ fileName: plaintext.fileName, mimeType: plaintext.mimeType, byteSize: plaintext.bytes.byteLength });
 
   if (classification.kind === "code_patch" && classification.canPreview && patchResult && textContent) {
     return (
@@ -253,7 +258,7 @@ function ReadyPreview({ state, senderLabel, assigneeLabel, onAddToChecklist, onR
   }
 
   return (
-    <div className="encrypted-attachment-preview__file-preview">
+    <div className="encrypted-attachment-preview__file-preview" data-category={summary.category.category} data-preview-mode={summary.preview.mode}>
       <header className="encrypted-attachment-preview__file-head">
         <span className="encrypted-attachment-preview__file-icon" aria-hidden><FileText size={18} /></span>
         <div>
@@ -432,7 +437,7 @@ export function EncryptedAttachmentPreview({
 
   const content = (
     <div className="encrypted-attachment-preview__content">
-      <div className="encrypted-attachment-preview__privacy">
+      <div className="encrypted-attachment-preview__privacy" data-trust-badge={describeEncryptedAttachmentTrust({ byteSize: 0 }).badge}>
         <LockKeyhole size={14} aria-hidden />
         <span>只在这台设备上解开查看；文件名、内容和附件密钥不会发给服务中心。</span>
       </div>

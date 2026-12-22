@@ -49,6 +49,7 @@ export function createSeatLease({
   }
 
   function expire() {
+    if (state === "online" && !Number.isFinite(now())) suspend("stale_lease");
     if (state === "online" && now() >= deadline) suspend("stale_lease");
   }
 
@@ -113,6 +114,8 @@ type Validator<T> = (value: unknown) => T | null;
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
+
+const own = (r: Record<string, unknown>, ...k: string[]) => k.every((x) => Object.hasOwn(r, x));
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
@@ -210,6 +213,7 @@ function validAgentToken(value: unknown): { agent_token: string } | null {
 
 function validHeartbeat(value: unknown): HeartbeatResponse | null {
   if (!isRecord(value) || typeof value.revoked !== "boolean" || !isStringArray(value.seats_to_stop)) return null;
+  if (!own(value, "revoked", "seats_to_stop")) return null;
   if (!validSeatIdList(value.seats_to_stop)) return null;
   if (value.seats_to_pause !== undefined && !validSeatIdList(value.seats_to_pause)) return null;
   if (value.revocation_cursor !== undefined && !boundedNullableWireString(value.revocation_cursor, 256)) return null;
@@ -240,20 +244,47 @@ function validActivityIngest(value: unknown): HubActivityIngestResult | null {
   return { accepted: value.accepted as number, duplicates: value.duplicates as number };
 }
 
+function ownGuard<T>(validator: Validator<T>, keys: readonly string[]): Validator<T> {
+  return (value: unknown) => {
+    if (Array.isArray(value)) return value.every((e) => isRecord(e) && own(e, ...keys)) ? validator(value) : null;
+    return isRecord(value) && own(value, ...keys) ? validator(value) : null;
+  };
+}
+
+function normalizedHubBase(hubOrigin: string): string | null {
+  if (typeof hubOrigin !== "string" || hubOrigin.length === 0 || hubOrigin.length > 2048) return null;
+  if (/[\s\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(hubOrigin)) return null;
+  try {
+    const parsed = new URL(hubOrigin);
+    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || parsed.username || parsed.password || parsed.search || parsed.hash) {
+      return null;
+    }
+    return parsed.href.replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
 export function createHubClient(
   hubOrigin: string,
   helperToken: string | null,
   fetchImpl: typeof fetch = fetch,
   lifetime?: AbortSignal,
 ): HubClient {
-  const base = hubOrigin.replace(/\/+$/, "");
+  const base = normalizedHubBase(hubOrigin);
 
   async function call<T>(method: string, apiPath: string, body?: unknown, authed = true, validate?: Validator<T>): Promise<T> {
+    if (!base || !apiPath.startsWith("/api/") || apiPath.startsWith("//") || /[\x00-\x1f\x7f\\]/.test(apiPath)) {
+      throw new HubError(0, `hub request failed: ${method} invalid target`);
+    }
     const headers: Record<string, string> = {};
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (authed) {
       if (!helperToken) throw new HubError(401, `hub request failed: ${method} ${apiPath} not paired`);
       if (typeof helperToken !== "string" || /[\x00-\x1f\x7f]/.test(helperToken)) {
+        throw new HubError(401, `hub request failed: ${method} ${apiPath} not paired`);
+      }
+      if (helperToken.length > 4096 || !isPrintableAsciiText(helperToken, 4096)) {
         throw new HubError(401, `hub request failed: ${method} ${apiPath} not paired`);
       }
       headers.Authorization = `Bearer ${helperToken}`;
@@ -292,28 +323,28 @@ export function createHubClient(
 
   return {
     pair: (code, deviceName, platform) =>
-      call<PairResponse>("POST", "/api/v1/helpers/pair", { code, device_name: deviceName, platform }, false, validPairResponse),
-    listRooms: () => call<HubRoom[]>("GET", "/api/v1/helpers/me/rooms", undefined, true, validRooms),
-    createSeat: (req) => call<SeatGrant>("POST", "/api/v1/helpers/me/seats", req, true, validSeatGrant),
+      call<PairResponse>("POST", "/api/v1/helpers/pair", { code, device_name: deviceName, platform }, false, ownGuard(validPairResponse, ["helper_id", "helper_token", "owner_user_id", "owner_display_name"])),
+    listRooms: () => call<HubRoom[]>("GET", "/api/v1/helpers/me/rooms", undefined, true, ownGuard(validRooms, ["id", "name", "xmtp_group_id", "role"])),
+    createSeat: (req) => call<SeatGrant>("POST", "/api/v1/helpers/me/seats", req, true, ownGuard(validSeatGrant, ["seat_id", "room_id", "room_name", "agent_user_id", "agent_username", "agent_token", "xmtp_group_id", "allowed_senders"])),
     getSeat: (seatId) =>
       call<{ xmtp_group_id: string | null; group_status: "pending" | "added" | "removed" }>(
         "GET",
         `/api/v1/helpers/me/seats/${encodeURIComponent(seatId)}`,
         undefined,
         true,
-        validSeatGroup
+        ownGuard(validSeatGroup, ["xmtp_group_id", "group_status"])
       ),
     refreshAgentToken: (seatId) =>
-      call<{ agent_token: string }>("POST", `/api/v1/helpers/me/seats/${encodeURIComponent(seatId)}/token`, undefined, true, validAgentToken),
+      call<{ agent_token: string }>("POST", `/api/v1/helpers/me/seats/${encodeURIComponent(seatId)}/token`, undefined, true, ownGuard(validAgentToken, ["agent_token"])),
     deleteSeat: (seatId) => call<void>("DELETE", `/api/v1/helpers/me/seats/${encodeURIComponent(seatId)}`),
     heartbeat: (body) => call<HeartbeatResponse>("POST", "/api/v1/helpers/me/heartbeat", body, true, validHeartbeat),
     reportActivity: (events) =>
       call<HubActivityIngestResult>("POST", "/api/v1/helpers/me/activity", {
         events: events.map(projectHubActivityEvent),
-      }, true, validActivityIngest),
+      }, true, ownGuard(validActivityIngest, ["accepted", "duplicates"])),
     reportCheckpoints: (checkpoints) =>
       call<HubActivityIngestResult>("POST", "/api/v1/helpers/me/activity/checkpoints", {
         checkpoints: checkpoints.map(projectHubCheckpoint),
-      }, true, validActivityIngest),
+      }, true, ownGuard(validActivityIngest, ["accepted", "duplicates"])),
   };
 }

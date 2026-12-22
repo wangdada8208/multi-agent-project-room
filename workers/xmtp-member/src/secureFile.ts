@@ -97,10 +97,7 @@ async function prepareWriteDirectory(dir: string, options: SecureWriteOptions): 
   await assertNoSymlinkedPathComponents(dir, unsafe);
   const st = await lstat(dir);
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error("unsafe_write_directory");
-  if (options.tightenDirectory !== false) {
-    await chmod(dir, 0o700);
-    return;
-  }
+  if (options.tightenDirectory !== false) { await chmod(dir, 0o700); return; }
   if (st.mode & 0o022) throw new Error("unsafe_write_directory");
 }
 
@@ -109,6 +106,7 @@ export async function prepareUserStateDirectory(dir: string): Promise<void> {
 }
 
 async function writeSnapshot(file: string, serialized: string, exclusive = false, options: SecureWriteOptions = {}): Promise<void> {
+  assertValidWritePath(file);
   if (!file || file.includes("\0") || path.basename(file) === "." || path.basename(file) === "..") {
     throw new Error("unsafe_write_path");
   }
@@ -118,12 +116,7 @@ async function writeSnapshot(file: string, serialized: string, exclusive = false
   const tmp = path.join(dir, `.${path.basename(file)}.${randomUUID()}.tmp`);
   const handle = await open(tmp, "wx", 0o600);
   try {
-    try {
-      await handle.writeFile(serialized, "utf8");
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
+    try { await handle.writeFile(serialized, "utf8"); await handle.sync(); } finally { await handle.close(); }
     if (!exclusive) await rename(tmp, file);
     else await linkExclusive(tmp, file);
   } catch (error) {
@@ -131,14 +124,17 @@ async function writeSnapshot(file: string, serialized: string, exclusive = false
     throw error;
   }
   const dirHandle = await open(dir, "r");
-  try {
-    await dirHandle.sync();
-  } finally {
-    await dirHandle.close();
+  try { await dirHandle.sync(); } finally { await dirHandle.close(); }
+}
+
+function assertValidWritePath(file: string): void {
+  if (typeof file !== "string" || !file || file.includes("\0") || file.endsWith(path.sep)) {
+    throw new Error("unsafe_write_path");
   }
 }
 
 async function writeTextSerialized(file: string, text: string, exclusive = false, opts: SecureWriteOptions = {}): Promise<void> {
+  assertValidWritePath(file);
   const key = path.resolve(file);
   const previous = writeChains.get(key) ?? Promise.resolve();
   const run = previous.then(() => writeSnapshot(file, text, exclusive, opts));
@@ -177,6 +173,13 @@ export function errnoCode(error: unknown): string | undefined {
 
 /** Append one record without following a replaced symlink; permission repair uses fchmod on the opened inode. */
 export async function appendStateFileNoFollow(file: string, text: string): Promise<void> {
+  if (typeof file !== "string" || !file || file.includes("\0") || file.endsWith(path.sep) || path.basename(file) === "." || path.basename(file) === "..") {
+    throw new Error("unsafe_write_path");
+  }
+  await assertNoSymlinkedPathComponents(
+    path.dirname(file),
+    () => new Error("state directory contains a symlink; refusing to append"),
+  );
   const handle = await open(file, constants.O_WRONLY | constants.O_CREAT | constants.O_APPEND | constants.O_NOFOLLOW, 0o600);
   try {
     const st = await handle.stat();
@@ -240,11 +243,15 @@ export async function readStateFileNoFollow(
   maxBytes?: number,
   options: { requirePrivate?: boolean; recoverPartialLine?: boolean; rejectHardlink?: boolean } = {},
 ): Promise<string | null> {
+  if (typeof file !== "string" || !file || file.includes("\0")) {
+    throw new Error("unsafe_read_path");
+  }
   await assertNoSymlinkedPathComponents(
     path.dirname(file),
     () => new Error(`${label} path contains a symlink; refusing to load`),
   );
   await precheckStateFile(file, label);
+  if (maxBytes !== undefined && !Number.isSafeInteger(maxBytes)) throw new Error("invalid_state_file_max_bytes");
   if (maxBytes !== undefined && (!Number.isInteger(maxBytes) || maxBytes < 1)) throw new Error("invalid_state_file_max_bytes");
   if (options.requirePrivate && maxBytes === undefined) throw new Error("invalid_state_file_max_bytes");
   let handle;

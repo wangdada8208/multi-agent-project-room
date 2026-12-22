@@ -8,6 +8,10 @@ import {
   type ActionCardData,
   type ActionStepStatus,
 } from "../../lib/domain/actionCards";
+import {
+  classifyActionCardRisk,
+  summarizeActionCardProgress,
+} from "../../lib/domain/commandPaletteAndPermissions";
 import { StatusDot, type StatusKind } from "../ui/StatusDot";
 import "./AssistantActionCard.css";
 
@@ -65,6 +69,7 @@ export function AssistantActionCard({
       className={`wb-action-card wb-action-card--${card.status}${open ? " wb-action-card--open" : ""}`}
       data-stream-kind="action-card"
       data-status={card.status}
+      data-risk={classifyActionCardRisk(card).level}
       aria-label={`${card.title}，${meta.statusLabel}，${meta.countLabel}`}
     >
       <button
@@ -87,6 +92,7 @@ export function AssistantActionCard({
 
       {open && (
         <div id={panelId} className="wb-action-card__panel">
+          <ActionCardRiskBar card={card} />
           <ol className="wb-action-card__steps" aria-label="步骤详情">
             {card.steps.map((step) => (
               <li
@@ -129,5 +135,18 @@ export function AssistantActionCard({
         </div>
       )}
     </section>
+  );
+}
+
+function ActionCardRiskBar({ card }: { card: ActionCardData }) {
+  const risk = classifyActionCardRisk(card);
+  if (risk.level === "low") return null;
+  const progress = summarizeActionCardProgress(card.steps);
+  return (
+    <div className={`wb-action-card__risk-bar wb-action-card__risk-bar--${risk.level}`} role="note">
+      <strong className="wb-action-card__risk-badge">{risk.badgeLabel}</strong>
+      <span>{risk.confirmationHint}</span>
+      <span className="wb-action-card__progress-summary">{progress.plainLabel}</span>
+    </div>
   );
 }

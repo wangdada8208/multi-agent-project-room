@@ -217,7 +217,7 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
     </Button>
     {open && <div id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover pd-paper-lift">
       <EncryptionDetails {...lockDetails} />
-      {sealing && <span className="sr-only" role="status">正在上锁</span>}
+      {sealing && <span className="sr-only" role="status" aria-live="polite">正在上锁</span>}
     </div>}
   </div>;
 }

@@ -1,3 +1,4 @@
+import { clampCountBadge, stripControlAndZeroWidth } from "../../domain/shellPanelsAndPermissionsUx";
 import type { AttentionItemVm, RoomAttentionVm } from "../../lib/domain/attentionQueue";
 
 export const HOME_STATUS_LABELS = {
@@ -65,21 +66,28 @@ export function homePlainStatusRank(kind: HomePlainStatusKind): number {
   }
 }
 
+export function formatHomeStatusBadge(status: Pick<HomeRoomStatusVm, "label" | "count" | "kind">): string {
+  if (status.kind === "idle" || status.kind === "review") return status.label;
+  const badge = clampCountBadge(status.count);
+  return badge ? `${status.label} ${badge}` : status.label;
+}
+
 export function homeAttentionItemCopy(item: AttentionItemVm): { title: string; detail?: string } {
+  const safeTitle = stripControlAndZeroWidth(item.title).trim();
   if (item.kind === "approval") {
     return {
-      title: item.title.replace(/([A-Za-z0-9_.-])(想进入|想接入)/gu, "$1 $2"),
+      title: safeTitle.replace(/([A-Za-z0-9_.-])(想进入|想接入)/gu, "$1 $2"),
       detail: "通过邀请链接",
     };
   }
   if (item.kind === "blocked") {
     return {
-      title: item.title
+      title: safeTitle
         .replace(/卡住了\s*$/u, "需要你拍板")
         .replace(/里的([A-Za-z0-9])/gu, "里的 $1")
         .replace(/([A-Za-z0-9_.-])(需要你拍板)$/u, "$1 $2"),
       detail: "它停下来了，需要你给个说法",
     };
   }
-  return { title: item.title, detail: "做完了，等你确认" };
+  return { title: safeTitle, detail: "做完了，等你确认" };
 }

@@ -171,6 +171,7 @@ function looksLikeCapabilityToken(candidate: string): boolean {
 }
 
 export function containsHeartbeatSecretLikeText(value: string): boolean {
+  if (typeof value !== "string") return true;
   if (
     JWT_RE.test(value) ||
     BEARER_RE.test(value) ||
@@ -247,11 +248,21 @@ export function parseWorkstreamEvent(value: unknown): WorkstreamEventInput | nul
   return { kind: value.kind, artifact };
 }
 
+export function parseWorkstreamEventStrict(value: unknown): WorkstreamEventInput | null {
+  const projected = projectOwnEventInput(value);
+  return projected ? parseWorkstreamEvent(projected) : null;
+}
+
 const ARTIFACT_LABELS: Record<WorkstreamArtifactKind, string> = {
   checklist_item: "验收清单条目",
   encrypted_attachment: "加密附件",
   link_meta: "链接信息",
 };
+
+function projectOwnArtifactInput(value: unknown): Record<string, unknown> | null {
+  if (!isPlainObject(value) || !Object.hasOwn(value, "kind") || !Object.hasOwn(value, "id")) return null;
+  return { kind: value.kind, id: value.id };
+}
 
 export function sanitizeWorkstreamArtifactRef(value: unknown): WorkstreamArtifactRef | null {
   if (!value || typeof value !== "object") return null;
@@ -264,6 +275,11 @@ export function sanitizeWorkstreamArtifactRef(value: unknown): WorkstreamArtifac
     id: value.id,
     label: requiredFixedText(ARTIFACT_LABELS[kind], 80),
   };
+}
+
+export function sanitizeWorkstreamArtifactRefStrict(value: unknown): WorkstreamArtifactRef | null {
+  const projected = projectOwnArtifactInput(value);
+  return projected ? sanitizeWorkstreamArtifactRef(projected) : null;
 }
 
 const EXTENDED_URL_USERINFO_RE = /\b[a-z][a-z0-9+.-]{0,20}:\/\/[^\s/?#]+@/i;
@@ -293,6 +309,39 @@ export function buildWorkstreamHeartbeat(input: {
     epoch: input.epoch,
     seq: input.seq,
   };
+}
+
+export function buildWorkstreamHeartbeatStrict(input: unknown): WorkstreamHeartbeatPayload | null {
+  if (!isPlainObject(input)) return null;
+  if (!Object.hasOwn(input, "seatId") || !Object.hasOwn(input, "event") || !Object.hasOwn(input, "epoch") || !Object.hasOwn(input, "seq")) {
+    return null;
+  }
+  const event = parseWorkstreamEventStrict(input.event);
+  if (!event) return null;
+  return buildWorkstreamHeartbeat({ seatId: input.seatId, event, epoch: input.epoch, seq: input.seq });
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function projectOwnEventInput(value: unknown): Record<string, unknown> | null {
+  if (!isPlainObject(value) || !Object.hasOwn(value, "kind")) return null;
+  const projected: Record<string, unknown> = { kind: value.kind };
+  if (Object.hasOwn(value, "artifact")) {
+    const artifact = value.artifact;
+    if (isPlainObject(artifact)) {
+      const metadata: Record<string, unknown> = {};
+      if (Object.hasOwn(artifact, "kind")) metadata.kind = artifact.kind;
+      if (Object.hasOwn(artifact, "id")) metadata.id = artifact.id;
+      projected.artifact = metadata;
+    } else if (artifact !== null && typeof artifact === "object") {
+      projected.artifact = undefined;
+    } else {
+      projected.artifact = artifact;
+    }
+  }
+  return projected;
 }
 
 export function workstreamHeartbeatFingerprint(payload: WorkstreamHeartbeatPayload): string {

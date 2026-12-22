@@ -6,7 +6,16 @@ export interface OutboxRetryPolicyDeps extends StreamRestartOptions {
 }
 
 function monotonicNow(raw: () => number): number {
-  const value = raw();
+  let value: number;
+  try {
+    value = raw();
+  } catch {
+    return 0;
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    if (value < 0) return 0;
+    if (value > Number.MAX_SAFE_INTEGER) return Number.MAX_SAFE_INTEGER;
+  }
   return Number.isFinite(value) ? value : 0;
 }
 
@@ -36,10 +45,12 @@ export class OutboxRetryPolicy {
 
   failure(): void {
     const previous = Number.isFinite(this.retryAt) ? this.retryAt : 0;
+    if (!Number.isFinite(this.failures) || this.failures < 0) this.failures = 0;
     this.failures += 1;
     this.failures = Math.min(this.failures, MAX_STREAM_RESTART_FAILURES);
     this.retryAt = this.now() + streamRestartDelayMs(this.failures, this.random, this.options);
     if (!Number.isFinite(this.retryAt)) this.retryAt = this.now() + 1;
+    if (this.retryAt > Number.MAX_SAFE_INTEGER) this.retryAt = Number.MAX_SAFE_INTEGER;
     this.retryAt = Math.max(previous, this.retryAt);
   }
 

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { roomAttentionRank } from "../../lib/domain/attentionQueue";
+import { clampCountBadge } from "../../domain/shellPanelsAndPermissionsUx";
 import { useApprovalCenter, useApprovalDecisionQueue } from "../../hooks/useApprovalCenter";
 import { useWorkspaceAttention } from "../../hooks/useWorkspaceAttention";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
@@ -104,7 +105,8 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
   const createRoomInitialName = useWorkspaceUiStore((state) => state.createRoomInitialName);
   const openCreateRoom = useWorkspaceUiStore((state) => state.openCreateRoom);
   const closeCreateRoom = useWorkspaceUiStore((state) => state.closeCreateRoom);
-  const name = user?.display_name || user?.username || "我的账号";
+  const name = (user?.display_name || user?.username || "").trim() || "我的账号";
+  const countBadge = clampCountBadge(count);
   const usesCommandKey = /^(Mac|iPhone|iPad|iPod)/i.test(navigator.platform);
   const prefetchRoute = (route: PrefetchableRoute) => () => {
     void prefetchAuthenticatedRoute(route);
@@ -304,7 +306,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
       navigation={<>
           <Link className="pd-row" to="/home" title="首页" aria-current={navCurrent(location.pathname, "/home")}><PaperIcon name="home" /><span>首页</span></Link>
           <Link className="pd-row" to="/approvals" title="等你处理" aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
-            <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b className="app-nav-badge" aria-label={`${count} 件等你处理`}>{count}</b>}
+            <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b className="app-nav-badge" data-badge-capped={countBadge || undefined} aria-label={`${count} 件等你处理`}>{count}</b>}
           </Link>
           <Link className="pd-row" to="/agents" title="助手" aria-current={navCurrent(location.pathname, "/agents")} onPointerEnter={prefetchRoute("agents")} onFocus={prefetchRoute("agents")}><PaperIcon name="assistant" /><span>助手</span></Link>
       </>}
@@ -330,7 +332,8 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
 
   return (
     <div ref={shellRef} className={roomId ? "app-shell app-shell--room" : "app-shell"} style={style}
-      data-rail-dragging={dragging ? "" : undefined}>
+      data-rail-dragging={dragging ? "" : undefined}
+      data-theme-resolved={resolvedDark ? "dark" : "light"}>
       {sidebar}
       <div className="app-rail__resizer" role="separator" tabIndex={0} aria-label="调整侧栏宽度"
         aria-orientation="vertical" {...separator} />
@@ -379,7 +382,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
         <Link to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined} aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
           <span className="app-mobile-tabs__icon" aria-hidden="true">
             <PaperIcon name="inbox" size={20} />
-            {count > 0 && <span className="app-nav-badge">{count > 99 ? "99+" : count}</span>}
+            {count > 0 && <span className="app-nav-badge" data-badge-capped={countBadge || undefined}>{count > 99 ? "99+" : count}</span>}
           </span>
           <span>等你处理</span>
         </Link>

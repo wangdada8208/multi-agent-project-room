@@ -1,4 +1,8 @@
-import { useState } from "react";
+import {
+  plainPermissionErrorMessage,
+  summarizeHouseRulesPlain,
+} from "../../domain/shellPanelsAndPermissionsUx";
+import { useMemo, useState } from "react";
 import { updateRoomSettings, type RoomSettings } from "../../lib/api";
 import type { Room } from "../../types/chat";
 import { draftFromHouseRules, houseRulesFromDraft, type RuleScopeDraft } from "./permissionsPanelShared";
@@ -22,6 +26,10 @@ export function usePermissionsHouseRules({ roomId, room }: PermissionsHouseRules
   );
   const [savingRules, setSavingRules] = useState(false);
   const [rulesFeedback, setRulesFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const rulesSummary = useMemo(
+    () => summarizeHouseRulesPlain(houseRulesFromDraft(hrScopes, hrNotes)),
+    [hrScopes, hrNotes],
+  );
 
   // ── 房间规则建议 ──
   async function handleSaveHouseRules() {
@@ -40,7 +48,7 @@ export function usePermissionsHouseRules({ roomId, room }: PermissionsHouseRules
     } catch (err) {
       setRulesFeedback({
         kind: "err",
-        text: err instanceof Error ? err.message : "保存规则建议失败",
+        text: err instanceof Error ? err.message : plainPermissionErrorMessage(null, "保存规则建议失败"),
       });
     } finally {
       setSavingRules(false);
@@ -56,6 +64,7 @@ export function usePermissionsHouseRules({ roomId, room }: PermissionsHouseRules
     setHrNotes,
     savingRules,
     rulesFeedback,
+    rulesSummary,
     handleSaveHouseRules,
   };
 }

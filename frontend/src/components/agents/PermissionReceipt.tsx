@@ -17,7 +17,11 @@ import "./PermissionReceipt.css";
 export function PermissionReceipt({ context = "install" }: { context?: "install" | "room" }) {
   const heading = context === "install" ? "先看清楚，这台电脑会做什么" : "先看清楚，助手在房间里会做什么";
   return (
-    <section className="wb-permission-receipt pd-card" aria-labelledby="permission-receipt-title">
+    <section
+      className="wb-permission-receipt pd-card"
+      data-receipt-context={context}
+      aria-labelledby="permission-receipt-title"
+    >
       <header className="wb-permission-receipt__head">
         <ShieldCheck size={18} aria-hidden="true" />
         <h3 id="permission-receipt-title">{heading}</h3>
@@ -36,7 +40,7 @@ export function PermissionReceipt({ context = "install" }: { context?: "install"
           <p>{PERMISSION_RECEIPT_STOP}</p>
         </article>
       </div>
-      <p className="wb-permission-receipt__roles">
+      <p className="wb-permission-receipt__roles" role="group" aria-label="这间房里助手能做到的权限">
         <span>这间房里，助手只能做到：</span>
         <span className="wb-permission-receipt__badge">{ROLE_BADGE_VIEW}</span>
         <span className="wb-permission-receipt__badge">{ROLE_BADGE_REPLY}</span>

@@ -8,6 +8,11 @@ import {
   isMarkdownArtifact,
   isPreviewableTextFile,
 } from "../../lib/domain/artifacts";
+import {
+  computePanelEmptyState,
+  filterAndSortPanelFiles,
+  formatFileByteSize,
+} from "../../lib/domain/panelShellAndCloudConnect";
 import { summarizeRoomFiles } from "../../lib/domain/roomCreationRoutines";
 import { MarkdownLite } from "../room/MarkdownLite";
 
@@ -38,13 +43,20 @@ export function FilesPanel({ roomId }: { roomId: string }) {
   const [previews, setPreviews] = useState<ReadonlyMap<string, PreviewState>>(() => new Map());
   const [openPreviewId, setOpenPreviewId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(true);
+  const uploadInFlightRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   const loadFiles = useCallback(async () => {
     try {
       const res = await apiFetch(`/api/v1/rooms/${roomId}/files`);
-      if (res.ok) {
+      if (res.ok && mountedRef.current) {
         const data = await res.json();
-        setFiles(data.files ?? []);
+        if (mountedRef.current) setFiles(filterAndSortPanelFiles(data.files ?? [], { sort: "newest" }));
       }
     } catch { /* 静默，下轮重试 */ }
   }, [roomId]);
@@ -55,6 +67,8 @@ export function FilesPanel({ roomId }: { roomId: string }) {
 
   async function handleUpload(fileList: FileList | null) {
     if (!fileList?.length) return;
+    if (uploadInFlightRef.current) return;
+    uploadInFlightRef.current = true;
     setUploading(true);
     setError("");
     try {
@@ -66,15 +80,16 @@ export function FilesPanel({ roomId }: { roomId: string }) {
           body: form,
         });
         if (!res.ok) {
-          setError(`上传失败: ${file.name}`);
+          if (mountedRef.current) setError(`上传失败: ${file.name}`);
           break;
         }
       }
       await loadFiles();
     } catch {
-      setError("网络错误");
+      if (mountedRef.current) setError("网络错误");
     } finally {
-      setUploading(false);
+      uploadInFlightRef.current = false;
+      if (mountedRef.current) setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
     }
   }
@@ -111,6 +126,7 @@ export function FilesPanel({ roomId }: { roomId: string }) {
       const res = await apiFetch(`/api/v1/rooms/${roomId}/files/${file.id}/download`);
       if (!res.ok) throw new Error("preview failed");
       const full = await res.text();
+      if (!mountedRef.current) return;
       const truncated = full.length > ARTIFACT_PREVIEW_MAX_CHARS;
       setPreviews((current) => new Map(current).set(file.id, {
         status: "ready",
@@ -118,11 +134,12 @@ export function FilesPanel({ roomId }: { roomId: string }) {
         truncated,
       }));
     } catch {
-      setPreviews((current) => new Map(current).set(file.id, { status: "error" }));
+      if (mountedRef.current) setPreviews((current) => new Map(current).set(file.id, { status: "error" }));
     }
   }
 
   const summary = summarizeRoomFiles(files);
+  const emptyState = computePanelEmptyState("files");
 
   return (
     <section className="panel-section wb-files" aria-labelledby="room-files-title">
@@ -148,16 +165,17 @@ export function FilesPanel({ roomId }: { roomId: string }) {
       <input
         ref={inputRef}
         type="file"
+        aria-label="选择要上传的房间文件"
         multiple
         hidden
-        onChange={(e) => handleUpload(e.target.files)}
+        onChange={(e) => void handleUpload(e.target.files)}
       />
       {error && <p className="panel-error" role="alert">{error}</p>}
 
       {files.length === 0 ? (
-        <div className="wb-files__empty">
+        <div className="wb-files__empty" role="status" aria-label={emptyState.title}>
           <strong>还没有共享文件。</strong>
-          <span>上传后会显示在这里，方便所有成员随时查阅。</span>
+          <span>{emptyState.body}</span>
         </div>
       ) : (
         <div className="wb-files__entries">
@@ -173,7 +191,7 @@ export function FilesPanel({ roomId }: { roomId: string }) {
                   </span>
                   <div className="file-row__info">
                     <span className="file-row__name">{f.filename}</span>
-                    <small>{artifactKindLabel(f.filename)} · {formatSize(f.size)} · {artifactSourceLabel({ actorName: f.uploaded_by, uploadedAt: f.uploaded_at })}</small>
+                    <small>{artifactKindLabel(f.filename)} · {Number.isFinite(f.size) && f.size >= 0 ? formatSize(f.size) : formatFileByteSize(f.size)} · {artifactSourceLabel({ actorName: f.uploaded_by, uploadedAt: f.uploaded_at })}</small>
                   </div>
                   {previewable && (
                     <button

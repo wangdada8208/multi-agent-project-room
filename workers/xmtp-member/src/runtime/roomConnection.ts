@@ -12,6 +12,7 @@ import { syncRoomHistory, type HistoryConversationLike } from "../roomHistorySyn
 import { ENVELOPE_PREFIX } from "../envelope.ts";
 import type { MessageSource } from "../trustFrame.ts";
 import type { SeatWorkStateEmit } from "../workState.ts";
+import { HIDDEN_IDENTIFIER_RE } from "../textBoundary.ts";
 import { bindGroupToHub, type MemberConfig } from "./config.ts";
 
 export interface RoomConnectionDeps {
@@ -63,6 +64,7 @@ export interface SeatPeerRoster {
 
 const SEAT_PEER_NAME_INVISIBLE_CHARS = /[\p{Cf}\p{Zl}\p{Zp}]/u;
 const MAX_GROUP_JOIN_GRACE_MS = 24 * 60 * 60_000;
+const MAX_SEAT_PEERS = 1024;
 const SEAT_PEER_NAME_CONTROL_CHARS = /[\p{Cc}\p{Cs}]/u;
 
 /**
@@ -97,6 +99,9 @@ export function buildSeatPeerRoster(
       throw new Error("invalid_seat_peer_entry");
     }
     const name = [...rawName].slice(0, 128).join("");
+    if (HIDDEN_IDENTIFIER_RE.test(rawName)) {
+      throw new Error("invalid_seat_peer_entry");
+    }
     if (address !== self) addresses.add(address);
     namesByAddress.set(address, name);
     const trimmed = name.trim();
@@ -106,7 +111,7 @@ export function buildSeatPeerRoster(
 }
 
 function checkValidPeerArray(peers: readonly unknown[]): void {
-  if (!Array.isArray(peers)) throw new Error("invalid_seat_peer_entry");
+  if (!Array.isArray(peers) || peers.length > MAX_SEAT_PEERS) throw new Error("invalid_seat_peer_entry");
   for (const peer of peers) if (!peer || typeof peer !== "object") throw new Error("invalid_seat_peer_entry");
 }
 
@@ -116,11 +121,18 @@ function checkValidPeerArray(peers: readonly unknown[]): void {
  * 并发观察者只会看到全量旧份或全量新份；回填的都是已校验的纯字符串键，
  * 同步块内不会抛错。
  */
+function assertRosterShape(roster: SeatPeerRoster): void {
+  if (!roster || !(roster.addresses instanceof Set) || !(roster.namesByAddress instanceof Map)) {
+    throw new Error("invalid_seat_peer_entry");
+  }
+}
+
 export function replaceSeatPeerRoster(
   targetAddresses: Set<string>,
   targetNames: Map<string, string>,
   roster: SeatPeerRoster,
 ): void {
+  assertRosterShape(roster);
   targetAddresses.clear();
   for (const address of roster.addresses) targetAddresses.add(address);
   targetNames.clear();

@@ -284,7 +284,10 @@ function readJson(req: http.IncomingMessage): Promise<any> {
 }
 
 function sendJson(res: http.ServerResponse, status: number, body: unknown): void {
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "X-Content-Type-Options": "nosniff",
+  });
   res.end(JSON.stringify(body));
 }
 
@@ -377,6 +380,9 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         const scriptHash = createHash("sha256").update(script).digest("base64");
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "Referrer-Policy": "no-referrer",
           "Content-Security-Policy": `default-src 'self'; script-src 'sha256-${scriptHash}'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`,
         });
         res.end(OWNER_CONSOLE_HTML);
@@ -389,6 +395,7 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
         res.setHeader("Referrer-Policy", "no-referrer");
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
           "Content-Security-Policy": `default-src 'self'; script-src 'sha256-${scriptHash}'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`,
         });
         res.end(CONNECT_AUTHORIZE_HTML);
@@ -847,7 +854,15 @@ export function createOwnerConsoleServer(deps: OwnerConsoleDeps): http.Server {
 }
 
 function parseConsoleUrl(raw: string): URL | null {
-  try { return new URL(raw, "http://127.0.0.1"); } catch { return null; }
+  if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\") || /[\u0000-\u001f\u007f]/.test(raw)) {
+    return null;
+  }
+  try {
+    const parsed = new URL(raw, "http://127.0.0.1");
+    return parsed.origin === "http://127.0.0.1" ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
 function safeDecodePathParam(raw: string): string | null {

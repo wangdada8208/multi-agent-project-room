@@ -1,4 +1,9 @@
 import type { PendingRequest } from "./pendingRequests";
+import {
+  dedupeByKeyPreservingOrder,
+  parseFiniteTimestampOrNull,
+  stripControlCharacters,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 export type DecisionOutcome = "approved" | "denied" | "expired";
 
@@ -42,7 +47,7 @@ const JARGON_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 
 export function scrubEngineeringJargon(text: string): string {
-  let result = text;
+  let result = stripControlCharacters(text, false);
   for (const [pattern, replacement] of JARGON_PATTERNS) {
     result = result.replace(pattern, replacement);
   }
@@ -59,7 +64,7 @@ function requestIdentityKey(request: PendingRequest): string {
 export function dedupeDecisionRequests(requests: readonly PendingRequest[]): PendingRequest[] {
   const seen = new Set<string>();
   const deduped: PendingRequest[] = [];
-  for (const request of requests) {
+  for (const request of dedupeByKeyPreservingOrder(requests, requestIdentityKey)) {
     const key = requestIdentityKey(request);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -103,9 +108,8 @@ export function decisionImpactSummary(
 }
 
 function formatReceiptTime(value: string | null | undefined): string {
-  if (!value) return "";
-  const parsed = Date.parse(value);
-  if (Number.isNaN(parsed)) return "";
+  const parsed = parseFiniteTimestampOrNull(value);
+  if (parsed === null) return "";
   return new Date(parsed).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
 }
 

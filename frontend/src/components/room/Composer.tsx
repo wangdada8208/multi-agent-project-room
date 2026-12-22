@@ -37,6 +37,7 @@ import { discardWaitingDraftForRoom, peekWaitingDraftForRoom } from "../../hooks
 import type { AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
 import type { CodeChangeRequestContext } from "./CodeChangeReview";
 import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from "../../lib/xmtp/attachmentMessages";
+import { buildMidTaskSteeringDraft } from "../../lib/domain/agentSteeringAutonomyTrust";
 import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
 import { focusRoomChecklistItem, openRoomChecklist } from "./roomChecklistFocus";
 import "./Composer.css";
@@ -244,7 +245,8 @@ export function Composer({
   useEffect(() => {
     if (!prefill) return;
     setInputState((previous) => {
-      const next = previous.text.trim() ? `${previous.text}\n${prefill.text}` : prefill.text;
+      const m = /^@([^\s]+)(?:\s+([\s\S]*))?$/u.exec(prefill.text.trim());
+      const next = m ? buildMidTaskSteeringDraft({ assistantName: m[1], existingDraft: previous.text, hint: m[2] || undefined }) : previous.text.trim() ? `${previous.text}\n${prefill.text}` : prefill.text;
       return { text: next, cursor: next.length };
     });
     setDismissed(true);

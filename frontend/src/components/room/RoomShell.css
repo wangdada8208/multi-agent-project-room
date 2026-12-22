@@ -2046,4 +2046,6 @@
   .wb-head-members { min-width: 44px; height: 44px; margin-right: 0; }
   .wb-head-members .ui-avatar-stack .ui-avatar ~ .ui-avatar,
   .wb-head-members .ui-avatar-stack__overflow { display: none; }
+  .wb-loop-guard--room button { min-height: 44px; touch-action: manipulation; }
+  .wb-code, .wb-table-scroll { max-width: 100%; }
 }

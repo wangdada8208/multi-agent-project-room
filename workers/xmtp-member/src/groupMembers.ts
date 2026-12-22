@@ -10,8 +10,20 @@ function normalizePeerAddress(value: unknown): string {
   return address;
 }
 
+const MAX_GROUP_MEMBERS_INPUT = 4096;
+
+function assertDensePeerArray(list: unknown): asserts list is string[] {
+  if (!Array.isArray(list) || list.length > MAX_GROUP_MEMBERS_INPUT) throw new Error("invalid_xmtp_peer_address");
+  for (let i = 0; i < list.length; i += 1) {
+    if (!Object.hasOwn(list, i)) throw new Error("invalid_xmtp_peer_address");
+    normalizePeerAddress(list[i]);
+  }
+}
+
 export function missingMembers(present: string[], wanted: string[]): string[] {
   if (!Array.isArray(present) || !Array.isArray(wanted)) throw new Error("invalid_xmtp_peer_address");
+  assertDensePeerArray(present);
+  assertDensePeerArray(wanted);
   for (const peer of [...present, ...wanted]) normalizePeerAddress(peer);
   const have = new Set(present.map((a) => a.toLowerCase()));
   const out: string[] = [];

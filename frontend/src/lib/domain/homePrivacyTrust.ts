@@ -8,6 +8,12 @@
  * - Zero engineering jargon guard shared across these surfaces
  */
 
+import {
+  clampPositiveInt,
+  stripControlCharacters,
+  toSafePositiveTimestamp,
+} from "../../domain/e2eeStorageAndTriageInvariants";
+
 export type HomeTriageStatus = "decide" | "working" | "review" | "idle";
 export type TrustSemanticTone = "attn" | "jade" | "danger" | "neutral";
 
@@ -160,7 +166,6 @@ const ENGINEERING_JARGON_RE =
   /\b(?:xmtp|mcp|webhook|hub\s*api|scope|scopes|vault|token|api\s*key|cli|jwt|oauth|endpoint|payload|rpc|grpc|sqlite|postgres(?:ql)?|stdout|stderr)\b|0x[0-9a-fA-F]{4,}|\b20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/i;
 
 const SHARED_TOKEN_SAFE_RE = /^[A-Za-z0-9._~-]+$/;
-const CONTROL_CHARS_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 export function hasEngineeringJargon(text: string): boolean {
   return ENGINEERING_JARGON_RE.test(text);
@@ -168,7 +173,7 @@ export function hasEngineeringJargon(text: string): boolean {
 
 export function sanitizePlainTrustCopy(raw: unknown, fallback: string): string {
   if (typeof raw !== "string") return fallback;
-  const cleaned = raw.replace(CONTROL_CHARS_RE, "").replace(/\s+/g, " ").trim();
+  const cleaned = stripControlCharacters(raw, true).replace(/\s+/g, " ").trim();
   if (!cleaned || hasEngineeringJargon(cleaned)) return fallback;
   return cleaned;
 }
@@ -191,7 +196,7 @@ export function triagePriorityRank(status: HomeTriageStatus): number {
 }
 
 function safeTimestamp(value: number): number {
-  return Number.isFinite(value) && value > 0 ? value : 0;
+  return toSafePositiveTimestamp(value);
 }
 
 export function sortHomeTriageRooms<T extends Pick<HomeTriageRoomCandidate, "id" | "status" | "updatedAtMs">>(
@@ -347,7 +352,7 @@ export function assessUnlockPassphraseStrength(
   value: string,
   minLength = MIN_UNLOCK_PASSPHRASE_CHARS,
 ): UnlockStrengthAssessment {
-  const safeMin = Number.isFinite(minLength) && minLength > 0 ? Math.floor(minLength) : MIN_UNLOCK_PASSPHRASE_CHARS;
+  const safeMin = clampPositiveInt(minLength, MIN_UNLOCK_PASSPHRASE_CHARS, 1);
   if (value.length === 0) {
     return {
       score: 0,
@@ -624,7 +629,7 @@ export function classifySharedPreviewMessage(
     || sanitizePlainTrustCopy(input.senderId, "")
     || fallbackName;
   const firstChar = Array.from(senderLabel)[0] ?? (isAgent ? "助" : "成");
-  const content = input.content.replace(CONTROL_CHARS_RE, "").trim();
+  const content = stripControlCharacters(input.content, true).trim();
   return {
     id: input.id,
     senderLabel,

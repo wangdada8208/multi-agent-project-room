@@ -1,3 +1,12 @@
+import {
+  dedupeByIdStable,
+  encodePathSegment,
+  formatPlainErrorMessage,
+  isPlainObject,
+  isSafeRedirectTarget,
+  safeArray,
+  toSafeRecord,
+} from "../../domain/roomHooksAndApiResilience";
 import { useAuthStore } from "../../stores/authStore";
 import type { Room } from "../../types/chat";
 import { nextRoomCursor, roomPageUrl } from "./pagination";
@@ -55,7 +64,7 @@ export async function apiFetch(input: RequestInfo | URL, init: RequestInit = {})
     useAuthStore.getState().logout();
     if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
       const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      window.location.href = `/login?next=${encodeURIComponent(current)}`;
+      window.location.href = isSafeRedirectTarget(current) ? `/login?next=${encodeURIComponent(current)}` : "/login";
     }
   }
 
@@ -73,11 +82,17 @@ export async function fetchRooms(): Promise<Room[]> {
   do {
     const response = await apiFetch(roomPageUrl("/api/v1/rooms", cursor));
     if (!response.ok) throw new Error("Failed to load rooms");
-    const payload = await response.json();
+    const raw = toSafeRecord(await response.json().catch(() => null));
+    const isRoomLike = (item: unknown): item is Room => isPlainObject(item) && typeof item.id === "string" && item.id.length > 0;
+    const payload = {
+      ...raw,
+      data: Array.isArray(raw.data) ? safeArray<Room>(raw.data, isRoomLike) : undefined,
+      rooms: Array.isArray(raw.rooms) ? safeArray<Room>(raw.rooms, isRoomLike) : undefined,
+    };
     rooms.push(...(payload.data ?? payload.rooms ?? []));
     cursor = nextRoomCursor(payload, seen);
   } while (cursor);
-  return rooms;
+  return dedupeByIdStable(rooms, (room) => room.id, { prefer: "last" });
 }
 
 export async function createRoom(name: string, description?: string): Promise<Room> {
@@ -87,19 +102,28 @@ export async function createRoom(name: string, description?: string): Promise<Ro
   });
 
   if (!response.ok) {
-    throw new Error("Failed to create room");
+    throw new Error(formatPlainErrorMessage(undefined, "创建房间没有成功，请稍后重试。", response.status));
   }
 
-  const payload = (await response.json()) as { room: Room };
+  const raw = toSafeRecord(await response.json().catch(() => null));
+  if (!isPlainObject(raw.room) || typeof raw.room.id !== "string") {
+    throw new Error("收到的房间信息不太完整，请刷新查看。");
+  }
+  const payload = { room: raw.room as unknown as Room };
   return payload.room;
 }
 
 export async function bindXmtpGroup(roomId: string, groupId: string): Promise<void> {
-  const response = await apiFetch(`/api/v1/rooms/${roomId}/xmtp-binding`, {
+  const safeRoomId = encodePathSegment(roomId, "房间编号");
+  const response = await apiFetch(`/api/v1/rooms/${safeRoomId}/xmtp-binding`, {
     method: "POST",
     body: JSON.stringify({ xmtp_group_id: groupId }),
   });
   if (response.status === 403) throw new Error("只有房主可以绑定加密群");
   if (response.status === 409) return; // 已绑定，幂等成功
   if (!response.ok) throw new Error("加密群绑定失败，请重试");
+}
+
+export function formatRoomIoError(error: unknown, fallback = "操作暂时没有完成，请稍后重试。"): string {
+  return formatPlainErrorMessage(error, fallback);
 }

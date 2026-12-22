@@ -162,6 +162,7 @@
   font-size: var(--fs-micro);
   line-height: var(--lh-micro);
   font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
   transition:
     background-color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out, ease-out)),
     border-color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out, ease-out)),

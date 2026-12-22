@@ -20,6 +20,7 @@ import type { DecodedMessage } from "@xmtp/browser-sdk";
 import { parseRoomChecklistEventEnvelope } from "../../lib/domain/roomChecklist";
 import { receiveRoomChecklistEvent, registerRoomChecklistTransport } from "../../lib/encryptedRoomChecklist";
 import { sendXmtpMessage } from "../../lib/xmtpSend";
+import { isValidInboxId, isValidIsoTimestamp, normalizeNonEmptyId } from "../../domain/xmtpE2eeAndSeatSyncGuards";
 
 const emptyMessages: RawXmtpMessage[] = [];
 const emptyAddresses: Record<string, string> = {};
@@ -81,6 +82,22 @@ function streamFailureMessage(error: unknown): string {
   return "加密连接中断，私密消息没有同步完成。你的口令和本机数据还在。请点“重试连接”；如果需要退出，点页面顶部的“立即锁定”。";
 }
 
+function normalizeDecodedEntry(message: DecodedMessage, content: string, replyToId?: string): RawXmtpMessage | null {
+  const safeMessageId = normalizeNonEmptyId(String(message.id ?? ""), 512);
+  if (!safeMessageId) return null;
+  const rawSenderInboxId = String(message.senderInboxId ?? "");
+  const createdAt = message.sentAt instanceof Date && isValidIsoTimestamp(message.sentAt.toISOString())
+    ? message.sentAt.toISOString()
+    : new Date().toISOString();
+  return {
+    id: safeMessageId,
+    senderInboxId: isValidInboxId(rawSenderInboxId) ? rawSenderInboxId : "",
+    content: describeEnvelope(content) ?? content,
+    createdAt,
+    ...(replyToId ? { replyToId } : {}),
+  };
+}
+
 export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlocked, plaintextVisible }: {
   client: RoomXmtpClient | null;
   groupId: string | null | undefined;
@@ -132,13 +149,7 @@ export function useXmtpMessages({ client, groupId, retry, dispatch, identityUnlo
         });
         return null;
       }
-      return {
-        id: String(message.id),
-        senderInboxId: String(message.senderInboxId ?? ""),
-        content: describeEnvelope(extracted.text) ?? extracted.text,
-        createdAt: message.sentAt instanceof Date ? message.sentAt.toISOString() : new Date().toISOString(),
-        ...(extracted.replyToId ? { replyToId: extracted.replyToId } : {}),
-      };
+      return normalizeDecodedEntry(message, extracted.text, extracted.replyToId);
     }
 
     const knownMessageIds = new Set<string>();

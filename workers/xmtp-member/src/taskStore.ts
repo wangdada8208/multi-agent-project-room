@@ -114,6 +114,8 @@ export class TaskStore {
 
   constructor(file: string, options: { maxTasks?: number } = {}) {
     this.file = file;
+    options = options && typeof options === "object" ? options : {};
+    if (options.maxTasks !== undefined && !Number.isSafeInteger(options.maxTasks)) throw new Error("invalid_task_store_max_tasks");
     this.maxTasks = options.maxTasks ?? DEFAULT_MAX_TASK_RECORDS;
     if (!Number.isInteger(this.maxTasks) || this.maxTasks <= 0) throw new Error("invalid_task_store_max_tasks");
   }
@@ -161,6 +163,7 @@ export class TaskStore {
   }
 
   get(requestId: string): TaskRecord | null {
+    if (typeof requestId !== "string") return null;
     const found = this.items.find((item) => item.request_id === requestId);
     return found ? copyRecord(found) : null;
   }
@@ -175,6 +178,7 @@ export class TaskStore {
   }
 
   async add(task: TaskEnvelope): Promise<boolean> {
+    if (!task || typeof task !== "object" || Array.isArray(task)) return false;
     const durable = durableTask(task, task.request_id);
     if (!durable) return false;
     return this.enqueue(async () => {
@@ -209,6 +213,7 @@ export class TaskStore {
   }
 
   async recordResult(requestId: string, result: ResultEnvelope): Promise<boolean> {
+    if (typeof requestId !== "string") return false;
     return this.enqueue(async () => {
       const durable = durableResult(result, requestId);
       const found = this.items.find((item) => item.request_id === requestId);
@@ -236,6 +241,7 @@ export class TaskStore {
     verdict: VerdictEnvelope,
     status: TaskStatus
   ): Promise<boolean> {
+    if (typeof requestId !== "string" || typeof status !== "string") return false;
     return this.enqueue(async () => {
       const durable = durableVerdict(verdict, requestId);
       const found = this.items.find((item) => item.request_id === requestId);

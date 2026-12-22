@@ -75,7 +75,7 @@ function assertAllEngineEnvStrings(env: NodeJS.ProcessEnv): void {
  * 种类未知或必填项缺失时抛错，让进程启动失败，不得静默降级。
  */
 export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null {
-  if (!env || typeof env !== "object") throw new Error("invalid engine env");
+  if (!env || typeof env !== "object" || Array.isArray(env)) throw new Error("invalid engine env");
   assertAllEngineEnvStrings(env);
   boundedEnvValue("MEMBER_AGENT_KIND", env.MEMBER_AGENT_KIND || "");
   boundedEnvValue("MEMBER_AGENT_TIMEOUT_MS", env.MEMBER_AGENT_TIMEOUT_MS || "");
@@ -165,7 +165,7 @@ export function engineConfigFromEnv(env: NodeJS.ProcessEnv): EngineConfig | null
 }
 
 export function createReplyEngine(config: EngineConfig): ReplyEngine {
-  if (!config || typeof config !== "object") throw new Error("invalid engine config");
+  if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("invalid engine config");
   switch (config.kind) {
     case "claude-code":
       return claudeCodeEngine(config);
@@ -197,7 +197,7 @@ export function engineToComplete(
   timeoutMs: number,
   parentSignal?: AbortSignal
 ): (prompt: string) => Promise<string> {
-  if (!engine || typeof engine.reply !== "function") throw new Error("invalid_reply_engine");
+  if (!engine || typeof engine !== "object" || Array.isArray(engine) || typeof engine.reply !== "function") throw new Error("invalid_reply_engine");
   if (!Number.isInteger(timeoutMs) || timeoutMs <= 0 || timeoutMs > MAX_TIMEOUT_MS) {
     throw new Error("invalid MEMBER_AGENT_TIMEOUT_MS");
   }

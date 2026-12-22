@@ -19,6 +19,11 @@ import {
   subscribeChunkedAttachmentSendProgress,
 } from "../../lib/encryptedAttachmentChunks";
 import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
+import {
+  describeEncryptedAttachmentTrust,
+  formatSafeByteSize,
+  sanitizeDisplayFileName,
+} from "../../domain/roomWorkstreamAndAttachmentUx";
 import { Button } from "../ui/Button";
 import { StepCheckIcon } from "../motion/StepCheckIcon";
 import "./ComposerAttachmentDock.css";
@@ -239,6 +244,8 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
   };
 
   const encrypting = state.kind === "encrypting";
+  const encTrust = encrypting ? describeEncryptedAttachmentTrust({ byteSize: state.byteSize }) : null;
+  const encName = encrypting ? sanitizeDisplayFileName(state.fileName, "未命名附件", 60) : "";
   const sending = sendProgress && (sendProgress.status === "sending" || sendProgress.status === "cancelling")
     ? sendProgress
     : null;
@@ -269,11 +276,12 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
       <span id="composer-attachment-limit-note" className="composer-attachment-dock__note">最大 10 MB · 端到端加密直传</span>
 
       {state.kind === "encrypting" && (
-        <div className="composer-attachment-dock__card" data-phase="entering" role="status" aria-live="polite">
+        <div className="composer-attachment-dock__card" data-phase="entering" role="status" aria-live="polite" data-trust-badge={encTrust?.badge}>
           <div className="composer-attachment-dock__card-head">
             <strong>正在本机加密附件</strong>
-            <span>{formatAttachmentBytes(state.byteSize)}</span>
+            <span>{formatSafeByteSize(state.byteSize)}</span>
           </div>
+          <p className="composer-attachment-dock__card-meta" title={encName}>{encName} · {encTrust?.badge}</p>
           <Progress
             aria-label="附件加密进度"
             value={state.progress > 0 ? state.progress : undefined}

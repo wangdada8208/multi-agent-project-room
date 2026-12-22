@@ -38,6 +38,9 @@ export interface TraySnapshot {
 }
 
 export function deriveTrayState(input: TraySignals): TraySnapshot {
+  if (!input || typeof input !== "object") {
+    return { state: "offline", badgeCount: 0 };
+  }
   // 边界归一化：非有限信号不得污染徽标（Infinity 会让 badgeCount 序列化成 null、NaN 会静默吞掉待拍板）。
   // +Infinity 待拍板视为「至少有一件」并钳到安全整数；负心跳年龄（时钟回拨）按 0 处理，NaN 年龄保留非有限走 offline。
   const signals: TraySignals = {
