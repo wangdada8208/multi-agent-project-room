@@ -1,27 +1,21 @@
 import { Cloud, ShieldAlert } from "lucide-react";
 import { useRemoteMcpTokens } from "../../../hooks/agents/useRemoteMcpTokens";
-import { formatRemoteMcpError, remoteMcpUrlFor, type RemoteMcpTokenView } from "../../../lib/remoteMcp";
+import {
+  formatPlainScopeSummary,
+  formatTokenExpiryPlain,
+  sortRemoteTokensForDisplay,
+} from "../../../lib/domain/panelShellAndCloudConnect";
+import { formatRemoteMcpError, remoteMcpUrlFor } from "../../../lib/remoteMcp";
 import type { Room } from "../../../types/chat";
 import { Button } from "../../ui/Button";
 import { InstinctConnectCard } from "./InstinctConnectCard";
 import { REMOTE_MCP_TEMPLATE_CARDS, RemoteMcpAgentCard } from "./RemoteMcpAgentCard";
 import "./RemoteMcpSection.css";
 
-const SCOPE_LABELS: Record<string, string> = {
-  read: "读取",
-  write: "发言",
-  tasks: "任务",
-  approvals: "审批",
-};
-
 function formatInstant(value: string | null): string {
   if (!value) return "—";
   const time = Date.parse(value);
   return Number.isFinite(time) ? new Date(time).toLocaleString("zh-CN", { hour12: false }) : "—";
-}
-
-function activeTokens(tokens: readonly RemoteMcpTokenView[]) {
-  return tokens.filter((token) => !token.revoked_at);
 }
 
 export function RemoteMcpSection({ roomId, room, hubOrigin }: {
@@ -33,7 +27,7 @@ export function RemoteMcpSection({ roomId, room, hubOrigin }: {
   const encrypted = room?.transport === "xmtp" || Boolean(room?.xmtp_group_id);
   const mcpUrl = remote.issuedToken?.mcp_url ?? remoteMcpUrlFor(hubOrigin, roomId);
   const secret = remote.issuedToken?.token ?? null;
-  const tokens = activeTokens(remote.tokens);
+  const tokens = sortRemoteTokensForDisplay(remote.tokens);
 
   return <section className="remote-mcp pd-card" aria-labelledby="remote-mcp-title">
     <div className="remote-mcp__head">
@@ -72,13 +66,13 @@ export function RemoteMcpSection({ roomId, room, hubOrigin }: {
           <div className="remote-mcp-token__main">
             <strong>{token.name}</strong>
             <code>{token.token_preview}</code>
-            <span>{token.scopes.map((scope) => SCOPE_LABELS[scope] ?? scope).join(" · ")}</span>
+            <span>{formatPlainScopeSummary(token.scopes)}</span>
           </div>
           <div className="remote-mcp-token__meta">
-            <span>到期：{formatInstant(token.expires_at)}</span>
+            <span title={formatInstant(token.expires_at)}>到期：{formatTokenExpiryPlain(token.expires_at)}</span>
             <span>{token.last_used_at ? `最近连接：${formatInstant(token.last_used_at)}` : "尚未连接"}{token.last_client_name ? ` · ${token.last_client_name}` : ""}</span>
           </div>
-          <Button variant="secondary" size="sm" loading={remote.revokingId === token.id}
+          <Button variant="secondary" size="sm" aria-label={`吊销 ${token.name}`} loading={remote.revokingId === token.id}
             onClick={() => void remote.revokeToken(token.id).catch(() => {})}>吊销</Button>
         </li>)}
       </ul> : <p>还没有接入密钥。生成后可在这里查看连接状态并一键吊销。</p>}

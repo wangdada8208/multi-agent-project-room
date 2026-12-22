@@ -216,6 +216,13 @@
   line-height: var(--lh-caption);
 }
 
+.wb-home-trust-note {
+  margin: -6px 4px 12px;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+}
+
 .wb-home-later {
   margin: 0 0 14px;
   padding: 10px 12px;

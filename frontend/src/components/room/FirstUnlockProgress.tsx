@@ -1,5 +1,6 @@
 import { XMTP_UNLOCK_STEPS, type XmtpUnlockProgressStage } from "../../lib/xmtpModulePrewarm";
 import { describeFirstUnlockStage } from "../../lib/domain/workstreamOnboardingFlow";
+import { describeUnlockMilestone } from "../../domain/roomWorkstreamAndAttachmentUx";
 
 const STEPS = XMTP_UNLOCK_STEPS;
 
@@ -15,8 +16,15 @@ export function FirstUnlockProgress({ stage, slow }: {
   const stepNumber = activeIndex + 1;
   const currentLabel = STEPS.find((step) => step.id === stage)?.label ?? "";
   const detail = describeFirstUnlockStage(stage, slow);
+  const milestone = describeUnlockMilestone(stage, { slow });
   return (
-    <div className="first-unlock-progress" data-stage={stage} data-percent={detail.percent}>
+    <div
+      className="first-unlock-progress"
+      data-stage={stage}
+      data-percent={detail.percent}
+      data-retryable={String(milestone.retryable)}
+      data-calm-note={milestone.calmNote}
+    >
       <div className="unlock-progress-heading">
         <div
           className={`unlock-progress-meter unlock-progress-meter--step-${stepNumber}`}

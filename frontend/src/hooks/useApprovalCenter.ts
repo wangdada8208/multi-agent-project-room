@@ -12,6 +12,7 @@ import {
   type HomeSummaryResponse,
 } from "../lib/api";
 import { cloudInviteName } from "../lib/domain/cloudInvite";
+import { dedupeBatchApprovalItems, isForbiddenObjectKey } from "../lib/domain/approvalsAndWorkspaceHooks";
 import {
   APPROVAL_UNDO_WINDOW_MS,
   type ApprovalActorKind,
@@ -167,6 +168,8 @@ export function homeSummaryWithoutDecisions(
   let changed = false;
   const roomSummaries = { ...summary.room_summaries };
   for (const [roomId, ids] of idsByRoom) {
+    if (isForbiddenObjectKey(roomId)) continue;
+    if (!Object.prototype.hasOwnProperty.call(roomSummaries, roomId)) continue;
     const roomSummary = roomSummaries[roomId];
     if (!roomSummary) continue;
     const remaining = roomSummary.pending_redemptions.filter((redemption) => !ids.has(redemption.id));
@@ -510,16 +513,18 @@ export function useApprovalDecisionQueue() {
   const scheduleMany = useCallback((items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => {
     const freshItems = items.filter((item) => !entriesRef.current[item.id]);
     if (freshItems.length === 0) return null;
+    const uniqueFreshItems = dedupeBatchApprovalItems(freshItems, entriesRef.current).fresh;
+    if (uniqueFreshItems.length === 0) return null;
     batchCounterRef.current += 1;
     const batchId = `approval-batch-${batchCounterRef.current}`;
-    plansRef.current.set(batchId, freshItems.map((item) => ({ item, action })));
+    plansRef.current.set(batchId, uniqueFreshItems.map((item) => ({ item, action })));
     patchEntries((next) => {
-      for (const item of freshItems) {
+      for (const item of uniqueFreshItems) {
         next[item.id] = { item, action, batchId, status: "undo" };
       }
     });
     patchErrors((next) => {
-      for (const item of freshItems) delete next[item.id];
+      for (const item of uniqueFreshItems) delete next[item.id];
     });
     const timer = setTimeout(() => flushBatchRef.current(batchId), APPROVAL_UNDO_WINDOW_MS);
     timersRef.current.set(batchId, timer);

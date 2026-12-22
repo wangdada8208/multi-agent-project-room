@@ -54,6 +54,7 @@ const readFile = readConfigBytesIfSafe;
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 export async function readConfigTextIfSafe(file: string): Promise<string | null> {
+  if (typeof file !== "string" || !file || file.includes("\0")) throw new ConfigWriteError("unsafe_config_path");
   const st = await validateRegular(file);
   if (!st) return null;
   try { return utf8.decode(await readFile(file)); } catch (err) { if (err instanceof ConfigWriteError) throw err; throw new ConfigWriteError("config_invalid_utf8"); }
@@ -159,11 +160,33 @@ async function restoreBackup(file: string, mode: number): Promise<void> {
 
 
 /** 白名单根目录内部任一已存在祖先都不能是符号链接；否则路径虽然字面上在家目录内，实际写入会逃逸。 */
+async function chkA(root: string, rel: string): Promise<void> {
+  let cur = root;
+  for (const part of rel.split(path.sep).slice(0, -1)) {
+    cur = path.join(cur, part);
+    try {
+      const st = await lstat(cur);
+      if (st.isSymbolicLink()) throw new ConfigWriteError("config_symlink_rejected");
+      if (!st.isDirectory()) throw new ConfigWriteError("config_parent_invalid");
+    } catch (err: any) {
+      if (err instanceof ConfigWriteError) throw err;
+      if (err?.code === "ENOENT") return;
+      throw new ConfigWriteError("config_stat_failed");
+    }
+  }
+}
+
 export async function assertNoSymlinkWithin(rootDir: string, file: string): Promise<void> {
+  if (
+    typeof rootDir !== "string" || typeof file !== "string" ||
+    !rootDir || !file || rootDir.includes("\0") || file.includes("\0")
+  ) {
+    throw new ConfigWriteError("unsafe_config_path");
+  }
   const root = path.resolve(rootDir);
   const target = path.resolve(file);
   const rel = path.relative(root, target);
-  if (rel.startsWith("..") && rel !== ".." && !rel.startsWith(`..${path.sep}`)) return;
+  if (rel.startsWith("..") && rel !== ".." && !rel.startsWith(`..${path.sep}`)) return chkA(root, rel);
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) throw new ConfigWriteError("unsafe_config_path");
   let cur = root;
   for (const part of rel.split(path.sep).slice(0, -1)) {
@@ -209,10 +232,14 @@ async function atomicEditUnlocked(
   const decision = await editor(current);
   if (st && !(await validateParentDirectory(dir))) throw new ConfigWriteError("config_parent_invalid");
   if (!sameFileVersion(st, await validateRegular(file))) throw new ConfigWriteError("config_changed");
+  if (!decision || typeof decision !== "object" || (decision.action !== "noop" && decision.action !== "write")) {
+    throw new ConfigWriteError("config_write_failed");
+  }
   if (decision.action === "noop") {
     if (options.purgeBackupsAfterSuccess) await purgeConfigBackups(file);
     return false;
   }
+  if (typeof decision.text !== "string") throw new ConfigWriteError("config_write_failed");
   if (Buffer.byteLength(decision.text, "utf8") > MAX_CONFIG_BYTES) throw new ConfigWriteError("config_too_large");
   if (!st) {
     if (!parentBefore) await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -237,6 +264,7 @@ export async function atomicEditTextFile(
   editor: (current: string | null) => Promise<AtomicEditDecision> | AtomicEditDecision,
   options: AtomicEditOptions = {}
 ): Promise<{ changed: boolean }> {
+  if (typeof file !== "string" || !file || file.includes("\0")) throw new ConfigWriteError("unsafe_config_path");
   const key = path.resolve(file);
   const previous = writeChains.get(key) ?? Promise.resolve();
   let changed = false;

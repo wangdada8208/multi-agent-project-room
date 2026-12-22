@@ -13,6 +13,10 @@ import {
   type ChecklistSummary,
   type InspectorLevel,
 } from "../../lib/domain/streamItems";
+import {
+  buildEncryptionReassurance,
+  summarizeAutonomyMatrix,
+} from "../../lib/domain/agentSteeringAutonomyTrust";
 import { summarizeInspectorTabs } from "../../lib/domain/messageReadingFlow";
 import { useTactileLock, type EncryptionDetailsProps } from "./E2eeBadge";
 import { Drawer } from "../ui/Drawer";
@@ -191,12 +195,15 @@ function InspectorEncryptionCard({ encryption, onUnlock, onShowDetails }: {
 }) {
   const { beginLock, sealing } = useTactileLock(encryption.onLock, encryption.address);
   const state = encryption.ready ? "unlocked" : encryption.connecting ? "connecting" : "locked";
+  const assurance = buildEncryptionReassurance({
+    encrypted: true,
+    ready: encryption.ready,
+    connecting: encryption.connecting,
+  });
   const title = encryption.ready ? "房间锁已解锁" : encryption.connecting ? "房间锁正在连接" : "房间锁已锁定";
   const copy = encryption.ready
     ? "消息只在你和成员设备上解开，服务器看不见内容。"
-    : encryption.connecting
-      ? "连接完成前，聊天内容仍保持加密保护。"
-      : "聊天内容仍然加密。输入口令后，这台设备才能解开。";
+    : assurance.detail;
   return <section className={`wb-lock-card wb-lock-card--${state}`} aria-label={title} data-state={state}>
     <span className="wb-lock-card__icon" aria-hidden="true">{encryption.ready ? <LockKeyholeOpen size={17} /> : <LockKeyhole size={17} />}
       <StatusDot kind={state === "unlocked" ? "done" : state === "connecting" ? "working" : "idle"} />
@@ -291,6 +298,12 @@ function PeekContent({ model, security, onTab, onChecklist, reassurance, counts 
       <p>{model.onlineMembers.length > 0
         ? `${model.onlineMembers.length} 位在线：${model.onlineMembers.slice(0, 3).join("、")}${model.onlineMembers.length > 3 ? " 等" : ""}`
         : "暂时没有看到在线成员。"}</p>
+    </section>
+
+    <section className="wb-peek-card wb-peek-card--quiet" aria-label="助手自主权分层">
+      <h3>助手权限边界</h3>
+      <p>{summarizeAutonomyMatrix().filter((row) => row.tier === "auto_quiet" || row.tier === "ask_first").map((row) => row.title).join("；")}。</p>
+      <button type="button" onClick={() => onTab("rules")}>查看完整规则</button>
     </section>
 
     <nav className="wb-peek-manage" aria-label="完整管理">

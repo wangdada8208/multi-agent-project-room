@@ -1,6 +1,11 @@
 import { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  dedupeByIdStable,
+  formatPlainErrorMessage,
+  normalizeSeatWorkStatePatch,
+} from "../../domain/roomHooksAndApiResilience";
+import {
   listSeatWorkStates,
   setSeatWorkState,
   type SeatWorkStateView,
@@ -24,7 +29,10 @@ export function useSeatWorkStates(roomId: string, enabled: boolean) {
     refetchIntervalInBackground: false,
     retry: false,
   });
-  const states = query.data ?? EMPTY_STATES;
+  const states = useMemo(
+    () => dedupeByIdStable(query.data ?? EMPTY_STATES, (state) => state.seatId, { prefer: "last" }),
+    [query.data],
+  );
   const bySeatId = useMemo(() => new Map(states.map((state) => [state.seatId, state])), [states]);
 
   async function markSeatIdle(seatId: string) {
@@ -36,16 +44,14 @@ export function useSeatWorkStates(roomId: string, enabled: boolean) {
     const key = seatWorkStatesKey(operationRoomId);
     const previous = queryClient.getQueryData<SeatWorkStateView[]>(key);
     if (previous) {
-      queryClient.setQueryData(key, previous.map((state) => (
-        state.seatId === seatId ? { ...state, workState: "idle" as const } : state
-      )));
+      queryClient.setQueryData(key, normalizeSeatWorkStatePatch(previous, seatId, "idle"));
     }
     try {
       await setSeatWorkState(operationRoomId, seatId, "idle");
       void queryClient.invalidateQueries({ queryKey: seatWorkStateSummaryKey });
     } catch (cause) {
       if (previous) queryClient.setQueryData(key, previous);
-      setError({ roomId: operationRoomId, text: cause instanceof Error ? cause.message : "更新助手状态失败，请重试" });
+      setError({ roomId: operationRoomId, text: formatPlainErrorMessage(cause, "更新助手状态失败，请重试。") });
     } finally {
       busyRooms.current.delete(operationRoomId);
       setUpdating((current) => current?.roomId === operationRoomId ? null : current);

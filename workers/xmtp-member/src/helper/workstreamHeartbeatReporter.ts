@@ -91,6 +91,34 @@ function keyOf(target: WorkstreamHeartbeatTarget): string {
   return JSON.stringify([target.roomId, target.seatId]);
 }
 
+function isValidTarget(target: WorkstreamHeartbeatTarget): boolean {
+  return Boolean(
+    target &&
+    typeof target === "object" &&
+    typeof target.roomId === "string" &&
+    target.roomId.length > 0 &&
+    target.roomId.length <= 256 &&
+    !/[\0\r\n]/.test(target.roomId) &&
+    typeof target.seatId === "string" &&
+    target.seatId.length > 0 &&
+    target.seatId.length <= 256 &&
+    !/[\0\r\n]/.test(target.seatId)
+  );
+}
+
+function isSafeCredentials(credentials: WorkstreamHeartbeatHubCredentials | null): credentials is WorkstreamHeartbeatHubCredentials {
+  if (!credentials || typeof credentials !== "object") return false;
+  if (typeof credentials.hubOrigin !== "string" || typeof credentials.helperToken !== "string") return false;
+  if (!credentials.hubOrigin || !credentials.helperToken) return false;
+  if (/[\0\r\n]/.test(credentials.hubOrigin) || /[\0\r\n]/.test(credentials.helperToken)) return false;
+  try {
+    const parsed = new URL(credentials.hubOrigin);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatReporterOptions): WorkstreamHeartbeatReporter {
   const fetchImpl = options.fetchImpl ?? fetch;
   const wallNow = options.now ?? (() => Date.now());
@@ -121,6 +149,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
   };
 
   const entryFor = (target: WorkstreamHeartbeatTarget): Entry | undefined => {
+    if (!isValidTarget(target)) return undefined;
     const key = keyOf(target);
     let entry = entries.get(key);
     if (!entry) {
@@ -161,7 +190,7 @@ export function createWorkstreamHeartbeatReporter(options: WorkstreamHeartbeatRe
     let response: Response;
     try {
       const credentials = options.credentials();
-      if (!credentials) return { kind: "permanent" };
+      if (!isSafeCredentials(credentials)) return { kind: "permanent" };
       const origin = credentials.hubOrigin.replace(/\/+$/, "");
       const path = `/api/v1/rooms/${encodeURIComponent(target.roomId)}/workstreams/heartbeat`;
       response = await fetchImpl(`${origin}${path}`, {

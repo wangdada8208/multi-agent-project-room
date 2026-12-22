@@ -9,6 +9,7 @@ import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { apiFetch, bindXmtpGroup } from "../lib/api";
 import { deriveSetupPassphraseChecklist } from "../lib/domain/quickCommandConnect";
+import { classifySetupStageStates } from "../lib/domain/approvalsAndWorkspaceHooks";
 import {
   createLocalXmtpClient,
   hasEncryptedVault,
@@ -51,6 +52,7 @@ function SetupPageContent() {
     { label: "给房间上锁", state: "idle" },
     { label: "准备进入房间", state: "idle" },
   ]);
+  const stageSummary = classifySetupStageStates(stages);
 
   function setStage(idx: number, state: StepState) {
     setStages((prev) => prev.map((item, i) => (i === idx ? { ...item, state } : item)));
@@ -181,7 +183,8 @@ function SetupPageContent() {
                 </div>
 
                 {stages.some((s) => s.state !== "idle") && (
-                  <div className="wb-setup-steps">
+                  <div className="wb-setup-steps" aria-live="polite">
+                    <p className="wb-setup-steps__summary">{stageSummary.summaryLabel}</p>
                     {stages.map((stage) => (
                       <div
                         key={stage.label}

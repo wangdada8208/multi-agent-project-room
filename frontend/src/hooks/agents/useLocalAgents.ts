@@ -1,4 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  isSafeEntityId,
+  safeParseTimestampMs,
+  sanitizeDiscoveredAgentKey,
+  sanitizeHelperDisplayLabel,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
 import { openHelperLink } from "../../components/HelperLink";
 import { removeSeatFromRoom } from "../room/useSeatActions";
 import { useLocalHelper } from "../useLocalHelper";
@@ -12,7 +18,9 @@ import { inboxAddress } from "../../lib/xmtpLocalIdentity";
 export type TimedPairingCode = PairingCode & { remainingSeconds: number; issuedAtMs?: number };
 
 function secondsUntil(expiresAt: string) {
-  return Math.max(0, Math.ceil((Date.parse(expiresAt) - Date.now()) / 1000));
+  const parsedMs = safeParseTimestampMs(expiresAt);
+  if (parsedMs === null) return 0;
+  return Math.max(0, Math.ceil((parsedMs - Date.now()) / 1000));
 }
 
 export function usePairingCode() {
@@ -98,8 +106,8 @@ export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin, mobile }: {
   // helper 进入 running 状态时刷新列表；心跳本身不重复刷新
   const refreshLocal = useCallback(async () => {
     const [agentList, seatList] = await Promise.all([listLocalAgents(), listLocalSeats()]);
-    setAgents(agentList);
-    setSeats(seatList);
+    setAgents(agentList.filter((agent) => sanitizeDiscoveredAgentKey(agent.key) !== null));
+    setSeats(seatList.filter((seat) => isSafeEntityId(seat.seatId) && isSafeEntityId(seat.roomId)));
     setListError("");
   }, []);
 
@@ -280,13 +288,14 @@ export function useLocalAgents({ roomId: effectiveRoomId, hubOrigin, mobile }: {
       }
     }
 
-    setPendingPreset({ presetId, label });
+      const safePresetLabel = sanitizeHelperDisplayLabel(label, presetId, 48);
+      setPendingPreset({ presetId, label: safePresetLabel });
     ensurePairing(false);
     setGuideNotice(presetDecision === "guide-mobile"
-      ? `当前为手机或平板浏览器。要配置「${label}」，请在电脑浏览器打开本页，或复制下方命令到电脑「终端」执行后，再用电脑继续配置。`
+      ? `当前为手机或平板浏览器。要配置「${safePresetLabel}」，请在电脑浏览器打开本页，或复制下方命令到电脑「终端」执行后，再用电脑继续配置。`
       : presetDecision === "guide-install"
-        ? `要配置「${label}」，请先完成第 1 步：复制下方命令到这台电脑的「终端」粘贴并回车。本机助手启动并配对后，此页会提示你继续配置。`
-        : `如需手动打开「${label}」的配置，请使用下方的本机控制台链接。`);
+        ? `要配置「${safePresetLabel}」，请先完成第 1 步：复制下方命令到这台电脑的「终端」粘贴并回车。本机助手启动并配对后，此页会提示你继续配置。`
+        : `如需手动打开「${safePresetLabel}」的配置，请使用下方的本机控制台链接。`);
     setHighlightStepOne(true);
     window.clearTimeout(highlightTimerRef.current);
     highlightTimerRef.current = window.setTimeout(() => setHighlightStepOne(false), 2400);

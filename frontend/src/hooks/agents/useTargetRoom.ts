@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { isSafeEntityId, sanitizeHelperDisplayLabel } from "../../domain/onboardingOverlaysAndHooksGuards";
 import {
   createRoom,
   fetchRooms,
@@ -21,7 +22,7 @@ function isHomeSummaryResponse(value: unknown): value is HomeSummaryResponse {
 function homeSummaryRoomFrom(room: Room): HomeSummaryRoom {
   return {
     id: room.id,
-    name: room.name,
+    name: sanitizeHelperDisplayLabel(room.name, "未命名房间", 80),
     description: room.description || null,
     created_by: room.created_by ?? null,
     is_active: true,
@@ -87,6 +88,7 @@ export function useTargetRoom({ fixedRoomId, selectedRoomId, onSelect }: {
   const selection = resolveTargetRoomSelection({ fixedRoomId, requestedRoomId: requested, rooms, roomsLoaded });
   const roomId = selection.kind === "selected" ? selection.roomId : "";
   function selectRoom(id: string) {
+    if (id && !isSafeEntityId(id)) return;
     setLocalPick(id);
     onSelect?.(id);
   }

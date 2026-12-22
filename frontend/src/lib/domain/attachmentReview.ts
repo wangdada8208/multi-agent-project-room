@@ -1,3 +1,8 @@
+import {
+  clampNonNegativeInt,
+  safeRecordLookup,
+} from "../../domain/coreDomainAndClientGuards";
+
 export const MAX_PATCH_INPUT_CHARS = 256 * 1024;
 export const MAX_PATCH_INPUT_LINES = 4000;
 export const MAX_PATCH_PREVIEW_LINES = 1200;
@@ -397,8 +402,8 @@ export function summarizeCodePatch(files: readonly CodePatchFile[]): CodePatchSu
   return {
     fileCount: files.length,
     hunkCount: files.reduce((total, file) => total + file.hunks.length, 0),
-    addedCount: files.reduce((total, file) => total + file.addedCount, 0),
-    deletedCount: files.reduce((total, file) => total + file.deletedCount, 0),
+    addedCount: files.reduce((total, file) => total + clampNonNegativeInt(file.addedCount), 0),
+    deletedCount: files.reduce((total, file) => total + clampNonNegativeInt(file.deletedCount), 0),
     truncated: files.some((file) => file.truncated),
   };
 }
@@ -453,7 +458,7 @@ function tourReasonForFile(file: CodePatchFile): string {
 export function buildCodeChangeTour(files: readonly CodePatchFile[]): CodeChangeTourItem[] {
   return files.map((file, index) => ({
     displayPath: file.displayPath,
-    kindLabel: TOUR_KIND_LABELS[file.kind],
+    kindLabel: safeRecordLookup(TOUR_KIND_LABELS, file.kind) ?? "有修改",
     reason: tourReasonForFile(file),
     detail: `新增 ${file.addedCount} 行 · 删除 ${file.deletedCount} 行${file.hunks.length > 0 ? ` · 改了 ${file.hunks.length} 处` : ""}`,
     anchorId: `code-change-file-${index}`,
@@ -461,8 +466,7 @@ export function buildCodeChangeTour(files: readonly CodePatchFile[]): CodeChange
 }
 
 function normalizeByteSize(byteSize: number): number {
-  if (!Number.isFinite(byteSize) || byteSize <= 0) return 0;
-  return Math.floor(byteSize);
+  return clampNonNegativeInt(byteSize);
 }
 
 function formatUnit(value: number, unit: "KB" | "MB" | "GB"): string {

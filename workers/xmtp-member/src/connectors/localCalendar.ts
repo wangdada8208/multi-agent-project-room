@@ -31,6 +31,12 @@ export class LocalCalendarConnector implements Connector {
     ) {
       throw new Error("Invalid calendar date constraints");
     }
+    if (Object.hasOwn(constraints, "query")) {
+      const q = (constraints as unknown as Record<string, unknown>).query;
+      if (q !== undefined && (typeof q !== "string" || q.length > 200 || hasUnicodeControlText(q))) {
+        throw new Error("Invalid calendar date constraints");
+      }
+    }
     const events = await loadCalendar(this.file);
     return freeBusy(events, constraints as DateRange);
   }

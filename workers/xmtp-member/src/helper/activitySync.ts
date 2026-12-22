@@ -78,8 +78,11 @@ export async function syncSeatActivityToHub(
       if (seq > HUB_POSTGRES_INTEGER_MAX) cursors.delete(seatId);
     }
   }
+  const seenSeatIds = new Set<string>();
   for (const rec of seats) {
     if (!rec.roomId || rec.roomId.length > 36 || /\s/u.test(rec.roomId) || hasUnicodeControlText(rec.roomId) || !SEAT_ID_RE.test(rec.seatId)) continue;
+    if (seenSeatIds.has(rec.seatId)) continue;
+    seenSeatIds.add(rec.seatId);
     if (rec.roomId === "." || rec.roomId === ".." || HIDDEN_IDENTIFIER_RE.test(rec.roomId)) continue;
     const stateDir = path.join(rootDir, "seats", rec.seatId, "state");
     const ledgerSigner = seatLedgerSigner(rec);
@@ -118,7 +121,10 @@ export async function syncSeatActivityToHub(
       const fresh = freshLedgerActivityEntries(entries, lastSeq);
 
       if (fresh.length > 0) {
-        const actorId = truncateUtf16PreserveSurrogate(rec.xmtpAddress || rec.seatId, 128);
+        const rawActor = typeof rec.xmtpAddress === "string" && rec.xmtpAddress && !hasUnicodeControlText(rec.xmtpAddress)
+          ? rec.xmtpAddress
+          : rec.seatId;
+        const actorId = truncateUtf16PreserveSurrogate(rawActor, 128);
         const batch: HubSafeActivityEvent[] = fresh.map((entry) => {
           const parsedMs = strictIsoTimestampMs(entry.at) as number;
           const safe = buildSafeActivityEvent({

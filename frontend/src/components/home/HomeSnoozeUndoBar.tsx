@@ -6,12 +6,14 @@ import {
   triageUndoMessage,
   type TriageBatchAction,
 } from "../../lib/domain/triageActions";
+import { computeUndoWindowState, formatUndoRemainingLabel } from "../../lib/domain/homeAttentionTriage";
 import "./HomeAttention.css";
 
 export interface SnoozeUndoState {
   batchId: string;
   action: TriageBatchAction;
   count: number;
+  startedAtMs?: number;
 }
 
 export interface HomeTriageSelectionState {
@@ -25,26 +27,37 @@ export interface HomeTriageSelectionState {
 export function HomeSnoozeUndoBar({
   undo,
   selection = null,
+  nowMs,
   onUndo,
   onBatchAction,
   onExitSelection,
 }: {
   undo: SnoozeUndoState | null;
   selection?: HomeTriageSelectionState | null;
+  nowMs?: number;
   onUndo: () => void;
   onBatchAction?: (action: TriageBatchAction) => void;
   onExitSelection?: () => void;
 }) {
   if (!undo && !selection) return null;
+  const countdown = undo && typeof undo.startedAtMs === "number" && typeof nowMs === "number"
+    ? computeUndoWindowState(undo.startedAtMs, nowMs)
+    : null;
   return (
     <div
       className="wb-home-snooze-undo wb-home-triage-dock"
       role="region"
       aria-label="批量处理与撤销"
+      data-undo-action={undo?.action}
     >
       {undo && (
         <div className="wb-home-triage-dock__undo">
           <span role="status">{triageUndoMessage(undo.action, undo.count)}</span>
+          {countdown && (
+            <span className="wb-home-snooze-undo__countdown" aria-hidden="true">
+              {formatUndoRemainingLabel(countdown.remainingSeconds)}
+            </span>
+          )}
           <Button variant="ghost" size="sm" onClick={onUndo}>
             <RotateCcw size={14} strokeWidth={1.9} aria-hidden="true" />
             撤销
