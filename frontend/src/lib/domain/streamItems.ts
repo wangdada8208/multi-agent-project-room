@@ -1,3 +1,9 @@
+import {
+  dedupeByStableId,
+  mergeUniqueSortedByCreatedAt,
+  safeOwnGet,
+  safeParseTimestampMs,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
 import type { SeatWorkState } from "../seatWorkStates";
 import { dedupeDecisionRequests } from "./decisionStream";
 import type { DisplayMessage } from "./displayMessages";
@@ -296,16 +302,26 @@ export function mergeMessagesByCreatedAt(
   messages: readonly DisplayMessage[],
   additions: readonly DisplayMessage[],
 ): DisplayMessage[] {
-  const merged = [...messages];
+  const merged = dedupeByStableId(messages, (message) => message.id);
+  const existingIds = new Set(merged.map((message) => message.id));
   const orderedAdditions = [...additions].sort((left, right) =>
     Date.parse(left.created_at) - Date.parse(right.created_at) || left.id.localeCompare(right.id));
   for (const addition of orderedAdditions) {
+    if (!addition || typeof addition.id !== "string" || existingIds.has(addition.id)) continue;
+    existingIds.add(addition.id);
     const additionTime = Date.parse(addition.created_at);
     const index = merged.findIndex((message) => Date.parse(message.created_at) > additionTime);
     if (index < 0) merged.push(addition);
     else merged.splice(index, 0, addition);
   }
   return merged;
+}
+
+export function mergeMessagesByCreatedAtSafe(
+  messages: readonly DisplayMessage[],
+  additions: readonly DisplayMessage[],
+): DisplayMessage[] {
+  return mergeUniqueSortedByCreatedAt(messages, additions);
 }
 
 export function streamItemsWithDecisions({ messages, requests, canDecide, syncingName, syncingRequest }: {
@@ -315,7 +331,8 @@ export function streamItemsWithDecisions({ messages, requests, canDecide, syncin
   syncingName?: string;
   syncingRequest?: PendingRequest;
 }): StreamItem[] {
-  const items: StreamItem[] = messages.map((message) => ({ type: "message", id: message.id, message }));
+  const uniqueMessages = dedupeByStableId(messages, (message) => message.id);
+  const items: StreamItem[] = uniqueMessages.map((message) => ({ type: "message", id: message.id, message }));
   const decisionRequests = dedupeDecisionRequests(requests);
   if (syncingRequest && !decisionRequests.some((request) => redemptionRequestKey(request) === redemptionRequestKey(syncingRequest))) {
     decisionRequests.push(syncingRequest);
@@ -346,8 +363,16 @@ export function streamItemsWithDecisions({ messages, requests, canDecide, syncin
 
 export function countActiveAssistantStates(rows: readonly AssistantStatusRow[]): Record<ActiveSeatWorkState, number> {
   const counts: Record<ActiveSeatWorkState, number> = { working: 0, blocked: 0, needs_review: 0 };
-  for (const row of rows) counts[row.workState] += 1;
+  for (const row of rows) {
+    if (safeOwnGet(assistantStatusPriority, row.workState) !== undefined) {
+      counts[row.workState] += 1;
+    }
+  }
   return counts;
+}
+
+export function safeStreamTimestampMs(value: unknown): number {
+  return safeParseTimestampMs(value) ?? 0;
 }
 
 export function inspectorStatusText({ pendingCount, assistantRows }: InspectorNowInput): string | null {

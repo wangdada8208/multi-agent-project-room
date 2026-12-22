@@ -5,6 +5,13 @@
  * Zero DOM dependencies, zero side effects, full runtime boundary guards.
  */
 
+import {
+  isPrototypeKey,
+  safeFiniteNonNegativeInt,
+  safeOwnGet,
+  safeParseTimestampMs,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export type InviteStatusKind = "active" | "exhausted" | "expired" | "revoked";
 export type InviteTone = "ok" | "warn" | "danger" | "neutral";
 
@@ -190,7 +197,7 @@ const MAX_NOTE_LINE_LENGTH = 200;
 function nonNegativeInt(value: unknown, fallback: number): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
   if (value < 0) return 0;
-  return Math.floor(value);
+  return safeFiniteNonNegativeInt(value, fallback);
 }
 
 function positiveInt(value: unknown, fallback: number): number {
@@ -203,7 +210,7 @@ function safeTimestamp(value: unknown): number | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
-  const ts = Date.parse(trimmed);
+  const ts = safeParseTimestampMs(trimmed) ?? NaN;
   return Number.isFinite(ts) ? ts : null;
 }
 
@@ -546,7 +553,7 @@ export function validateHouseRuleDraft(
   for (const row of safeRows) {
     if (!row || typeof row !== "object") continue;
     const raw = typeof row.scope === "string" ? row.scope.trim().toLowerCase() : "";
-    if (!raw) continue;
+    if (!raw || isPrototypeKey(raw)) continue;
     if (isForbiddenRuleScope(raw)) {
       if (!forbiddenScopes.includes(raw)) forbiddenScopes.push(raw);
       continue;
