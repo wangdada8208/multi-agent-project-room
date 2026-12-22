@@ -7,8 +7,8 @@ import { lazy, Suspense } from "react";
 const RecoveryDrill = lazy(() => import("../components/RecoveryDrill").then((m) => ({ default: m.RecoveryDrill })));
 const PairedDevices = lazy(() => import("../components/agents/PairedDevices").then((m) => ({ default: m.PairedDevices })));
 import { Avatar } from "../components/ui/Avatar";
-import { Button } from "../components/ui/Button";
-import { FormFieldError, fieldErrorProps } from "../components/ui/formErrors";
+import { Button, type ButtonStatus } from "../components/ui/Button";
+import { FormFieldError, fieldErrorProps, useErrorShake } from "../components/ui/formErrors";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { changePassword } from "../lib/api";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../lib/theme";
@@ -61,7 +61,9 @@ function SettingsPageContent() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<ButtonStatus>("idle");
   const [passwordErrors, setPasswordErrors] = useState<PasswordErrors>({});
+  const [passwordShakeKey, setPasswordShakeKey] = useState(0);
   const [passwordFormError, setPasswordFormError] = useState("");
   const [passwordDone, setPasswordDone] = useState(false);
   const [otherBrowsersOpen, setOtherBrowsersOpen] = useState(false);
@@ -69,6 +71,8 @@ function SettingsPageContent() {
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [resetConfirmation, setResetConfirmation] = useState("");
   const [resetConfirmationError, setResetConfirmationError] = useState("");
+  const [resetShakeKey, setResetShakeKey] = useState(0);
+  const resetInputWrapRef = useErrorShake(Boolean(resetConfirmationError), resetShakeKey);
   const [vaultExists, setVaultExists] = useState(() => hasEncryptedVault());
   const [recoveryPassedAt, setRecoveryPassedAt] = useState<number | null>(null);
   const [unlocked, setUnlocked] = useState(() => hasUnlockedXmtpKey());
@@ -98,6 +102,7 @@ function SettingsPageContent() {
     });
     setPasswordFormError("");
     setPasswordDone(false);
+    setPasswordStatus("idle");
   }
 
   function focusPasswordField(field: PasswordFieldName) {
@@ -127,19 +132,25 @@ function SettingsPageContent() {
     const firstError = firstPasswordError(errors);
     if (firstError) {
       setPasswordErrors(errors);
+      setPasswordShakeKey((count) => count + 1);
+      setPasswordStatus("error");
       focusPasswordField(firstError);
       return;
     }
     setPasswordErrors({});
     setPasswordBusy(true);
+    setPasswordStatus("loading");
     try {
       await changePassword({ current_password: currentPassword, new_password: newPassword });
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setPasswordDone(true);
+      setPasswordStatus("success");
     } catch (error) {
       const message = classifyPasswordChangeError(error instanceof Error ? error.message : "").message;
+      setPasswordStatus("error");
+      setPasswordShakeKey((count) => count + 1);
       if (message.includes("当前密码")) {
         setPasswordErrors({ current: message });
         focusPasswordField("current");
@@ -164,6 +175,7 @@ function SettingsPageContent() {
   function confirmReset() {
     if (resetConfirmation !== RESET_WORD) {
       setResetConfirmationError(`请一字不差输入「${RESET_WORD}」。`);
+      setResetShakeKey((count) => count + 1);
       document.getElementById("settings-reset-confirmation")?.focus();
       return;
     }
@@ -246,6 +258,7 @@ function SettingsPageContent() {
                   label="当前密码"
                   value={currentPassword}
                   error={passwordErrors.current}
+                  shakeKey={passwordShakeKey}
                   placeholder="输入现在使用的密码"
                   autoComplete="current-password"
                   disabled={passwordBusy}
@@ -256,6 +269,7 @@ function SettingsPageContent() {
                   label="新密码"
                   value={newPassword}
                   error={passwordErrors.next}
+                  shakeKey={passwordShakeKey}
                   hint="至少 8 位。不要用其他网站已经用过的密码。"
                   placeholder="输入新密码"
                   autoComplete="new-password"
@@ -267,15 +281,16 @@ function SettingsPageContent() {
                   label="再输入一次新密码"
                   value={confirmPassword}
                   error={passwordErrors.confirm}
+                  shakeKey={passwordShakeKey}
                   placeholder="再输入一次新密码"
                   autoComplete="new-password"
                   disabled={passwordBusy}
                   onChange={(value) => { setConfirmPassword(value); clearPasswordError("confirm"); }}
                 />
-                {passwordFormError ? <p className="settings-error" role="alert">{passwordFormError}</p> : null}
-                {passwordDone ? <p className="settings-success" role="status">密码已修改，其他浏览器已退出。</p> : null}
+                {passwordFormError ? <p className="settings-error t-alert-reveal" role="alert">{passwordFormError}</p> : null}
+                {passwordDone ? <p className="settings-success t-alert-reveal" role="status">密码已修改，其他浏览器已退出。</p> : null}
                 <div className="settings-actions">
-                  <Button type="submit" loading={passwordBusy}>保存新密码</Button>
+                  <Button type="submit" status={passwordStatus} successLabel="已保存">保存新密码</Button>
                 </div>
               </form>
             </section>
@@ -309,23 +324,25 @@ function SettingsPageContent() {
                     <h3>高危操作：重设这台设备的房间锁？</h3>
                     <p>重设后，这台设备上旧的加密聊天记录无法找回。其他设备不受影响。</p>
                     <label htmlFor="settings-reset-confirmation">输入「{RESET_WORD}」确认你已明白</label>
-                    <input
-                      id="settings-reset-confirmation"
-                      className="input"
-                      value={resetConfirmation}
-                      {...fieldErrorProps("settings-reset-confirmation", resetConfirmationError, "settings-reset-confirmation-hint")}
-                      onChange={(event) => {
-                        setResetConfirmation(event.target.value);
-                        setResetConfirmationError("");
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-                        event.preventDefault();
-                        confirmReset();
-                      }}
-                      placeholder={RESET_WORD}
-                      autoComplete="off"
-                    />
+                    <div ref={resetInputWrapRef} className="t-error-shake">
+                      <input
+                        id="settings-reset-confirmation"
+                        className="input"
+                        value={resetConfirmation}
+                        {...fieldErrorProps("settings-reset-confirmation", resetConfirmationError, "settings-reset-confirmation-hint")}
+                        onChange={(event) => {
+                          setResetConfirmation(event.target.value);
+                          setResetConfirmationError("");
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                          event.preventDefault();
+                          confirmReset();
+                        }}
+                        placeholder={RESET_WORD}
+                        autoComplete="off"
+                      />
+                    </div>
                     <p className="settings-hint" id="settings-reset-confirmation-hint">需要一字不差输入「{RESET_WORD}」，按钮才会亮起。</p>
                     <FormFieldError inputId="settings-reset-confirmation" message={resetConfirmationError} className="settings-field-error" />
                     <div className="settings-actions">
@@ -375,11 +392,12 @@ function SettingsPageContent() {
   );
 }
 
-function PasswordField({ id, label, value, error, hint, placeholder, autoComplete, disabled, onChange }: {
+function PasswordField({ id, label, value, error, shakeKey, hint, placeholder, autoComplete, disabled, onChange }: {
   id: string;
   label: string;
   value: string;
   error?: string;
+  shakeKey: number;
   hint?: string;
   placeholder: string;
   autoComplete: string;
@@ -387,22 +405,25 @@ function PasswordField({ id, label, value, error, hint, placeholder, autoComplet
   onChange: (value: string) => void;
 }) {
   const hintId = hint ? `${id}-hint` : "";
+  const shakeRef = useErrorShake(Boolean(error), shakeKey);
   return (
     <div className="settings-field">
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        className="input"
-        type="password"
-        value={value}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        minLength={autoComplete === "new-password" ? 8 : undefined}
-        required
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        {...fieldErrorProps(id, error ?? "", hintId)}
-      />
+      <div ref={shakeRef} className="t-error-shake">
+        <input
+          id={id}
+          className="input"
+          type="password"
+          value={value}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          minLength={autoComplete === "new-password" ? 8 : undefined}
+          required
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          {...fieldErrorProps(id, error ?? "", hintId)}
+        />
+      </div>
       {hint ? <p className="settings-hint" id={hintId}>{hint}</p> : null}
       <FormFieldError inputId={id} message={error ?? ""} className="settings-field-error" />
     </div>

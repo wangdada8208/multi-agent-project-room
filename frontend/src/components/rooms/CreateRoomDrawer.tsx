@@ -252,7 +252,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated, initialRoomName }: 
           )}
 
           {error && (
-            <div className="wb-create-drawer__error" role="alert">
+            <div className="wb-create-drawer__error t-alert-reveal" role="alert">
               {error}
             </div>
           )}
@@ -266,7 +266,7 @@ export function CreateRoomDrawer({ open, onClose, onCreated, initialRoomName }: 
           <Button variant="ghost" disabled={creating} onClick={onClose}>
             取消
           </Button>
-          <Button type="submit" variant="primary" loading={creating} disabled={!roomName.trim()}>
+          <Button type="submit" variant="primary" status={creating ? "loading" : "idle"} disabled={!roomName.trim()}>
             创建并进入
           </Button>
         </footer>

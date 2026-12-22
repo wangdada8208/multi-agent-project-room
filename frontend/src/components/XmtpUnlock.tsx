@@ -42,6 +42,7 @@ import {
 import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { FirstUnlockProgress } from "./room/FirstUnlockProgress";
 import { Button } from "./ui/Button";
+import { useErrorShake } from "./ui/formErrors";
 import { assessPassphraseStrength } from "../lib/domain/privacySettings";
 
 const AtmosphereWallpaper = lazy(() => import("./ui/AtmosphereWallpaper").then(
@@ -260,6 +261,12 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   const [error, setError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [confirmationError, setConfirmationError] = useState("");
+  const [passwordShakeKey, setPasswordShakeKey] = useState(0);
+  const [confirmShakeKey, setConfirmShakeKey] = useState(0);
+  const [resetShakeKey, setResetShakeKey] = useState(0);
+  const passwordShakeRef = useErrorShake(Boolean(passwordError), passwordShakeKey);
+  const confirmShakeRef = useErrorShake(Boolean(confirmationError), confirmShakeKey);
+  const resetShakeRef = useErrorShake(Boolean(resetError), resetShakeKey);
   const [notice, setNotice] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   const [draftPreserved] = useState(() => hasEncryptedDraftCiphertext());
@@ -471,6 +478,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
       const message = xmtpIdentityErrorMessage(err);
       if (err instanceof XmtpIdentityError && (err.code === "incorrect-password" || err.code === "password-too-short")) {
         setPasswordError(message);
+        setPasswordShakeKey((count) => count + 1);
         focusInput(passwordInputRef.current, true);
       } else {
         setError(message);
@@ -489,11 +497,13 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
     setConfirmationError("");
     if (creating && password.length < 10) {
       setPasswordError("新口令至少需要 10 个字符");
+      setPasswordShakeKey((count) => count + 1);
       focusInput(passwordInputRef.current, true);
       return;
     }
     if (creating && password !== confirmation) {
       setConfirmationError("两次输入的口令不一致，请重新输入");
+      setConfirmShakeKey((count) => count + 1);
       focusInput(confirmationInputRef.current, true);
       return;
     }
@@ -538,6 +548,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
   function handleReset() {
     if (resetConfirmation.trim() !== RESET_CONFIRMATION_WORD) {
       setResetError(`先输入「${RESET_CONFIRMATION_WORD}」确认。`);
+      setResetShakeKey((count) => count + 1);
       focusInput(resetInputRef.current);
       return;
     }
@@ -598,7 +609,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
         <form onSubmit={(event) => void handleSubmit(event)}>
           <div className="unlock-field">
             <label htmlFor="xmtp-unlock-password">{creating ? "设置口令" : "加密口令"}</label>
-            <div className="unlock-password-row">
+            <div ref={passwordShakeRef} className="unlock-password-row t-error-shake">
               <input
                 id="xmtp-unlock-password"
                 ref={passwordInputRef}
@@ -629,7 +640,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
                 {showPassword ? <EyeOff size={16} strokeWidth={1.9} /> : <Eye size={16} strokeWidth={1.9} />}
               </button>
             </div>
-            {passwordError && <p className="error-text" id="xmtp-unlock-password-error" role="alert">{passwordError}</p>}
+            {passwordError && <p className="error-text t-alert-reveal" id="xmtp-unlock-password-error" role="alert">{passwordError}</p>}
             {creating && strength && password.length > 0 && (
               <div className={`unlock-strength unlock-strength--${strength.tone}`} role="status" aria-live="polite">
                 <div className="unlock-strength__bars" aria-hidden="true">
@@ -649,23 +660,25 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           {creating && (
             <div className="unlock-field">
               <label htmlFor="xmtp-unlock-confirm">确认口令</label>
-              <input
-                id="xmtp-unlock-confirm"
-                ref={confirmationInputRef}
-                className="input"
-                type={passwordType}
-                value={confirmation}
-                onChange={(e) => setConfirmation(e.target.value)}
-                placeholder="再输入一次"
-                aria-label="确认口令"
-                aria-describedby={confirmationError ? "xmtp-unlock-confirm-error" : undefined}
-                aria-invalid={confirmationError ? true : undefined}
-                autoComplete="new-password"
-                minLength={10}
-                required
-                disabled={pending}
-              />
-              {confirmationError && <p className="error-text" id="xmtp-unlock-confirm-error" role="alert">{confirmationError}</p>}
+              <div ref={confirmShakeRef} className="t-error-shake">
+                <input
+                  id="xmtp-unlock-confirm"
+                  ref={confirmationInputRef}
+                  className="input"
+                  type={passwordType}
+                  value={confirmation}
+                  onChange={(e) => setConfirmation(e.target.value)}
+                  placeholder="再输入一次"
+                  aria-label="确认口令"
+                  aria-describedby={confirmationError ? "xmtp-unlock-confirm-error" : undefined}
+                  aria-invalid={confirmationError ? true : undefined}
+                  autoComplete="new-password"
+                  minLength={10}
+                  required
+                  disabled={pending}
+                />
+              </div>
+              {confirmationError && <p className="error-text t-alert-reveal" id="xmtp-unlock-confirm-error" role="alert">{confirmationError}</p>}
             </div>
           )}
 
@@ -692,7 +705,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
           )}
 
           {visibleError && (
-            <p className="error-text" id="xmtp-unlock-general-error" role="alert">
+            <p className="error-text t-alert-reveal" id="xmtp-unlock-general-error" role="alert">
               {visibleError}
             </p>
           )}
@@ -730,29 +743,31 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
                   <p>重设后，这台设备上旧的加密聊天记录无法找回。</p>
                   <p>如果你是房间里唯一成员且没有其他已登录设备，重设后将无法重新进入原有加密对话，需要新建一个房间继续。</p>
                   <label htmlFor="xmtp-reset-confirmation">输入「重设」确认你已明白</label>
-                  <input
-                    id="xmtp-reset-confirmation"
-                    ref={resetInputRef}
-                    className="input"
-                    type="text"
-                    value={resetConfirmation}
-                    onChange={(event) => {
-                      setResetConfirmation(event.target.value);
-                      if (event.target.value.trim() === RESET_CONFIRMATION_WORD) setResetError("");
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-                      event.preventDefault();
-                      handleReset();
-                    }}
-                    placeholder="重设"
-                    aria-describedby={resetError ? "xmtp-reset-confirm-error" : undefined}
-                    aria-invalid={resetError ? true : undefined}
-                    aria-label="输入重设确认"
-                    autoComplete="off"
-                    disabled={pending}
-                  />
-                  {resetError && <p className="error-text" id="xmtp-reset-confirm-error" role="alert">{resetError}</p>}
+                  <div ref={resetShakeRef} className="t-error-shake">
+                    <input
+                      id="xmtp-reset-confirmation"
+                      ref={resetInputRef}
+                      className="input"
+                      type="text"
+                      value={resetConfirmation}
+                      onChange={(event) => {
+                        setResetConfirmation(event.target.value);
+                        if (event.target.value.trim() === RESET_CONFIRMATION_WORD) setResetError("");
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                        event.preventDefault();
+                        handleReset();
+                      }}
+                      placeholder="重设"
+                      aria-describedby={resetError ? "xmtp-reset-confirm-error" : undefined}
+                      aria-invalid={resetError ? true : undefined}
+                      aria-label="输入重设确认"
+                      autoComplete="off"
+                      disabled={pending}
+                    />
+                  </div>
+                  {resetError && <p className="error-text t-alert-reveal" id="xmtp-reset-confirm-error" role="alert">{resetError}</p>}
                 </div>
                 <div className="ui-confirm__actions">
                   <Button variant="secondary" size="sm" onClick={cancelReset}>取消</Button>
@@ -762,9 +777,15 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary unlock-submit" disabled={pending}>
-            {pending ? "正在进入…" : creating ? "保存并进入" : "解锁"}
-          </button>
+          <Button
+            type="submit"
+            variant="primary"
+            className="unlock-submit"
+            status={pending ? "loading" : "idle"}
+            loadingLabel="正在进入…"
+          >
+            {creating ? "保存并进入" : "解锁"}
+          </Button>
         </form>
         <ul className="unlock-trust-strip" aria-label="隐私保障">
           <li><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" /><span>本地加密解锁</span></li>
