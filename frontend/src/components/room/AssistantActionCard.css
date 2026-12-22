@@ -9,11 +9,13 @@
   box-shadow: var(--sh-card);
   color: var(--text-1);
   overflow: hidden;
-  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
-.wb-action-card:hover {
-  border-color: var(--border-3);
+@media (hover: hover) {
+  .wb-action-card:hover {
+    border-color: var(--border-3);
+  }
 }
 
 .wb-action-card--attention {
@@ -62,8 +64,10 @@
   transition: background-color var(--dur-1) var(--ease-standard);
 }
 
-.wb-action-card__summary:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-action-card__summary:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .wb-action-card__summary:focus-visible,
@@ -300,8 +304,10 @@
   cursor: pointer;
 }
 
-.wb-action-card__detail-toggle:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-action-card__detail-toggle:hover {
+    background: var(--bg-hover);
+  }
 }
 
 @media (max-width: 1023px) {

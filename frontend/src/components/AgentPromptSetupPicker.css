@@ -56,11 +56,13 @@
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
-  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
 
-.agent-prompt-setup__client:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .agent-prompt-setup__client:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .agent-prompt-setup__client--active {
@@ -173,7 +175,7 @@
   font-size: var(--fs-caption);
   font-weight: var(--fw-medium);
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
 @media (hover: hover) {
@@ -251,9 +253,11 @@
   color: var(--text-1);
 }
 
-.agent-prompt-setup__prompt-details > summary:hover,
-.agent-prompt-setup__fallback > summary:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .agent-prompt-setup__prompt-details > summary:hover,
+  .agent-prompt-setup__fallback > summary:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .agent-prompt-setup__prompt-details[open] > summary,
@@ -308,9 +312,11 @@
   text-decoration: none;
 }
 
-.agent-prompt-setup__doclinks a:hover {
-  color: var(--text-1);
-  text-decoration: underline;
+@media (hover: hover) {
+  .agent-prompt-setup__doclinks a:hover {
+    color: var(--text-1);
+    text-decoration: underline;
+  }
 }
 
 .agent-prompt-setup__fallback {

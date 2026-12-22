@@ -102,10 +102,12 @@
   overflow-clip-margin: 1px;
 }
 
-.wb-assistant-workstream__head:hover,
-.wb-assistant-workstream .wb-assistant-workstream__lane:hover,
-.wb-assistant-workstream__more:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-assistant-workstream__head:hover,
+  .wb-assistant-workstream .wb-assistant-workstream__lane:hover,
+  .wb-assistant-workstream__more:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .wb-assistant-workstream__head:focus-visible,

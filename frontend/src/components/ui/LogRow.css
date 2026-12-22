@@ -26,7 +26,10 @@
   font-variant-numeric: tabular-nums;
 }
 .pd-logrow__actions { flex: none; display: inline-flex; align-items: center; gap: var(--s-1); opacity: 0; transition: opacity var(--dur-1) var(--ease-pop); }
-.pd-logrow:is(:hover, :focus-within) .pd-logrow__actions { opacity: 1; }
+.pd-logrow:focus-within .pd-logrow__actions { opacity: 1; }
+@media (hover: hover) {
+  .pd-logrow:hover .pd-logrow__actions { opacity: 1; }
+}
 @media (hover: none) { .pd-logrow__actions { opacity: 1; } }
 .pd-logrow__body {
   margin-inline-start: 7px;

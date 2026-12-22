@@ -66,8 +66,10 @@ p {
   min-block-size: 32px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scroll-thumb-hover);
+@media (hover: hover) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scroll-thumb-hover);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

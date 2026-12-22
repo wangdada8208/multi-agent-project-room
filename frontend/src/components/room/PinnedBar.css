@@ -10,11 +10,13 @@
   border-radius: var(--r-lg);
   background: var(--bg-surface);
   box-shadow: var(--sh-card);
-  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
-.wb-pinned-bar:hover {
-  border-color: var(--border-3);
+@media (hover: hover) {
+  .wb-pinned-bar:hover {
+    border-color: var(--border-3);
+  }
 }
 
 .wb-pinned-bar__jump {
@@ -35,8 +37,10 @@
   cursor: pointer;
 }
 
-.wb-pinned-bar__jump:hover .wb-pinned-bar__copy {
-  color: var(--text-1);
+@media (hover: hover) {
+  .wb-pinned-bar__jump:hover .wb-pinned-bar__copy {
+    color: var(--text-1);
+  }
 }
 
 .wb-pinned-bar__icon {
@@ -94,10 +98,12 @@
   transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.wb-pinned-bar__unpin:hover {
-  border-color: var(--border-3);
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .wb-pinned-bar__unpin:hover {
+    border-color: var(--border-3);
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .wb-pinned-bar__jump:focus-visible,

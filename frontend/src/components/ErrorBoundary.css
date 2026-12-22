@@ -98,8 +98,10 @@
   cursor: pointer;
 }
 
-.error-boundary__details summary:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .error-boundary__details summary:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .error-boundary__details summary:focus-visible {

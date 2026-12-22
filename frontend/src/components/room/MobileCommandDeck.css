@@ -88,8 +88,10 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .wb-mobile-command-deck__button:hover {
-    background-color: var(--accent-hover);
+  @media (hover: hover) {
+    .wb-mobile-command-deck__button:hover {
+      background-color: var(--accent-hover);
+    }
   }
 
   .wb-mobile-command-deck__button:active {
@@ -190,10 +192,12 @@
     flex: 1 1 auto;
   }
 
-  .wb-mobile-command-deck__secondary:hover,
-  .wb-mobile-command-deck__next:hover {
-    border-color: var(--border-2);
-    background-color: var(--bg-hover);
+  @media (hover: hover) {
+    .wb-mobile-command-deck__secondary:hover,
+    .wb-mobile-command-deck__next:hover {
+      border-color: var(--border-2);
+      background-color: var(--bg-hover);
+    }
   }
 
   .wb-mobile-command-deck__secondary:active,

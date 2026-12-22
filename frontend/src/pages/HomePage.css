@@ -41,7 +41,9 @@
   cursor: pointer;
   transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
-.wb-home-ask:hover { background: var(--bg-hover); border-color: var(--border-3); }
+@media (hover: hover) {
+  .wb-home-ask:hover { background: var(--bg-hover); border-color: var(--border-3); }
+}
 .wb-home-ask:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wb-rooms-head__date { color: var(--text-3); font-size: var(--fs-sm); line-height: var(--lh-sm); }
 .wb-rooms-head h1 {
@@ -101,11 +103,13 @@
   box-shadow: var(--search-edge);
   color: var(--text-1);
   font-size: var(--fs-sm);
-  transition: background-color var(--dur-1) var(--ease-pop), box-shadow var(--dur-1) var(--ease-pop);
+  transition: background-color var(--dur-1) var(--ease-pop);
 }
 .wb-rooms-search:has(button) input { padding-inline-end: 44px; }
 .wb-rooms-search__input::placeholder { color: var(--text-3); }
-.wb-rooms-search__input:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-rooms-search__input:hover { background: var(--bg-hover); }
+}
 .wb-rooms-search__input:focus { outline: none; background: var(--bg-surface); box-shadow: var(--focus-field); }
 .wb-rooms-search__clear {
   position: absolute;
@@ -114,7 +118,9 @@
   border-radius: var(--r-md);
   color: var(--text-3);
 }
-.wb-rooms-search__clear:hover { color: var(--text-1); background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-rooms-search__clear:hover { color: var(--text-1); background: var(--bg-hover); }
+}
 
 .wb-rooms-toolbar {
   flex-wrap: wrap;
@@ -140,7 +146,9 @@
   border-radius: var(--r-sm);
   transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
-.wb-rooms-toolbar .ui-segmented .lg-tab:hover { color: var(--text-1); }
+@media (hover: hover) {
+  .wb-rooms-toolbar .ui-segmented .lg-tab:hover { color: var(--text-1); }
+}
 .wb-rooms-toolbar .lg-tab[aria-selected="true"] {
   color: var(--text-1);
   background: var(--chip-on-bg);
@@ -249,7 +257,9 @@
   font-size: var(--fs-sm);
   text-align: left;
 }
-.wb-home-later button:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .wb-home-later button:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 
 .wb-rooms-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .wb-room-card-shell { min-width: 0; }
@@ -261,25 +271,31 @@
   border-radius: var(--r-lg);
   background: var(--bg-surface);
   box-shadow: var(--sh-card);
-  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard);
 }
-.wb-rooms-page .wb-room-card:hover {
-  border-color: var(--border-3);
-  box-shadow: var(--sh-lift);
+@media (hover: hover) {
+  .wb-rooms-page .wb-room-card:hover {
+    border-color: var(--border-3);
+    box-shadow: var(--sh-lift);
+  }
 }
 .wb-rooms-page .wb-room-card--decide {
   border-color: var(--attn-border);
 }
-.wb-rooms-page .wb-room-card--decide:hover {
-  border-color: var(--attn-dot);
+@media (hover: hover) {
+  .wb-rooms-page .wb-room-card--decide:hover {
+    border-color: var(--attn-dot);
+  }
 }
 .wb-rooms-page .wb-room-card--review,
 .wb-rooms-page .wb-room-card--working {
   border-color: var(--jade-border);
 }
-.wb-rooms-page .wb-room-card--review:hover,
-.wb-rooms-page .wb-room-card--working:hover {
-  border-color: var(--jade-glow);
+@media (hover: hover) {
+  .wb-rooms-page .wb-room-card--review:hover,
+  .wb-rooms-page .wb-room-card--working:hover {
+    border-color: var(--jade-glow);
+  }
 }
 .wb-room-card__main {
   display: grid;
@@ -299,7 +315,9 @@
   color: var(--text-1);
   transition: background-color var(--dur-1) var(--ease-pop);
 }
-.wb-room-card__row:hover { background: var(--bg-row-hover); }
+@media (hover: hover) {
+  .wb-room-card__row:hover { background: var(--bg-row-hover); }
+}
 .wb-room-card__row:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wb-room-card-shell--keyboard-active .wb-room-card__row {
   outline: none;
@@ -361,9 +379,14 @@
   opacity: 0;
   transition: opacity var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop), color var(--dur-1) var(--ease-pop);
 }
-.wb-room-card:is(:hover, :focus-within) .wb-room-card__delete { opacity: 1; }
+.wb-room-card:focus-within .wb-room-card__delete { opacity: 1; }
+@media (hover: hover) {
+  .wb-room-card:hover .wb-room-card__delete { opacity: 1; }
+}
 .wb-room-card-shell--keyboard-active .wb-room-card__delete { opacity: 1; }
-.wb-room-card__delete:hover { background: var(--danger-bg); color: var(--danger); }
+@media (hover: hover) {
+  .wb-room-card__delete:hover { background: var(--danger-bg); color: var(--danger); }
+}
 .wb-room-card__confirm { margin: 2px 3px 3px; padding: 10px; border-radius: var(--r-md); background: var(--bg-subtle); box-shadow: var(--ring-hair); }
 .wb-room-card__actions { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .wb-room-card__archive {
@@ -373,7 +396,9 @@
   white-space: nowrap; cursor: pointer;
   transition: opacity var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop), color var(--dur-1) var(--ease-pop);
 }
-.wb-room-card__archive:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .wb-room-card__archive:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 .wb-room-card__archive--restore { color: var(--text-2); }
 .wb-room-card--archived { opacity: 0.72; }
 .wb-home-archive { margin-top: 14px; }
@@ -483,7 +508,9 @@
   font-weight: var(--fw-semibold);
   white-space: nowrap;
 }
-.wb-paper-primary:hover { background: var(--key-bg-hover); }
+@media (hover: hover) {
+  .wb-paper-primary:hover { background: var(--key-bg-hover); }
+}
 @media (hover: none), (max-width: 767px) {
   .wb-paper-primary { min-height: 44px; }
 }

@@ -1,10 +1,12 @@
-import { SegmentedControl } from "glisse";
+import { SegmentedControl, type SegmentedControlItem } from "glisse";
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
   resolveNextRovingIndex,
   resolveRovingTabIndex,
 } from "../../domain/uiPrimitivesAndRoomTabsUx";
 import "./glisseCompat";
+
+type SegmentedItemWithDisabled = SegmentedControlItem & { disabled?: boolean };
 
 export function Segmented<T extends string>({ label, options, value, onChange }: {
   label: string;
@@ -23,7 +25,8 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
     const root = rootRef.current;
     if (!root) return;
     const scopedButtons = root.querySelectorAll<HTMLButtonElement>(".lg-tab-labels:not(.lg-tab-lensed) > button.lg-tab");
-    const buttons = scopedButtons.length > 0 ? scopedButtons : root.querySelectorAll<HTMLButtonElement>("button");
+    const radioButtons = scopedButtons.length > 0 ? scopedButtons : root.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+    const buttons = radioButtons.length > 0 ? radioButtons : root.querySelectorAll<HTMLButtonElement>("button");
     options.forEach((option, index) => {
       const button = buttons[index];
       if (!button) return;
@@ -56,9 +59,16 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
     onChange(nextOption.value);
     const root = rootRef.current;
     const scopedButtons = root?.querySelectorAll<HTMLButtonElement>(".lg-tab-labels:not(.lg-tab-lensed) > button.lg-tab");
-    const buttons = scopedButtons && scopedButtons.length > 0 ? scopedButtons : root?.querySelectorAll<HTMLButtonElement>("button");
+    const radioButtons = scopedButtons && scopedButtons.length > 0 ? scopedButtons : root?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+    const buttons = radioButtons && radioButtons.length > 0 ? radioButtons : root?.querySelectorAll<HTMLButtonElement>("button");
     buttons?.[nextIndex]?.focus();
   }
+
+  const items: SegmentedItemWithDisabled[] = options.map((option) => ({
+    value: option.value,
+    label: option.label,
+    disabled: option.disabled,
+  }));
 
   return (
     <SegmentedControl
@@ -66,7 +76,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
       aria-label={label}
       className="ui-segmented"
       size="lg"
-      items={options.map((option) => ({ value: option.value, label: option.label, disabled: option.disabled }))}
+      items={items}
       value={value}
       onKeyDown={handleKeyDown}
       onValueChange={(next) => {

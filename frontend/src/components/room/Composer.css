@@ -123,9 +123,11 @@
   cursor: pointer;
 }
 
-.composer-pill__remove:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .composer-pill__remove:hover {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .composer-pill__remove:focus-visible {
@@ -180,8 +182,10 @@
   cursor: pointer;
 }
 
-.composer-attachment-pill__open:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .composer-attachment-pill__open:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .composer-attachment-pill__open:focus-visible,
@@ -229,9 +233,11 @@
   cursor: pointer;
 }
 
-.composer-attachment-pill__remove:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .composer-attachment-pill__remove:hover {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .wb-composer-wrap .chat-input__reply-banner.composer-pill {
@@ -317,9 +323,15 @@
   cursor: pointer;
 }
 
-.composer-menu__options [role="option"]:is(:hover, :focus-visible, [aria-selected="true"]):not(:disabled) {
+.composer-menu__options [role="option"]:is(:focus-visible, [aria-selected="true"]):not(:disabled) {
   background: var(--bg-muted);
   box-shadow: inset 0 0 0 1px var(--border-2);
+}
+@media (hover: hover) {
+  .composer-menu__options [role="option"]:hover:not(:disabled) {
+    background: var(--bg-muted);
+    box-shadow: inset 0 0 0 1px var(--border-2);
+  }
 }
 
 .composer-menu__options [role="option"][aria-selected="true"]:not(:disabled)::before {
@@ -431,8 +443,10 @@
   cursor: pointer;
 }
 
-.wb-mentions__busy-switch:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-mentions__busy-switch:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .wb-mentions__busy-switch:focus-visible {
@@ -480,13 +494,15 @@
   line-height: 18px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.wb-composer .wb-composer-capsule:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-1);
-  box-shadow: inset 0 0 0 1px var(--border-3);
+@media (hover: hover) {
+  .wb-composer .wb-composer-capsule:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-1);
+    box-shadow: inset 0 0 0 1px var(--border-3);
+  }
 }
 
 .wb-composer .wb-composer-capsule:active:not(:disabled) {
@@ -810,12 +826,16 @@
   color: var(--accent-fg);
 }
 
-.composer-recovery__action:hover:not(:disabled) {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .composer-recovery__action:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
 }
 
-.composer-recovery__action--primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+@media (hover: hover) {
+  .composer-recovery__action--primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
 }
 
 .composer-recovery__action:disabled {
@@ -860,7 +880,7 @@
   border-radius: 28px;
   background: var(--bg-surface);
   box-shadow: none;
-  transition: border-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard);
+  transition: border-color var(--dur-2) var(--ease-standard);
 }
 
 .wb-chat .wb-composer:focus-within {
@@ -926,7 +946,7 @@
   color: var(--text-2);
   font-size: 12.5px;
   font-weight: 500;
-  transition: background-color var(--motion-control-duration) var(--motion-control-ease), color var(--motion-control-duration) var(--motion-control-ease), box-shadow var(--motion-control-duration) var(--motion-control-ease);
+  transition: background-color var(--motion-control-duration) var(--motion-control-ease), color var(--motion-control-duration) var(--motion-control-ease);
 }
 
 .composer-intent button[aria-pressed="true"],
@@ -943,10 +963,12 @@
   transition: background-color var(--motion-control-duration) var(--motion-control-ease), color var(--motion-control-duration) var(--motion-control-ease);
 }
 
-.wb-composer .wb-mention-trigger:hover:not(:disabled),
-.composer-attachment-dock__trigger:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .wb-composer .wb-mention-trigger:hover:not(:disabled),
+  .composer-attachment-dock__trigger:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .wb-composer .wb-send {
@@ -974,8 +996,10 @@
   color: var(--accent-fg);
 }
 
-.wb-composer .wb-send--ready:hover:not(:disabled) {
-  background: var(--accent-hover);
+@media (hover: hover) {
+  .wb-composer .wb-send--ready:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
 }
 
 .wb-composer .wb-send--ready:active:not(:disabled) {

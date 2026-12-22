@@ -344,9 +344,11 @@
   display: none;
 }
 
-.encrypted-attachment-preview .lg-sheet-close.lg-button:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .encrypted-attachment-preview .lg-sheet-close.lg-button:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .encrypted-attachment-preview .lg-sheet-close.lg-button:focus-visible {

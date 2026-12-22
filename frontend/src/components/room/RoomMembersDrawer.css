@@ -179,8 +179,10 @@
   transition: background-color var(--dur-1) var(--ease-standard);
 }
 
-.wb-members-drawer__row:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-members-drawer__row:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .wb-members-drawer__row + .wb-members-drawer__row {
@@ -303,9 +305,11 @@
   transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
 
-.wb-members-drawer__action:hover:not(:disabled) {
-  background: var(--bg-hover);
-  border-color: var(--border-3);
+@media (hover: hover) {
+  .wb-members-drawer__action:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--border-3);
+  }
 }
 
 .wb-members-drawer__action:focus-visible,
@@ -321,7 +325,9 @@
   border-color: var(--danger-border);
 }
 
-.wb-members-drawer__action--danger:hover:not(:disabled) { background: var(--danger-bg); }
+@media (hover: hover) {
+  .wb-members-drawer__action--danger:hover:not(:disabled) { background: var(--danger-bg); }
+}
 
 .wb-members-drawer__confirm {
   display: grid;

@@ -31,8 +31,10 @@
   text-decoration: none;
 }
 
-.wb-auth__brand:hover {
-  text-decoration: none;
+@media (hover: hover) {
+  .wb-auth__brand:hover {
+    text-decoration: none;
+  }
 }
 
 .wb-auth__mark {
@@ -212,11 +214,13 @@
   color: var(--text-2);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
-  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.wb-auth-mode label:hover span {
-  color: var(--text-1);
+@media (hover: hover) {
+  .wb-auth-mode label:hover span {
+    color: var(--text-1);
+  }
 }
 
 .wb-auth-mode input:checked + span {
@@ -409,9 +413,11 @@
   height: 44px; width: 100%; padding: 0 13px; border-radius: 11px;
   border: 1px solid var(--border-2); background: var(--bg-canvas);
   font-size: var(--fs-body); color: var(--text-1);
-  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
-.wb-auth-input:hover:not(:disabled):not(:focus) { border-color: var(--border-3); background: var(--bg-surface); }
+@media (hover: hover) {
+  .wb-auth-input:hover:not(:disabled):not(:focus) { border-color: var(--border-3); background: var(--bg-surface); }
+}
 .wb-auth-input::placeholder { color: var(--text-3); }
 .wb-auth-input:focus { outline: none; border-color: var(--border-3); background: var(--bg-surface); box-shadow: var(--focus-field); }
 .wb-auth-input[aria-invalid="true"] { border-color: var(--danger); }
@@ -420,9 +426,11 @@
   height: 50px; width: 100%; text-align: center; border-radius: 11px;
   border: 1px solid var(--border-2); background: var(--bg-canvas); color: var(--text-1);
   font-family: var(--font-mono); font-size: 18px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums;
-  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
-.wb-otp-cell:hover:not(:disabled):not(:focus) { border-color: var(--border-3); background: var(--bg-surface); }
+@media (hover: hover) {
+  .wb-otp-cell:hover:not(:disabled):not(:focus) { border-color: var(--border-3); background: var(--bg-surface); }
+}
 .wb-otp-cell:focus { outline: none; border-color: var(--text-1); background: var(--bg-surface); box-shadow: var(--focus-field); }
 
 .wb-auth-password { position: relative; display: flex; align-items: center; }
@@ -433,7 +441,9 @@
   background:transparent; color:var(--text-3); cursor:pointer;
   transition:color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
-.wb-auth-password__toggle:hover { color: var(--text-1); background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-auth-password__toggle:hover { color: var(--text-1); background: var(--bg-hover); }
+}
 .wb-auth-password__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wb-auth-field-error { margin: 4px 0 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--danger); }
 .wb-auth-submit { width: 100%; margin-top: 4px; min-height: 46px; border-radius: 11px; font-size: var(--fs-body); font-weight: var(--fw-medium); }
@@ -443,7 +453,9 @@
   color: var(--text-2); cursor: pointer; font-size: var(--fs-sm);
   transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
-.wb-auth-link-btn:hover:not(:disabled) { color: var(--text-1); text-decoration: underline; text-underline-offset: 2px; }
+@media (hover: hover) {
+  .wb-auth-link-btn:hover:not(:disabled) { color: var(--text-1); text-decoration: underline; text-underline-offset: 2px; }
+}
 .wb-auth-link-btn:disabled { color: var(--text-3); opacity: 0.92; cursor: default; }
 
 .wb-auth-notice, .wb-auth-error { padding: 10px 12px; border-radius: 10px; font-size: var(--fs-sm); line-height: 19px; }

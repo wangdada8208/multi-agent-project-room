@@ -219,9 +219,11 @@
   transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
-.remote-mcp-scope:hover {
-  border-color: var(--border-3);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .remote-mcp-scope:hover {
+    border-color: var(--border-3);
+    background: var(--bg-hover);
+  }
 }
 
 .remote-mcp-scope:has(input:checked) {

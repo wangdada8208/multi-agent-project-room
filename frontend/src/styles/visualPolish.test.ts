@@ -213,7 +213,8 @@ describe("Wave 90B tablet touch boundary contracts", () => {
   it("keeps filled primary buttons on Direction C foreground tokens in light and dark themes", async () => {
     const glisse = await cssSource("../components/ui/glisse-compat.css");
     expect(glisse).toMatch(/\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\],\s*\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:disabled\s*\{[^}]*color:\s*var\(--accent-fg\);[^}]*background-color:\s*var\(--key-bg\);/u);
-    expect(glisse).toMatch(/\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:hover:not\(:disabled\),\s*\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:active:not\(:disabled\)\s*\{[^}]*background-color:\s*var\(--key-bg-hover\);/u);
+    expect(glisse).toMatch(/\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:active:not\(:disabled\)\s*\{[^}]*background-color:\s*var\(--key-bg-hover\);/u);
+    expect(glisse).toMatch(/@media \(hover: hover\)\s*\{\s*\.ui-glisse-button\.ui-button--primary\[data-variant="filled"\]:hover:not\(:disabled\)\s*\{[^}]*background-color:\s*var\(--key-bg-hover\);/u);
   });
 });
 
@@ -295,7 +296,8 @@ describe("Wave 117C settings, helper, and login polish contracts", () => {
     expect(appShell).toMatch(/\.pd-shell-drawer \.app-rail__new,[^;]*min-height:\s*44px/u);
     expect(appShell).toMatch(/\.app-rail__rooms h2 \.pd-row__actions\s*\{[^}]*background:\s*transparent/u);
     expect(appShell).toMatch(/\.app-rail__rooms h2 a\s*\{[^}]*background:\s*transparent/u);
-    expect(appShell).toContain(".app-rail__rooms h2 a:is(:hover, :focus-visible) { background: var(--bg-hover); color: var(--text-1); }");
+    expect(appShell).toContain(".app-rail__rooms h2 a:focus-visible { background: var(--bg-hover); color: var(--text-1); }");
+    expect(appShell).toMatch(/@media \(hover: hover\)\s*\{\s*\.app-rail__rooms h2 a:hover \{ background: var\(--bg-hover\); color: var\(--text-1\); \}\s*\}/u);
     expect(appShell).toContain(".app-rail__rooms h2 a:active { background: var(--bg-pressed); color: var(--text-1); }");
     expect(appShell).toMatch(/\.app-rail__rooms h2\s*\{[^}]*margin:\s*8px 0 4px/u);
   });

@@ -45,8 +45,10 @@ a {
   transition: color var(--dur-1) var(--ease-standard);
 }
 
-a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  a:hover {
+    text-decoration: underline;
+  }
 }
 
 .sr-only {

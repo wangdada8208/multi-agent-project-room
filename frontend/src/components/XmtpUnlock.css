@@ -99,9 +99,11 @@
   cursor: pointer;
 }
 
-.unlock-eye:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .unlock-eye:hover {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .unlock-eye:focus-visible {
@@ -204,8 +206,10 @@
   text-underline-offset: 3px;
 }
 
-.unlock-reset-link:hover {
-  color: var(--text-1);
+@media (hover: hover) {
+  .unlock-reset-link:hover {
+    color: var(--text-1);
+  }
 }
 
 .unlock-reset-link:focus-visible {
@@ -521,7 +525,9 @@ body.parlor-room-locking .wb-assistant-strip {
 .unlock-card .unlock-submit {
   background: var(--key-bg, var(--key-solid)); box-shadow: var(--key-shadow); color: var(--accent-fg);
 }
-.unlock-card .unlock-submit:hover:not(:disabled) { background: var(--key-bg-hover); }
+@media (hover: hover) {
+  .unlock-card .unlock-submit:hover:not(:disabled) { background: var(--key-bg-hover); }
+}
 .unlock-card .unlock-reset-link {
   min-height: 44px; display: inline-flex; align-items: center; padding-inline: 4px;
 }

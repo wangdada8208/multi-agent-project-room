@@ -80,9 +80,11 @@
   transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.settings-section-nav__link:hover {
-  background: var(--bg-subtle);
-  color: var(--text-1);
+@media (hover: hover) {
+  .settings-section-nav__link:hover {
+    background: var(--bg-subtle);
+    color: var(--text-1);
+  }
 }
 
 .settings-section-nav__link:focus-visible {
@@ -378,7 +380,7 @@
   color: var(--text-1);
   font-size: var(--fs-sm);
   text-align: center;
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 
 .settings-theme-choice--selected .settings-theme-choice__copy > span {
@@ -391,18 +393,25 @@
   line-height: 16px;
 }
 
-.settings-theme-choice:hover .settings-theme-choice__copy {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .settings-theme-choice:hover .settings-theme-choice__copy {
+    background: var(--bg-hover);
+  }
 }
 
 .settings-theme-choice input:active + .settings-theme-choice__copy {
   transform: scale(0.99);
 }
 
-.settings-theme-choice--selected .settings-theme-choice__copy,
-.settings-theme-choice--selected:hover .settings-theme-choice__copy {
+.settings-theme-choice--selected .settings-theme-choice__copy {
   background: var(--bg-surface);
   box-shadow: var(--chip-on-shadow);
+}
+@media (hover: hover) {
+  .settings-theme-choice--selected:hover .settings-theme-choice__copy {
+    background: var(--bg-surface);
+    box-shadow: var(--chip-on-shadow);
+  }
 }
 
 .settings-theme-choice > svg {
@@ -450,12 +459,14 @@
   color: var(--text-1);
   font: inherit;
   font-size: var(--fs-body);
-  transition: box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard);
 }
 
-.settings-form .input:hover:not(:disabled):not(:focus),
-.settings-danger-panel .input:hover:not(:disabled):not(:focus) {
-  background: var(--bg-raised);
+@media (hover: hover) {
+  .settings-form .input:hover:not(:disabled):not(:focus),
+  .settings-danger-panel .input:hover:not(:disabled):not(:focus) {
+    background: var(--bg-raised);
+  }
 }
 
 .settings-form .input::placeholder,
@@ -527,10 +538,12 @@
   color: var(--danger);
 }
 
-.settings-actions--split > .ui-button--secondary:first-child:hover:not(:disabled) {
-  background: var(--danger-bg);
-  box-shadow: 0 0 0 1px var(--danger);
-  color: var(--danger);
+@media (hover: hover) {
+  .settings-actions--split > .ui-button--secondary:first-child:hover:not(:disabled) {
+    background: var(--danger-bg);
+    box-shadow: 0 0 0 1px var(--danger);
+    color: var(--danger);
+  }
 }
 
 .settings-fact-list {
@@ -719,9 +732,11 @@
   cursor: pointer;
 }
 
-.settings-advanced summary:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .settings-advanced summary:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 .settings-advanced summary:focus-visible {
