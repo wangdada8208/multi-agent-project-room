@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  cleanCodeCopyPayload,
+  resolveCopyFeedbackDurationMs,
+} from "../../domain/streamingMarkdownAndComposerUx";
 
-export function useCopyFeedback(text: string, successDuration: number) {
+export function useCopyFeedback(rawText: string, rawSuccessDuration: number) {
+  const text = cleanCodeCopyPayload(rawText);
+  const successDuration = resolveCopyFeedbackDurationMs("copied", rawSuccessDuration);
   const [feedback, setFeedback] = useState<"copied" | "failed" | null>(null);
   const attempt = useRef(0);
   const timer = useRef<number | undefined>(undefined);

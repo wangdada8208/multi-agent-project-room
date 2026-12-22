@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
+import {
+  LOG_ROW_STATE_LABELS,
+  resolveLogRowAriaLive,
+  type LogRowKind,
+} from "../../domain/uiPrimitivesAndRoomTabsUx";
 import { Collapsible } from "./base/Collapsible";
 import { TextShimmer } from "./TextShimmer";
 import "./LogRow.css";
 
-export type LogRowState = "running" | "done" | "failed" | "waiting";
+export type LogRowState = LogRowKind;
 
 export interface LogRowProps {
   state: LogRowState;
@@ -48,9 +53,11 @@ function StateIcon({ state }: { state: LogRowState }) {
 }
 
 export function LogRow({ state, title, subtitle, icon, actions, children, defaultOpen, open, onOpenChange, className = "" }: LogRowProps) {
+  const stateLabel = LOG_ROW_STATE_LABELS[state];
+  const ariaLive = resolveLogRowAriaLive(state);
   const head = (
     <span className="pd-logrow__head">
-      <span className="pd-logrow__icon">{icon ?? <StateIcon state={state} />}</span>
+      <span className="pd-logrow__icon" role="img" aria-label={stateLabel}>{icon ?? <StateIcon state={state} />}</span>
       {state === "running" ? (
         <TextShimmer text={title} active />
       ) : (
@@ -60,7 +67,12 @@ export function LogRow({ state, title, subtitle, icon, actions, children, defaul
     </span>
   );
   return (
-    <div className={`pd-logrow ${className}`} data-state={state}>
+    <div
+      className={`pd-logrow ${className}`}
+      data-state={state}
+      data-state-label={stateLabel}
+      aria-live={ariaLive === "off" ? undefined : ariaLive}
+    >
       <div className="pd-logrow__row">
         {children ? (
           <Collapsible className="pd-logrow__collapsible" trigger={head} defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>

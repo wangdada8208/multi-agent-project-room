@@ -1,3 +1,16 @@
+import {
+  isUnsafeObjectKey,
+  plainEncryptionLockStatus,
+  plainHouseRuleDecision,
+  plainRevocationPhaseLabel,
+  plainRoleLabel,
+  plainRoleReversibility,
+  summarizeHouseRulesPlain,
+  summarizeInviteUrlPlain,
+  type EncryptionLockStatusVm,
+  type HouseRulesPlainSummary,
+  type RoleReversibilityInfo,
+} from "../../domain/shellPanelsAndPermissionsUx";
 import { apiFetch } from "../../lib/api";
 import type { HouseRuleDecision, HouseRules } from "../../lib/api";
 import type { RevocationPhase, RoomRevocationView } from "../../lib/seatGroupSync";
@@ -5,17 +18,28 @@ import { isEthAddress } from "../../lib/xmtpGroup";
 import type { RoomPermissionMember as RoomMember } from "../../hooks/room/useRoomData";
 
 export const ROLE_LABELS: Record<string, string> = {
-  owner: "管理员",
-  member: "成员",
-  viewer: "观察者",
+  owner: plainRoleLabel("owner"),
+  member: plainRoleLabel("member"),
+  viewer: plainRoleLabel("viewer"),
+};
+
+export {
+  plainEncryptionLockStatus,
+  plainRevocationPhaseLabel,
+  plainRoleLabel,
+  plainRoleReversibility,
+  summarizeHouseRulesPlain,
+  type EncryptionLockStatusVm,
+  type HouseRulesPlainSummary,
+  type RoleReversibilityInfo,
 };
 
 /** 已知的授权范围建议（worker 规则引擎注册的 scope；只是建议元数据，不授予任何实际权限）。 */
 export const KNOWN_SCOPE_OPTIONS = ["gmail.send", "calendar.free_busy", "email.receipt", "task.run"];
 
 export const HOUSE_RULE_DECISION_LABEL: Record<HouseRuleDecision, string> = {
-  ask: "每次需当场批准",
-  cannot: "建议一律禁止",
+  ask: plainHouseRuleDecision("ask").label,
+  cannot: plainHouseRuleDecision("cannot").label,
 };
 
 /** 成员的加密地址移除计划（纯函数，可测）。
@@ -94,6 +118,9 @@ export type GeneratedInviteLink = {
 export function inviteLinkSummary(url: string): string {
   try {
     const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return summarizeInviteUrlPlain(url).summary;
+    }
     const token = parsed.searchParams.get("invite");
     const tail = (token ?? parsed.pathname).slice(-4);
     return tail ? `${parsed.host} · 链接尾号 ${tail}` : parsed.host;
@@ -106,7 +133,7 @@ export function houseRulesFromDraft(scopes: RuleScopeDraft[], notes: string): Ho
   const scopeMap: Record<string, HouseRuleDecision> = {};
   for (const row of scopes) {
     const key = row.scope.trim().toLowerCase();
-    if (key) scopeMap[key] = row.decision;
+    if (key && !isUnsafeObjectKey(key)) scopeMap[key] = row.decision;
   }
   const noteList = notes
     .split("\n")
@@ -120,10 +147,12 @@ export function draftFromHouseRules(rules: HouseRules | undefined | null): {
   notes: string;
 } {
   return {
-    scopes: Object.entries(rules?.scopes ?? {}).map(([scope, decision]) => ({
-      scope,
-      decision: decision === "cannot" ? "cannot" : "ask",
-    })),
+    scopes: Object.entries(rules?.scopes ?? {})
+      .filter(([scope]) => !isUnsafeObjectKey(scope))
+      .map(([scope, decision]) => ({
+        scope,
+        decision: decision === "cannot" ? "cannot" : "ask",
+      })),
     notes: (rules?.notes ?? []).join("\n"),
   };
 }

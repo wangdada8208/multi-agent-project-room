@@ -1,6 +1,11 @@
 import type { DisplayMessage } from "./displayMessages";
 import { conclusionKindLabel } from "./artifacts";
 import type { AssistantStatusRow, ChecklistSummary } from "./streamItems";
+import {
+  clampNonNegativeInt,
+  hasControlCharacters,
+  parseFiniteTimestampOrNull,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 export const MESSAGE_GROUP_WINDOW_MS = 5 * 60 * 1000;
 export const LONG_CODE_FOLD_THRESHOLD = 14;
@@ -116,14 +121,7 @@ const CONCLUSION_STATUS_META: Readonly<Record<ConclusionStatus, { label: string;
 
 /** Parse ISO string or numeric epoch ms into a finite epoch timestamp, or null when invalid. */
 export function parseMessageTimestamp(value: string | number | null | undefined): number | null {
-  if (typeof value === "number") {
-    return Number.isFinite(value) ? value : null;
-  }
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const parsed = Date.parse(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
+  return parseFiniteTimestampOrNull(value);
 }
 
 function startOfLocalDay(timestampMs: number): number {
@@ -278,6 +276,7 @@ export function describeCodeBlockFoldHint(
 export function isSafeMarkdownHref(raw: string | null | undefined): boolean {
   if (typeof raw !== "string") return false;
   const href = raw.trim();
+  if (hasControlCharacters(href, false)) return false;
   if (!href || WHITESPACE_PATTERN.test(href) || CONTROL_CHAR_PATTERN.test(href) || href.includes("\\")) {
     return false;
   }
@@ -377,7 +376,7 @@ export function formatInspectorBadgeCount(value: number | string | null | undefi
 }
 
 export function summarizeInspectorTabs(input: InspectorTabHealthInput): InspectorTabHealthSummary {
-  const pendingCount = Number.isFinite(input.pendingCount) ? Math.max(0, Math.floor(input.pendingCount)) : 0;
+  const pendingCount = clampNonNegativeInt(input.pendingCount);
   let needsReviewCount = 0;
   let blockedCount = 0;
   let workingCount = 0;
@@ -398,9 +397,7 @@ export function summarizeInspectorTabs(input: InspectorTabHealthInput): Inspecto
       }
     }
   }
-  const checklistReview = input.checklist && Number.isFinite(input.checklist.needsReview)
-    ? Math.max(0, Math.floor(input.checklist.needsReview))
-    : 0;
+  const checklistReview = input.checklist ? clampNonNegativeInt(input.checklist.needsReview) : 0;
   const totalAttention = pendingCount + Math.max(needsReviewCount, checklistReview) + blockedCount;
 
   let tone: InspectorHealthTone = "quiet";

@@ -295,7 +295,7 @@ function RoomActivity({ roomId, integrityOnly = false }: { roomId: string; integ
         </div>
 
         {!loading && !error && merged.items.length === 0 && (
-          <p className="room-activity__empty">没有符合条件的活动。</p>
+          <p className="room-activity__empty">没有符合条件的活动。只读整理会自动留痕，会影响外部的动作都会先问你。</p>
         )}
         {!loading && !error && merged.items.length > 0 && (
           <div className="room-activity__groups" aria-label="最近的活动">

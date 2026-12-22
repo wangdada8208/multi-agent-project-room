@@ -1,4 +1,5 @@
 import { subscribeSessionInvalidation } from "../../lib/xmtpUnlockSession";
+import { isPlainRecord, normalizeSearchQuery } from "../../domain/xmtpE2eeAndSeatSyncGuards";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -57,10 +58,15 @@ export type RoomCommandEventDetail =
 
 function parseRoomCommandEventDetail(detail: unknown): RoomCommandEventDetail | null {
   if (!detail || typeof detail !== "object") return null;
+  if (!isPlainRecord(detail)) return null;
   const candidate = detail as { type?: unknown; query?: unknown };
   if (candidate.type === "room.lock") return { type: "room.lock" };
   if (candidate.type === "room.invite") return { type: "room.invite" };
   if (candidate.type === "room.search") {
+    const normalized = normalizeSearchQuery(candidate.query);
+    if (normalized !== (typeof candidate.query === "string" ? candidate.query.trim() : "")) {
+      return normalized ? { type: "room.search", query: normalized } : { type: "room.search" };
+    }
     return typeof candidate.query === "string" && candidate.query.trim()
       ? { type: "room.search", query: candidate.query.trim() }
       : { type: "room.search" };
@@ -398,7 +404,7 @@ export function useRoomWorkspace(roomId: string) {
 
   const openRoomSearch = useCallback((query?: string) => {
     if (isEncrypted && !xmtpPlaintextVisible) return;
-    search.setSearchQuery(query ?? "");
+    search.setSearchQuery(normalizeSearchQuery(query));
     search.setShowSearch(true);
   }, [isEncrypted, xmtpPlaintextVisible, search]);
 

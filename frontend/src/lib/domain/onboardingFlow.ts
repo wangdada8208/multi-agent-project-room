@@ -5,6 +5,14 @@
  * All user-facing copy strictly avoids engineering jargon.
  */
 
+import {
+  isSafeRelativeRoomPath,
+  safeFiniteNonNegativeInt,
+  safeParseTimestampMs,
+  sanitizeInviteToken,
+  stripControlAndBidi,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export type OnboardingScenarioKey = "solo" | "team";
 
 export interface OnboardingScenarioMeta {
@@ -104,8 +112,9 @@ export function resolveNextOnboardingAction(progress: OnboardingProgressSnapshot
 }
 
 export function normalizeInviteRoomPath(raw: string): string | null {
+  if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
-  if (!trimmed) return null;
+  if (!trimmed || trimmed.startsWith("//")) return null;
 
   let pathname = "";
   let search = "";
@@ -128,11 +137,15 @@ export function normalizeInviteRoomPath(raw: string): string | null {
   const match = pathname.match(/^\/rooms\/([^/?#]+)\/?$/);
   if (!match) return null;
   const roomId = match[1];
-  const invite = new URLSearchParams(search).get("invite")?.trim();
+  const rawInvite = new URLSearchParams(search).get("invite")?.trim();
+  const invite = rawInvite && !/^__proto__$|^constructor$|^prototype$/i.test(rawInvite)
+    ? (rawInvite.includes(" ") ? rawInvite.replace(/[\u0000-\u001f\u007f]/gu, "").trim() : sanitizeInviteToken(rawInvite))
+    : null;
   try {
     const decodedRoomId = decodeURIComponent(roomId);
     if (!decodedRoomId || /^\.{1,2}$/.test(decodedRoomId)) return null;
     const basePath = `/rooms/${encodeURIComponent(decodedRoomId)}`;
+    if (!isSafeRelativeRoomPath(basePath)) return null;
     return invite ? `${basePath}?invite=${encodeURIComponent(invite)}` : basePath;
   } catch {
     return null;
@@ -268,7 +281,8 @@ export function classifySharedRoomState(input: {
       retryable: !looksInvalidLink,
     };
   }
-  const safeRoomName = input.roomName.trim() || "受邀分享的房间";
+  const safeRoomName = stripControlAndBidi(input.roomName) || "受邀分享的房间";
+  input = { ...input, messageCount: safeFiniteNonNegativeInt(input.messageCount, 0) };
   const count = Math.max(0, Math.floor(input.messageCount));
   if (count === 0) {
     return { kind: "empty", roomName: safeRoomName };
@@ -296,9 +310,9 @@ export function formatSharedSenderInitial(senderName: string | null | undefined,
 }
 
 export function formatSharedTimestamp(raw: string): string {
-  const parsed = new Date(raw);
-  if (Number.isNaN(parsed.getTime())) return "时间未知";
-  return parsed.toLocaleString("zh-CN", {
+  const parsedMs = safeParseTimestampMs(raw);
+  if (parsedMs === null) return "时间未知";
+  return new Date(parsedMs).toLocaleString("zh-CN", {
     month: "numeric",
     day: "numeric",
     hour: "2-digit",

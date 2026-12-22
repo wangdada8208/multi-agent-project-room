@@ -5,12 +5,21 @@ import {
   type XmtpAttachmentEnvelope,
   type XmtpAttachmentKey,
 } from "../xmtpAttachments";
+import {
+  isPlainRecord,
+  isSafeAttachmentFileName,
+  isSafeAttachmentId,
+  isSafeMimeType,
+  isSafeNonNegativeInt,
+  isValidIsoTimestamp,
+  normalizeNonEmptyId,
+  utf8ByteLength,
+} from "../../domain/xmtpE2eeAndSeatSyncGuards";
 
 export const MAX_INLINE_ATTACHMENT_SOURCE_BYTES = 240 * 1024;
 export const MAX_INLINE_ATTACHMENT_MESSAGE_BYTES = 512 * 1024;
 
 const MESSAGE_PREFIX = "MAPRA1|";
-const encoder = new TextEncoder();
 
 export type XmtpAttachmentMessageErrorCode = "invalid_attachment" | "transport_too_large";
 
@@ -45,12 +54,12 @@ export type ParsedXmtpAttachmentMessage =
   | { kind: "attachment"; message: XmtpAttachmentMessage };
 
 function byteLength(text: string): number {
-  return encoder.encode(text).byteLength;
+  return utf8ByteLength(text);
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
+  if (!isPlainRecord(value)) return null;
+  return value;
 }
 
 function invalidAttachment(): XmtpAttachmentMessageError {
@@ -72,6 +81,12 @@ function validateTransfer(input: unknown): XmtpAttachmentTransfer {
     throw invalidAttachment();
   }
   if (createdAt !== undefined && (typeof createdAt !== "string" || Number.isNaN(Date.parse(createdAt)))) throw invalidAttachment();
+  if (!isSafeAttachmentId(id) || !isSafeAttachmentFileName(fileName) || !isSafeMimeType(mimeType)) {
+    throw invalidAttachment();
+  }
+  if (!isSafeNonNegativeInt(byteSize) || (createdAt !== undefined && !isValidIsoTimestamp(createdAt))) {
+    throw invalidAttachment();
+  }
   let envelope: XmtpAttachmentEnvelope;
   let key: XmtpAttachmentKey;
   try {
@@ -139,6 +154,14 @@ export function parseEncryptedAttachmentMessage(content: string): ParsedXmtpAtta
 const payloadByMessageId = new Map<string, XmtpAttachmentMessage>();
 
 export function prepareIncomingXmtpMessage(messageId: string, content: string): string {
+  const safeId = normalizeNonEmptyId(messageId, 512);
+  if (!safeId) {
+    const parsed = parseEncryptedAttachmentMessage(content);
+    if (parsed.kind === "none") return content;
+    if (parsed.kind === "invalid") return "【无法打开的附件】";
+    return parsed.message.text;
+  }
+  messageId = safeId;
   const cached = payloadByMessageId.get(messageId);
   if (cached) return cached.text;
   const parsed = parseEncryptedAttachmentMessage(content);
@@ -149,6 +172,9 @@ export function prepareIncomingXmtpMessage(messageId: string, content: string): 
 }
 
 export function encryptedAttachmentForMessage(messageId: string): XmtpAttachmentTransfer | null {
+  const safeId = normalizeNonEmptyId(messageId, 512);
+  if (!safeId) return null;
+  messageId = safeId;
   return payloadByMessageId.get(messageId)?.attachment ?? null;
 }
 

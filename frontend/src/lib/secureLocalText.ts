@@ -5,6 +5,13 @@ import { gcm } from "@noble/ciphers/aes";
 import { hkdf } from "@noble/hashes/hkdf";
 import { sha256 } from "@noble/hashes/sha256";
 import { bytesToHex, hexToBytes } from "viem";
+import {
+  isPlainRecord,
+  isSafeNonNegativeInt,
+  isValidDraftRecordVersion,
+  isValidHexPrefixed,
+  isValidRoomStorageKey,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -44,6 +51,11 @@ function decryptSecureText(raw: string, key: Uint8Array): string {
     || !("iv" in parsed) || !isHex(parsed.iv) || !("ct" in parsed) || !isHex(parsed.ct) || !validGeneration) {
     throw new Error("Invalid secure text record");
   }
+  if (!isPlainRecord(parsed) || !isValidDraftRecordVersion(parsed.v)
+    || !isValidHexPrefixed(parsed.iv) || !isValidHexPrefixed(parsed.ct)
+    || ("g" in parsed && !isSafeNonNegativeInt(parsed.g))) {
+    throw new Error("Invalid secure text record");
+  }
   return decoder.decode(gcm(key, hexToBytes(parsed.iv)).decrypt(hexToBytes(parsed.ct)));
 }
 
@@ -64,6 +76,10 @@ export function openSecureText(
 ): SecureTextHandle | null {
   const storage = options.storage ?? secureTextStorage();
   if (!material || !storage) return null;
+  if (!isValidRoomStorageKey(scope.roomId) || !isValidRoomStorageKey(scope.identityAddress)
+    || !isValidRoomStorageKey(options.keyPrefix) || !isSafeNonNegativeInt(options.generation)) {
+    return null;
+  }
   const normalizedIdentity = scope.identityAddress.toLowerCase();
   const generation = options.generation;
   const key = hkdf(sha256, encoder.encode(material),

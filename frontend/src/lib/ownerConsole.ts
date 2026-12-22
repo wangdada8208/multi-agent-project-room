@@ -9,10 +9,21 @@
  */
 
 import { readLocalError } from "./apiError";
+import {
+  isSafeLoopbackPath,
+  isSafePlainRecord,
+  isValidLoopbackPort,
+} from "../domain/e2eeStorageAndTriageInvariants";
 
 export const OWNER_HEADER = "X-MAPR-Owner";
 
+function assertLoopback(port: number, path: string): void {
+  if (!isValidLoopbackPort(port)) throw new OwnerConsoleError("本机审批控制台端口无效");
+  if (!isSafeLoopbackPath(path)) throw new OwnerConsoleError("本机审批控制台路径无效");
+}
+
 export function ownerConsoleUrl(port: number, path: string): string {
+  assertLoopback(port, path);
   return `http://127.0.0.1:${port}${path}`;
 }
 
@@ -124,11 +135,10 @@ export async function fetchConsentDetail(
     { method: "GET" },
     fetchImpl,
   );
-  const body = (await readOwnerJson(res, "读取动作详情失败")) as {
-    ok?: boolean;
-    consent?: OwnerConsentDetail;
-  };
+  const raw = await readOwnerJson(res, "读取动作详情失败");
+  const body = isSafePlainRecord(raw) ? (raw as { ok?: boolean; consent?: OwnerConsentDetail }) : {};
   if (!body.consent) throw new OwnerConsoleError("该审批请求不存在");
+  if (!isSafePlainRecord(body.consent)) throw new OwnerConsoleError("该审批请求不存在");
   return body.consent;
 }
 

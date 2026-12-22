@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { dedupeByIdStable } from "../../domain/roomHooksAndApiResilience";
 import {
   listAssistantWorkstreams,
   sortAssistantWorkstreams,
@@ -41,7 +42,12 @@ export function useRoomWorkstreams(roomId: string | null, enabled: boolean, imme
   }, [enabled, immediate, key, queryClient, roomId]);
   const query = useQuery({
     queryKey: key,
-    queryFn: () => listAssistantWorkstreams(roomId ?? ""),
+    queryFn: async () => {
+      const result = await listAssistantWorkstreams(roomId ?? "");
+      if (!result) return null;
+      const deduped = dedupeByIdStable(result.workstreams, (item) => item.seatId, { prefer: "last" });
+      return { ...result, workstreams: deduped, count: deduped.length };
+    },
     enabled: Boolean(roomId) && enabled && settled,
     staleTime: ROOM_WORKSTREAMS_STALE_MS,
     gcTime: ROOM_WORKSTREAMS_GC_MS,

@@ -4,6 +4,7 @@ import {
   assistantQuickCommandText,
   assistantQuickEntries,
 } from "../../lib/domain/assistantQuickStart";
+import { normalizeQuickStartSuggestions } from "../../domain/roomWorkstreamAndAttachmentUx";
 
 const STORAGE_PREFIX = "mapr-assistant-quick-start:";
 
@@ -31,6 +32,13 @@ export function AssistantQuickStart({ seats, roomId, onCommand }: {
   const [preferredSeatId, setPreferredSeatId] = useState(() => loadPreferredSeat(roomId));
   if (!onCommand || entries.length === 0) return null;
   const selected = entries.find((entry) => entry.seatId === preferredSeatId) ?? entries[0];
+  const suggestions = normalizeQuickStartSuggestions(
+    selected.role.commands.map((command) => ({
+      label: command.label,
+      prompt: assistantQuickCommandText(selected, command),
+    })),
+    { maxItems: 6, maxLabelLength: 36, maxPromptLength: 180 },
+  );
 
   function chooseSeat(seatId: string) {
     setPreferredSeatId(seatId);
@@ -61,22 +69,19 @@ export function AssistantQuickStart({ seats, roomId, onCommand }: {
         <strong>{selected.displayName}</strong>
         <small>{selected.role.skill}</small>
       </div>
-      <div className="wb-assistant-start__commands">
-        {selected.role.commands.map((command) => {
-          const text = assistantQuickCommandText(selected, command);
-          return (
-            <button
-              key={command.label}
-              type="button"
-              className="pd-row wb-suggestion"
-              title={text}
-              aria-label={`填入：${text}`}
-              onClick={() => onCommand(text)}
-            >
-              {command.label}
-            </button>
-          );
-        })}
+      <div className="wb-assistant-start__commands" data-suggestion-count={suggestions.length}>
+        {suggestions.map((suggestion) => (
+          <button
+            key={suggestion.label}
+            type="button"
+            className="pd-row wb-suggestion"
+            title={suggestion.prompt}
+            aria-label={`填入：${suggestion.prompt}`}
+            onClick={() => onCommand(suggestion.prompt)}
+          >
+            {suggestion.label}
+          </button>
+        ))}
       </div>
     </section>
   );

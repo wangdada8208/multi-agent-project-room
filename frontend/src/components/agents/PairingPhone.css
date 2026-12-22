@@ -24,6 +24,13 @@
 .wb-pairing-phone .ui-button,
 .wb-pairing-phone a {
   min-height: 40px;
+  touch-action: manipulation;
+}
+
+.wb-pairing-phone .ui-button:focus-visible,
+.wb-pairing-phone a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 @media (max-width: 1023px) {

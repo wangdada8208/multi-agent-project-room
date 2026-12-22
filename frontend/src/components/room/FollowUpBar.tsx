@@ -47,7 +47,7 @@ export function FollowUpBar({ kind, author, onPrefill, onExport, onRoutine }: {
     else if (chip.kind === "routine") onRoutine?.();
   }
   return (
-    <div className="wb-followup" role="group" aria-label="接下来可以这样跟进">
+    <div className="wb-followup" role="group" aria-label="接下来可以这样跟进" data-follow-up-kind={kind}>
       <span className="wb-followup__label">接下来：</span>
       {chips.map((chip) => (
         <Button key={chip.kind} variant="ghost" size="sm" className="wb-followup__chip" onClick={() => handle(chip)}>

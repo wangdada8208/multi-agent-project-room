@@ -1,5 +1,10 @@
 import type { HomeSummaryResponse } from "../api";
 import type { ActivityItem } from "../../hubContracts.generated";
+import {
+  clampNonNegativeInt,
+  parseFiniteTimestampMs,
+  stripControlCharacters,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 export interface HomeWorkingAssistantItem {
   id: string;
@@ -32,13 +37,13 @@ export function reviewFocusHref(roomId: string): string {
 }
 
 function cleanName(value: unknown, fallback: string): string {
-  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+  if (typeof value !== "string") return fallback;
+  const cleaned = stripControlCharacters(value, false).trim();
+  return cleaned || fallback;
 }
 
 function timeMs(value: string | null | undefined): number {
-  if (!value) return 0;
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return parseFiniteTimestampMs(value);
 }
 
 export function buildWorkingAssistantItems(summary: HomeSummaryResponse | null | undefined): HomeWorkingAssistantItem[] {
@@ -79,6 +84,7 @@ export function buildRecentCompletionItems(
   limit = 3,
 ): HomeCompletionItem[] {
   if (!summary) return [];
+  limit = clampNonNegativeInt(limit);
   const rows: HomeCompletionItem[] = [];
   for (const room of summary.rooms) {
     const roomSummary = summary.room_summaries[room.id];
@@ -139,13 +145,14 @@ export function buildRecentRoomActivityItems(
   }
   return rows
     .sort((left, right) => timeMs(right.createdAt) - timeMs(left.createdAt) || left.id.localeCompare(right.id))
-    .slice(0, limit);
+    .slice(0, clampNonNegativeInt(limit));
 }
 /** 总览动态以「每个房间最新一条」为主，再补入未被覆盖的完成/验收结果，避免同一事件重复出现。 */
 export function buildHomeRoomPulseItems(
   summary: HomeSummaryResponse | null | undefined,
   limit = 3,
 ): HomeCompletionItem[] {
+  limit = clampNonNegativeInt(limit);
   const rows = [...buildRecentRoomActivityItems(summary, limit)];
   for (const completion of buildRecentCompletionItems(summary, limit)) {
     const duplicate = rows.some((row) => row.roomId === completion.roomId && row.createdAt === completion.createdAt && row.text === completion.text);

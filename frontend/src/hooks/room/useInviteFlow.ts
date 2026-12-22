@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
+import { sanitizeUserFacingJargon } from "../../domain/roomHooksAndApiResilience";
 import { inviteFlowReducer, idleInviteFlow, type InviteEvent, type InviteFlow } from "../../lib/domain/inviteFlow";
 import { acceptRoomInvite, formatInviteAcceptError, formatInviteRedeemError, issueSignatureNonce, redeemRoomInvite } from "../../lib/localHelper";
 import { signXmtpMessage } from "../../lib/xmtpLocalIdentity";
@@ -16,7 +17,12 @@ export function useInviteFlow(token: string) {
     dispatch({ type: "accept", token });
     void acceptance.current.result.then(
       () => { if (active) dispatch({ type: "accepted", token }); },
-      (err) => { if (active) dispatch({ type: "acceptFailed", token, message: formatInviteAcceptError(err) }); },
+      (err) => {
+        if (active) {
+          const message = sanitizeUserFacingJargon(formatInviteAcceptError(err)) || "打开邀请时出了点问题，请稍后重试。";
+          dispatch({ type: "acceptFailed", token, message });
+        }
+      },
     );
     return () => { active = false; };
   }, [token]);
@@ -59,9 +65,10 @@ export function useInviteRedemption(input: {
       if (!active) return;
       const status = err instanceof Error && "status" in err ? err.status : undefined;
       const retryable = status !== 404 && status !== 410 && status !== 409;
+      const message = sanitizeUserFacingJargon(formatInviteRedeemError(err)) || "提交入房申请时出了点问题，请稍后重试。";
       dispatch({
         type: "redeemFailed", token, retryable,
-        message: formatInviteRedeemError(err),
+        message,
       });
       if (!retryable) finish(token, false);
     });

@@ -20,7 +20,7 @@ export function RequestActions({ request, busy, onDecide, minimal = false }: Pic
 export function PendingRequestBanner({ request, busy, error, onDecide }: PendingActions & { request: PendingRequest }) {
   const kindLabel = request.kind === "agent" ? "助手申请加入" : "成员申请加入";
   return (
-    <section className="wb-pending-banner" role="region" aria-label={`待处理的入房申请：${request.displayName}`}>
+    <section className="wb-pending-banner" role="region" aria-label={`待处理的入房申请：${request.displayName}`} aria-busy={busy || undefined}>
       <span className="wb-pending-banner__icon" aria-hidden="true">
         <ShieldAlert size={17} strokeWidth={1.9} />
       </span>
