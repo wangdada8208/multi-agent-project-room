@@ -92,6 +92,17 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
       : "";
   const guided = presentation === "guided";
   const copyLabel = guided ? "复制安装指令" : "一键复制终端配对命令";
+  const pairingState = error && !pairing
+    ? "error"
+    : !pairing
+      ? "generating"
+      : expired
+        ? "expired"
+        : helperRunning
+          ? "helper_running"
+          : showTroubleshooting
+            ? "troubleshooting"
+            : "waiting";
   const commandBlock = command ? <div className="wb-command wb-pairing__command"><pre><code>{command}</code></pre></div> : null;
 
   function retryDetection() {
@@ -100,7 +111,7 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
   }
 
   if (guided) {
-    return <section className="wb-pairing wb-pairing--guided" aria-labelledby="wb-guided-pairing-title">
+    return <section className="wb-pairing wb-pairing--guided" data-pairing-state={pairingState} aria-labelledby="wb-guided-pairing-title">
       <header>
         <div>
           <h3 id="wb-guided-pairing-title">用配对码连接这台电脑</h3>
@@ -145,7 +156,7 @@ export function PairingGuide({ mobile, running, secondary, pairing, error, hubOr
     </section>;
   }
 
-  return <section className={`wb-pairing${highlighted ? " step-one-highlight" : ""}`}>
+  return <section className={`wb-pairing${highlighted ? " step-one-highlight" : ""}`} data-pairing-state={pairingState}>
     <header>
       <div>
         <h3><Terminal size={17} />{helperRunning ? "安装命令与配对码" : secondary ? "连接电脑助手" : "在电脑安装助手"}</h3>

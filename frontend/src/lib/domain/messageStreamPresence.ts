@@ -5,6 +5,12 @@
  * Zero DOM access, zero side effects, defensive against untrusted/boundary inputs.
  */
 
+import {
+  safeOwnGet,
+  stripControlAndBidi,
+  truncateCodePoints,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export const PRESENCE_PHASES = [
   "waiting_approval",
   "stalled",
@@ -87,27 +93,27 @@ export interface AssistantPresenceSummary {
 export function sanitizePresenceText(input: unknown, fallback = "", maxLength = 120): string {
   if (typeof input !== "string") return fallback;
   const limit = Number.isFinite(maxLength) && maxLength > 0 ? Math.floor(maxLength) : 120;
-  const cleaned = input
-    .replace(CONTROL_AND_BIDI_RE, " ")
+  const cleaned = stripControlAndBidi(input)
     .replace(INTERNAL_CODE_TOKENS_RE, " ")
     .replace(/\s+/gu, " ")
     .trim();
   if (!cleaned) return fallback;
   const codePoints = Array.from(cleaned);
-  return codePoints.length > limit ? codePoints.slice(0, limit).join("").trim() : cleaned;
+  return codePoints.length > limit ? codePoints.slice(0, limit).join("").trim() : truncateCodePoints(cleaned, limit);
 }
 
 export function normalizePresencePhase(raw: unknown): PresencePhase {
   if (typeof raw !== "string") return "idle";
   const key = raw.trim().toLowerCase();
   if (Object.prototype.hasOwnProperty.call(INTERNAL_CODE_ALIAS_MAP, key)) {
-    return INTERNAL_CODE_ALIAS_MAP[key];
+    return safeOwnGet(INTERNAL_CODE_ALIAS_MAP, key) ?? "idle";
   }
   return "idle";
 }
 
 export function translatePresencePhase(raw: unknown): string {
-  return PRESENCE_PHASE_LABELS[normalizePresencePhase(raw)];
+  const phase = normalizePresencePhase(raw);
+  return safeOwnGet(PRESENCE_PHASE_LABELS, phase) ?? PRESENCE_PHASE_LABELS.idle;
 }
 
 export function mapWorkstreamStateToPresencePhase(workState: string, stalled = false): PresencePhase {
@@ -121,7 +127,8 @@ function safeTimestamp(value: unknown): number {
 }
 
 function comparePresenceEntries(a: NormalizedPresenceEntry, b: NormalizedPresenceEntry): number {
-  const priorityDiff = PRESENCE_PHASE_PRIORITY[a.phase] - PRESENCE_PHASE_PRIORITY[b.phase];
+  const priorityDiff = (safeOwnGet(PRESENCE_PHASE_PRIORITY, a.phase) ?? 4)
+    - (safeOwnGet(PRESENCE_PHASE_PRIORITY, b.phase) ?? 4);
   if (priorityDiff !== 0) return priorityDiff;
   const timeDiff = b.updatedAtMs - a.updatedAtMs;
   if (timeDiff !== 0) return timeDiff;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { buildSafeNotificationPayload, sanitizeEntityId } from "../domain/onboardingOverlaysAndHooksGuards";
 import { useAuthStore } from "../stores/authStore";
 import { useChatStore } from "../stores/chatStore";
 import type { ChatMessage } from "../types/chat";
@@ -8,6 +9,7 @@ const PERMISSION_KEY = "mapr-notification-enabled";
 export interface UseNotificationOptions {
   ready?: boolean;
   scopeKey?: string;
+  encrypted?: boolean;
 }
 
 export interface NotificationTrackerState {
@@ -20,6 +22,35 @@ export interface NotificationPayload {
   title: string;
   body: string;
   tag: string;
+}
+
+function readNotificationPref(): boolean {
+  try {
+    return (
+      typeof localStorage !== "undefined" &&
+      typeof localStorage?.getItem === "function" &&
+      localStorage.getItem(PERMISSION_KEY) === "true" &&
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function writeNotificationPref(enabled: boolean): void {
+  try {
+    if (typeof localStorage !== "undefined" && typeof localStorage?.setItem === "function") {
+      localStorage.setItem(PERMISSION_KEY, enabled ? "true" : "false");
+    }
+  } catch {
+    // Storage may be unavailable or restricted.
+  }
+}
+
+function hasEncryptedSender(msg: ChatMessage): boolean {
+  const candidate = msg as { xmtpSenderInboxId?: unknown };
+  return typeof candidate.xmtpSenderInboxId === "string" && candidate.xmtpSenderInboxId.trim().length > 0;
 }
 
 export function createNotificationTrackerState(): NotificationTrackerState {
@@ -38,9 +69,10 @@ export function evaluateNotificationPayloads(
     ready: boolean;
     enabled: boolean;
     currentUserId?: string;
+    encrypted?: boolean;
   },
 ): NotificationPayload[] {
-  const { messages, scopeKey, ready, enabled, currentUserId } = params;
+  const { messages, scopeKey, ready, enabled, currentUserId, encrypted } = params;
 
   if (tracker.scopeKey !== scopeKey) {
     tracker.scopeKey = scopeKey;
@@ -53,7 +85,8 @@ export function evaluateNotificationPayloads(
   // While history is still loading (ready === false), keep syncing IDs without notifying.
   if (!ready) {
     for (const msg of messages) {
-      tracker.seenIds.add(msg.id);
+      const safeId = sanitizeEntityId(msg?.id);
+      if (safeId) tracker.seenIds.add(safeId);
     }
     tracker.initialized = false;
     return [];
@@ -62,18 +95,28 @@ export function evaluateNotificationPayloads(
   // First ready pass marks all existing history as seen without firing notifications.
   if (!tracker.initialized) {
     for (const msg of messages) {
-      tracker.seenIds.add(msg.id);
+      const safeId = sanitizeEntityId(msg?.id);
+      if (safeId) tracker.seenIds.add(safeId);
     }
     tracker.initialized = true;
     return [];
   }
 
-  const newMessages = messages.filter((msg) => !tracker.seenIds.has(msg.id));
+  const newMessages = messages.filter((msg) => {
+    const safeId = sanitizeEntityId(msg?.id);
+    return safeId !== null && !tracker.seenIds.has(safeId);
+  });
   for (const msg of newMessages) {
-    tracker.seenIds.add(msg.id);
+    const safeId = sanitizeEntityId(msg.id);
+    if (safeId) tracker.seenIds.add(safeId);
   }
   if (tracker.seenIds.size > 5000) {
-    tracker.seenIds = new Set(messages.slice(-2000).map((msg) => msg.id));
+    tracker.seenIds = new Set(
+      messages
+        .slice(-2000)
+        .map((msg) => sanitizeEntityId(msg?.id))
+        .filter((id): id is string => id !== null),
+    );
   }
 
   if (!enabled) return [];
@@ -83,10 +126,18 @@ export function evaluateNotificationPayloads(
     if (msg.sender_id === currentUserId || msg.sender_type === "system") continue;
     if (msg.sender_type !== "agent") continue;
 
+    const safe = buildSafeNotificationPayload({
+      senderName: msg.sender_name,
+      content: msg.content,
+      id: msg.id,
+      encrypted,
+      hasXmtpSender: hasEncryptedSender(msg),
+    });
+
     payloads.push({
-      title: `${msg.sender_name ?? "Agent"} 回复了`,
-      body: msg.content.slice(0, 120),
-      tag: msg.id,
+      title: safe.title,
+      body: safe.body,
+      tag: safe.tag,
     });
   }
   return payloads;
@@ -103,33 +154,25 @@ export function useNotification(
   const scopeKey =
     options?.scopeKey ?? (typeof messagesOrRoomId === "string" ? messagesOrRoomId : "");
   const ready = options?.ready ?? true;
+  const encrypted = options?.encrypted;
 
   const trackerRef = useRef<NotificationTrackerState>(createNotificationTrackerState());
 
-  const [enabled, setEnabledState] = useState(
-    () =>
-      typeof localStorage !== "undefined" &&
-      typeof localStorage?.getItem === "function" &&
-      localStorage.getItem(PERMISSION_KEY) === "true" &&
-      typeof Notification !== "undefined" &&
-      Notification.permission === "granted",
-  );
+  const [enabled, setEnabledState] = useState(readNotificationPref);
 
   const requestPermission = useCallback(async () => {
     if (typeof Notification === "undefined") return false;
     const result = await Notification.requestPermission();
     const granted = result === "granted";
     setEnabledState(granted);
-    if (typeof localStorage !== "undefined" && typeof localStorage?.setItem === "function") {
-      localStorage.setItem(PERMISSION_KEY, granted ? "true" : "false");
-    }
+    writeNotificationPref(granted);
     return granted;
   }, []);
 
   const toggle = async () => {
     if (enabled) {
       setEnabledState(false);
-      localStorage.setItem(PERMISSION_KEY, "false");
+      writeNotificationPref(false);
       return false;
     }
     return requestPermission();
@@ -142,6 +185,7 @@ export function useNotification(
       ready,
       enabled,
       currentUserId: useAuthStore.getState().user?.id,
+      encrypted,
     });
 
     for (const payload of payloads) {
@@ -155,7 +199,7 @@ export function useNotification(
         // Notification API may not be available
       }
     }
-  }, [messages, enabled, scopeKey, ready]);
+  }, [messages, enabled, scopeKey, ready, encrypted]);
 
   return { enabled, requestPermission, toggle };
 }

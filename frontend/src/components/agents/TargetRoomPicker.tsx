@@ -1,20 +1,22 @@
 import { useState } from "react";
 import { ChevronDown, Folder, Plus } from "lucide-react";
 import type { useTargetRoom } from "../../hooks/agents/useTargetRoom";
+import { buildRoomPickerSummary } from "../../lib/domain/panelShellAndCloudConnect";
 import { formatConnectionError } from "../../lib/localHelper";
 import { Button } from "../ui/Button";
 
 type Target = ReturnType<typeof useTargetRoom>;
 
 export function TargetRoomPicker({ target }: { target: Target }) {
+  const pickerSummary = buildRoomPickerSummary(target.rooms.length, target.roomId, target.roomsLoaded);
   return <label className="wb-target">
     <Folder size={16} aria-hidden="true" />
     <span className="wb-target__label">接入到</span>
     <span className="wb-target__select-wrap">
-      <select className="input" aria-label="目标房间" value={target.roomId}
-        disabled={!target.rooms.length} onChange={(event) => target.selectRoom(event.target.value)}>
+      <select className="input" aria-label="目标房间" title={pickerSummary.hint} value={target.roomId}
+        disabled={!pickerSummary.canSelect} onChange={(event) => target.selectRoom(event.target.value)}>
         {!target.roomId && <option value="" disabled>
-          {target.rooms.length ? "请选择房间" : target.roomsLoaded ? "暂无房间" : "正在读取房间…"}
+          {pickerSummary.placeholder}
         </option>}
         {target.rooms.map((room) => <option value={room.id} key={room.id}>{room.name}</option>)}
       </select>

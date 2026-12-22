@@ -527,12 +527,19 @@ async function startConfiguredMember(
       if (!Array.isArray(body?.acceptance) || body.acceptance.length === 0 || body.acceptance.length > 5) {
         return { ok: false, reason: "invalid_acceptance" };
       }
+      const acceptance: string[] = [];
+      for (const item of body.acceptance) {
+        if (typeof item !== "string") return { ok: false, reason: "invalid_acceptance" };
+        const trimmed = item.trim();
+        if (!trimmed || trimmed.length > 200) return { ok: false, reason: "invalid_acceptance" };
+        acceptance.push(trimmed);
+      }
       const taskEnv: TaskEnvelope = {
         kind: "task",
         request_id: randomUUID(),
         to: body.to.toLowerCase(),
         goal: body.goal.trim(),
-        acceptance: body.acceptance.map((a: any) => String(a).slice(0, 200)),
+        acceptance,
         round: 1,
       };
       const sentAt = new Date();

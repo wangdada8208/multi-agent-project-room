@@ -1,4 +1,11 @@
 import { apiFetch } from "../api";
+import {
+  compareTextStable,
+  isDangerousPrototypeKey,
+  isPlainRecord,
+  normalizeSafeTimestampMs,
+  safeRecordLookup,
+} from "../../domain/coreDomainAndClientGuards";
 
 export const ASSISTANT_WORKSTREAM_STATES = ["blocked", "review", "working", "idle"] as const;
 export type AssistantWorkstreamState = typeof ASSISTANT_WORKSTREAM_STATES[number];
@@ -91,12 +98,12 @@ function invalid(): never {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return isPlainRecord(value);
 }
 
 function rejectUnknownKeys(record: Record<string, unknown>, allowed: readonly string[]): void {
   for (const key of Object.keys(record)) {
-    if (!allowed.includes(key)) invalid();
+    if (isDangerousPrototypeKey(key) || !allowed.includes(key)) invalid();
   }
 }
 
@@ -293,22 +300,22 @@ const statePriority: Record<AssistantWorkstreamState, number> = {
 };
 
 function updatedMs(row: Pick<AssistantWorkstream, "updatedAt">): number {
-  if (!row.updatedAt) return 0;
-  const parsed = Date.parse(row.updatedAt);
-  return Number.isFinite(parsed) ? parsed : 0;
+  return normalizeSafeTimestampMs(row.updatedAt) ?? 0;
 }
 
 export function sortAssistantWorkstreams(rows: readonly AssistantWorkstream[]): AssistantWorkstream[] {
   return [...rows].sort((left, right) =>
-    statePriority[left.workState] - statePriority[right.workState]
+    (safeRecordLookup(statePriority, left.workState) ?? 99) - (safeRecordLookup(statePriority, right.workState) ?? 99)
     || updatedMs(right) - updatedMs(left)
-    || left.seatName.localeCompare(right.seatName, "zh-CN")
-    || left.seatId.localeCompare(right.seatId));
+    || compareTextStable(left.seatName, right.seatName, "zh-CN")
+    || compareTextStable(left.seatId, right.seatId, "en"));
 }
 
 export function workstreamOverviewText(rows: readonly AssistantWorkstream[]): string {
   const counts: Record<AssistantWorkstreamState, number> = { blocked: 0, review: 0, working: 0, idle: 0 };
-  for (const row of rows) counts[row.workState] += 1;
+  for (const row of rows) {
+    if (safeRecordLookup(statePriority, row.workState) !== undefined) counts[row.workState] += 1;
+  }
   const parts = [
     counts.blocked ? `${counts.blocked} 位等你拍板` : "",
     counts.review ? `${counts.review} 项等你验收` : "",
@@ -320,7 +327,7 @@ export function workstreamOverviewText(rows: readonly AssistantWorkstream[]): st
 
 export function formatWorkstreamRelativeTime(updatedAt: string | null, nowMs = Date.now()): string {
   if (!updatedAt) return "时间待同步";
-  const updated = Date.parse(updatedAt);
+  const updated = normalizeSafeTimestampMs(updatedAt) ?? Number.NaN;
   if (!Number.isFinite(updated) || !Number.isFinite(nowMs)) return "时间待同步";
   const diff = nowMs - updated;
   if (diff < 45_000) return "刚刚";

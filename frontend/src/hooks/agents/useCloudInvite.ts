@@ -1,5 +1,11 @@
 import { useEffect, useReducer, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  isSafeEntityId,
+  safeParseTimestampMs,
+  sanitizeHttpOrigin,
+  sanitizeInviteToken,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
 import type { CloudAgentPreset } from "../../lib/agentPresets";
 import { createRoomInvite, listRoomRedemptions, listRoomSeats, revokeRoomInvite } from "../../lib/localHelper";
 import { cloudInviteReducer, rememberCloudInviteName } from "../../lib/domain/cloudInvite";
@@ -15,9 +21,12 @@ export function useCloudInvite({ preset, roomId, hubOrigin, defaultApproval }: {
   const [requiresApproval, setRequiresApproval] = useState(defaultApproval);
   const [copied, setCopied] = useState(false);
   const [flow, dispatch] = useReducer(cloudInviteReducer, { kind: "idle" });
+  const safeRoomId = isSafeEntityId(roomId);
+  const safeHubOrigin = sanitizeHttpOrigin(hubOrigin) ?? hubOrigin;
   const roomPath = `/rooms/${encodeURIComponent(roomId)}`;
   const createInvite = useMutation({
     mutationFn: async (requireApproval: boolean) => {
+      if (!safeRoomId) throw new Error("请先选择有效房间");
       if ("token" in flow && flow.kind !== "approved" && flow.kind !== "expired" && flow.kind !== "denied") {
         await revokeRoomInvite(roomId, flow.token);
       }
@@ -33,11 +42,15 @@ export function useCloudInvite({ preset, roomId, hubOrigin, defaultApproval }: {
       });
     },
     onSuccess: (invite) => {
+      if (!sanitizeInviteToken(invite.token)) {
+        dispatch({ type: "generationFailed" });
+        return;
+      }
       rememberCloudInviteName(invite.token, preset.title);
       dispatch({
         type: "generated", token: invite.token,
         command: {
-          hubOrigin,
+          hubOrigin: safeHubOrigin,
           inviteUrl: `${window.location.origin}${roomPath}?invite=${encodeURIComponent(invite.token)}`,
           title: preset.title,
           env: xmtpEnvFromVite(import.meta.env.VITE_XMTP_ENV),
@@ -86,7 +99,9 @@ export function useCloudInvite({ preset, roomId, hubOrigin, defaultApproval }: {
   const expiresAt = createInvite.data?.expires_at;
   useEffect(() => {
     if (!token || !expiresAt) return;
-    const delay = Date.parse(expiresAt) - Date.now();
+    const expiresMs = safeParseTimestampMs(expiresAt);
+    if (expiresMs === null) return;
+    const delay = expiresMs - Date.now();
     if (delay > 2_147_483_647 || !Number.isFinite(delay)) return;
     const timer = window.setTimeout(() => dispatch({ type: "expired", token }), Math.max(0, delay));
     return () => window.clearTimeout(timer);

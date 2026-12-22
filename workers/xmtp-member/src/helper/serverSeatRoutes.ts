@@ -25,12 +25,26 @@ function isSafePathToken(value: string): boolean {
   return value !== "." && value !== ".." && !value.includes("/") && !value.includes("\\");
 }
 
+const MAGIC_SEAT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isPlainSeatBody(body: unknown): body is Record<string, unknown> {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+  const proto = Object.getPrototypeOf(body);
+  if (proto !== Object.prototype && proto !== null) return false;
+  for (const key of MAGIC_SEAT_KEYS) {
+    if (Object.hasOwn(body, key)) return false;
+  }
+  return true;
+}
+
 function assertValidSeatId(seatId: string): void {
   if (
     typeof seatId !== "string" ||
     seatId.length === 0 ||
     seatId.length > 64 ||
+    MAGIC_SEAT_KEYS.has(seatId) ||
     !isSafePathToken(seatId) ||
+    /[\s\x00-\x1f\x7f]/.test(seatId) ||
     CONTROL_CHARS.test(seatId)
   ) {
     httpError(400, "invalid_seat_id");
@@ -82,7 +96,8 @@ async function seatViewOf(deps: HelperServerDeps, seatId: string): Promise<SeatV
  * 否则运行中的进程还拿着 Hub 已不认识的旧地址。
  */
 async function handleCreateSeatUnlocked(deps: HelperServerDeps, body: unknown): Promise<unknown> {
-  const b = (body ?? {}) as Record<string, unknown>;
+  if (!isPlainSeatBody(body)) httpError(400, "invalid_via");
+  const b = body;
   const via = b.via;
   if (via !== "ticket" && via !== "local") httpError(400, "invalid_via");
   if (typeof b.agent_key === "string" && CONTROL_CHARS.test(b.agent_key)) httpError(400, "invalid_agent_key");
@@ -213,7 +228,8 @@ export async function handleCreateSeat(deps: HelperServerDeps, body: unknown): P
 
 async function handleSetSeatResponseModeUnlocked(deps: HelperServerDeps, seatId: string, body: unknown): Promise<SeatView> {
   assertValidSeatId(seatId);
-  const b = (body ?? {}) as Record<string, unknown>;
+  if (!isPlainSeatBody(body)) throw new HelperHttpError(400, "invalid_response_mode");
+  const b = body;
   const mode = b.mode;
   if (mode !== "active" && mode !== "watch") throw new HelperHttpError(400, "invalid_response_mode");
   const rec = await deps.store.get(seatId);

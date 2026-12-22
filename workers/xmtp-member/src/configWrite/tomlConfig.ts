@@ -53,6 +53,7 @@ function headerOf(line: Line): { name: string; array: boolean } | null {
   if (!m) return null;
   const array = m[1] === "[[";
   if ((array && m[3] !== "]]") || (!array && m[3] !== "]")) throw new ConfigWriteError("invalid_toml");
+  chkHdr(m[2]);
   return { name: m[2], array };
 }
 
@@ -60,6 +61,7 @@ function validateValueShape(line: string): void {
   const value = (/^[ \t]*[A-Za-z0-9_-]+\s*=\s*(.*)$/.exec(line)?.[1] ?? "").trim();
   if (!value) throw new ConfigWriteError("invalid_toml");
   if (!/^[0-9+\-[{"'tfni]/.test(value)) throw new ConfigWriteError("invalid_toml");
+  chkLit(value);
   let quote: '"' | "'" | null = null;
   let escaped = false;
   let squareDepth = 0;
@@ -69,34 +71,23 @@ function validateValueShape(line: string): void {
     if (quote === '"') {
       if (escaped) escaped = false;
       else if (ch === "\\") escaped = true;
-      else if (ch === '"') {
-        quote = null;
-        if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
-      }
+      else if (ch === '"') { quote = null; if (squareDepth === 0 && curlyDepth === 0) expectEnd = true; }
       continue;
     }
     if (quote === "'") {
-      if (ch === "'") {
-        quote = null;
-        if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
-      }
+      if (ch === "'") { quote = null; if (squareDepth === 0 && curlyDepth === 0) expectEnd = true; }
       continue;
     }
     if (ch === "#") break;
-    if (expectEnd) {
-      if (ch === " " || ch === "\t") continue;
-      throw new ConfigWriteError("invalid_toml");
-    }
+    if (expectEnd) { if (ch === " " || ch === "\t") continue; throw new ConfigWriteError("invalid_toml"); }
     if (ch === '"' || ch === "'") { quote = ch; continue; }
     if (ch === "[") squareDepth += 1;
     else if (ch === "]") {
-      squareDepth -= 1;
-      if (squareDepth < 0) throw new ConfigWriteError("invalid_toml");
+      squareDepth -= 1; if (squareDepth < 0) throw new ConfigWriteError("invalid_toml");
       if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
     } else if (ch === "{") curlyDepth += 1;
     else if (ch === "}") {
-      curlyDepth -= 1;
-      if (curlyDepth < 0) throw new ConfigWriteError("invalid_toml");
+      curlyDepth -= 1; if (curlyDepth < 0) throw new ConfigWriteError("invalid_toml");
       if (squareDepth === 0 && curlyDepth === 0) expectEnd = true;
     }
   }
@@ -196,6 +187,7 @@ function checked(text: string): string { validate(text); return text; }
 export function upsertTomlServer(current: string | null, style: "codex-table" | "zeroclaw-array", serverName: string, fields: readonly string[]): string {
   if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
   validateFields(fields);
+  if (serverName.length > 128) throw new ConfigWriteError("invalid_server_name");
   const eol = current ? eolOf(current) : "\n";
   const block = serverBlock(style, serverName, fields, eol);
   if (!current || current.trim() === "") return checked(block);
@@ -214,6 +206,7 @@ export function upsertTomlServer(current: string | null, style: "codex-table" | 
 
 export function removeTomlServer(current: string | null, style: "codex-table" | "zeroclaw-array", serverName: string): string {
   if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
+  if (serverName.length > 128) throw new ConfigWriteError("invalid_server_name");
   if (!current) return "";
   const lines = validate(current);
   assertNoNestedTomlMarkers(lines);
@@ -264,4 +257,13 @@ function assertNoNestedTomlMarkers(lines: readonly Line[]): void {
       active.add(marker.name);
     } else active.delete(marker.name);
   }
+}
+
+const TOML_BARE_LITERAL_RE = /^(?:true|false|[-+]?(?:inf|nan|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][-+]?\d[\d_]*)?|0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+)|\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?|\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(?:\s*#.*)?$/;
+
+function chkHdr(name: string): void {
+  if (name.split(".").some((s) => !s)) throw new ConfigWriteError("invalid_toml");
+}
+function chkLit(value: string): void {
+  if (!/^[\[{"']/.test(value) && !TOML_BARE_LITERAL_RE.test(value)) throw new ConfigWriteError("invalid_toml");
 }

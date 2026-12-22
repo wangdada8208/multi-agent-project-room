@@ -4,6 +4,8 @@
  * and prototype-safe room hue/initial resolution.
  */
 
+import { clampFiniteInt, isPrototypeKey } from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export const RAIL_MIN_WIDTH = 184;
 export const RAIL_MAX_WIDTH = 360;
 export const RAIL_DEFAULT_WIDTH = 272;
@@ -89,10 +91,7 @@ function resolveEffectiveBounds(bounds?: RailWidthBounds): { min: number; max: n
  */
 export function clampRailWidth(width: number, bounds?: RailWidthBounds): number {
   const { min, max } = resolveEffectiveBounds(bounds);
-  if (!Number.isFinite(width)) {
-    return Math.round(Math.min(max, Math.max(min, RAIL_DEFAULT_WIDTH)));
-  }
-  return Math.round(Math.min(max, Math.max(min, width)));
+  return clampFiniteInt(width, min, max, RAIL_DEFAULT_WIDTH);
 }
 
 /**
@@ -317,7 +316,7 @@ export function resolveFocusFallback<T>(
  * Safe against empty strings, arbitrary Unicode, and prototype key names.
  */
 export function computeRailHueBucket(roomId: string): number {
-  const input = typeof roomId === "string" ? roomId : "";
+  const input = typeof roomId === "string" && !isPrototypeKey(roomId) ? roomId : "";
   let hash = 2166136261;
   for (const byte of textEncoder.encode(input)) {
     hash = Math.imul(hash ^ byte, 16777619);

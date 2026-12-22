@@ -1,15 +1,16 @@
 import { MessageSquareText } from "lucide-react";
 import type { SeatViewLocal } from "../../lib/localHelper";
+import { formatSeatGuardMessage } from "../../domain/roomStreamAndCreationUx";
 
 export function SeatGuardNotice({ seats, onWriteMessage }: {
   seats: readonly SeatViewLocal[];
   onWriteMessage?: () => void;
 }) {
   if (seats.length === 0) return null;
-  const names = seats.map((seat) => seat.agentKey).join("、");
+  const copy = formatSeatGuardMessage(seats.map((seat) => seat.agentKey));
   return <div className="wb-loop-guard wb-loop-guard--room" role="status">
     <MessageSquareText size={16} aria-hidden="true" />
-    <span><strong>助手连续对话已达 6 轮，已自动暂停发言。</strong>你发任意消息即可恢复{names ? `（${names}）` : ""}。</span>
+    <span><strong>{copy.headline}</strong>{copy.detail}</span>
     {onWriteMessage && <button type="button" onClick={onWriteMessage}>去发消息</button>}
   </div>;
 }

@@ -1,3 +1,5 @@
+import { sanitizeInviteToken, stripControlAndBidi } from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export type InviteFlow =
   | { kind: "idle" }
   | { kind: "accepting" | "accepted" | "redeeming" | "pendingApproval" | "redeemed"; token: string }
@@ -31,4 +33,14 @@ export function inviteFlowReducer(state: InviteFlow, event: InviteEvent): Invite
     case "redeemFailed":
       return state.kind === "redeeming" ? { kind: "redeemFailed", token, message: event.message, retryable: event.retryable } : state;
   }
+}
+
+export function applySafeInviteEvent(state: InviteFlow, event: InviteEvent): InviteFlow {
+  const safeToken = sanitizeInviteToken(event.token);
+  if (!safeToken) return state;
+  if (event.type === "acceptFailed" || event.type === "redeemFailed") {
+    const safeMessage = stripControlAndBidi(event.message) || "操作未能完成，请稍后重试。";
+    return inviteFlowReducer(state, { ...event, token: safeToken, message: safeMessage });
+  }
+  return inviteFlowReducer(state, { ...event, token: safeToken });
 }

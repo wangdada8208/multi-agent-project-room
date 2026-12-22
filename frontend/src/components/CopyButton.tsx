@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import {
+  cleanCodeCopyPayload,
+  formatCopyStatusLabel,
+  resolveCopyFeedbackDurationMs,
+} from "../domain/streamingMarkdownAndComposerUx";
 import { copyTextWithFallback, type ClipboardCopyState } from "../lib/domain/workstreamOnboardingFlow";
 import "./CopyButton.css";
 
@@ -35,11 +40,11 @@ export function CopyButton({ text, label = "复制", onCopied, onError, disabled
   }, []);
 
   const copied = copyState === "copied" || copyState === "fallback_copied";
-  const failed = copyState === "failed";
-  const activeLabel = copied ? "已复制" : failed ? "重试复制" : label;
-  const sizerLabel = [label, "已复制", "重试复制"].reduce(
+  const idleLabel = formatCopyStatusLabel("idle", label);
+  const activeLabel = formatCopyStatusLabel(copyState, label);
+  const sizerLabel = [idleLabel, "已复制", "重试复制"].reduce(
     (longest, candidate) => (candidate.length > longest.length ? candidate : longest),
-    label,
+    idleLabel,
   );
 
   return (
@@ -49,10 +54,11 @@ export function CopyButton({ text, label = "复制", onCopied, onError, disabled
       data-copy-state={copyState}
       disabled={disabled}
       onClick={async () => {
+        const payload = cleanCodeCopyPayload(text);
         const clipboardWrite = typeof navigator !== "undefined" && navigator.clipboard?.writeText
           ? (value: string) => navigator.clipboard.writeText(value)
           : undefined;
-        const result = await copyTextWithFallback(text, {
+        const result = await copyTextWithFallback(payload, {
           clipboardWrite,
           execCopy: execCommandCopy,
         });
@@ -63,12 +69,12 @@ export function CopyButton({ text, label = "复制", onCopied, onError, disabled
           onCopied?.();
           timerRef.current = window.setTimeout(() => {
             if (mountedRef.current) setCopyState("idle");
-          }, 1600);
+          }, resolveCopyFeedbackDurationMs(result.state === "fallback_copied" ? "fallback_copied" : "copied", 1600));
         } else {
           onError?.();
           timerRef.current = window.setTimeout(() => {
             if (mountedRef.current) setCopyState("idle");
-          }, 2200);
+          }, resolveCopyFeedbackDurationMs("failed", 2200));
         }
       }}
     >

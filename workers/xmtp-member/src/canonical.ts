@@ -44,7 +44,7 @@ export function canonicalStringify(value: unknown): string {
   function serializeCanonicalValue(value: unknown): string | undefined {
     if (typeof value === "bigint") unsupportedCanonicalValue();
     if (value === undefined || typeof value === "function" || typeof value === "symbol") return undefined;
-    if (value === null || typeof value !== "object") return JSON.stringify(value);
+    if (value === null || typeof value !== "object") return stringifyCanonicalPrimitive(value);
     if (Array.isArray(value)) {
       if (value.length > MAX_CANONICAL_ARRAY_ITEMS) unsupportedCanonicalValue();
       enterCanonicalContainer(value, value.length);
@@ -115,12 +115,30 @@ function checkShape(value: unknown, depth: number, budget: { keys: number }, nod
   if (depth > MAX_PARAM_DEPTH) return false;
   if (value === null || typeof value !== "object") return okP(value);
   if (--nodes.left < 0) return false;
-  if (Array.isArray(value)) { if (value.length > MAX_PARAM_ARRAY) return false; return value.every((v) => checkShape(v, depth + 1, budget, nodes)); }
+  if (Array.isArray(value)) { if (value.length > MAX_PARAM_ARRAY) return false; return checkSparseArray(value, depth, budget, nodes); }
   const keys = Object.keys(value as Record<string, unknown>);
   budget.keys -= keys.length;
   if (budget.keys < 0) return false;
+  if (!isPlainParamObject(value)) return false;
   for (const k of keys) {
     if (!checkShape((value as Record<string, unknown>)[k], depth + 1, budget, nodes)) return false;
+  }
+  return true;
+}
+
+function stringifyCanonicalPrimitive(value: unknown): string {
+  if (typeof value === "number" && !Number.isFinite(value)) unsupportedCanonicalValue();
+  return JSON.stringify(value);
+}
+
+function isPlainParamObject(value: object): boolean {
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function checkSparseArray(value: unknown[], depth: number, budget: { keys: number }, nodes: { left: number }): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    if (Object.hasOwn(value, i) && !checkShape(value[i], depth + 1, budget, nodes)) return false;
   }
   return true;
 }

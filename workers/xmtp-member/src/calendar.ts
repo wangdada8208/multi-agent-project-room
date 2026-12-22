@@ -64,6 +64,7 @@ export function freeBusy(events: CalendarEvent[], range: DateRange): FreeBusyPay
   if (!isDateRange(range)) throw new Error("invalid_calendar_range");
   const from = Date.parse(`${range.date_from}T00:00:00Z`);
   const to = Date.parse(`${range.date_to}T00:00:00Z`) + DAY_MS;
+  assertStrictDateRange(range);
   if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to) throw new Error("invalid_calendar_range");
   const overlapping = events
     .filter((e): e is CalendarEvent =>
@@ -86,4 +87,10 @@ export function freeBusy(events: CalendarEvent[], range: DateRange): FreeBusyPay
     date_to: range.date_to,
     busy,
   };
+}
+
+function assertStrictDateRange(range: DateRange): void {
+  if (strictIsoTimestampMs(`${range.date_from}T00:00:00Z`) === null || strictIsoTimestampMs(`${range.date_to}T00:00:00Z`) === null) {
+    throw new Error("invalid_calendar_range");
+  }
 }

@@ -159,7 +159,7 @@ export function consentCardView(record: ConsentLikeRecord, now: Date): ConsentCa
   const translation = SCOPE_TRANSLATIONS[record.scope] ?? FALLBACK_TRANSLATION;
   const safeTranslation = Object.prototype.hasOwnProperty.call(SCOPE_TRANSLATIONS, record.scope) ? translation : FALLBACK_TRANSLATION;
   const riskLevel = normalizeRisk(record.risk_level, safeTranslation.riskLevel);
-  const status = String(record.status ?? "pending");
+  const status = typeof record.status === "string" ? record.status : "pending";
   const isTrigger = record.source === "trigger";
   const purpose = sanitizePurpose(record.purpose, originalScope);
   return {
@@ -264,6 +264,7 @@ function redactPurposeExtras(cleaned: string, scope: string): string {
 }
 
 function redactFormatSplitSecrets(rawPurpose: string, rawScope: string, current: string): string {
+  current = current.replace(/[\uD800-\uDFFF]/gu, "");
   if (!/\p{Cf}/u.test(rawPurpose) && !/\p{Cf}/u.test(rawScope)) return current;
   const collapsedPurpose = rawPurpose.replace(/\p{Cf}/gu, "");
   const collapsedScope = rawScope.replace(/\p{Cf}/gu, "").trim();
@@ -271,5 +272,5 @@ function redactFormatSplitSecrets(rawPurpose: string, rawScope: string, current:
   if (collapsedScope.length >= 4) out = out.split(collapsedScope).join("（已隐藏范围）");
   out = redactPurposeExtras(out, collapsedScope).replace(/ {2,}/g, " ").trim();
   if (out.length > PURPOSE_MAX_CHARS) out = `${out.slice(0, PURPOSE_MAX_CHARS - 1)}…`;
-  return out.replace(/[\uD800-\uDBFF](?=…$)/u, "");
+  return out.replace(/[\uD800-\uDFFF]/gu, "");
 }

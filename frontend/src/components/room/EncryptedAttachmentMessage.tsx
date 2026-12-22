@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, FileImage, FileText, GitCompareArrows, LockKeyhole, Paperclip } from "lucide-react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { formatAttachmentMetaLine } from "../../lib/domain/messageStreamPresence";
+import { buildAttachmentSummaryCard } from "../../domain/roomWorkstreamAndAttachmentUx";
 import {
   encryptedAttachmentForMessage,
   parseEncryptedAttachmentMessage,
@@ -68,6 +69,11 @@ export function EncryptedAttachmentMessage({ message, senderLabel, inFileList = 
     mimeType: attachment.mimeType,
     byteSize: attachment.byteSize,
   });
+  const summary = buildAttachmentSummaryCard({
+    fileName: attachment.fileName,
+    mimeType: attachment.mimeType,
+    byteSize: attachment.byteSize,
+  });
 
   const openPreview = () => setOpen(true);
   const addToChecklist = (draft: AttachmentChecklistDraft) => {
@@ -91,6 +97,8 @@ export function EncryptedAttachmentMessage({ message, senderLabel, inFileList = 
       <button
         type="button"
         className="encrypted-attachment-message__card"
+        data-category={summary.category.category}
+        data-preview-mode={summary.preview.mode}
         aria-label={`打开附件 ${attachment.fileName}`}
         title={attachment.fileName}
         onClick={openPreview}

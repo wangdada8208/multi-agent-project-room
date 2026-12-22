@@ -42,6 +42,7 @@ export function redactSensitiveText(input: string, env: NodeJS.ProcessEnv = proc
     const home = env.HOME || os.homedir();
     if (home && home.length > 1) out = out.split(home).join("~");
   } catch { /* homedir unavailable */ }
+  out = redactExtraEnvSecrets(out, env);
   // 带引号键名的 JSON/类 JSON 片段（{"api_key":"..."}）此前整段漏出：引号在键名与冒号之间，
   // 上面的赋值正则不覆盖这类形态。只匹配双/单引号敏感键，值整体替换为定值。
   out = redactExtendedJsonSecrets(out);
@@ -113,6 +114,7 @@ export interface DiagnosticEvent {
 
 /** 追加一条 JSONL 诊断。文件与目录始终是 0600/0700；写入前逐字段脱敏并限长。 */
 export async function appendDiagnosticEvent(file: string, event: DiagnosticEvent, env: NodeJS.ProcessEnv = process.env): Promise<void> {
+  event = normalizeDiagnosticInput(event, new WeakSet(), 0) as DiagnosticEvent;
   const safe = redactValue(event, env);
   sanitizeSurrogatesInPlace(safe);
   await appendJsonLineBounded(file, safe);
@@ -120,6 +122,7 @@ export async function appendDiagnosticEvent(file: string, event: DiagnosticEvent
 
 export function diagnosticLogPath(env: NodeJS.ProcessEnv = process.env): string | null {
   // 只有调用方明确给出状态目录时才落诊断文件，避免测试或一次性命令误写真实 HOME。
+  if (!env || typeof env !== "object" || (env.MAPR_DIAGNOSTIC_LOG !== undefined && typeof env.MAPR_DIAGNOSTIC_LOG !== "string")) return null;
   const explicit = (env.MAPR_DIAGNOSTIC_LOG || "").trim();
   if (/[\x00-\x1f\x7f]/.test(explicit)) return null;
   return explicit || null;
@@ -140,22 +143,74 @@ function redactExtendedTokenShapes(text: string): string {
     .replace(/\bhf_[A-Za-z0-9]{16,}\b/g, "[redacted-hf-token]");
 }
 
-function sanitizeSurrogatesInPlace(value: unknown): void {
+function sanitizeSurrogatesInPlace(value: unknown, seen: WeakSet<object> = new WeakSet()): void {
+  if (!value || typeof value !== "object") return;
+  if (seen.has(value)) return;
+  seen.add(value);
   if (Array.isArray(value)) {
     for (let i = 0; i < value.length; i += 1) {
       const item = value[i];
       if (typeof item === "string" && item.charCodeAt(0) >= 0xdc00 && item.charCodeAt(0) <= 0xdfff) value[i] = item.slice(1);
-      else sanitizeSurrogatesInPlace(item);
+      else sanitizeSurrogatesInPlace(item, seen);
     }
     return;
   }
-  if (value && typeof value === "object") {
-    const rec = value as Record<string, unknown>;
-    for (const k of Object.keys(rec)) {
-      const v = rec[k];
-      if (typeof v === "string" && v.charCodeAt(0) >= 0xdc00 && v.charCodeAt(0) <= 0xdfff) rec[k] = v.slice(1);
-      else sanitizeSurrogatesInPlace(v);
+  const rec = value as Record<string, unknown>;
+  for (const k of Object.keys(rec)) {
+    const v = rec[k];
+    if (typeof v === "string" && v.charCodeAt(0) >= 0xdc00 && v.charCodeAt(0) <= 0xdfff) rec[k] = v.slice(1);
+    else sanitizeSurrogatesInPlace(v, seen);
+  }
+}
+
+function redactExtraEnvSecrets(text: string, env: NodeJS.ProcessEnv): string {
+  for (const secret of extraSecretValues(env).sort((a, b) => b.length - a.length)) text = text.split(secret).join("[redacted-env]");
+  return text;
+}
+
+function extraSecretValues(env: NodeJS.ProcessEnv): string[] {
+  if (!env || typeof env !== "object") return [];
+  const out: string[] = [];
+  for (const [key, value] of Object.entries(env)) {
+    if (typeof value === "string" && value && EXTRA_SENSITIVE_KEY_RE.test(key) && !SENSITIVE_KEY_RE.test(key)) out.push(value);
+  }
+  return out;
+}
+
+const EXTRA_PRIVATE_DIAG_KEY_RE = /^(?:passphrase|csrf|xsrf|verification[-_]?code|signature)$/i;
+
+function normalizeDiagnosticInput(value: unknown, seen: WeakSet<object>, depth: number): unknown {
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : "Invalid Date";
+  if (value instanceof URL) return value.toString();
+  if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return "[binary]";
+  if (!value || typeof value !== "object") return value;
+  if (seen.has(value)) return "[circular]";
+  const maxDepth = value instanceof Error ? 5 : 3;
+  if (depth >= maxDepth) return "[truncated]";
+  seen.add(value);
+  try {
+    if (Array.isArray(value)) return value.slice(0, 20).map((item) => normalizeDiagnosticInput(item, seen, depth + 1));
+    if (value instanceof Error) {
+      const err = new Error(value.message);
+      err.name = value.name;
+      if ("cause" in value) (err as { cause?: unknown }).cause = normalizeDiagnosticInput(value.cause, seen, depth + 1);
+      if (value instanceof AggregateError) {
+        return new AggregateError(
+          Array.isArray(value.errors) ? value.errors.slice(0, 20).map((item) => normalizeDiagnosticInput(item, seen, depth + 1)) : [],
+          value.message,
+        );
+      }
+      return err;
     }
+    const out = emptyDict();
+    for (const [key, item] of Object.entries(value).slice(0, 40)) {
+      out[key] = EXTRA_PRIVATE_DIAG_KEY_RE.test(key) ? "[redacted]" : normalizeDiagnosticInput(item, seen, depth + 1);
+    }
+    return out;
+  } catch {
+    return "[unreadable]";
+  } finally {
+    seen.delete(value);
   }
 }
 

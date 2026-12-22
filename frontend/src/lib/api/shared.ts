@@ -1,3 +1,9 @@
+import {
+  formatPlainErrorMessage,
+  normalizeChatMessageList,
+  safeTrimmedString,
+  toSafeRecord,
+} from "../../domain/roomHooksAndApiResilience";
 import type { ChatMessage } from "../../types/chat";
 import { apiFetch } from "./io";
 
@@ -31,11 +37,21 @@ export async function fetchSharedRoomMessages(token: string): Promise<SharedRoom
     throw new SharedLinkError("链接已过期或不存在", 404);
   }
   if (!response.ok) {
-    throw new SharedLinkError("加载失败", response.status);
+    throw new SharedLinkError(formatPlainErrorMessage(undefined, "加载失败", response.status), response.status);
   }
-  const payload = (await response.json()) as { room_name?: string; messages?: ChatMessage[] };
+  const raw = toSafeRecord(await response.json().catch(() => null));
+  const payload = {
+    room_name: typeof raw.room_name === "string" ? raw.room_name : undefined,
+    messages: Array.isArray(raw.messages) ? normalizeChatMessageList<ChatMessage>(raw.messages) : undefined,
+  };
   return {
     roomName: payload.room_name ?? "只读分享",
     messages: payload.messages ?? [],
   };
+}
+
+export function formatSharedLinkError(error: unknown): string {
+  return error instanceof SharedLinkError && error.status === 404
+    ? "链接已过期或不存在"
+    : formatPlainErrorMessage(error, safeTrimmedString(undefined, "加载失败，请稍后重试。"));
 }

@@ -5,6 +5,7 @@
 
 import type { LocalPrefRecord, LocalPrefScope } from "./localPrefs";
 import { currentUnlockedXmtpIdentity, currentUnlockedXmtpKey } from "./xmtpUnlockSession";
+import { isValidRoomStorageKey, normalizeNonEmptyId } from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 export interface RoomArchiveRoomInput {
   id: string;
@@ -20,6 +21,7 @@ async function resolveRoomScope(
   userId: string,
 ): Promise<ResolvedScope | null> {
   if (!userId) return null;
+  if (!normalizeNonEmptyId(userId, 256) || !isValidRoomStorageKey(room.id)) return null;
   if ((room.transport ?? "xmtp") !== "xmtp") {
     const { unencryptedMaterialForIdentity } = await import("./secureLocalText");
     const material = await unencryptedMaterialForIdentity(userId);
@@ -102,6 +104,7 @@ export async function writeRoomDone(
   done: boolean,
 ): Promise<boolean> {
   if (!userId) return false;
+  if (!normalizeNonEmptyId(userId, 256) || !isValidRoomStorageKey(room.id)) return false;
   const resolved = await resolveRoomScope(room, userId);
   if (!resolved) return false;
   try {

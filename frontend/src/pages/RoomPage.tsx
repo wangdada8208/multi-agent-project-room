@@ -46,6 +46,7 @@ import { useSeatWorkStates } from "../hooks/room/useSeatWorkStates";
 import { apiJson } from "../lib/apiError";
 import type { RedemptionView } from "../lib/localHelper";
 import type { PendingRequest } from "../lib/domain/pendingRequests";
+import { buildMidTaskSteeringDraft } from "../lib/domain/agentSteeringAutonomyTrust";
 import { checklistDraftFromMessage } from "../lib/domain/roomChecklist";
 import {
   activeAssistantStatusRows,
@@ -563,7 +564,7 @@ function RoomPageContent() {
     setPrefill({ text });
     focusComposer();
   } : undefined;
-  const onStalledAction = (lane: { seatName: string }, action: "continue" | "retry" | "switch" | "answer" | "later") => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(`@${lane.seatName} 继续刚才那一步。`); else if (action === "retry") onPrefill?.(`@${lane.seatName} 重试这一步，刚才停在哪就从哪继续。`); else if (action === "answer") onPrefill?.(`@${lane.seatName} `); };
+  const onStalledAction = (lane: { seatName: string }, action: "continue" | "retry" | "switch" | "answer" | "later") => { if (action === "later") toast("先放一放，30 分钟后我再提醒你。", "ok"); else if (action === "continue") onPrefill?.(buildMidTaskSteeringDraft({ assistantName: lane.seatName, action: "continue" })); else if (action === "retry") onPrefill?.(buildMidTaskSteeringDraft({ assistantName: lane.seatName, action: "retry" })); else if (action === "answer") onPrefill?.(buildMidTaskSteeringDraft({ assistantName: lane.seatName, action: "steer" })); };
   const canWriteRoom = workspace.myRoomRole === "owner" || workspace.myRoomRole === "member";
   const returnToComposer = workspace.canSendNow ? (text?: string) => {
     if (text) setPrefill({ text });

@@ -1,6 +1,10 @@
 import { SegmentedControl } from "glisse";
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  resolveNextRovingIndex,
+  resolveRovingTabIndex,
+} from "../../domain/uiPrimitivesAndRoomTabsUx";
 import "./glisseCompat";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 export function Segmented<T extends string>({ label, options, value, onChange }: {
   label: string;
@@ -8,7 +12,12 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
   value: T;
   onChange: (value: T) => void;
 }) {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const activeIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const disabledIndices = options.reduce<number[]>((acc, option, idx) => {
+    if (option.disabled) acc.push(idx);
+    return acc;
+  }, []);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -24,9 +33,29 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
         button.tabIndex = -1;
       } else {
         button.removeAttribute("aria-disabled");
+        button.tabIndex = resolveRovingTabIndex(index, activeIndex);
       }
     });
-  }, [options, value]);
+  }, [activeIndex, options]);
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const nextIndex = resolveNextRovingIndex({
+      currentIndex: activeIndex,
+      total: options.length,
+      key: event.key,
+      disabledIndices,
+      orientation: "horizontal",
+      isComposing: event.nativeEvent.isComposing,
+      keyCode: event.nativeEvent.keyCode,
+    });
+    if (nextIndex === -1 || nextIndex === activeIndex) return;
+    const nextOption = options[nextIndex];
+    if (!nextOption || nextOption.disabled) return;
+    event.preventDefault();
+    onChange(nextOption.value);
+    const buttons = rootRef.current?.querySelectorAll<HTMLButtonElement>(".lg-tab-labels:not(.lg-tab-lensed) > button.lg-tab");
+    buttons?.[nextIndex]?.focus();
+  }
 
   return (
     <SegmentedControl
@@ -36,8 +65,10 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
       size="lg"
       items={options.map((option) => ({ value: option.value, label: option.label, disabled: option.disabled }))}
       value={value}
+      onKeyDown={handleKeyDown}
       onValueChange={(next) => {
-        if (options.some((option) => option.value === next && option.disabled)) return;
+        const match = options.find((option) => option.value === next);
+        if (match?.disabled) return;
         onChange(next as T);
       }}
     />

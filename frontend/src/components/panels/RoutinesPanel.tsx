@@ -16,6 +16,7 @@ import {
   type RoutineStateItem,
 } from "../../lib/api/routines";
 import { updateRoomSettings } from "../../lib/api/permissions";
+import { evaluateRoutineAutonomy } from "../../lib/domain/agentSteeringAutonomyTrust";
 import {
   describeRoutineEmptyState,
   formatRoutineCadencePlain,
@@ -95,6 +96,7 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
   const emptyState = describeRoutineEmptyState({ isOwner, assistantCount: assistants.length });
   const sortedItems = sortRoutinesForDisplay(items);
   const schedulePreview = formatRoutineHourHint(hourText, presetCard.cadence);
+  const autonomyDecision = evaluateRoutineAutonomy(mode, maxRuns);
 
   async function reload() {
     if (!roomId) return;
@@ -309,8 +311,9 @@ export function RoutinesPanel({ enabled, roomId, assistants = [], isOwner = fals
           )}
           <p className="wb-routines__schedule-preview">
             <Clock size={13} strokeWidth={2} aria-hidden="true" />
-            <span>模板时间：{schedulePreview}</span>
+            <span>模板时间：{schedulePreview} · {autonomyDecision.badgeLabel}</span>
           </p>
+          <p className="wb-routines__runs">{autonomyDecision.explanation}</p>
           <div className="wb-routines__actions">
             <Button variant="primary" size="sm" loading={busy && feedback.action === "create"} disabled={busy || !roomId || assistants.length === 0} onClick={() => void handleCreate()}>
               保存这个定时帮忙

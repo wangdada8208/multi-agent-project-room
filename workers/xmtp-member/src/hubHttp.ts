@@ -3,6 +3,7 @@ import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 export function isHttpOrigin(value: string): boolean {
   if (typeof value !== "string") return false;
   if (value.length > 2048 || HIDDEN_IDENTIFIER_RE.test(value) || !/^https?:\/\/[^\/\\@?#%\s]+\/?$/i.test(value)) return false;
+  if (!hasValidHttpOriginParts(value)) return false;
   try {
     return new URL(value).pathname === "/";
   } catch {
@@ -112,5 +113,20 @@ export async function closeResponseBody(response: Response): Promise<void> {
     await response.body?.cancel();
   } catch {
     // Best-effort cleanup only.
+  }
+}
+
+function hasValidHttpOriginParts(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+    if (parsed.username !== "" || parsed.password !== "" || parsed.search !== "" || parsed.hash !== "") return false;
+    if (parsed.port !== "") {
+      const portNum = Number(parsed.port);
+      if (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535) return false;
+    }
+    return parsed.pathname === "/";
+  } catch {
+    return false;
   }
 }

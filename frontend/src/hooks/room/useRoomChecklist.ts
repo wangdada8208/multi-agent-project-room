@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
+  isPlainObject,
+  mergeChecklistOutbox,
+  sanitizeChecklistDedupeKey,
+} from "../../domain/roomHooksAndApiResilience";
+import {
   bindRoomChecklistEvent,
   eventForChecklistItem,
   materializeRoomChecklistItems,
@@ -358,12 +363,7 @@ function ensureScopeLoaded(scopeKey: string, scope: ChecklistScope, keyMaterial:
     .then((snapshot) => {
       if (!isCurrentLoad(record, scopeKey, generation, keyMaterial)) return;
       const events = snapshot?.sharedEvents ?? [];
-      const seenPending = new Set<string>();
-      const pendingEvents = (snapshot?.pendingEvents ?? []).filter((event) => {
-        if (event.roomId !== scope.roomId || seenPending.has(event.eventId)) return false;
-        seenPending.add(event.eventId);
-        return true;
-      });
+      const pendingEvents = mergeChecklistOutbox([], snapshot?.pendingEvents ?? [], scope.roomId);
       record.outbox = pendingEvents;
       record.winners = mergeRoomChecklistEvents([...events, ...pendingEvents]);
       record.legacyItems = (snapshot?.items ?? [])
@@ -432,7 +432,7 @@ export type ActiveRoomChecklistWrite =
   | { kind: "existing"; item: RoomChecklistItem };
 
 function attachmentChecklistItemId(dedupeKey: string): string | null {
-  const compact = dedupeKey.replace(/[^a-zA-Z0-9_-]/gu, "").slice(0, 80);
+  const compact = sanitizeChecklistDedupeKey(dedupeKey);
   return compact ? `attachment-${compact}` : null;
 }
 
@@ -494,8 +494,9 @@ export function useRoomChecklist({ roomId, identityAddress, keyMaterial, xmtpGro
   useEffect(() => {
     if (!scopeKey) return;
     const onTransportReady = (event: Event) => {
-      const detail = (event as CustomEvent<{ groupId?: string }>).detail;
-      if (detail?.groupId && detail.groupId === records.get(scopeKey)?.xmtpGroupId) flushOutbox(scopeKey);
+      const detail = (event as CustomEvent<unknown>).detail;
+      const groupId = isPlainObject(detail) && typeof detail.groupId === "string" ? detail.groupId : null;
+      if (groupId && groupId === records.get(scopeKey)?.xmtpGroupId) flushOutbox(scopeKey);
     };
     const onOnline = () => flushOutbox(scopeKey);
     window.addEventListener(ROOM_CHECKLIST_TRANSPORT_READY_EVENT, onTransportReady);

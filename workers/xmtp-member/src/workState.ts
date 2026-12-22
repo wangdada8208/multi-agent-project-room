@@ -1,5 +1,6 @@
 import {
   parseWorkstreamEvent,
+  parseWorkstreamEventStrict,
   type WorkstreamEventInput,
   type WorkstreamEventKind,
 } from "./workstreamHeartbeat.ts";
@@ -56,6 +57,7 @@ export function encodeSeatWorkStateIpc(
 }
 
 /** IPC 是边界：只接受类型标记与四态枚举，其他字段即使存在也不会进入返回值。 */
+/** IPC 是边界：只接受类型标记与四态枚举，其他字段即使存在也不会进入返回值。 */
 export function parseSeatWorkStateIpc(message: unknown): SeatWorkState | null {
   if (!message || typeof message !== "object") return null;
   if (!("type" in message) || message.type !== IPC_TYPE) return null;
@@ -68,6 +70,27 @@ export function parseSeatWorkstreamEventIpc(message: unknown): WorkstreamEventIn
   if (!state || !message || typeof message !== "object") return null;
   if ("workstream" in message) {
     const parsed = parseWorkstreamEvent(message.workstream);
+    if (parsed) return parsed;
+  }
+  return { kind: fallbackWorkstreamEventForState(state) };
+}
+
+function hasOwnIpcKeys(message: unknown, keys: readonly string[]): boolean {
+  if (!message || typeof message !== "object" || Array.isArray(message)) return false;
+  return keys.every((key) => Object.hasOwn(message, key));
+}
+
+export function parseSeatWorkStateIpcStrict(message: unknown): SeatWorkState | null {
+  if (!hasOwnIpcKeys(message, ["type", "state"])) return null;
+  return parseSeatWorkStateIpc(message);
+}
+
+export function parseSeatWorkstreamEventIpcStrict(message: unknown): WorkstreamEventInput | null {
+  if (!hasOwnIpcKeys(message, ["type", "state"])) return null;
+  const state = parseSeatWorkStateIpc(message);
+  if (!state || !message || typeof message !== "object") return null;
+  if (Object.hasOwn(message, "workstream")) {
+    const parsed = parseWorkstreamEventStrict((message as Record<string, unknown>).workstream);
     if (parsed) return parsed;
   }
   return { kind: fallbackWorkstreamEventForState(state) };

@@ -2,6 +2,7 @@ import { chmod, mkdir, lstat } from "node:fs/promises";
 import type { Stats } from "node:fs";
 import path from "node:path";
 import { appendStateFileNoFollow, assertNoSymlinkedPathComponents, DEFAULT_STATE_FILE_MAX_BYTES, readStateFileNoFollow as readStateFileNoFollowWithLimit, writeTextSecure } from "./secureFile.ts";
+import { hasUnicodeControlText } from "./textBoundary.ts";
 
 export interface BoundedJsonlOptions {
   maxLines?: number;
@@ -63,7 +64,10 @@ function isValidJsonLine(line: string): boolean {
 }
 
 function validJsonLines(text: string): string[] {
-  return text.split("\n").filter((line) => line.trim().length > 0 && isValidJsonLine(line));
+  return text
+    .split("\n")
+    .map((line) => (line.endsWith("\r") ? line.slice(0, -1) : line))
+    .filter((line) => line.trim().length > 0 && !line.includes("\r") && isValidJsonLine(line));
 }
 
 function serializeJsonLines(lines: string[]): string {
@@ -134,7 +138,7 @@ export async function appendJsonLineBounded(
   if (typeof filePath !== "string" || filePath.trim().length === 0 || filePath.includes("\0")) {
     throw new Error("invalid_bounded_jsonl_path");
   }
-  if (/[\x01-\x1f\x7f]/.test(filePath)) throw new Error("invalid_bounded_jsonl_path");
+  if (/[\x01-\x1f\x7f]/.test(filePath) || hasUnicodeControlText(filePath) || /[\\/]$/.test(filePath)) throw new Error("invalid_bounded_jsonl_path");
   if (options !== undefined && options !== null && (typeof options !== "object" || Array.isArray(options))) {
     throw new Error("invalid_bounded_jsonl_options");
   }

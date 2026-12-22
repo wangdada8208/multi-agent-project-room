@@ -161,6 +161,9 @@ export function buildLedgerEntry(input: {
   reason?: string | null;
   payloadHash?: string | null;
 }): LedgerEntry {
+  if (!(input.now instanceof Date) || !Number.isFinite(input.now.getTime())) {
+    throw new Error("ledger_invalid_timestamp");
+  }
   return {
     at: input.now.toISOString(),
     kind: input.kind,
@@ -188,6 +191,9 @@ function copyEntryWithoutHash(entry: LedgerEntry): Record<string, unknown> {
 }
 
 export function computeEntryHash(prevHash: string, entry: LedgerEntry): string {
+  if (typeof prevHash !== "string" || !entry || typeof entry !== "object" || Array.isArray(entry)) {
+    throw new Error("invalid_ledger_hash_input");
+  }
   const body = copyEntryWithoutHash(entry);
   for (const [key, value] of Object.entries(entry)) {
     if (key === "__proto__") continue;
@@ -275,13 +281,21 @@ function hasAnyChainField(record: LedgerEntry): boolean {
   return record.seq !== undefined || record.prev_hash !== undefined || record.entry_hash !== undefined;
 }
 
+const LEDGER_MAGIC_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function hasLedgerMagicKey(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  return Object.keys(value).some((key) => LEDGER_MAGIC_KEYS.has(key));
+}
+
 function isLedgerObject(value: unknown): boolean {
-  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+  return Boolean(value && typeof value === "object" && !Array.isArray(value) && !hasLedgerMagicKey(value));
 }
 
 function validLedgerEventShape(record: LedgerEntry): boolean {
   if (strictIsoTimestampMs(record.at) === null) return false;
   if (typeof record.kind !== "string" || record.kind.length === 0 || record.kind.length > 64) return false;
+  if (/[\x00-\x1f\x7f]/.test(record.kind)) return false;
   const nullableText = (value: unknown) => value === null || value === undefined || typeof value === "string";
   return nullableText(record.request_id)
     && nullableText(record.peer)
@@ -522,7 +536,12 @@ async function compactLedgerIfNeeded(file: string, options: ResolvedAppendLedger
 }
 
 /** 同文件追加按解析后的路径串行，避免并发追加把链写成两条分叉。 */
+function assertLedgerAppendPath(file: string): void {
+  if (typeof file !== "string" || !file || file.includes("\0")) throw new Error("unsafe_ledger_path");
+}
+
 export async function appendLedger(file: string, entry: LedgerEntry, options: AppendLedgerOptions = {}): Promise<void> {
+  assertLedgerAppendPath(file);
   const maxEntries = options.maxEntries ?? DEFAULT_LEDGER_MAX_CHAINED_ENTRIES;
   const keepEntries = options.keepEntries ?? DEFAULT_LEDGER_COMPACTION_KEEP;
   if (!Number.isInteger(maxEntries) || maxEntries <= 0) throw new Error("invalid_ledger_max_entries");

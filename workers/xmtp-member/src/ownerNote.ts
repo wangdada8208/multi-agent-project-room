@@ -47,3 +47,17 @@ function normalizeOwnerNoteInput(rawInput: BuildOwnerNoteInput): BuildOwnerNoteI
   if (typeof note.action !== "string" || !OWNER_NOTE_ACTIONS.includes(note.action)) note.action = "silent";
   return note;
 }
+
+export function buildOwnerNoteStrict(rawInput: unknown): OwnerNote {
+  if (!rawInput || typeof rawInput !== "object" || Array.isArray(rawInput)) {
+    return buildOwnerNote({ selfName: "member", turnsSeen: 0, action: "silent", blockReason: null });
+  }
+  const obj = rawInput as Record<string, unknown>;
+  const ownAction = Object.hasOwn(obj, "action") && typeof obj.action === "string" ? obj.action : "silent";
+  return buildOwnerNote({
+    selfName: (Object.hasOwn(obj, "selfName") ? obj.selfName : undefined) as string,
+    turnsSeen: (Object.hasOwn(obj, "turnsSeen") ? obj.turnsSeen : undefined) as number,
+    action: ownAction as OwnerNoteAction,
+    blockReason: Object.hasOwn(obj, "blockReason") ? (obj.blockReason as string | null | undefined) : null,
+  });
+}

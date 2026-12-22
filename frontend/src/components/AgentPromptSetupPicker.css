@@ -265,6 +265,7 @@
 .agent-prompt-setup__prompt,
 .agent-prompt-setup__fallback pre {
   overflow: auto;
+  overscroll-behavior-x: contain;
   margin: 0;
   padding: var(--s-3);
   border: 1px solid var(--code-border);
