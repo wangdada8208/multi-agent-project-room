@@ -215,7 +215,7 @@
   border-radius: inherit;
   background: var(--accent);
   box-shadow: var(--progress-glow);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--motion-disclosure-duration) var(--motion-disclosure-ease);
 }
 
 /* Composer Attachment Dock Card */
@@ -256,7 +256,7 @@
   color: var(--text-1);
   box-shadow: var(--sh-1);
   backdrop-filter: none;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--motion-control-duration) var(--motion-control-ease), border-color var(--motion-control-duration) var(--motion-control-ease);
 }
 
 .composer-attachment-dock__card-foot .ui-glisse-button.ui-button::before,

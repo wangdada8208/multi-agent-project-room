@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
 import type { HomeCompletionItem, HomeWorkingAssistantItem } from "../../lib/domain/homeTriage";
 import { formatRelativeTime } from "../rooms/templateMeta";
-import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY, WorkspaceMotion } from "../motion";
+import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY } from "../motion";
 import { dedupeAttentionItems } from "../../lib/domain/homeWorkspace";
 import { HOME_STATUS_LABELS, homeAttentionItemCopy } from "./plainStatus";
 import { Avatar } from "../ui/Avatar";
@@ -151,7 +151,6 @@ export function HomeAttention({
   const visibleItems = dedupeAttentionItems(items);
 
   return (
-    <WorkspaceMotion>
       <section className={`wb-attention${selectionMode ? " wb-attention--selection" : ""}`} aria-label="等你处理">
         <div className="wb-section-head wb-attention__head">
           <h2>等你处理</h2>
@@ -384,6 +383,5 @@ export function HomeAttention({
           </ul>
         )}
       </section>
-    </WorkspaceMotion>
   );
 }

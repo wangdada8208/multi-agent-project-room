@@ -9,7 +9,6 @@ export interface ToastMessage {
 let nextId = 0;
 let messages: ToastMessage[] = [];
 const listeners = new Set<() => void>();
-const timers = new Map<number, ReturnType<typeof setTimeout>>();
 const empty: ToastMessage[] = [];
 
 function publish(next: ToastMessage[]) {
@@ -18,16 +17,12 @@ function publish(next: ToastMessage[]) {
 }
 
 function dismiss(id: number) {
-  const timer = timers.get(id);
-  if (timer === undefined) return;
-  clearTimeout(timer);
-  timers.delete(id);
+  if (!messages.some((item) => item.id === id)) return;
   publish(messages.filter((item) => item.id !== id));
 }
 
 export function toast(message: string, tone: ToastMessage["tone"] = "info") {
   const id = ++nextId;
-  timers.set(id, setTimeout(() => dismiss(id), tone === "danger" ? 8e3 : 5e3));
   publish([...messages, { id, message, tone }]);
   return () => dismiss(id);
 }
