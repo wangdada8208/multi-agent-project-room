@@ -5,6 +5,7 @@ import { useVisualViewport } from "./hooks/useVisualViewport";
 import { useAuthStore } from "./stores/authStore";
 import { loadRoomPage } from "./lib/routeLoaders";
 
+const TooltipProvider = lazy(() => import("./components/ui/base/TooltipProvider"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -50,23 +51,25 @@ export function App() {
           </div>
         }
       >
-        <Routes>
-          <Route path="/login" element={<LoginRoute />} />
-          <Route path="/register" element={<LoginRoute />} />
-          <Route path="/shared/:token" element={<SharedRoomPage />} />
-          <Route path="/connect-demo" element={<ConnectDemoPage />} />
+        <TooltipProvider>
+          <Routes>
+            <Route path="/login" element={<LoginRoute />} />
+            <Route path="/register" element={<LoginRoute />} />
+            <Route path="/shared/:token" element={<SharedRoomPage />} />
+            <Route path="/connect-demo" element={<ConnectDemoPage />} />
 
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
-          <Route path="/agents" element={<RequireAuth><AgentsPage /></RequireAuth>} />
-          <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
-          <Route path="/approvals" element={<RequireAuth><ApprovalsPage /></RequireAuth>} />
-          <Route path="/setup" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
-          <Route path="/setup/:roomId" element={<RequireAuth><SetupPage /></RequireAuth>} />
-          <Route path="/rooms/:roomId" element={<RequireAuth><RoomRoute /></RequireAuth>} />
-          <Route path="/helper" element={<RequireAuth><HelperPage /></RequireAuth>} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/home" element={<RequireAuth><HomePage /></RequireAuth>} />
+            <Route path="/agents" element={<RequireAuth><AgentsPage /></RequireAuth>} />
+            <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+            <Route path="/approvals" element={<RequireAuth><ApprovalsPage /></RequireAuth>} />
+            <Route path="/setup" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
+            <Route path="/setup/:roomId" element={<RequireAuth><SetupPage /></RequireAuth>} />
+            <Route path="/rooms/:roomId" element={<RequireAuth><RoomRoute /></RequireAuth>} />
+            <Route path="/helper" element={<RequireAuth><HelperPage /></RequireAuth>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </TooltipProvider>
       </Suspense>
     </ErrorBoundary>
   );

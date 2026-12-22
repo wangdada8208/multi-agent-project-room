@@ -7,9 +7,17 @@
   background: var(--bg-overlay);
   display: flex;
   justify-content: flex-end;
+  animation: wb-members-overlay-in 400ms var(--ease-sheet);
+}
+
+.wb-members-drawer__overlay[data-state="closed"] {
+  pointer-events: none;
+  animation: wb-members-overlay-out 350ms var(--ease-sheet) forwards;
 }
 
 .wb-members-drawer {
+  --wb-drawer-offset-x: 100%;
+  --wb-drawer-offset-y: 0px;
   position: relative;
   z-index: 1;
   width: min(392px, 100vw);
@@ -19,15 +27,35 @@
   background: var(--bg-surface);
   border-left: 1px solid var(--border-1);
   box-shadow: var(--sh-pop);
-  animation: wb-members-drawer-in var(--dur-3) var(--ease-standard);
+  animation: wb-members-drawer-in 400ms var(--ease-sheet);
+}
+
+.wb-members-drawer[data-state="closed"] {
+  animation: wb-members-drawer-out 350ms var(--ease-sheet) forwards;
+}
+
+@keyframes wb-members-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wb-members-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 @keyframes wb-members-drawer-in {
-  from { transform: translateX(18px); opacity: 0.6; }
-  to { transform: translateX(0); opacity: 1; }
+  from { transform: translate3d(var(--wb-drawer-offset-x), var(--wb-drawer-offset-y), 0); opacity: 0.6; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+@keyframes wb-members-drawer-out {
+  from { transform: translate3d(0, 0, 0); opacity: 1; }
+  to { transform: translate3d(var(--wb-drawer-offset-x), var(--wb-drawer-offset-y), 0); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .wb-members-drawer__overlay,
   .wb-members-drawer { animation: none; }
   .wb-members-drawer__action { transition: none; }
 }
@@ -358,6 +386,8 @@
   .wb-members-drawer__overlay { align-items: flex-end; justify-content: stretch; }
 
   .wb-members-drawer {
+    --wb-drawer-offset-x: 0px;
+    --wb-drawer-offset-y: 100%;
     position: relative;
     width: 100%;
     height: auto;
@@ -367,23 +397,7 @@
     border-radius: var(--r-2xl) var(--r-2xl) 0 0;
   }
 
-  .wb-members-drawer::before {
-    content: "";
-    display: block;
-    flex: none;
-    width: 36px;
-    height: 4px;
-    margin: 8px auto 0;
-    border-radius: var(--r-full);
-    background: var(--border-3);
-  }
-
   .wb-members-drawer__header {
-    padding-top: 10px;
-  }
-
-  @keyframes wb-members-drawer-in {
-    from { transform: translateY(18px); opacity: 0.6; }
-    to { transform: translateY(0); opacity: 1; }
+    padding-top: 14px;
   }
 }

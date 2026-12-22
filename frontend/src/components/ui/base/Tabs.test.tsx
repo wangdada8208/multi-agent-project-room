@@ -36,6 +36,7 @@ describe("Tabs", () => {
       </Tabs.Root>,
     ));
     const tabs = host?.querySelectorAll<HTMLButtonElement>(".pd-tabs__tab");
+    expect(host?.querySelector(".pd-tabs__indicator")).not.toBeNull();
     expect(tabs?.[0]?.getAttribute("aria-selected")).toBe("true");
     await act(async () => tabs?.[1]?.click());
     expect(tabs?.[1]?.getAttribute("aria-selected")).toBe("true");

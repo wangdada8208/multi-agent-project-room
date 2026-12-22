@@ -130,7 +130,7 @@
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  transition: transform var(--dur-1) var(--ease-standard);
 }
 .command-palette__item:hover { background: var(--bg-hover); }
 .command-palette__item:active { transform: scale(0.995); }

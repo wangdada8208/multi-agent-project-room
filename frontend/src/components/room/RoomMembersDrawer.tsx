@@ -101,6 +101,8 @@ export function roomMembersSummary(humans: readonly RoomDrawerHuman[], assistant
   };
 }
 
+const DRAWER_EXIT_MS = 350;
+
 export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = null, error = "", onClose, onMention, onTogglePause, onRemove }: {
   open: boolean;
   humans: readonly RoomDrawerHuman[];
@@ -114,6 +116,8 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
 }) {
   const headingId = useId();
   const panelRef = useRef<HTMLElement | null>(null);
+  const [rendered, setRendered] = useState(open);
+  if (open && !rendered) setRendered(true);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const roleCounts = useMemo(() => countRoomMembersByRole(humans, assistants), [humans, assistants]);
@@ -144,15 +148,26 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
     };
   }, [open]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (open || !rendered) return undefined;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setRendered(false);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setRendered(false), DRAWER_EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, rendered]);
 
+  if (!rendered) return null;
+
+  const state = open ? "open" : "closed";
   const summary = roomMembersSummary(humans, assistants);
   const summaryText = `${summary.humans} 位真人 · ${summary.assistants} 位助手`
     + (summary.working > 0 ? ` · ${summary.working} 位正在干活` : "")
     + (summary.needsAttention > 0 ? ` · ${summary.needsAttention} 件等你处理` : "");
 
-  return <div className="wb-members-drawer__overlay" data-testid="room-members-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="wb-members-drawer" role="dialog" aria-modal="true" aria-labelledby={headingId} ref={panelRef}>
+  return <div className="wb-members-drawer__overlay" data-state={state} data-testid="room-members-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget && open) onClose(); }}>
+    <section className="wb-members-drawer" data-state={state} role="dialog" aria-modal="true" aria-labelledby={headingId} ref={panelRef} onAnimationEnd={(event) => { if (event.target === event.currentTarget && !open) setRendered(false); }}>
       <div className="wb-members-drawer__header">
         <div className="wb-members-drawer__head-copy"><h2 id={headingId}>房间成员与助手</h2><p className="wb-members-drawer__summary">{summaryText}</p><DrawerSummaryPills counts={roleCounts} /></div>
         <IconButton label="关闭成员列表" className="wb-members-drawer__close" onClick={onClose}><X size={17} aria-hidden="true" /></IconButton>

@@ -106,7 +106,7 @@ export default defineConfig(({ command }) => ({
           if (has("@xmtp/")) return undefined;
           if (!has("node_modules")) return undefined;
           if (
-            has("/react/") ||
+            has("/node_modules/react/") ||
             has("/react-dom/") ||
             has("react-router") ||
             has("/scheduler/")
