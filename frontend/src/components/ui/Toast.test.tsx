@@ -154,4 +154,61 @@ describe("ToastContainer", () => {
       expect(host?.querySelector(".ui-toast--danger")).toBeNull();
     }, { interval: 50, timeout: 2000 });
   });
+
+  it("removes legacy toast rules from primitives.css and guards hover and reduced motion in Toast.css", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const primitives: unknown = fs.readFileSync("src/styles/primitives.css", "utf8");
+    const styles: unknown = fs.readFileSync("src/components/ui/Toast.css", "utf8");
+    if (typeof primitives !== "string" || typeof styles !== "string") throw new Error("could not read toast CSS files");
+
+    expect(primitives).not.toContain(".ui-toast-list");
+    expect(primitives).not.toMatch(/\.ui-toast(?![-\w])/u);
+    expect(styles).not.toContain(".ui-toast.ui-toast");
+    expect(styles).toContain(".ui-toast-list .ui-toast {");
+    expect(styles).toContain("@media (hover: hover)");
+    expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
+  });
+
+  it("removes store entries cleanly on programmatic and Sonner-initiated dismissal without resurrection on remount", async () => {
+    const { toast: sonnerToast } = await import("sonner");
+    mount();
+
+    let closeFirst!: () => void;
+    act(() => {
+      closeFirst = toast("程序关闭测试", "info");
+      toast("滑动或外部关闭测试", "ok");
+    });
+
+    await vi.waitFor(() => {
+      expect(host?.querySelectorAll(".ui-toast")).toHaveLength(2);
+    });
+
+    // Programmatic dismissal should be idempotent even if invoked multiple times.
+    act(() => {
+      closeFirst();
+      closeFirst();
+    });
+
+    await vi.waitFor(() => {
+      expect(host?.querySelectorAll(".ui-toast")).toHaveLength(1);
+      expect(host?.querySelector(".ui-toast--info")).toBeNull();
+      expect(host?.querySelector(".ui-toast--ok")).not.toBeNull();
+    });
+
+    // Sonner-initiated dismissal (same callback path as swipe dismissal) must also clear the store.
+    act(() => {
+      sonnerToast.dismiss();
+    });
+
+    await vi.waitFor(() => {
+      expect(host?.querySelector(".ui-toast")).toBeNull();
+    });
+
+    // Remounting must not resurrect any orphaned store entries.
+    unmount();
+    mount();
+    await act(async () => { await Promise.resolve(); });
+    expect(host?.querySelector(".ui-toast")).toBeNull();
+  });
 });
