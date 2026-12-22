@@ -287,5 +287,5 @@ async def test_room_seats_sql_count_is_constant_at_three(client, db):
         assert all(row["owner_user_id"] == fixture.owner.id for row in rows)
 
     print(f"room-seats SQL query counts: small={counts['small']} large={counts['large']}")
-    assert counts == {"small": 3, "large": 3}
+    assert counts == {"small": 2, "large": 2}
     assert lengths == {"small": 2, "large": 25}

@@ -59,6 +59,10 @@ def _bad_text(value: str) -> bool:
     return "\0" in value or any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
 
 
+def _has_claim_control(value: str) -> bool:
+    return any(ord(ch) < 32 or ord(ch) == 127 for ch in value)
+
+
 def _valid_claim_code(code: str, invite_id: str) -> bool:
     _, dot, secret = code.partition(".")
     return bool(dot and secret and len(invite_id) <= 36)
@@ -66,6 +70,8 @@ def _valid_claim_code(code: str, invite_id: str) -> bool:
 
 async def _get_claim_invite(db: AsyncSession, code: str, invite_id: str) -> AgentBindingInvite | None:
     if not _valid_claim_code(code, invite_id):
+        _reject_claim()
+    if _has_claim_control(code):
         _reject_claim()
     return await db.get(AgentBindingInvite, invite_id)
 
