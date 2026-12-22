@@ -1,19 +1,19 @@
 /* transitions.dev / text and image generation: the overlay text-image-generation.js draws over an element while it
    "generates". Tune it with the variables below; everything else reads from them. */
 :root {
-  --tig-line: #9a9a9a;               /* dotted lines: glyph outlines, text lines, image frames, guides */
-  --tig-strong: #6c6c6c;             /* moving dot heads, handles, reticle, labels, halftone dots as they land */
+  --tig-line: var(--ink3);           /* dotted lines: glyph outlines, text lines, image frames, guides */
+  --tig-strong: var(--text-3);       /* moving dot heads, handles, reticle, labels, halftone dots as they land */
   --tig-ink: rgba(13, 13, 13, 0.5);  /* halftone dots once they settle */
-  --tig-surface: #ffffff;            /* fill of the corner handles */
-  --tig-text: #0d0d0d;               /* panel headings */
-  --tig-muted: #8b8b8b;              /* panel copy */
+  --tig-surface: var(--bg-surface);  /* fill of the corner handles */
+  --tig-text: var(--text-1);         /* panel headings */
+  --tig-muted: var(--ink3);          /* panel copy */
   --tig-dot: 2.1px;                  /* dot size on the traced lines */
   --tig-font: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --tig-line: #6f6f6f; --tig-strong: #a3a3a3; --tig-ink: rgba(245, 245, 245, 0.5); --tig-surface: #181818; --tig-text: #f2f2f2; --tig-muted: #8f8f8f; }
+  :root:not([data-theme="light"]) { --tig-ink: rgba(245, 245, 245, 0.5); }
 }
-[data-theme="dark"] { --tig-line: #6f6f6f; --tig-strong: #a3a3a3; --tig-ink: rgba(245, 245, 245, 0.5); --tig-surface: #181818; --tig-text: #f2f2f2; --tig-muted: #8f8f8f; }
+[data-theme="dark"] { --tig-ink: rgba(245, 245, 245, 0.5); }
 
 /* the overlay sits exactly over the element, above the page, and never takes input */
 .t-tig { position: absolute; z-index: 2147483000; pointer-events: none; }

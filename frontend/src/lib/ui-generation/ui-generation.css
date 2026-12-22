@@ -1,19 +1,19 @@
 /* transitions.dev / UI generation: the overlay ui-generation.js draws over an element while it "generates".
    Tune it with the variables below; everything else reads from them. */
 :root {
-  --gen-line: #9a9a9a;              /* dotted lines: outline, parts, guides */
-  --gen-strong: #6c6c6c;            /* moving dot heads, handles, reticle, lit dots, labels */
+  --gen-line: var(--ink3);          /* dotted lines: outline, parts, guides */
+  --gen-strong: var(--text-3);      /* moving dot heads, handles, reticle, lit dots, labels */
   --gen-ink: rgba(13, 13, 13, 0.32);/* the resting dot field */
-  --gen-surface: #ffffff;           /* fill of the corner handles */
-  --gen-text: #0d0d0d;              /* panel headings */
-  --gen-muted: #8b8b8b;             /* panel copy */
+  --gen-surface: var(--bg-surface); /* fill of the corner handles */
+  --gen-text: var(--text-1);        /* panel headings */
+  --gen-muted: var(--ink3);         /* panel copy */
   --gen-dot: 2.1px;                 /* dot size on the traced lines */
   --gen-font: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --gen-line: #6f6f6f; --gen-strong: #a3a3a3; --gen-ink: rgba(245, 245, 245, 0.3); --gen-surface: #181818; --gen-text: #f2f2f2; --gen-muted: #8f8f8f; }
+  :root:not([data-theme="light"]) { --gen-ink: rgba(245, 245, 245, 0.3); }
 }
-[data-theme="dark"] { --gen-line: #6f6f6f; --gen-strong: #a3a3a3; --gen-ink: rgba(245, 245, 245, 0.3); --gen-surface: #181818; --gen-text: #f2f2f2; --gen-muted: #8f8f8f; }
+[data-theme="dark"] { --gen-ink: rgba(245, 245, 245, 0.3); }
 
 /* the overlay sits exactly over the element, above the page, and never takes input */
 .t-gen { position: absolute; z-index: 2147483000; pointer-events: none; }
