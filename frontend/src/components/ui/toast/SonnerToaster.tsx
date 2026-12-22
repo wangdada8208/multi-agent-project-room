@@ -37,7 +37,12 @@ export default function SonnerToaster({ items, onDismiss }: SonnerToasterProps) 
     const current = new Set(items.map((item) => item.id));
     for (const item of items) {
       if (!known.current.has(item.id)) {
-        sonnerToast.custom(() => <ToastBody item={item} onDismiss={onDismiss} />, { id: item.id, duration: Infinity });
+        sonnerToast.custom(() => <ToastBody item={item} onDismiss={onDismiss} />, {
+          id: item.id,
+          duration: item.tone === "danger" ? 8000 : 5000,
+          onDismiss: () => onDismiss(item.id),
+          onAutoClose: () => onDismiss(item.id),
+        });
       }
     }
     for (const id of known.current) {

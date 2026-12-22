@@ -185,23 +185,7 @@
   --rim-top: none;
   --progress-glow: none;
 
-  /* ---- 动效（只动 transform/opacity） ---- */
-  --dur-1: 120ms;
-  --dur-2: 180ms;
-  --dur-3: 240ms;
-  --dur-4: 360ms;
-  --ease-standard: cubic-bezier(0.22, 0.9, 0.24, 1);
-  --ease-paper: var(--ease-standard);
-  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-layer: cubic-bezier(0.33, 1, 0.68, 1);
-  --ease-slide: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-pop: cubic-bezier(0.2, 0, 0.2, 1);
-  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-morph: cubic-bezier(0.37, 0, 0.63, 1);
-  --dur-lock-exit: 160ms;
-  --ease-lock-out: cubic-bezier(0.3, 0, 0.8, 0.4);
-
-  /* ---- transitions-dev motion tokens ---- */
+  /* ---- 动效原语（transitions.dev scale，只动 transform/opacity） ---- */
   --duration-stagger: 40ms;
   --duration-micro: 80ms;
   --duration-quick: 150ms;
@@ -209,27 +193,69 @@
   --duration-medium: 350ms;
   --duration-slow: 400ms;
   --duration-very-slow: 500ms;
+
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: ease-in-out;
   --ease-out: ease-out;
   --ease-linear: linear;
   --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
   --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
+
   --distance-micro: 4px;
   --distance-small: 6px;
   --distance-base: 8px;
   --distance-medium: 12px;
   --distance-large: 30px;
+
   --scale-large: 0.96;
   --scale-medium: 0.97;
   --scale-small: 0.98;
   --scale-tiny: 0.99;
+
   --blur-small: 2px;
   --blur-medium: 3px;
   --blur-large: 8px;
-  --motion-panel-duration: var(--duration-fast);
+
+  /* ---- 语义动效层（按用途选 token） ---- */
+  --motion-control-duration: var(--duration-quick);
+  --motion-control-ease: var(--ease-smooth-out);
+  --motion-overlay-enter: var(--duration-fast);
+  --motion-overlay-exit: var(--duration-quick);
+  --motion-overlay-ease: var(--ease-smooth-out);
+  --motion-panel-enter: var(--duration-slow);
+  --motion-panel-exit: var(--duration-medium);
+  --motion-panel-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-disclosure-duration: var(--duration-fast);
+  --motion-disclosure-ease: var(--ease-smooth-out);
+  --motion-swap-duration: var(--duration-quick);
+  --motion-swap-ease: var(--ease-in-out);
   --motion-reveal-duration: var(--duration-slow);
   --motion-emphasis-duration: var(--duration-very-slow);
+  --motion-stagger-delay: var(--duration-stagger);
+  --motion-spinner-duration: 800ms;
+  --motion-shimmer-duration: 1400ms;
+  --motion-fade: 800ms;
+  --motion-step: 900ms;
+  --motion-highlight: 1.5s;
+  --motion-breath: 2.2s;
+  --motion-pulse: 2.8s;
+  --motion-countdown: 5s;
+  --motion-orbit: 6s;
+
+  /* ---- 历史兼容别名（保留仍在使用的旧变量，指向新语义/原语层） ---- */
+  --dur-1: var(--duration-quick);
+  --dur-2: var(--motion-control-duration);
+  --dur-3: var(--duration-fast);
+  --dur-lock-exit: var(--motion-overlay-exit);
+  --ease-standard: var(--ease-smooth-out);
+  --ease-paper: var(--ease-smooth-out);
+  --ease-sheet: var(--motion-panel-ease);
+  --ease-pop: var(--ease-smooth-out);
+  --ease-morph: var(--ease-in-out);
+  --ease-lock-out: var(--ease-out);
+
+  /* ---- transitions-dev semantic aliases ---- */
+  --motion-panel-duration: var(--duration-fast);
   --motion-ease-out: var(--ease-smooth-out);
   --motion-ease-in-out: var(--ease-in-out);
   --motion-ease-bounce: var(--ease-bounce);
@@ -370,10 +396,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-stagger: 0s; --duration-micro: 0s; --duration-quick: 0s; --duration-fast: 0s;
-    --duration-medium: 0s; --duration-slow: 0s; --duration-very-slow: 0s;
-    --distance-micro: 0px; --distance-small: 0px; --distance-base: 0px; --distance-medium: 0px; --distance-large: 0px;
-    --scale-large: 1; --scale-medium: 1; --scale-small: 1; --scale-tiny: 1;
-    --blur-small: 0px; --blur-medium: 0px; --blur-large: 0px;
+    --duration-stagger: 0ms;
+    --duration-micro: 0ms;
+    --duration-quick: 0ms;
+    --duration-fast: 0ms;
+    --duration-medium: 0ms;
+    --duration-slow: 0ms;
+    --duration-very-slow: 0ms;
+    --distance-micro: 0px;
+    --distance-small: 0px;
+    --distance-base: 0px;
+    --distance-medium: 0px;
+    --distance-large: 0px;
+    --scale-large: 1;
+    --scale-medium: 1;
+    --scale-small: 1;
+    --scale-tiny: 1;
+    --blur-small: 0px;
+    --blur-medium: 0px;
+    --blur-large: 0px;
+    --motion-spinner-duration: 0ms;
+    --motion-shimmer-duration: 0ms;
   }
 }

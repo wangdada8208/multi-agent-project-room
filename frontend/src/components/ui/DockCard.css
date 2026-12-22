@@ -16,7 +16,7 @@
   pointer-events: none;
   box-shadow: inset 0 0 0 1.5px var(--attn-dot);
   opacity: 0.45;
-  animation: pd-dock-pulse 2.8s ease-in-out infinite;
+  animation: pd-dock-pulse var(--motion-pulse) var(--ease-in-out) infinite;
 }
 @keyframes pd-dock-pulse {
   0%, 100% { opacity: 0.35; }
