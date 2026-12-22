@@ -186,7 +186,10 @@ async def open_redis_async() -> Any:
                 )
                 await client.ping()
             except Exception:
-                _trip_breaker()
+                if client is not None:
+                    await _trip_breaker_async(client)
+                else:
+                    _trip_breaker()
                 return None
             _remember_redis_async_client(loop, client)
         _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
