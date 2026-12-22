@@ -574,7 +574,7 @@
 }
 .wb-attention__row {
   border-radius: var(--r-lg);
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard);
 }
 .wb-attention__item--active .wb-attention__row,
 .wb-attention__row:focus-within {

@@ -309,7 +309,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ui-avatar-stack > * { transition: none; transform: none; }
-  .ui-avatar-stack:hover > * + * { margin-inline-start: -3px; }
+  @media (hover: hover) {
+    .ui-avatar-stack:hover > * + * { margin-inline-start: -3px; }
+  }
   .ui-icon-swap__item { transition: none; filter: none; }
   .ui-icon-swap[data-swapped="false"] > .ui-icon-swap__item--second,
   .ui-icon-swap[data-swapped="true"] > .ui-icon-swap__item--first { transform: none; filter: none; }

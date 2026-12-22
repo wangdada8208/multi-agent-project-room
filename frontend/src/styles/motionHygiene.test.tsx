@@ -131,13 +131,16 @@ describe("Static CSS motion hygiene contracts", () => {
     expect(violations).toEqual([]);
   });
 
-  it("contains zero layout width or height transitions across all frontend/src CSS files", async () => {
+  it("contains zero layout width or height transitions across non-Base-UI frontend/src CSS files", async () => {
     const { fs, path, srcRoot } = await loadNodeModules();
     const files = collectCssFiles(fs, path, srcRoot);
     const violations: string[] = [];
 
     for (const file of files) {
       const rel = path.relative(srcRoot, file);
+      // Base UI Collapsible (--collapsible-panel-height) and Tabs.Indicator (--active-tab-width)
+      // intentionally transition those measured geometry properties.
+      if (rel === "components/ui/base/base.css") continue;
       const css = fs.readFileSync(file, "utf8");
       violations.push(...findForbiddenTransitions(rel, css, /(?<![-\w])(?:width|height)(?![-\w])/iu));
     }
@@ -156,8 +159,9 @@ describe("Static CSS motion hygiene contracts", () => {
     expect(primitives).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.ui-spinner[\s\S]*animation:\s*none/u);
 
     const appShell = fs.readFileSync(path.join(srcRoot, "components/layout/AppShell.css"), "utf8");
-    expect(appShell).toContain(".copy-btn__icon-layer");
-    expect(appShell).toContain(".copy-btn__label");
+    expect(appShell).toContain(".copy-btn__icon-copy");
+    expect(appShell).toContain(".copy-btn__icon-check");
+    expect(appShell).toContain(".copy-btn__text");
     expect(appShell).toContain(".copy-btn:active:not(:disabled)");
     expect(appShell).toContain(".copy-btn:focus-visible");
     expect(appShell).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.copy-btn/u);
@@ -165,77 +169,55 @@ describe("Static CSS motion hygiene contracts", () => {
 });
 
 describe("Core control microinteraction contracts", () => {
-  it("locks Button minWidth while loading after measuring idle width", () => {
+  it("keeps Button width locked via CSS Grid overlay while loading", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    const originalRect = HTMLElement.prototype.getBoundingClientRect;
-    HTMLElement.prototype.getBoundingClientRect = () => ({
-      width: 96,
-      height: 40,
-      top: 0,
-      left: 0,
-      bottom: 40,
-      right: 96,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
     try {
       act(() => root.render(<Button loading={false}>保存</Button>));
       const button = host.querySelector<HTMLButtonElement>("button")!;
-      expect(button.style.minWidth).toBe("");
+      expect(button.querySelector(".ui-button__content")).not.toBeNull();
+      expect(button.querySelector(".ui-button__label")?.textContent).toBe("保存");
+      expect(button.getAttribute("aria-busy")).toBeNull();
 
-      act(() => root.render(<Button loading={true}>保存</Button>));
-      expect(button.style.minWidth).toBe("96px");
+      act(() => root.render(<Button loading={true} spinnerDelayMs={0}>保存</Button>));
       expect(button.getAttribute("aria-busy")).toBe("true");
+      expect(button.disabled).toBe(true);
+      expect(button.querySelector(".ui-button__label")?.getAttribute("aria-hidden")).toBe("true");
+      expect(button.querySelector(".ui-button__overlay--spinner .ui-spinner")).not.toBeNull();
 
       act(() => root.render(<Button loading={false}>保存</Button>));
-      expect(button.style.minWidth).toBe("");
+      expect(button.getAttribute("aria-busy")).toBeNull();
     } finally {
-      HTMLElement.prototype.getBoundingClientRect = originalRect;
       act(() => root.unmount());
       host.remove();
       vi.unstubAllGlobals();
     }
   });
 
-  it("locks CopyButton minWidth, cross-fades icon layers, and preserves exact textContent", async () => {
+  it("width-locks CopyButton via data-sizer, cross-fades icons, and preserves exact textContent", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: { writeText } });
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    const originalRect = HTMLElement.prototype.getBoundingClientRect;
-    HTMLElement.prototype.getBoundingClientRect = () => ({
-      width: 112,
-      height: 40,
-      top: 0,
-      left: 0,
-      bottom: 40,
-      right: 112,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
     try {
       act(() => root.render(<CopyButton text="hello" label="复制命令" />));
       const button = host.querySelector<HTMLButtonElement>("button")!;
-      const idleIcon = button.querySelector<HTMLElement>(".copy-btn__icon-layer--idle")!;
-      const copiedIcon = button.querySelector<HTMLElement>(".copy-btn__icon-layer--copied")!;
+      const textWrap = button.querySelector<HTMLElement>(".copy-btn__text")!;
       expect(button.textContent?.trim()).toBe("复制命令");
-      expect(idleIcon.dataset.active).toBe("true");
-      expect(copiedIcon.dataset.active).toBe("false");
+      expect(button.querySelector(".copy-btn__icon-copy")).not.toBeNull();
+      expect(button.querySelector(".copy-btn__icon-check")).not.toBeNull();
+      expect(textWrap.dataset.sizer).toBe("复制命令");
+      expect(button.classList.contains("copied")).toBe(false);
 
       await act(async () => { button.click(); });
       expect(button.textContent?.trim()).toBe("已复制");
-      expect(button.style.minWidth).toBe("112px");
-      expect(idleIcon.dataset.active).toBe("false");
-      expect(copiedIcon.dataset.active).toBe("true");
+      expect(button.classList.contains("copied")).toBe(true);
+      expect(textWrap.dataset.sizer).toBe("复制命令");
     } finally {
-      HTMLElement.prototype.getBoundingClientRect = originalRect;
       act(() => root.unmount());
       host.remove();
       vi.unstubAllGlobals();

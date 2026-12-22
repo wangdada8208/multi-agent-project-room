@@ -147,17 +147,17 @@ describe("Composited step, progress, skeleton, and E2EE scan motion contracts", 
       input.dispatchEvent(new Event("change", { bubbles: true }));
     });
 
-    // At 0% progress, Glisse Progress should be indeterminate
-    expect(host.querySelector('.lg-progress[data-indeterminate]')).not.toBeNull();
-    expect(host.querySelector('.composer-attachment-dock__card[data-phase="entering"]')).not.toBeNull();
+    // At 0% progress, Glisse Progress should be indeterminate (portaled to document.body)
+    expect(document.body.querySelector('.lg-progress[data-indeterminate]')).not.toBeNull();
+    expect(document.body.querySelector('.composer-attachment-dock__card[data-phase="entering"]')).not.toBeNull();
 
     release();
     await flushUntil(() => ready.length === 1, "attachment encryption completion");
 
     expect(ready).toHaveLength(1);
-    expect(host.querySelector(".composer-attachment-dock__card--complete")).not.toBeNull();
-    expect(host.querySelector(".composer-attachment-dock__ready-pill .t-success-check.is-drawn")).not.toBeNull();
-    expect(host.textContent).toContain("已就绪");
+    expect(document.body.querySelector(".composer-attachment-dock__card--complete")).not.toBeNull();
+    expect(document.body.querySelector(".composer-attachment-dock__ready-pill .t-success-check.is-drawn")).not.toBeNull();
+    expect(document.body.textContent).toContain("已就绪");
   });
 
   it("applies GPU-composited translateX shimmer sweeps and reduced-motion guards to skeletons", async () => {

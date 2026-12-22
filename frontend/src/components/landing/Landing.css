@@ -112,7 +112,9 @@
   transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.lp-nav__menu-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .lp-nav__menu-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 
 .lp-nav__drawer {
   position: absolute;
@@ -141,7 +143,9 @@
   transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.lp-nav__drawer-links a:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .lp-nav__drawer-links a:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 
 /* ---- 首屏 ---- */
 .lp-hero { padding: 72px 0 64px; }

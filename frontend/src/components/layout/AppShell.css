@@ -938,6 +938,8 @@
 .copy-btn:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
 .copy-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

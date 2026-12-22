@@ -50,8 +50,10 @@
   transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
-.room-panel__card:hover {
-  border-color: var(--border-2);
+@media (hover: hover) {
+  .room-panel__card:hover {
+    border-color: var(--border-2);
+  }
 }
 
 .room-panel__empty {

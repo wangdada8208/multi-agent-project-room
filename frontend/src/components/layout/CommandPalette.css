@@ -496,10 +496,12 @@
   cursor: pointer;
   transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
-.command-palette__empty-chip:hover {
-  border-color: var(--border-2);
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .command-palette__empty-chip:hover {
+    border-color: var(--border-2);
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 @media (max-width: 1023px) {
   .command-palette__empty-chip { min-height: 44px; }

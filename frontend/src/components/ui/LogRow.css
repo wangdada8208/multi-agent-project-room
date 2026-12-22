@@ -3,7 +3,9 @@
   border-radius: var(--r-md);
   transition: background-color var(--dur-1) var(--ease-standard);
 }
-.pd-logrow:hover { background: var(--bg-row-hover); }
+@media (hover: hover) {
+  .pd-logrow:hover { background: var(--bg-row-hover); }
+}
 .pd-logrow__row { display: flex; align-items: center; gap: var(--s-2); min-height: 40px; padding-inline: var(--s-2); }
 .pd-logrow__collapsible { flex: 1; min-width: 0; }
 .pd-logrow__collapsible :is(button, summary):focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
