@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { EASE_BACK, EASE_DRAWER, EASE_LAYER, EASE_MORPH, EASE_POP, EASE_SLIDE } from "../components/motion/curves";
+import {
+  DURATION_FAST_S,
+  DURATION_MEDIUM_S,
+  DURATION_QUICK_S,
+  DURATION_SLOW_S,
+  DURATION_VERY_SLOW_S,
+  EASE_BOUNCE,
+  EASE_BOUNCE_STRONG,
+  EASE_PANEL,
+  EASE_SMOOTH_OUT,
+} from "../components/motion/curves";
 
 async function readSource(path: string): Promise<string> {
   const nodeFsSpecifier = ["node", "fs"].join(":");
@@ -68,18 +78,33 @@ describe("Wave 162C design tokens", () => {
     expect(allMatches(tokens, /--bg-canvas:\s*(#[0-9a-f]{6})/giu)[0]).toBe("#faf9f6");
   });
 
-  it("matches motion curves to the token easing literals", async () => {
+  it("matches motion curves and durations to the token definitions", async () => {
     const tokens = await readSource("./tokens.css");
     const tokenCurve = (name: string): number[] => {
       const match = new RegExp(`${name}:\\s*cubic-bezier\\(([^)]+)\\)`, "u").exec(tokens);
       if (!match) throw new Error(`missing ${name}`);
       return match[1].split(",").map((part) => Number(part.trim()));
     };
-    expect([...EASE_LAYER]).toEqual(tokenCurve("--ease-layer"));
-    expect([...EASE_SLIDE]).toEqual(tokenCurve("--ease-slide"));
-    expect([...EASE_POP]).toEqual(tokenCurve("--ease-pop"));
-    expect([...EASE_BACK]).toEqual(tokenCurve("--ease-back"));
-    expect([...EASE_MORPH]).toEqual(tokenCurve("--ease-morph"));
-    expect([...EASE_DRAWER]).toEqual(tokenCurve("--ease-sheet"));
+    const tokenDurationSeconds = (name: string): number => {
+      const match = new RegExp(`${name}:\\s*(\\d+(?:\\.\\d+)?)ms`, "u").exec(tokens);
+      if (!match) throw new Error(`missing ${name}`);
+      return Number(match[1]) / 1000;
+    };
+
+    expect([...EASE_SMOOTH_OUT]).toEqual(tokenCurve("--ease-smooth-out"));
+    expect([...EASE_PANEL]).toEqual(tokenCurve("--motion-panel-ease"));
+    expect([...EASE_BOUNCE]).toEqual(tokenCurve("--ease-bounce"));
+    expect([...EASE_BOUNCE_STRONG]).toEqual(tokenCurve("--ease-bounce-strong"));
+
+    expect(DURATION_QUICK_S).toBe(tokenDurationSeconds("--duration-quick"));
+    expect(DURATION_FAST_S).toBe(tokenDurationSeconds("--duration-fast"));
+    expect(DURATION_MEDIUM_S).toBe(tokenDurationSeconds("--duration-medium"));
+    expect(DURATION_SLOW_S).toBe(tokenDurationSeconds("--duration-slow"));
+    expect(DURATION_VERY_SLOW_S).toBe(tokenDurationSeconds("--duration-very-slow"));
+
+    for (const removed of ["--dur-4:", "--ease-back:", "--ease-layer:", "--ease-slide:"]) {
+      expect(tokens).not.toContain(removed);
+    }
+    expect(tokens).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });

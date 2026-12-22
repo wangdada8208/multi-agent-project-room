@@ -14,6 +14,5 @@
 @media (hover: none) { .pd-logrow__actions { opacity: 1; } }
 .pd-logrow__body { margin-inline-start: 7px; padding-inline-start: 20px; box-shadow: inset 0.5px 0 0 var(--border-2); color: var(--text-2); font-size: var(--fs-sm); line-height: var(--lh-sm); }
 .pd-logrow[data-state="running"] .pd-logrow__body-inner { max-height: 240px; overflow: auto; }
-.pd-logrow__loader { animation: pd-logrow-spin 900ms linear infinite; }
-@keyframes pd-logrow-spin { to { transform: rotate(360deg); } }
+.pd-logrow__loader { animation: ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite; }
 @media (prefers-reduced-motion: reduce) { .pd-logrow__loader { animation: none; } .pd-logrow__actions { transition: none; } }
