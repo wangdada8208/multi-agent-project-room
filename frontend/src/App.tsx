@@ -4,8 +4,24 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useVisualViewport } from "./hooks/useVisualViewport";
 import { useAuthStore } from "./stores/authStore";
 
-const TooltipProvider = lazy(() => import("./components/ui/base/TooltipProvider"));
-const WorkspaceMotion = lazy(() => import("./components/motion/WorkspaceMotion"));
+const AppProviders = lazy(() =>
+  Promise.all([
+    import("./components/motion/WorkspaceMotion"),
+    import("./components/ui/base/TooltipProvider"),
+  ]).then(([motionMod, tooltipMod]) => {
+    const WorkspaceMotion = motionMod.default;
+    const TooltipProvider = tooltipMod.default;
+    return {
+      default: function AppProviders({ children }: { children: ReactNode }) {
+        return (
+          <WorkspaceMotion>
+            <TooltipProvider>{children}</TooltipProvider>
+          </WorkspaceMotion>
+        );
+      },
+    };
+  }),
+);
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const SharedRoomPage = lazy(() => import("./pages/SharedRoomPage"));
@@ -43,18 +59,16 @@ export function App() {
           </div>
         }
       >
-        <WorkspaceMotion>
-          <TooltipProvider>
-            <Routes>
-              <Route path="/login" element={<LoginRoute />} />
-              <Route path="/register" element={<LoginRoute />} />
-              <Route path="/shared/:token" element={<SharedRoomPage />} />
-              <Route path="/connect-demo" element={<ConnectDemoPage />} />
-              <Route path="/" element={<LandingPage />} />
-              <Route path="*" element={<RequireAuth><AuthenticatedRoutes /></RequireAuth>} />
-            </Routes>
-          </TooltipProvider>
-        </WorkspaceMotion>
+        <AppProviders>
+          <Routes>
+            <Route path="/login" element={<LoginRoute />} />
+            <Route path="/register" element={<LoginRoute />} />
+            <Route path="/shared/:token" element={<SharedRoomPage />} />
+            <Route path="/connect-demo" element={<ConnectDemoPage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="*" element={<RequireAuth><AuthenticatedRoutes /></RequireAuth>} />
+          </Routes>
+        </AppProviders>
       </Suspense>
     </ErrorBoundary>
   );
