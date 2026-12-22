@@ -9,12 +9,12 @@ import { AppShell } from "../components/layout/AppShell";
 import { HomeAttention, HomeTriagePulse } from "../components/home/HomeAttention";
 import { HomeRoomCard } from "../components/home/HomeRoomCard";
 import { KeyboardHintBar } from "../components/layout/ShellSidebar";
+import { buildEncryptionReassurance } from "../lib/domain/agentSteeringAutonomyTrust";
 import { partitionRoomsByDone, withRoomDone } from "../lib/domain/homeArchive";
 import { readDoneRoomIds, writeRoomDone } from "../lib/roomArchivePrefs";
 import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
-import { WorkspaceMotion } from "../components/motion";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
@@ -1153,7 +1153,6 @@ function HomePageContent() {
 
   return (
     <AppShell>
-      <WorkspaceMotion>
       <div className="wb-rooms-page">
         <header className="wb-rooms-head">
           <div className="wb-rooms-head__copy">
@@ -1295,6 +1294,7 @@ function HomePageContent() {
             </div>
 
             <p className="wb-home-local-rule">{UNREAD_LOCAL_RULE}，刷新或换设备都不会跟着走。</p>
+            <p className="wb-home-trust-note">{buildEncryptionReassurance({ encrypted: true, ready: true }).calmFooter} · 助手干活中途可随时 @ 调整方向</p>
             <KeyboardHintBar roomNavigation />
             {laterEntries.length > 0 && (
               <section className="wb-home-later" aria-label="稍后清单">
@@ -1405,7 +1405,6 @@ function HomePageContent() {
         onBatchAction={executeTriageBatchAction}
         onExitSelection={() => changeAttentionSelectionMode(false)}
       />
-      </WorkspaceMotion>
     </AppShell>
   );
 }

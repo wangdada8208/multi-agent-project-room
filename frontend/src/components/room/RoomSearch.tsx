@@ -130,7 +130,7 @@ export function RoomSearch({ search, encrypted, onSelectMessage, onClose }: {
 
   const emptyText = roomSearchEmptyHint(currentQuery, encrypted, Boolean(search.searchSender));
 
-  return <section className="wb-search" aria-label="消息搜索" data-search-scope={encrypted ? "local-only" : "room"}>
+  return <section className="wb-search" aria-label="消息搜索" aria-busy={search.isSearching || undefined} data-search-scope={encrypted ? "local-only" : "room"}>
     <form className="search-bar" onSubmit={(event) => {
       event.preventDefault();
       setSubmittedQuery(currentQuery);

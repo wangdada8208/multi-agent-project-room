@@ -1,4 +1,10 @@
 import { apiFetch } from "./api";
+import {
+  isPlainRecord,
+  isSafeNonNegativeInt,
+  isValidSeatWorkStateValue,
+  normalizeNonEmptyId,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 export const SEAT_WORK_STATES = ["idle", "working", "blocked", "needs_review"] as const;
 export type SeatWorkState = typeof SEAT_WORK_STATES[number];
@@ -20,16 +26,19 @@ export function emptySeatWorkStateSummary(): SeatWorkStateSummary {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+  return isPlainRecord(value);
 }
 
 function isWorkState(value: unknown): value is SeatWorkState {
-  return value === "idle" || value === "working" || value === "blocked" || value === "needs_review";
+  return isValidSeatWorkStateValue(value);
 }
 
 function countField(record: Record<string, unknown>, key: "working" | "blocked" | "needs_review"): number {
   const value = record[key];
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new Error("invalid work-state summary");
+  }
+  if (!isSafeNonNegativeInt(value)) {
     throw new Error("invalid work-state summary");
   }
   return value;
@@ -76,6 +85,7 @@ export async function fetchSeatWorkStateSummary(): Promise<SeatWorkStateSummary>
 }
 
 export async function listSeatWorkStates(roomId: string): Promise<SeatWorkStateView[]> {
+  if (!normalizeNonEmptyId(roomId, 256)) return [];
   try {
     const response = await apiFetch(`/api/v1/rooms/${encodeURIComponent(roomId)}/seat-work-states`, { cache: "no-store" });
     if (!response.ok) return [];

@@ -14,11 +14,12 @@ export function CloudAgentCard({ preset, expanded, controls, onToggle }: {
     className="wb-cloud-card agents-preset-card pd-row"
     aria-expanded={expanded}
     aria-controls={controls}
+    aria-label={`${expanded ? "收起" : "接入"} ${preset.title}：${preset.subtitle}`}
     onClick={onToggle}
   >
     <AssistantBrand name={preset.title} />
     <span className="wb-cloud-card__copy"><strong>{preset.title}</strong><small>{preset.subtitle}</small></span>
-    <span className="wb-cloud-card__action">{expanded ? "收起" : "接入"}{expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</span>
+    <span className="wb-cloud-card__action">{expanded ? "收起" : "接入"}{expanded ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}</span>
   </button>;
 }
 

@@ -287,3 +287,21 @@
     transition: none;
   }
 }
+
+/* Wave 209C — Direction C stage progress summary clarity */
+.wb-setup-page .wb-setup-steps__summary {
+  margin: 0 0 6px;
+  padding-inline-start: 4px;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-caption);
+}
+
+.wb-setup-page .wb-setup-steps:has(.wb-setup-steps__summary)::before {
+  inset-block-start: 44px;
+}
+
+.wb-setup-page {
+  overflow-x: clip;
+}

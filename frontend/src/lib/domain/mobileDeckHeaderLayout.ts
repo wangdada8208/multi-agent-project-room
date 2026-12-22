@@ -1,3 +1,9 @@
+import {
+  clampViewportWidth,
+  safeOwnGet,
+  stripControlAndBidi,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export type MobileCommandTone = "jade" | "attn" | "neutral";
 
 export type MobileCommandKindLike = "unlock" | "decide" | "review" | "blocked" | "reply";
@@ -66,8 +72,10 @@ export const MOBILE_COMMAND_PRIORITY: Readonly<Record<MobileCommandKindLike, num
   reply: 4,
 };
 
-const BIDI_AND_CONTROL_RE = /[\u0000-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
+const CONTROL_STRIP_KEEP = /[\u0000-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
 const WHITESPACE_RUN_RE = /\s+/gu;
+void CONTROL_STRIP_KEEP;
+void WHITESPACE_RUN_RE;
 
 export function mobileCommandTone(kind: MobileCommandKindLike): MobileCommandTone {
   if (kind === "unlock" || kind === "review") return "jade";
@@ -96,7 +104,10 @@ export function normalizeMobileCommandQueue<T extends MobileCommandLike>(
     seen.add(action.id);
     uniqueVisible.push(action);
   }
-  uniqueVisible.sort((left, right) => MOBILE_COMMAND_PRIORITY[left.kind] - MOBILE_COMMAND_PRIORITY[right.kind]);
+  uniqueVisible.sort(
+    (left, right) => (safeOwnGet(MOBILE_COMMAND_PRIORITY, left.kind) ?? 99)
+      - (safeOwnGet(MOBILE_COMMAND_PRIORITY, right.kind) ?? 99),
+  );
 
   const total = uniqueVisible.length;
   if (total === 0) {
@@ -148,7 +159,7 @@ export function nextDeferredCommandIds(
 
 export function sanitizeFiniteWidth(viewportWidth: number): number {
   if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) return 0;
-  return Math.round(viewportWidth);
+  return clampViewportWidth(viewportWidth, 0);
 }
 
 export function isCompactMobileHeaderWidth(viewportWidth: number): boolean {
@@ -326,7 +337,7 @@ export function stalledRecoveryGuidance(elapsedMs: number, assistantName = "åŠ©æ
 
 export function sanitizeAttachmentHint(text: string): string {
   if (typeof text !== "string") return "";
-  return text.replace(/[\r\n\t]+/gu, " ").replace(BIDI_AND_CONTROL_RE, "").replace(WHITESPACE_RUN_RE, " ").trim();
+  return stripControlAndBidi(text.replace(/[\r\n\t]+/gu, " ").replace(CONTROL_STRIP_KEEP, ""));
 }
 
 export function formatAttachmentBytes(bytes: number): string {

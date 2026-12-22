@@ -144,10 +144,11 @@ function ownValue(obj, key) {
 const ALLOWED_CONSENT_ACTIONS = new Set(["approve", "deny", "resend"]);
 
 async function act(id, action) {
+  if (typeof id !== "string" || !id || id.length > 128) return;
   if (!ALLOWED_CONSENT_ACTIONS.has(action)) return;
   const res = await fetch("/api/consents/" + encodeURIComponent(id) + "/" + action, { method: "POST", headers: H });
-  const body = await res.json();
-  if (!body.ok) alert("失败：" + body.reason);
+  const body = await res.json().catch(() => ({ ok: false, reason: "invalid_response" }));
+  if (!res.ok || !body.ok) alert("失败：" + (body.reason || res.status));
   refresh();
 }
 
@@ -157,19 +158,21 @@ function accountLabel(id) {
 }
 
 async function deleteAccount(id) {
+  if (typeof id !== "string" || !id || id.length > 128) return;
   if (!confirm("删除账户 " + id + " 及其本机凭据文件？")) return;
   const res = await fetch("/api/accounts/" + encodeURIComponent(id), { method: "DELETE", headers: H });
-  const body = await res.json();
-  if (!body.ok) alert("失败：" + body.reason);
+  const body = await res.json().catch(() => ({ ok: false, reason: "invalid_response" }));
+  if (!res.ok || !body.ok) alert("失败：" + (body.reason || res.status));
   refresh();
 }
 
 async function toggleTrigger(id, enabled) {
+  if (typeof id !== "string" || !id || id.length > 128) return;
   const res = await fetch("/api/triggers/" + encodeURIComponent(id) + "/toggle", {
     method: "POST", headers: H, body: JSON.stringify({ enabled: !enabled }),
   });
-  const body = await res.json();
-  if (!body.ok) alert("失败：" + body.reason);
+  const body = await res.json().catch(() => ({ ok: false, reason: "invalid_response" }));
+  if (!res.ok || !body.ok) alert("失败：" + (body.reason || res.status));
   refresh();
 }
 
@@ -657,7 +660,22 @@ async function submitAction(endpoint) {
         targetOrigin = new URL(data.redirect_url).origin;
         if (targetOrigin === "null") targetOrigin = "";
       } catch {}
+      let requestedOrigin = "";
+      try {
+        requestedOrigin = new URL(redirectUri).origin;
+        if (requestedOrigin === "null") requestedOrigin = "";
+      } catch {}
       if (!targetOrigin) {
+        alert(data.ok ? "授权成功" : "已拒绝");
+        window.close();
+        return;
+      }
+      if (!requestedOrigin || requestedOrigin !== targetOrigin) {
+        alert(data.ok ? "授权成功" : "已拒绝");
+        window.close();
+        return;
+      }
+      if (data && typeof data === "object" && Object.hasOwn(data, "type") && data.type !== "MAPR_CONNECT_RESPONSE") {
         alert(data.ok ? "授权成功" : "已拒绝");
         window.close();
         return;

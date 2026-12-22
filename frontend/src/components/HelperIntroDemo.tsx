@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { awaitFontsReady } from "../lib/ui-generation/helpers";
 import { scan, type UIGenerationHandle } from "../lib/ui-generation/ui-generation";
 import { AssistantBrand } from "./agents/CloudAgentCard";
+import { normalizeHelperIntroSteps } from "../domain/roomWorkstreamAndAttachmentUx";
 import "./HelperIntroDemo.css";
 
 type DemoStepId = "discover" | "pair" | "collaborate";
@@ -15,7 +16,7 @@ type DemoStep = {
   durationMs: number;
 };
 
-const DEMO_STEPS: readonly [DemoStep, DemoStep, DemoStep] = [
+const RAW_DEMO_STEPS: readonly [DemoStep, DemoStep, DemoStep] = [
   {
     id: "discover",
     label: "发现",
@@ -38,6 +39,15 @@ const DEMO_STEPS: readonly [DemoStep, DemoStep, DemoStep] = [
     durationMs: 5200,
   },
 ];
+
+const NORMALIZED_DEMO_STEPS = normalizeHelperIntroSteps(RAW_DEMO_STEPS);
+const DEMO_STEPS: readonly DemoStep[] = NORMALIZED_DEMO_STEPS.map((step) => ({
+  id: step.id as DemoStepId,
+  label: step.label,
+  title: step.title,
+  body: step.body,
+  durationMs: step.durationMs,
+}));
 
 const ASSISTANTS = ["Claude Code", "Codex", "Gemini CLI"] as const;
 

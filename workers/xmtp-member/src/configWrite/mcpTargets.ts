@@ -1,4 +1,5 @@
 import type { JsonConfigTarget, TomlConfigTarget, YamlConfigTarget } from "../personalAgents/types.ts";
+import { hasConfigControlChars } from "./controlChars.ts";
 import type { McpConnection } from "./types.ts";
 import { ConfigWriteError } from "./types.ts";
 
@@ -25,13 +26,17 @@ function assertValidJsonEntryFieldNames(target: JsonConfigTarget): void {
   const urlField = target.entry.urlField;
   const typeField = target.entry.typeField;
   if (
+    typeof urlField !== "string" ||
     !urlField ||
     /[\x00-\x1f\x7f]/.test(urlField) ||
+    hasConfigControlChars(urlField) ||
     UNSAFE_TARGET_KEYS.has(urlField) ||
     RESERVED_JSON_ENTRY_FIELDS.has(urlField) ||
     (typeField !== undefined && (
+      typeof typeField !== "string" ||
       !typeField ||
       /[\x00-\x1f\x7f]/.test(typeField) ||
+      hasConfigControlChars(typeField) ||
       UNSAFE_TARGET_KEYS.has(typeField) ||
       RESERVED_JSON_ENTRY_FIELDS.has(typeField)
     ))
@@ -80,6 +85,7 @@ export function tomlFields(target: TomlConfigTarget, connection: McpConnection):
     `url = ${q(connection.url)}`,
     `bearer_token = ${q(connection.token)}`,
   ];
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(connection.serverName)) throw new ConfigWriteError("invalid_seat_id");
   return [
     `name = ${q(connection.serverName)}`,
     `type = "streamable-http"`,

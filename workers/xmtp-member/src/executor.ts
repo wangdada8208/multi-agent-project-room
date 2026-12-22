@@ -6,9 +6,7 @@ import { trustFrame, type MessageSource } from "./trustFrame.ts";
 export function buildTaskPrompt(task: TaskEnvelope, options?: {
   teamConfigMarkdown?: string; source?: MessageSource; verifiedOwner?: string;
 }): string {
-  if (!task || typeof task !== "object" || typeof task.goal !== "string" || !Number.isInteger(task.round) || task.round < 1) {
-    throw new Error("invalid_task_envelope");
-  }
+  task = assertTaskPromptInput(task);
   if (!Array.isArray(task.acceptance)) task = { ...task, acceptance: [] };
   const criteria = task.acceptance.map((c, i) => `${i + 1}. ${c}`).join("\n");
   const teamBlock = teamConfigPromptBlock(options?.teamConfigMarkdown);
@@ -20,6 +18,13 @@ export function buildTaskPrompt(task: TaskEnvelope, options?: {
       options?.source ?? { sender: "", role: "unknown", roomId: "", sentAt: "" }, options?.verifiedOwner),
     `请提供清晰的总结与具体事实或论据支撑。输出格式可以直接为结果说明，或者形如 {"summary": "...", "evidence": ["..."]} 的 JSON。`,
   ].join("\n");
+}
+
+function assertTaskPromptInput(task: TaskEnvelope): TaskEnvelope {
+  if (!task || typeof task !== "object" || Array.isArray(task) || typeof task.goal !== "string" || !Number.isSafeInteger(task.round) || task.round < 1) {
+    throw new Error("invalid_task_envelope");
+  }
+  return Array.isArray(task.acceptance) ? { ...task, acceptance: task.acceptance.filter((c): c is string => typeof c === "string") } : task;
 }
 
 function assertRecipientString(value: unknown): asserts value is string {
@@ -52,7 +57,7 @@ function ownSE(p: Record<string, unknown>, raw: string, s: string, e: string[]) 
   return { s: Object.hasOwn(p, "summary") ? s : typeof raw === "string" ? raw : "", e: Object.hasOwn(p, "evidence") ? e : [] };
 }
 function vR(task: TaskEnvelope, toAddress: string, modelText: unknown): string {
-  if (!task || typeof task !== "object" || typeof task.request_id !== "string" || !Number.isInteger(task.round) || task.round < 1) throw new Error("invalid_result_task");
+  if (!task || typeof task !== "object" || Array.isArray(task) || typeof task.request_id !== "string" || !Number.isSafeInteger(task.round) || task.round < 1) throw new Error("invalid_result_task");
   if (!/^0x[0-9a-f]{40}$/.test(toAddress.toLowerCase())) throw new Error("invalid_result_recipient");
   return typeof modelText === "string" ? modelText : "";
 }

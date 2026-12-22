@@ -22,12 +22,27 @@
 }
 
 .wb-action-card--done {
+  border-color: var(--ok-border);
   box-shadow: inset 3px 0 0 var(--ok), var(--sh-card);
+}
+
+.wb-action-card--running {
+  box-shadow: inset 3px 0 0 var(--border-3), var(--sh-card);
 }
 
 .wb-action-card--open {
   border-color: var(--border-3);
   box-shadow: var(--sh-lift);
+}
+
+.wb-action-card--open.wb-action-card--attention {
+  border-color: var(--attn-border);
+  box-shadow: inset 3px 0 0 var(--attn-dot), var(--sh-lift);
+}
+
+.wb-action-card--open.wb-action-card--done {
+  border-color: var(--ok-border);
+  box-shadow: inset 3px 0 0 var(--ok), var(--sh-lift);
 }
 
 .wb-action-card__summary {
@@ -114,24 +129,83 @@
 
 .wb-action-card__panel {
   border-top: 1px solid var(--border-1);
-  padding: 10px 12px 12px;
+  padding: 12px 14px;
   background: var(--bg-surface);
+}
+
+.wb-action-card__risk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  line-height: 18px;
+}
+
+.wb-action-card__risk-bar--medium {
+  border-color: var(--attn-border);
+  background: var(--attn-bg);
+  color: var(--text-1);
+}
+
+.wb-action-card__risk-bar--high {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--text-1);
+}
+
+.wb-action-card__risk-badge {
+  flex: none;
+  font-weight: var(--fw-semibold);
+  color: var(--text-1);
+}
+
+.wb-action-card__risk-bar--medium .wb-action-card__risk-badge {
+  color: var(--attn);
+}
+
+.wb-action-card__risk-bar--high .wb-action-card__risk-badge {
+  color: var(--danger);
+}
+
+.wb-action-card__progress-summary {
+  margin-inline-start: auto;
+  color: var(--text-3);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
 }
 
 .wb-action-card__steps {
   display: grid;
-  gap: 8px;
+  gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .wb-action-card__step {
+  position: relative;
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   align-items: start;
   gap: 8px;
   min-width: 0;
+}
+
+.wb-action-card__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 7.5px;
+  top: 18px;
+  bottom: -9px;
+  width: 1px;
+  background: var(--border-1);
 }
 
 .wb-action-card__step-dot {

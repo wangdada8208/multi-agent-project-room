@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
+import { computeHelperProbeDelayMs } from "../lib/domain/approvalsAndWorkspaceHooks";
 import { isMobileBrowser, probeHelper, type HelperProbe } from "../lib/localHelper";
 
 const probeKey = ["helper", "probe"] as const;
-const runningProbeIntervalMs = 25_000;
 
 interface ProbeResult {
   probe: HelperProbe;
@@ -40,8 +40,10 @@ export function useLocalHelper(enabled = true, { trackWait = false, waitStartedA
     retry: false,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: "always",
-    refetchInterval: ({ state }) => state.data?.probe.state === "running" ? runningProbeIntervalMs
-      : Math.min(3000 * 2 ** Math.max(0, (state.data?.failures ?? 1) - 1), 30000),
+    refetchInterval: ({ state }) => computeHelperProbeDelayMs(
+      state.data?.probe.state,
+      state.data?.failures,
+    ),
   });
 
   const waitingSupported = trackWait && enabled && !isMobile;
@@ -76,7 +78,7 @@ export function useLocalHelper(enabled = true, { trackWait = false, waitStartedA
     failures: query.data.failures,
   } : null;
   const effectiveStartedAt = waitStartedAt ?? fallbackStartedAt;
-  const waitingSeconds = trackWait && effectiveStartedAt !== null && effectiveStartedAt !== undefined
+  const waitingSeconds = trackWait && typeof effectiveStartedAt === "number" && Number.isFinite(effectiveStartedAt)
     ? Math.max(0, Math.floor((now - effectiveStartedAt) / 1000))
     : 0;
 

@@ -39,6 +39,11 @@ import {
   type ProgressOptions,
 } from "./encryptedAttachmentChunkFormat";
 import { getChunkedReceptionEntry } from "./encryptedAttachmentChunkTransfers";
+import {
+  constantTimeEqualStrings,
+  isSafeStorageToken,
+  isValidIvLength,
+} from "../domain/e2eeStorageAndTriageInvariants";
 
 export async function encryptChunkedXmtpAttachment(input: {
   attachmentId: string;
@@ -53,6 +58,7 @@ export async function encryptChunkedXmtpAttachment(input: {
     throw new ChunkedAttachmentError("too_large", "这个文件超过 10 MB 上限。请压缩后再试，或分成几个小文件。");
   }
   if (!input.attachmentId.trim() || input.attachmentId.length > 96) throw invalidInput("附件编号格式不对，无法处理。");
+  if (!isSafeStorageToken(input.attachmentId, 96)) throw invalidInput("附件编号格式不对，无法处理。");
   if (typeof input.fileName !== "string" || input.fileName.length > MAX_FILE_NAME_CHARS) throw invalidInput("附件文件名太长，无法处理。");
   const mimeType = input.mimeType ?? "";
   if (typeof mimeType !== "string" || mimeType.length > MAX_MIME_TYPE_CHARS) throw invalidInput("附件类型格式不对，无法处理。");
@@ -64,10 +70,16 @@ export async function encryptChunkedXmtpAttachment(input: {
   baseIvBytes[0] &= 0x7f;
   const chunkCount = expectedChunkCount(bytes.byteLength);
   let key: CryptoKey;
+  let exportedKey: XmtpAttachmentKey;
   try {
-    key = await subtle.importKey("raw", keyBytes as unknown as BufferSource, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
-  } catch {
-    throw new ChunkedAttachmentError("decryption_failed", "附件加密失败。请再试一次。");
+    try {
+      key = await subtle.importKey("raw", keyBytes as unknown as BufferSource, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    } catch {
+      throw new ChunkedAttachmentError("decryption_failed", "附件加密失败。请再试一次。");
+    }
+    exportedKey = parseXmtpAttachmentKey(bytesToBase64Url(keyBytes));
+  } finally {
+    keyBytes.fill(0);
   }
 
   const partialManifest = {
@@ -119,7 +131,7 @@ export async function encryptChunkedXmtpAttachment(input: {
   reportProgress(input.onProgress, input.signal, 1);
   return {
     envelope,
-    key: parseXmtpAttachmentKey(bytesToBase64Url(keyBytes)),
+    key: exportedKey,
     manifest,
     chunks,
   };
@@ -145,12 +157,18 @@ export async function readChunkedAttachmentManifest(input: {
   const ciphertext = base64UrlToBytes(envelope.encryptedMetadata.ciphertext);
   const keyBytes = base64UrlToBytes(encodedKey);
   if (!iv || !ciphertext || !keyBytes) return null;
+  if (!isValidIvLength(iv, AES_GCM_IV_BYTES) || keyBytes.byteLength !== ATTACHMENT_KEY_BYTES || ciphertext.byteLength !== CHUNKED_ATTACHMENT_MANIFEST_BUCKET_BYTES) {
+    keyBytes.fill(0);
+    return null;
+  }
   if (await sha256Hex(subtle, ciphertext) !== envelope.ciphertextSha256.toLowerCase()) return null;
   let key: CryptoKey;
   try {
     key = await subtle.importKey("raw", keyBytes as unknown as BufferSource, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   } catch {
     return null;
+  } finally {
+    keyBytes.fill(0);
   }
   let plaintext: Uint8Array;
   try {
@@ -210,11 +228,17 @@ export async function decryptStoredChunkedXmtpAttachment(input: {
   const baseIv = base64UrlToBytes(manifest.baseIv);
   const digestBytes = base64UrlToBytes(manifest.chunkCiphertextDigests);
   if (!keyBytes || !baseIv || !digestBytes) throw new ChunkedAttachmentError("invalid_manifest", "附件信息不完整，无法读取。");
+  if (!isValidIvLength(baseIv, AES_GCM_IV_BYTES) || keyBytes.byteLength !== ATTACHMENT_KEY_BYTES || digestBytes.byteLength !== manifest.chunkCount * 32) {
+    keyBytes.fill(0);
+    throw new ChunkedAttachmentError("invalid_manifest", "附件信息不完整，无法读取。");
+  }
   let key: CryptoKey;
   try {
     key = await subtle.importKey("raw", keyBytes as unknown as BufferSource, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
   } catch {
     throw new ChunkedAttachmentError("decryption_failed", "附件密钥不对，或附件内容已经损坏。");
+  } finally {
+    keyBytes.fill(0);
   }
 
   const plaintext = new Uint8Array(manifest.byteSize);
@@ -249,6 +273,7 @@ export async function decryptStoredChunkedXmtpAttachment(input: {
   }
   const actualPlaintextDigest = await sha256Hex(subtle, plaintext);
   if (actualPlaintextDigest !== manifest.plaintextSha256) throw integrityMismatch();
+  if (!constantTimeEqualStrings(actualPlaintextDigest, manifest.plaintextSha256)) throw integrityMismatch();
   reportProgress(input.onProgress, input.signal, 1);
   return { fileName: manifest.fileName, mimeType: manifest.mimeType, bytes: plaintext };
 }

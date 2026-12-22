@@ -317,6 +317,7 @@
 .remote-mcp-token__main code {
   max-width: 100%;
   overflow-wrap: anywhere;
+  overscroll-behavior-x: contain;
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
 }

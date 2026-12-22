@@ -319,7 +319,7 @@ export function isWireGrant(value: unknown): value is Grant {
   return (
     isShortString(grant.grant_id, 64) &&
     isAddress(grant.owner) &&
-    (isAddress(grant.audience) || GRANT_AUDIENCE_RE.test(grant.audience)) &&
+    (isAddress(grant.audience) || (GRANT_AUDIENCE_RE.test(grant.audience) && grant.audience !== "." && grant.audience !== "..")) &&
     isShortString(grant.request_id, 64) &&
     isShortString(grant.scope, 64) &&
     (isDateRange(grant.constraints) || isEmptyGrantRange(grant.constraints)) &&
@@ -370,6 +370,7 @@ export function buildActionRequestEnvelope(
   const to = typeof input.to === "string" ? input.to.trim().toLowerCase() : "";
   if (!isAddress(to)) return { ok: false, reason: "bad_address" };
   if (typeof selfAddress !== "string") return { ok: false, reason: "self_request" };
+  if (to === selfAddress.trim().toLowerCase()) return { ok: false, reason: "self_request" };
   if (to === selfAddress.toLowerCase()) return { ok: false, reason: "self_request" };
   const action = typeof input.action === "string" ? normalizeScope(input.action) : "";
   if (!ACTION_NAME_RE.test(action)) return { ok: false, reason: "bad_action" };
@@ -378,6 +379,7 @@ export function buildActionRequestEnvelope(
   }
   const wireParams = wireJsonParams(input.params);
   if (!wireParams || hasProtoPollutionKey(wireParams)) return { ok: false, reason: "bad_params" };
+  if (exceedsParamDepth(wireParams, 8)) return { ok: false, reason: "bad_params" };
   const untrustedPurpose = input.purpose;
   input = { to, action, params: wireParams, purpose: untrustedPurpose };
   const paramBytes = jsonUtf8Bytes(input.params);

@@ -1,4 +1,9 @@
 import type { HubSeatView } from "../localHelper";
+import {
+  dedupeByKey,
+  safeStringField,
+  stripControlAndZeroWidthChars,
+} from "../../domain/coreDomainAndClientGuards";
 
 export interface AssistantQuickCommand {
   label: string;
@@ -92,7 +97,7 @@ export const ASSISTANT_ROLE_CARDS: readonly AssistantRoleCard[] = [
 ];
 
 function compactName(value: string): string {
-  return value.toLowerCase().replace(/[\s_\-.]+/g, "");
+  return stripControlAndZeroWidthChars(value).toLowerCase().replace(/[\s_\-.]+/g, "");
 }
 
 export function assistantRoleForSeat(seat: Pick<HubSeatView, "agent_display_name" | "kind">): AssistantRoleCard | undefined {
@@ -109,15 +114,17 @@ export function assistantRoleForSeat(seat: Pick<HubSeatView, "agent_display_name
 
 export function assistantQuickEntries(seats: readonly Pick<HubSeatView, "seat_id" | "agent_display_name" | "kind" | "group_status">[]): AssistantQuickEntry[] {
   const entries: AssistantQuickEntry[] = [];
-  for (const seat of seats) {
+  for (const seat of dedupeByKey(seats, (item) => safeStringField(item.seat_id))) {
     if (seat.group_status === "removed") continue;
     const role = assistantRoleForSeat(seat);
     if (!role) continue;
-    entries.push({ seatId: seat.seat_id, displayName: seat.agent_display_name, role });
+    const displayName = stripControlAndZeroWidthChars(seat.agent_display_name).trim() || role.displayName;
+    entries.push({ seatId: seat.seat_id, displayName, role });
   }
   return entries;
 }
 
 export function assistantQuickCommandText(entry: Pick<AssistantQuickEntry, "displayName">, command: AssistantQuickCommand): string {
-  return `@${entry.displayName} ${command.text}`;
+  const safeName = stripControlAndZeroWidthChars(entry.displayName).trim();
+  return `@${safeName} ${command.text}`;
 }

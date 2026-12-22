@@ -35,6 +35,7 @@ const SIGKILL_AFTER_MS = 5_000;
 
 // room 归一化：负数归零，正值钳到块长，NaN 返回空。
 export function copyOutputChunkWithinCap(chunk: Buffer, room: number): Buffer {
+  if(room!==room)room=0;
   room = Math.min(chunk.length, Math.max(0, room));
   return Buffer.from(chunk.subarray(0, room));
 }
@@ -195,7 +196,9 @@ function validateModelArg(model: string): void {
 
 function validateCliRun(run: CliRun): void {
   if (!Array.isArray(run.argv) || typeof run.cwd !== "string" || !run.cwd ||
-      typeof run.argv[0] !== "string" || run.argv.some((value) => typeof value !== "string")) {
+      typeof run.stdin !== "string" ||
+      typeof run.argv[0] !== "string" || run.argv.some((value) => typeof value !== "string" || value.includes("\0")) ||
+      run.cwd.includes("\0")) {
     throw new Error("invalid_cli_argument");
   }
   if (!run.env || typeof run.env !== "object" ||
@@ -210,6 +213,9 @@ function validateCliRun(run: CliRun): void {
   if (Object.entries(run.env).some(([name, value]) =>
     !/^[^=]+$/.test(name) || HIDDEN_IDENTIFIER_RE.test(name) ||
     (value !== undefined && HIDDEN_IDENTIFIER_RE.test(value)))) {
+    throw new Error("invalid_cli_environment");
+  }
+  if (Object.entries(run.env).some(([name, value]) => name.includes("\0") || (value !== undefined && value.includes("\0")))) {
     throw new Error("invalid_cli_environment");
   }
 }
@@ -286,6 +292,7 @@ export function minimalEnv(
 }
 
 export function childEnv(kind: "claude-code" | "codex" | "gemini-cli", parent: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  if (!Object.hasOwn(CHILD_ENV_KEYS, kind)) return {};
   const out: NodeJS.ProcessEnv = {};
   for (const key of CHILD_ENV_KEYS[kind]) {
     const value = parent[key];
@@ -653,7 +660,7 @@ const DARWIN_SENSITIVE_HOME_SUBDIRS = [
 ] as const;
 
 export function escapeSbplString(value: string): string {
-  if (/[\x00-\x1f\x7f]/.test(value)) {
+  if (typeof value !== "string" || /[\x00-\x1f\x7f]/.test(value) || hasUnicodeControlText(value)) {
     throw new Error("invalid path for sandbox profile");
   }
   return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');

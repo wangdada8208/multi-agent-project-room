@@ -71,7 +71,7 @@
   inset: 0;
   transform: translateX(-100%);
   background: linear-gradient(100deg, transparent 18%, var(--shimmer-highlight) 46%, transparent 74%);
-  animation: wb-rooms-shimmer 1.45s var(--ease-standard) infinite;
+  animation: wb-rooms-shimmer var(--motion-shimmer-duration) var(--ease-standard) infinite;
 }
 
 .wb-rooms-skeleton__line--title {
@@ -514,7 +514,7 @@
   inset: 0;
   transform: translateX(-100%);
   background: linear-gradient(100deg, transparent 18%, var(--shimmer-highlight) 46%, transparent 74%);
-  animation: wb-rooms-shimmer 1.45s var(--ease-standard) infinite;
+  animation: wb-rooms-shimmer var(--motion-shimmer-duration) var(--ease-standard) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -969,7 +969,7 @@
   height: 7px;
   border-radius: var(--r-full);
   background: var(--attn-dot);
-  animation: wb-onb-current-breath 2.2s ease-in-out infinite;
+  animation: wb-onb-current-breath var(--motion-breath) var(--ease-in-out) infinite;
 }
 
 @keyframes wb-onb-current-breath {
@@ -1514,4 +1514,51 @@
   .wb-create-drawer__foot .ui-button {
     min-height: 44px;
   }
+}
+
+/* Wave 213C: create-drawer narrow-viewport containment and tap responsiveness */
+.wb-create-drawer__form,
+.wb-preview-box {
+  min-width: 0;
+}
+
+.wb-preview-summary li,
+.wb-preview-rule__label {
+  overflow-wrap: anywhere;
+}
+
+.wb-tpl-opt,
+.wb-preview-advanced summary {
+  touch-action: manipulation;
+}
+
+/* Anchor desktop create-room drawer cleanly to the right edge over full-viewport scrim */
+.wb-create-drawer.ui-glisse-drawer.ui-drawer--right {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100dvh;
+  border-left: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wb-create-drawer.ui-glisse-drawer.ui-drawer--right[open] {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.wb-create-drawer.ui-glisse-drawer.ui-drawer--right .lg-dialog-scrim {
+  background: var(--bg-overlay);
+}
+
+.wb-create-drawer.ui-glisse-drawer.ui-drawer--right .lg-modal-card.lg-dialog-card.lg-glass {
+  flex: none;
+  width: min(100vw, 520px);
+  max-width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  border-left: 1px solid var(--border-2);
+  box-shadow: var(--sh-pop);
 }

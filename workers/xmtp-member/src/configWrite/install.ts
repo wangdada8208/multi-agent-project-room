@@ -16,6 +16,7 @@ import { ConfigWriteError, type ConfigWriteOutcome, type McpConnection } from ".
 const connectionSchema = z.object({ url: z.string().url(), token: z.string().regex(/^[a-f0-9]{64}$/) });
 export async function readMcpConnection(stateDir: string, seatId: string): Promise<McpConnection> {
   assertSafeMcpStateDir(stateDir);
+  const serverName = safeMcpServerName(seatId);
   const file = path.join(stateDir, "mcp.json");
   let handle;
   try {
@@ -29,7 +30,7 @@ export async function readMcpConnection(stateDir: string, seatId: string): Promi
     const portText = /:(\d+)\/mcp$/.exec(parsed.data.url)?.[1] ?? "";
     const port = Number(portText);
     if ((portText.length > 1 && portText.startsWith("0")) || !Number.isSafeInteger(port) || port < 1 || port > 65_535) throw new Error("bad");
-    return { ...parsed.data, serverName: serverNameForSeat(seatId) };
+    return { ...parsed.data, serverName };
   } catch {
     throw new ConfigWriteError("mcp_connection_unavailable");
   } finally {
@@ -67,6 +68,15 @@ export async function installMcpConfiguration(input: {
 
 function assertSafeMcpStateDir(stateDir: unknown): asserts stateDir is string {
   if (typeof stateDir !== "string" || stateDir.trim().length === 0 || hasConfigControlChars(stateDir)) {
+    throw new ConfigWriteError("mcp_connection_unavailable");
+  }
+}
+
+function safeMcpServerName(seatId: unknown): string {
+  if (typeof seatId !== "string") throw new ConfigWriteError("mcp_connection_unavailable");
+  try {
+    return serverNameForSeat(seatId);
+  } catch {
     throw new ConfigWriteError("mcp_connection_unavailable");
   }
 }

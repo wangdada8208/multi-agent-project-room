@@ -66,7 +66,7 @@
   flex: none;
   min-height: 0;
   overflow: clip;
-  transition: width 400ms var(--ease-paper);
+  transition: width var(--motion-panel-enter) var(--ease-paper);
 }
 .wb-checklist-pane[data-open="true"] { width: 352px; }
 .wb-checklist-pane[data-open="true"] { max-width: 42vw; }
@@ -327,4 +327,19 @@
   box-shadow: var(--sh-card);
   color: var(--text-2);
   font-size: var(--fs-caption);
+}
+
+/* Wave 213C: narrow-viewport message containment and tabular date chip */
+.wb-paper-room .wb-stream-day time {
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-paper-room .wb-message__content {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .wb-paper-room .wb-checklist-toggle {
+    touch-action: manipulation;
+  }
 }

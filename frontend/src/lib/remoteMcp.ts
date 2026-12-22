@@ -1,4 +1,10 @@
 import { apiFetch } from "./api/io";
+import {
+  isPlainRecord,
+  isValidRemoteMcpScopeValue,
+  isValidRemoteMcpUrl,
+  redactRemoteMcpSecrets,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 export const REMOTE_MCP_SCOPES = ["read", "write", "tasks", "approvals"] as const;
 export type RemoteMcpScope = (typeof REMOTE_MCP_SCOPES)[number];
@@ -40,11 +46,11 @@ export class RemoteMcpError extends Error {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return isPlainRecord(value);
 }
 
 function redactSecrets(message: string): string {
-  return message.replace(/rmt_[A-Za-z0-9_-]{8,}/gu, "rmt_…");
+  return redactRemoteMcpSecrets(message);
 }
 
 function requiredString(record: Record<string, unknown>, key: string): string | null {
@@ -58,7 +64,7 @@ function nullableString(record: Record<string, unknown>, key: string): string | 
 }
 
 function isRemoteMcpScope(value: unknown): value is RemoteMcpScope {
-  return typeof value === "string" && (REMOTE_MCP_SCOPES as readonly string[]).includes(value);
+  return isValidRemoteMcpScopeValue(value);
 }
 
 function parseScopes(value: unknown): RemoteMcpScope[] | null {
@@ -95,6 +101,7 @@ function parseTokenMetadata(value: unknown): RemoteMcpTokenView | null {
 }
 
 function mcpUrlIsSafe(value: string): boolean {
+  if (!isValidRemoteMcpUrl(value)) return false;
   try {
     const url = new URL(value);
     return (url.protocol === "https:" || url.protocol === "http:")

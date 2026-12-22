@@ -1112,3 +1112,24 @@
     justify-content: center;
   }
 }
+
+/* Wave 213C: Direction C reading hygiene and reduced-motion polish */
+.wb-message__content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-stream-jump,
+  .wb-message__cont-time,
+  .wb-room .wb-chat .wb-message__actions,
+  .wb-message-copy,
+  .wb-code-copy,
+  .wb-code-toggle {
+    animation: none;
+    transition: none;
+  }
+  .wb-stream-shell .wb-stream {
+    scroll-behavior: auto;
+  }
+}

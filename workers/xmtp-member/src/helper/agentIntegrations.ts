@@ -51,14 +51,21 @@ async function configured(spec: PersonalAgentSpec, homeDir: string, platform: No
     return tomlHasManagedServer(text, target.style);
   } catch { return false; }
 }
+const MAGIC_BODY_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+function isPlainBody(body: unknown): body is Record<string, unknown> {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+  const proto = Object.getPrototypeOf(body);
+  return proto === Object.prototype || proto === null;
+}
 function seatIdFromBody(body: unknown): string {
   if (!body || typeof body !== "object" || Array.isArray(body) || !Object.hasOwn(body, "seatId") || typeof (body as any).seatId !== "string") throw new HelperHttpError(400, "seat_id_required");
   const seatId = (body as any).seatId;
+  if (MAGIC_BODY_KEYS.has(seatId)) throw new HelperHttpError(400, "invalid_seat_id");
   if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(seatId)) throw new HelperHttpError(400, "invalid_seat_id");
   return seatId;
 }
 function requireConfirmation(body: unknown): void {
-  if (Array.isArray(body)) throw new HelperHttpError(400, "confirmation_required");
+  if (!isPlainBody(body)) throw new HelperHttpError(400, "confirmation_required");
   if (!body || typeof body !== "object" || !Object.hasOwn(body, "confirm") || (body as any).confirm !== true) throw new HelperHttpError(400, "confirmation_required");
   if ("method" in body && (body as any).method !== "auto") throw new HelperHttpError(400, "unsupported_method");
 }

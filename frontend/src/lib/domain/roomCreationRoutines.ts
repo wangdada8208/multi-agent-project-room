@@ -1,3 +1,9 @@
+import {
+  isPrototypeKey,
+  safeNumericOwnGet,
+  safeOwnGet,
+  safeParseTimestampMs,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
 import type { HouseRuleDecision, HouseRules, RoomTemplateInfo } from "../api";
 import type { RoutineCadence, RoutineMode } from "../api/routines";
 import { isPreviewableTextFile } from "./artifacts";
@@ -211,16 +217,17 @@ export function clampRoomRounds(raw: string | number | undefined | null): number
 }
 
 export function buildCleanRuleOverrides(input: CleanRuleOverrideInput): CleanRuleOverrides {
-  const normalizedScopes: Record<string, HouseRuleDecision> = {};
+  const normalizedScopes: Record<string, HouseRuleDecision> = Object.create(null) as Record<string, HouseRuleDecision>;
   for (const [rawKey, decision] of Object.entries(input.scopes)) {
     const key = rawKey.trim().toLowerCase();
+    if (isPrototypeKey(key)) continue;
     if (!key) continue;
     normalizedScopes[key] = decision;
   }
   const rounds = clampRoomRounds(input.defaultMaxRounds);
   return {
     house_rules: {
-      scopes: normalizedScopes,
+      scopes: { ...normalizedScopes },
       notes: input.notes.map((note) => note.trim()).filter(Boolean),
     },
     team_config_markdown: input.teamConfigMarkdown,
@@ -268,6 +275,9 @@ export function formatRoutineCadencePlain(cadence: RoutineCadence): string {
     case "weekdays":
       return `工作日${formatChineseClockHour(cadence.hour)}`;
     case "weekly": {
+      if (safeNumericOwnGet(WEEKDAY_LABELS, cadence.weekday) === undefined) {
+        return `每周${formatChineseClockHour(cadence.hour)}`;
+      }
       const weekday = WEEKDAY_LABELS[cadence.weekday] ?? "每周";
       const prefix = weekday.startsWith("周") ? `每${weekday}` : weekday;
       return `${prefix}${formatChineseClockHour(cadence.hour)}`;
@@ -397,7 +407,7 @@ export function classifyActivityBucket(
   nowMs: number = Date.now(),
 ): ActivityTimeBucket {
   if (!iso) return "undated";
-  const parsed = Date.parse(iso);
+  const parsed = safeParseTimestampMs(iso) ?? NaN;
   if (!Number.isFinite(parsed) || !Number.isFinite(nowMs)) return "undated";
   const todayStart = startOfLocalDayMs(nowMs);
   const itemStart = startOfLocalDayMs(parsed);
@@ -407,7 +417,7 @@ export function classifyActivityBucket(
 }
 
 export function activityBucketLabel(bucket: ActivityTimeBucket): string {
-  return ACTIVITY_BUCKET_LABELS[bucket];
+  return safeOwnGet(ACTIVITY_BUCKET_LABELS, bucket) ?? ACTIVITY_BUCKET_LABELS.undated;
 }
 
 export function groupActivityByDay<T extends { created_at: string | null }>(

@@ -43,7 +43,13 @@ export function ConclusionCard({ content, author, status, candidates, onPrefill,
   }, [liveArrival]);
 
   return (
-    <section ref={cardRef} className={`wb-conclusion wb-conclusion--${distilled.status}`} data-conclusion-status={distilled.status}>
+    <section
+      ref={cardRef}
+      className={`wb-conclusion wb-conclusion--${distilled.status}`}
+      data-conclusion-status={distilled.status}
+      data-preview-open={previewOpen ? "true" : "false"}
+      aria-label={`任务结论：${distilled.statusLabel}`}
+    >
       <header className="wb-conclusion__head">
         <span className="wb-conclusion__icon" aria-hidden="true">
           {distilled.status === "completed" ? <CheckCircle2 size={17} strokeWidth={1.9} /> : <ListChecks size={17} strokeWidth={1.9} />}

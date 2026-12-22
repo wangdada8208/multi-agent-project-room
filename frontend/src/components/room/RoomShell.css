@@ -53,13 +53,12 @@
 .wb-unlock .wb-notice { max-width: 460px; margin: 12px auto 0; }
 .wb-skeleton i { min-height: 10px; width: 100%; border-radius: var(--r-full); background: var(--bg-muted); }
 .wb-skeleton i:last-child { width: 60%; }
-.wb-spin { animation: wb-spin 900ms linear infinite; }
-@keyframes wb-spin { to { transform: rotate(360deg); } }
+.wb-spin { animation: ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite; }
 .wb-message { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 12px; padding: 10px 12px; border-radius: var(--r-lg); }
 .wb-message > .ui-avatar { --avatar-size: 36px; }
 .wb-message--me { background: var(--bg-me); }
 .wb-message:not(.wb-message--me):hover { background: var(--bg-hover); }
-.wb-search-hit { animation: wb-search-hit-pulse 1.5s ease-in-out 1; border-radius: 8px; }
+.wb-search-hit { animation: wb-search-hit-pulse var(--motion-highlight) var(--ease-in-out) 1; border-radius: 8px; }
 @keyframes wb-search-hit-pulse {
   0%, 100% { box-shadow: 0 0 0 0 transparent; }
   35% { box-shadow: 0 0 0 2px var(--border-3); background-color: var(--bg-muted); }
@@ -1299,7 +1298,7 @@
   box-shadow: none;
   color: var(--text-2);
   backdrop-filter: none;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--motion-control-duration) var(--motion-control-ease), color var(--motion-control-duration) var(--motion-control-ease), border-color var(--motion-control-duration) var(--motion-control-ease);
 }
 
 .wb-room-head__actions .ui-glisse-button.ui-icon-button::before,
@@ -1364,7 +1363,7 @@
   color: var(--text-1);
   outline: none;
   box-shadow: none;
-  transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color var(--motion-control-duration) var(--motion-control-ease), background-color var(--motion-control-duration) var(--motion-control-ease), box-shadow var(--motion-control-duration) var(--motion-control-ease);
 }
 
 .wb-search .search-bar .input:focus,
@@ -1420,7 +1419,7 @@
   border-bottom: 0;
   border-radius: 10px;
   padding: 9px 10px;
-  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color var(--motion-control-duration) var(--motion-control-ease);
 }
 
 .wb-search .search-result:hover {
@@ -1999,4 +1998,6 @@
   .wb-head-members { min-width: 44px; height: 44px; margin-right: 0; }
   .wb-head-members .ui-avatar-stack .ui-avatar ~ .ui-avatar,
   .wb-head-members .ui-avatar-stack__overflow { display: none; }
+  .wb-loop-guard--room button { min-height: 44px; touch-action: manipulation; }
+  .wb-code, .wb-table-scroll { max-width: 100%; }
 }

@@ -4,6 +4,12 @@
  * 零 React / DOM / 浏览器 API 依赖，所有边界规则可被单元测试与 fast-check 属性测试直接验证。
  */
 
+import {
+  safeFiniteNonNegativeInt,
+  safeParseTimestampMs,
+  stripControlAndBidi,
+} from "../../domain/onboardingOverlaysAndHooksGuards";
+
 export type CommandPaletteGroupKind = "rooms" | "attention" | "assistants" | "actions";
 
 export interface CommandPaletteGroupSummary {
@@ -258,6 +264,18 @@ export function summarizePaletteSelection(selectedCount: number, totalVisible: n
   const selected = Math.min(raw, total);
   if (selected === 0) return "尚未选中事项";
   return `已选 ${selected} / ${total} 项`;
+}
+
+export function formatLatestConnectionSafe(lastUsedAt: unknown, clientName?: unknown): string {
+  const parsed = safeParseTimestampMs(lastUsedAt);
+  if (parsed === null) return "尚未连接";
+  const safeClient = stripControlAndBidi(clientName);
+  return formatLatestConnectionLabel(new Date(parsed).toISOString(), safeClient);
+}
+
+export function clampPaletteSelectionCount(count: unknown, totalVisible: unknown): number {
+  const total = safeFiniteNonNegativeInt(totalVisible, 0);
+  return Math.min(safeFiniteNonNegativeInt(count, 0), total);
 }
 
 /** 对房内申请进行风险分级：涉及外部权限、多条批量或助手进入加密房间时提升提醒等级。 */
@@ -628,9 +646,9 @@ export function formatLatestConnectionLabel(
   clientName?: string | null,
 ): string {
   if (!lastUsedAt || !lastUsedAt.trim()) return "尚未连接";
-  const parsed = Date.parse(lastUsedAt);
+  const parsed = safeParseTimestampMs(lastUsedAt) ?? NaN;
   if (!Number.isFinite(parsed)) return "尚未连接";
   const when = new Date(parsed).toLocaleString("zh-CN", { hour12: false });
-  const safeClient = clientName ? sanitizeDisplayCopy(clientName) : "";
+  const safeClient = clientName ? sanitizeDisplayCopy(stripControlAndBidi(clientName)) : "";
   return safeClient ? `最近连接：${when} · ${safeClient}` : `最近连接：${when}`;
 }

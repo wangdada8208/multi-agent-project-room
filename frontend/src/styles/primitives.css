@@ -54,7 +54,7 @@
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: var(--r-full);
-  animation: ui-spin 800ms linear infinite;
+  animation: ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite;
 }
 @keyframes ui-spin { to { transform: rotate(1turn); } }
 .ui-tag {
@@ -130,28 +130,6 @@
   .ui-switch { min-height: 44px; }
 }
 
-.ui-toast {
-  color: var(--text-1);
-  background: var(--bg-raised);
-  font-family: var(--font-sans);
-  box-shadow: var(--sh-pop);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-.ui-toast-list {
-  display: grid;
-  gap: var(--s-2);
-  position: fixed;
-  z-index: var(--z-toast);
-  inset: auto var(--s-4) max(var(--s-4), var(--safe-bottom)) auto;
-  max-width: calc(100vw - var(--s-8));
-}
-.ui-toast-list:empty { display: none; }
-.ui-toast { border: 1px solid var(--border-1); border-radius: 12px; padding: var(--s-2) var(--s-3); }
-.ui-toast--danger { border-color: var(--danger-border); }
-.ui-toast--ok { border-color: var(--ok-border); }
 .ui-confirm { display: grid; gap: var(--s-2); color: var(--text-1); }
 .ui-confirm__actions { display: flex; gap: var(--s-2); justify-content: flex-end; }
 

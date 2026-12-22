@@ -1,3 +1,10 @@
+import {
+  isPlainRecord,
+  isValidInboxId,
+  isValidIsoTimestamp,
+  normalizeSearchQuery,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
+
 export interface XmtpSearchEntry {
   id: string;
   senderInboxId: string;
@@ -8,7 +15,8 @@ export interface XmtpSearchEntry {
 export const XMTP_SEARCH_PAGE_SIZE = 100;
 
 export function searchXmtpHistory(entries: readonly XmtpSearchEntry[], query: string, senderInboxId = "") {
-  const needle = query.trim().toLowerCase();
+  const needle = normalizeSearchQuery(query).toLowerCase();
+  const safeSenderFilter = senderInboxId ? (isValidInboxId(senderInboxId) ? senderInboxId : null) : "";
   let oldest = Infinity;
   let newest = -Infinity;
   let count = 0;
@@ -16,12 +24,15 @@ export function searchXmtpHistory(entries: readonly XmtpSearchEntry[], query: st
 
   for (const entry of entries) {
     if (!entry.id || !entry.senderInboxId || !entry.content) continue;
+    if (!isValidInboxId(entry.senderInboxId)) continue;
     const timestamp = Date.parse(entry.createdAt);
     if (!Number.isFinite(timestamp)) continue;
+    if (!isValidIsoTimestamp(entry.createdAt)) continue;
     oldest = Math.min(oldest, timestamp);
     newest = Math.max(newest, timestamp);
     count += 1;
-    if (needle && (!senderInboxId || entry.senderInboxId === senderInboxId) && entry.content.toLowerCase().includes(needle)) {
+    if (needle && (!safeSenderFilter || entry.senderInboxId === senderInboxId) && entry.content.toLowerCase().includes(needle)) {
+      if (safeSenderFilter === null) continue;
       matches.push(entry);
     }
   }
@@ -45,7 +56,7 @@ export function extractXmtpMessageText(message: {
   if (typeof content === "string") {
     return { text: content };
   }
-  if (content && typeof content === "object" && typeof (content as { referenceId?: unknown }).referenceId === "string") {
+  if (content && typeof content === "object" && isPlainRecord(content) && typeof (content as { referenceId?: unknown }).referenceId === "string") {
     const reply = content as { referenceId: string; content: unknown };
     const inner = reply.content;
     if (typeof inner === "string") {

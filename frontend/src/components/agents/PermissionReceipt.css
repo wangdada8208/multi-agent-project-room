@@ -19,7 +19,8 @@
 .wb-permission-receipt__grid h4 { margin: 0 0 6px; font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: var(--fw-semibold); color: var(--text-1); }
 .wb-permission-receipt__grid p { margin: 0; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--text-2); overflow-wrap: anywhere; }
 .wb-permission-receipt__roles { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block-start: var(--s-3); border-top: 1px solid var(--border-1); font-size: var(--fs-sm); color: var(--text-2); }
-.wb-permission-receipt__badge { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid var(--jade-border); border-radius: var(--r-full); background: var(--jade-bg); color: var(--jade); font-size: var(--fs-caption); font-weight: var(--fw-medium); }
+.wb-permission-receipt__badge { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid var(--jade-border); border-radius: var(--r-full); background: var(--jade-bg); color: var(--jade); font-size: var(--fs-caption); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; }
+.wb-permission-receipt:focus-within { border-color: var(--border-3); }
 
 @media (max-width: 720px) {
   .wb-permission-receipt { padding: var(--s-3); }

@@ -9,6 +9,10 @@ import {
   resolvePracticeReply,
   type PracticeFocusKey,
 } from "../lib/domain/onboardingFlow";
+import {
+  computePracticeProgressPercent,
+  derivePracticeStepStates,
+} from "../lib/domain/homeAttentionTriage";
 import "./ui/glisseCompat";
 import "./PracticeRoom.css";
 
@@ -18,12 +22,6 @@ const PRACTICE_HEADING = "先试 30 秒，不用装任何东西";
 const PRACTICE_DONE = "已完成一次对话";
 const PRACTICE_DONE_KEY = "mapr-practice-done-v1";
 const PRACTICE_INITIAL_ASSISTANT_TEXT = "你好，我是演示助手。先随便点一句下面建议的话试试，我会立刻回你。";
-
-const PRACTICE_STAGE_STEPS = [
-  { key: "pick", label: "选一句试派" },
-  { key: "replying", label: "看助手回复" },
-  { key: "confirm", label: "点确认完成" },
-] as const;
 
 interface PracticeTurn {
   role: "user" | "assistant";
@@ -149,11 +147,16 @@ export function PracticeRoom({
     finishPractice();
   }
 
-  const stageOrder = ["pick", "replying", "confirm", "done"] as const;
-  const activeStageIndex = stageOrder.indexOf(stage);
+  const stepStates = derivePracticeStepStates(stage);
+  const progressPercent = computePracticeProgressPercent(stage);
 
   return (
-    <section className="wb-practice pd-card" aria-labelledby="practice-heading" data-practice-stage={stage}>
+    <section
+      className="wb-practice pd-card"
+      aria-labelledby="practice-heading"
+      data-practice-stage={stage}
+      data-practice-progress={progressPercent}
+    >
       <header className="wb-practice__head">
         <div className="wb-practice__title-row">
           <h2 id="practice-heading">{PRACTICE_HEADING}</h2>
@@ -164,19 +167,17 @@ export function PracticeRoom({
         </div>
         <p className="wb-practice__disclaimer">{PRACTICE_DEMO_DISCLAIMER}</p>
         <ol className="wb-practice__stages" aria-label="体验步骤">
-          {PRACTICE_STAGE_STEPS.map((item, idx) => {
-            const isComplete = stage === "done" || idx < activeStageIndex;
-            const isCurrent = item.key === stage;
-            return (
-              <li
-                key={item.key}
-                className={`wb-practice__stage${isComplete ? " wb-practice__stage--done" : ""}${isCurrent ? " wb-practice__stage--active" : ""}`}
-              >
-                <span className="wb-practice__stage-num" aria-hidden="true">{idx + 1}</span>
-                <span>{item.label}</span>
-              </li>
-            );
-          })}
+          {stepStates.map((item) => (
+            <li
+              key={item.key}
+              aria-current={item.isCurrent ? "step" : undefined}
+              data-step-status={item.status}
+              className={`wb-practice__stage${item.isComplete ? " wb-practice__stage--done" : ""}${item.isCurrent ? " wb-practice__stage--active" : ""}`}
+            >
+              <span className="wb-practice__stage-num" aria-hidden="true">{item.index}</span>
+              <span>{item.label}</span>
+            </li>
+          ))}
         </ol>
       </header>
 

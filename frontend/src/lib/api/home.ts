@@ -1,3 +1,10 @@
+import {
+  dedupeByIdStable,
+  formatPlainErrorMessage,
+  isSafeObjectKey,
+  mergeRoomSummariesSafe,
+  mergeWorkStateSummaries,
+} from "../../domain/roomHooksAndApiResilience";
 import type { ActivityItem, SeatView } from "../../hubContracts.generated";
 import type { Room } from "../../types/chat";
 import { apiFetch, isRecord } from "./io";
@@ -120,6 +127,7 @@ function parseHomeSummaryResponse(value: unknown): HomeSummaryResponse {
   const wire = value as unknown as HomeSummaryResponseWire;
   const roomSummaries: Record<string, HomeRoomSummary> = {};
   for (const [roomId, summary] of Object.entries(wire.room_summaries)) {
+    if (!isSafeObjectKey(roomId) || !isRecord(summary)) continue;
     const { work_states: workStates, ...summaryWithoutWireStates } = summary;
     if (workStates === undefined) {
       roomSummaries[roomId] = summaryWithoutWireStates;
@@ -131,7 +139,11 @@ function parseHomeSummaryResponse(value: unknown): HomeSummaryResponse {
       workStates: workStates.map(parseHomeSeatWorkState),
     };
   }
-  return { rooms: wire.rooms, work_state_summary: wire.work_state_summary, room_summaries: roomSummaries };
+  return {
+    rooms: wire.rooms,
+    work_state_summary: mergeWorkStateSummaries({ working: 0, blocked: 0, needs_review: 0 }, wire.work_state_summary),
+    room_summaries: roomSummaries,
+  };
 }
 
 export async function getHomeSummary(): Promise<HomeSummaryResponse | null> {
@@ -145,10 +157,13 @@ export async function getHomeSummary(): Promise<HomeSummaryResponse | null> {
     const wire: unknown = await response.json();
     const page = parseHomeSummaryResponse(wire);
     if (!summary) {
-      summary = page;
+      summary = {
+        ...page,
+        rooms: dedupeByIdStable(page.rooms, (room) => room.id, { prefer: "last" }),
+      };
     } else {
-      summary.rooms.push(...page.rooms);
-      Object.assign(summary.room_summaries, page.room_summaries);
+      summary.rooms = dedupeByIdStable([...summary.rooms, ...page.rooms], (room) => room.id, { prefer: "last" });
+      mergeRoomSummariesSafe(summary.room_summaries, page.room_summaries);
       for (const state of ["working", "blocked", "needs_review"] as const) {
         summary.work_state_summary[state] += page.work_state_summary[state];
       }
@@ -156,4 +171,8 @@ export async function getHomeSummary(): Promise<HomeSummaryResponse | null> {
     cursor = nextRoomCursor(wire, seen);
   } while (cursor);
   return summary;
+}
+
+export function formatHomeSummaryError(error: unknown): string {
+  return formatPlainErrorMessage(error, "首页摘要暂时没能加载出来，请稍后重试。");
 }
