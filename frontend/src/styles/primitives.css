@@ -54,7 +54,7 @@
   border: 2px solid currentColor;
   border-inline-end-color: transparent;
   border-radius: var(--r-full);
-  animation: ui-spin 800ms linear infinite;
+  animation: ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite;
 }
 @keyframes ui-spin { to { transform: rotate(1turn); } }
 .ui-tag {

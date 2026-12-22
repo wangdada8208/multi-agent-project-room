@@ -2,9 +2,9 @@
 [data-vaul-drawer] {
   touch-action: none;
   will-change: transform;
-  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform var(--motion-emphasis-duration) var(--motion-panel-ease);
+  animation-duration: var(--motion-emphasis-duration);
+  animation-timing-function: var(--motion-panel-ease);
 }
 
 [data-vaul-drawer][data-vaul-snap-points='false'][data-vaul-drawer-direction='bottom'][data-state='open'] {
@@ -68,8 +68,8 @@
 }
 
 [data-vaul-overlay][data-vaul-snap-points='false'] {
-  animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  animation-duration: var(--motion-emphasis-duration);
+  animation-timing-function: var(--motion-panel-ease);
 }
 [data-vaul-overlay][data-vaul-snap-points='false'][data-state='open'] {
   animation-name: fadeIn;
@@ -84,7 +84,7 @@
 
 [data-vaul-overlay][data-vaul-snap-points='true'] {
   opacity: 0;
-  transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  transition: opacity var(--motion-emphasis-duration) var(--motion-panel-ease);
 }
 
 [data-vaul-overlay][data-vaul-snap-points='true'] {
