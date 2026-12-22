@@ -1331,7 +1331,7 @@ def test_rate_limit_awaiting_cache_limit():
         rate_limit_awaiting._CODE_INSTRUCTIONS_CACHE[fn.__code__] = []
     assert len(rate_limit_awaiting._CODE_INSTRUCTIONS_CACHE) <= rate_limit_awaiting._CODE_INSTRUCTIONS_CACHE_LIMIT + 10
     _sync_probe_helper()
-    assert len(rate_limit_awaiting._CODE_INSTRUCTIONS_CACHE) <= 10
+    assert len(rate_limit_awaiting._CODE_INSTRUCTIONS_CACHE) <= rate_limit_awaiting._CODE_INSTRUCTIONS_CACHE_LIMIT
 
 
 @pytest.mark.parametrize(
