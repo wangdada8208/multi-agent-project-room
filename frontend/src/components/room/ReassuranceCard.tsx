@@ -1,5 +1,6 @@
 import { CheckCircle2, Clock3 } from "lucide-react";
 import { formatReassuranceSummary } from "../../lib/domain/messageStreamPresence";
+import { buildReassuranceCopy } from "../../domain/roomStreamAndCreationUx";
 import { Avatar } from "../ui/Avatar";
 import "./ReassuranceCard.css";
 
@@ -20,10 +21,12 @@ export function ReassuranceCard({ ready, members, checkedAtLabel, groupIdPreview
   groupIdPreview?: string | null;
 }) {
   const summary = formatReassuranceSummary(ready, members.length);
+  const copy = buildReassuranceCopy(ready, members.length, checkedAtLabel);
   return (
     <section
       className={`wb-reassurance${ready ? " wb-reassurance--ready" : " wb-reassurance--pending"}`}
       aria-labelledby="reassurance-title"
+      data-reassurance-note={copy.statusNote}
     >
       <div className="wb-reassurance__head">
         <span className={`wb-reassurance__mark${ready ? "" : " wb-reassurance__mark--pending"}`} aria-hidden="true">
@@ -35,7 +38,7 @@ export function ReassuranceCard({ ready, members, checkedAtLabel, groupIdPreview
             <span className="wb-reassurance__badge">{summary.badgeLabel}</span>
           </div>
           <p>{summary.countLabel}</p>
-          {checkedAtLabel ? <p className="wb-reassurance__checked">核对时间：{checkedAtLabel}（只记在这台设备上）</p> : null}
+          {copy.checkedLabel ? <p className="wb-reassurance__checked">{copy.checkedLabel}</p> : null}
         </div>
       </div>
       <ul className="wb-reassurance__members" aria-label="能解开这间房的人">
