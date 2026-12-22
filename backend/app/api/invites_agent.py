@@ -227,6 +227,8 @@ async def _agent_register(
 def _require_canonical_invite_token(token: str) -> None:
     if not isinstance(token, str) or len(token) > 64 or not nonce_identifier_is_canonical(token):
         raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in token):
+        raise HTTPException(status_code=404, detail="邀请链接不存在或已失效")
 
 
 def _signature_text_is_exact(signature: str) -> bool:
@@ -235,7 +237,7 @@ def _signature_text_is_exact(signature: str) -> bool:
         and 10 <= len(signature) <= 200
         and signature == signature.strip()
         and not any(ch.isspace() for ch in signature)
-        and not any(ord(ch) < 32 or ord(ch) == 127 for ch in signature)
+        and not any(ord(ch) < 32 or ord(ch) == 127 or 0x80 <= ord(ch) <= 0x9F or 0xD800 <= ord(ch) <= 0xDFFF for ch in signature)
         and metadata_text_is_clean(signature)
         and not has_invisible_metadata_chars(signature)
     )

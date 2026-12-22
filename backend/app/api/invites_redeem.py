@@ -36,6 +36,7 @@ from app.api.invites_support import (
     _ensure_member_permission,
     _expire_pending_redemption,
     _find_redemption,
+    _find_redemption_by_address_or_user,
     _get_invite_or_404,
     _get_invite_room_redemption_or_404,
     _lock_active_room_for_invite_write,
@@ -195,7 +196,7 @@ def _consumed_redeem_response(
     return {
         "room_id": room_id,
         "xmtp_group_id": room.xmtp_group_id,
-        "proposed_scopes": proposed_scopes,
+        "proposed_scopes": list(proposed_scopes or []),
         "redeemed_at": redeemed_at or as_utc(redemption.decided_at or redemption.created_at).isoformat(),
         "redemption_id": redemption.id,
         "status": "consumed",
@@ -347,9 +348,12 @@ async def redeem_room_invite(
             await db.commit()
         except IntegrityError:
             await db.rollback()
-            existing_pending = await _find_redemption(db, token, address=normalized_address)
-            if existing_pending is None and human_user is not None:
-                existing_pending = await _find_redemption(db, token, user_id=human_user.id)
+            existing_pending = await _find_redemption_by_address_or_user(
+                db,
+                token,
+                address=normalized_address,
+                user_id=human_user.id if human_user is not None else None,
+            )
             if existing_pending is not None:
                 existing_pending = await _expire_due_pending_redemption(db, existing_pending, now)
                 if existing_pending.status == "pending":

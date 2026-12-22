@@ -38,6 +38,13 @@ class _StoredWire(_Strict):
             raise ValueError("epoch and seq must be supplied together")
         return self
 
+    @field_validator("seat_id")
+    @classmethod
+    def _safe_seat_id(cls, value: str) -> str:
+        if ":" in value or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            raise ValueError("invalid seat_id")
+        return value
+
     @field_validator("collapsed_heartbeats")
     @classmethod
     def _cap_collapsed_heartbeats(cls, value: int) -> int:
@@ -123,6 +130,14 @@ def _is_storable_wire_input(raw: object) -> bool:
 
 
 def _parse_stored(raw: object, seat_id: str) -> WorkstreamMetadataRecord | None:
+    if (
+        not isinstance(seat_id, str)
+        or not seat_id
+        or len(seat_id) > 64
+        or ":" in seat_id
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in seat_id)
+    ):
+        return None
     if not _is_storable_wire_input(raw):
         return None
     try:

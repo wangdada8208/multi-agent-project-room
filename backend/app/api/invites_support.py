@@ -8,7 +8,7 @@ from typing import List, Literal, Optional
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import and_, func, select, true, update
+from sqlalchemy import and_, case, func, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -34,10 +34,9 @@ MAX_PENDING_REDEMPTIONS_PER_TOKEN = 64
 PENDING_REDEMPTION_TTL = timedelta(days=7)
 
 def scope_is_forbidden(scope: str) -> bool:
-    if not isinstance(scope, str):
-        return True
+    if not isinstance(scope, str): return True
     s = (scope or "").strip().lower()
-    return s in FORBIDDEN_SCOPES or any(s.startswith(p) for p in FORBIDDEN_SCOPE_PREFIXES)
+    return s in FORBIDDEN_SCOPES or any(s.startswith(p) for p in FORBIDDEN_SCOPE_PREFIXES) or any((ord(c) < 32 and c not in "\n\r\t") or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in scope)
 
 def _chk_sl(s, f):
     if not isinstance(s, list):
@@ -51,6 +50,8 @@ def validate_scope_list(scopes: List[str], *, field: str = "proposed_scopes") ->
     cleaned: list[str] = []
     for raw in scopes:
         if not isinstance(raw, str) or "\x00" in raw or any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw):
+            raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
             raise HTTPException(status_code=422, detail=f"{field} contains an invalid scope")
         s = (raw or "").strip().lower()
         if not _SCOPE_RE.match(s):
@@ -162,8 +163,9 @@ async def _ensure_member_permission(
 ) -> RoomPermission:
     existing = None
     latest_revocation = None
+    active_exists: Optional[bool] = None
     if not expect_missing:
-        existing, latest_revocation = await _get_permission_and_latest_member_revocation(
+        existing, latest_revocation, active_exists = await _get_permission_revocation_snapshot(
             db, room_id, user.id
         )
     if existing is not None:
@@ -171,7 +173,7 @@ async def _ensure_member_permission(
             existing.xmtp_address = xmtp_address
             await db.flush()
         return existing
-    await _ensure_member_revocation_clear(db, room_id, user.id)
+    if active_exists is not False: await _ensure_member_revocation_clear(db, room_id, user.id)
     perm = RoomPermission(
         room_id=room_id,
         user_id=user.id,
@@ -279,6 +281,7 @@ def _invite_state(invite: RoomInvite, now: datetime) -> str:
 async def _find_redemption(
     db: AsyncSession, token: str, address: Optional[str] = None, user_id: Optional[str] = None
 ) -> RoomInviteRedemption | None:
+    if not _is_clean_rdm_args(token, address, user_id): return None
     stmt = select(RoomInviteRedemption).where(RoomInviteRedemption.token == token)
     if address is not None:
         stmt = stmt.where(RoomInviteRedemption.redeemer_address == address)
@@ -492,3 +495,93 @@ class DenyRedemptionRequest(BaseModel):
         if value is None:
             return None
         return normalize_visible_name(value)
+
+
+def _is_clean_rdm_args(token, address, user_id) -> bool:
+    if not isinstance(token, str) or not token or "\0" in token or any(0xD800 <= ord(ch) <= 0xDFFF for ch in token):
+        return False
+    if address is not None and (not isinstance(address, str) or "\0" in address or any(0xD800 <= ord(ch) <= 0xDFFF for ch in address)):
+        return False
+    if address is None and user_id is not None and (not isinstance(user_id, str) or "\0" in user_id or any(0xD800 <= ord(ch) <= 0xDFFF for ch in user_id)):
+        return False
+    return True
+
+
+async def _get_permission_revocation_snapshot(
+    db: AsyncSession,
+    room_id: str,
+    user_id: str,
+) -> tuple[RoomPermission | None, RevocationIntent | None, bool]:
+    """Read permission, latest member revocation, and active-revoking flag in 1 SELECT."""
+    target_key = f"member:{room_id}:{user_id}"
+    revocation_side = (
+        select(RevocationIntent)
+        .where(RevocationIntent.target_key == target_key)
+        .order_by(RevocationIntent.created_at.desc(), RevocationIntent.generation.desc())
+        .limit(1)
+        .subquery()
+    )
+    latest_revocation = aliased(RevocationIntent, revocation_side)
+    has_active = (
+        select(1)
+        .where(
+            RevocationIntent.room_id == room_id,
+            RevocationIntent.target_user_id == user_id,
+            RevocationIntent.status == "revoking",
+        )
+        .exists()
+    )
+    seed = select(1).subquery("permission_revocation_snapshot_seed")
+    row = (await db.execute(
+        select(RoomPermission, latest_revocation, has_active)
+        .select_from(seed)
+        .outerjoin(
+            RoomPermission,
+            and_(RoomPermission.room_id == room_id, RoomPermission.user_id == user_id),
+        )
+        .outerjoin(revocation_side, true())
+    )).first()
+    if row is None:
+        return None, None, False
+    return row[0], row[1], bool(row[2])
+
+
+async def _find_redemption_by_address_or_user(
+    db: AsyncSession,
+    token: str,
+    *,
+    address: Optional[str] = None,
+    user_id: Optional[str] = None,
+) -> RoomInviteRedemption | None:
+    """Resolve address-first then user_id redemption in 1 SELECT."""
+    if not isinstance(token, str) or not token or "\0" in token or any(0xD800 <= ord(ch) <= 0xDFFF for ch in token):
+        return None
+    clean_addr = (
+        address
+        if isinstance(address, str) and "\0" not in address and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in address)
+        else None
+    )
+    clean_uid = (
+        user_id
+        if isinstance(user_id, str) and "\0" not in user_id and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in user_id)
+        else None
+    )
+    if clean_addr is None and clean_uid is None:
+        return None
+    if clean_addr is not None and clean_uid is not None:
+        stmt = (
+            select(RoomInviteRedemption)
+            .where(
+                RoomInviteRedemption.token == token,
+                or_(
+                    RoomInviteRedemption.redeemer_address == clean_addr,
+                    RoomInviteRedemption.redeemer_user_id == clean_uid,
+                ),
+            )
+            .order_by(
+                case((RoomInviteRedemption.redeemer_address == clean_addr, 0), else_=1),
+                RoomInviteRedemption.created_at.desc(),
+            )
+        )
+        return (await db.execute(stmt)).scalars().first()
+    return await _find_redemption(db, token, address=clean_addr, user_id=clean_uid)

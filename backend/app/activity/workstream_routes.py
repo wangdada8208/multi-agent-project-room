@@ -92,6 +92,30 @@ async def _workstream_actor(
     return None, user
 
 
+async def _lock_room_and_fetch_seat(
+    db: AsyncSession, room_id: str, seat_id: str
+) -> AgentSeat:
+    """Lock Room then fetch AgentSeat in 1 SELECT (PG: FOR UPDATE OF Room, AgentSeat).
+
+    Preserves Room -> AgentSeat lock order (no lifecycle path locks AgentSeat
+    before Room) and returns the same 404 when the seat is missing or outside
+    ``room_id``.
+    """
+    stmt = (
+        select(Room.id, AgentSeat)
+        .select_from(Room)
+        .join(AgentSeat, and_(AgentSeat.id == seat_id, AgentSeat.room_id == Room.id))
+        .where(Room.id == room_id)
+        .execution_options(populate_existing=True)
+    )
+    if db.get_bind().dialect.name == "postgresql":
+        stmt = stmt.with_for_update(of=(Room, AgentSeat))
+    row = (await db.execute(stmt)).first()
+    if row is None:
+        raise HTTPException(404, "Seat not found")
+    return row[1]
+
+
 async def _set_agent_seat_work_state(
     db: AsyncSession,
     agent: User,
@@ -108,8 +132,7 @@ async def _set_agent_seat_work_state(
         raise HTTPException(409, "Seat removed")
     if seat.paused_at is not None:
         raise HTTPException(409, "Seat paused")
-    await service._lock_room_for_seat_lifecycle(db, room_id)
-    seat = await service._fresh_seat_under_room_lock(db, seat_id)
+    seat = await _lock_room_and_fetch_seat(db, room_id, seat_id)
     if seat.room_id != room_id or seat.agent_user_id != agent.id:
         raise HTTPException(404, "Seat not found")
     if seat.removed_at is not None:
@@ -220,6 +243,8 @@ async def report_workstream_heartbeat(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
 ):
     if not _is_storable_id(room_id):
+        raise HTTPException(403, "No access to this room")
+    if ":" in room_id or any(ord(ch) < 32 or ord(ch) == 127 for ch in room_id):
         raise HTTPException(403, "No access to this room")
     helper, user = await _workstream_actor(credentials, db)
     await _write_base_work_state(db, helper, user, room_id, payload)

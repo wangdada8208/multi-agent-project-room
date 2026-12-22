@@ -257,6 +257,7 @@ def _validate_house_rules(value) -> dict:
                 or len(title) > _MAX_CORRECTION_TITLE_CHARS
                 or not metadata_text_is_clean(title)
                 or has_visually_blank_chars(title)
+                or has_invisible_metadata_chars(title)
             ):
                 raise HTTPException(status_code=422, detail="correction title is too long")
             if (
@@ -265,6 +266,7 @@ def _validate_house_rules(value) -> dict:
                 or len(rule_text) > _MAX_CORRECTION_TEXT_CHARS
                 or not metadata_text_is_clean(rule_text, allow_newline=True)
                 or has_visually_blank_chars(rule_text)
+                or has_invisible_metadata_chars(rule_text)
             ):
                 raise HTTPException(status_code=422, detail="correction rule_text is too long")
             if not isinstance(author_id, str) or not author_id.strip() or len(author_id) > 36:
@@ -317,6 +319,11 @@ def _validate_settings_payload(settings: dict) -> dict:
     return validate_room_settings_payload(settings)
 
 
+def _chk_md_utf8(md: str) -> None:
+    if len(md.encode("utf-8", errors="replace")) > _MAX_TEAM_CONFIG_CHARS * 4 or "\0" in md or any(0xD800 <= ord(ch) <= 0xDFFF for ch in md):
+        raise HTTPException(status_code=422, detail="team_config_markdown contains invalid characters")
+
+
 def _build_settings(
     *,
     template_key: str,
@@ -343,6 +350,7 @@ def _build_settings(
             raise HTTPException(status_code=422, detail="team_config_markdown must be a string")
         if len(team_config_markdown) > _MAX_TEAM_CONFIG_CHARS:
             raise HTTPException(status_code=422, detail="team_config_markdown is too long")
+        _chk_md_utf8(team_config_markdown)
         settings["team_config_markdown"] = team_config_markdown
     if default_max_rounds is not None:
         if (

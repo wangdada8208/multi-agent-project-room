@@ -175,6 +175,8 @@ def validate_registration_url(name: str, url: str) -> None:
         or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in url)
     ):
         raise HTTPException(status_code=400, detail="Invalid or disallowed agent URL")
+    if len(url) > 2048 or "\\" in url or any(0x80 <= ord(ch) <= 0x9F for ch in url):
+        raise HTTPException(status_code=400, detail="Invalid or disallowed agent URL")
     if url == f"local://{name}":
         if not _metadata_text_is_exact(name) or any(ch in name for ch in "/?#\\@"):
             raise HTTPException(status_code=400, detail="Invalid or disallowed agent URL")
@@ -338,7 +340,11 @@ async def list_agents(
     """
     if type(offset) is not int or offset < 0:
         raise ValueError("offset must be a non-negative integer")
+    if offset > 2**63 - 1:
+        raise ValueError("offset must be a non-negative integer")
     if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError("limit must be a positive integer")
+    if limit is not None and limit > 10000:
         raise ValueError("limit must be a positive integer")
     ordering = (
         AgentCardRecord.is_active.desc(),
@@ -363,6 +369,8 @@ async def list_agents(
 
 async def get_agent(db: AsyncSession, agent_id: str) -> dict | None:
     if not _is_storable_id(agent_id):
+        return None
+    if len(agent_id) > 128 or any(ord(ch) < 32 or ord(ch) == 127 for ch in agent_id):
         return None
     record = (await db.execute(select(AgentCardRecord).where(
         AgentCardRecord.id == agent_id,

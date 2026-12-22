@@ -32,6 +32,17 @@ def _decode_header_value(value: bytes) -> str:
         return value.decode("latin-1")
 
 
+def _chk_cl_ct(request: Request) -> None:
+    if hasattr(request.headers, "getlist") and len(request.headers.getlist("content-type")) > 1:
+        raise HTTPException(status_code=422, detail="No file provided")
+    cl = request.headers.get("content-length")
+    if cl and (len(cl) > 18 or (len(cl) > 1 and cl.startswith("0"))):
+        raise HTTPException(status_code=400, detail="Invalid content length")
+    raw_ct = request.headers.get("content-type", "")
+    if not isinstance(raw_ct, str) or len(raw_ct) > 4096 or "\0" in raw_ct:
+        raise HTTPException(status_code=422, detail="No file provided")
+
+
 class MultipartUploadStream:
     """Incrementally expose only the ``file`` part of a multipart request."""
 
@@ -39,6 +50,7 @@ class MultipartUploadStream:
         if type(max_file_bytes) is not int or max_file_bytes < 0:
             raise ValueError("max_file_bytes must be a non-negative integer")
         self._request = request
+        _chk_cl_ct(request)
         if hasattr(request.headers, "getlist") and len(request.headers.getlist("content-length")) > 1:
             raise HTTPException(status_code=400, detail="Invalid content length")
         self._max_scan_bytes = max_file_bytes + _MULTIPART_OVERHEAD_BYTES
