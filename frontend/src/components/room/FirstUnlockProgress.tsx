@@ -1,5 +1,7 @@
+import { useEffect, useRef } from "react";
 import { XMTP_UNLOCK_STEPS, type XmtpUnlockProgressStage } from "../../lib/xmtpModulePrewarm";
 import { describeFirstUnlockStage } from "../../lib/domain/workstreamOnboardingFlow";
+import { StepCheckIcon } from "../motion/StepCheckIcon";
 
 const STEPS = XMTP_UNLOCK_STEPS;
 
@@ -11,10 +13,30 @@ export function FirstUnlockProgress({ stage, slow }: {
   stage: XmtpUnlockProgressStage;
   slow?: boolean;
 }) {
+  const activeStepRef = useRef<HTMLLIElement | null>(null);
   const activeIndex = firstUnlockStepIndex(stage);
   const stepNumber = activeIndex + 1;
   const currentLabel = STEPS.find((step) => step.id === stage)?.label ?? "";
   const detail = describeFirstUnlockStage(stage, slow);
+  const isScanning = stage !== "ready";
+
+  useEffect(() => {
+    if (!isScanning) return;
+    const target = activeStepRef.current;
+    if (!target) return;
+    let cancelled = false;
+    let stopScan: (() => void) | null = null;
+    void import("../../lib/motion/e2eeScanOverlay").then(({ startE2eeScan }) => {
+      if (cancelled) return;
+      const handle = startE2eeScan(target);
+      stopScan = handle.cancel;
+    });
+    return () => {
+      cancelled = true;
+      stopScan?.();
+    };
+  }, [isScanning, stage]);
+
   return (
     <div className="first-unlock-progress" data-stage={stage} data-percent={detail.percent}>
       <div className="unlock-progress-heading">
@@ -38,10 +60,23 @@ export function FirstUnlockProgress({ stage, slow }: {
           return (
             <li
               key={step.id}
+              ref={current ? activeStepRef : undefined}
+              data-step-state={done ? "done" : current ? "current" : "pending"}
               aria-current={current ? "step" : undefined}
               className={done ? "unlock-progress__done" : current ? "unlock-progress__current" : undefined}
             >
-              {done ? "✓ " : current ? "● " : "○ "}{step.label}
+              <StepCheckIcon
+                done={done}
+                variant="circle"
+                size={20}
+                className="unlock-progress__icon"
+                idleSlot={
+                  current
+                    ? <span className="unlock-progress__active-bar" />
+                    : <span className="unlock-progress__ring" />
+                }
+              />
+              <span className="unlock-progress__label">{step.label}</span>
             </li>
           );
         })}

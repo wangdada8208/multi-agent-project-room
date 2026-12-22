@@ -50,11 +50,14 @@ describe("FirstUnlockProgress", () => {
     const view = render("connecting");
     const items = [...view.querySelectorAll("li")].map((item) => item.textContent);
     expect(items).toEqual([
-      "✓ 打开本地锁",
-      "● 连接私密房间",
-      "○ 同步历史消息",
-      "○ 准备就绪，可以发消息",
+      "打开本地锁",
+      "连接私密房间",
+      "同步历史消息",
+      "准备就绪，可以发消息",
     ]);
+    expect(view.querySelectorAll("li[data-step-state='done'] .t-success-check.is-drawn")).toHaveLength(1);
+    expect(view.querySelectorAll("li[data-step-state='current'] .unlock-progress__active-bar")).toHaveLength(1);
+    expect(view.querySelectorAll("li[data-step-state='pending'] .unlock-progress__ring")).toHaveLength(2);
     expect(view.textContent).not.toMatch(/XMTP|WASM|PBKDF2|vault|MLS|client|payload|token/i);
   });
 

@@ -1,0 +1,112 @@
+/* Transitions.dev icon-swap (09) + success-check (10) stroke-draw primitives. */
+
+.t-step-icon-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.t-step-icon-swap__slot {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity, filter;
+  transition:
+    opacity var(--motion-swap-duration, var(--duration-fast, 250ms)) var(--motion-swap-ease, var(--ease-in-out, ease-in-out)),
+    transform var(--motion-swap-duration, var(--duration-fast, 250ms)) var(--motion-swap-ease, var(--ease-in-out, ease-in-out)),
+    filter var(--motion-swap-duration, var(--duration-fast, 250ms)) var(--motion-swap-ease, var(--ease-in-out, ease-in-out));
+}
+
+.t-step-icon-swap[data-done="false"] .t-step-icon-swap__slot--idle {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.t-step-icon-swap[data-done="false"] .t-step-icon-swap__slot--done {
+  opacity: 0;
+  transform: scale(var(--scale-large, 0.96));
+  filter: blur(var(--blur-small, 2px));
+  pointer-events: none;
+}
+
+.t-step-icon-swap[data-done="true"] .t-step-icon-swap__slot--idle {
+  opacity: 0;
+  transform: scale(var(--scale-large, 0.96));
+  filter: blur(var(--blur-small, 2px));
+  pointer-events: none;
+}
+
+.t-step-icon-swap[data-done="true"] .t-step-icon-swap__slot--done {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.t-success-check {
+  display: block;
+  overflow: visible;
+  will-change: transform, opacity;
+}
+
+.t-success-check__path {
+  stroke-dasharray: var(--t-check-len, 24);
+  stroke-dashoffset: var(--t-check-len, 24);
+}
+
+.t-success-check.is-drawn {
+  animation: t-success-check-pop var(--motion-emphasis-duration, var(--duration-very-slow, 500ms)) var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.t-success-check.is-drawn .t-success-check__path {
+  animation: t-success-check-draw var(--motion-reveal-duration, var(--duration-slow, 400ms)) var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--duration-micro, 80ms) forwards;
+}
+
+@keyframes t-success-check-pop {
+  0% {
+    opacity: 0.4;
+    transform: translateY(var(--distance-micro, 4px)) rotate(-8deg) scale(var(--scale-large, 0.96));
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-1px) rotate(2deg) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes t-success-check-draw {
+  from {
+    stroke-dashoffset: var(--t-check-len, 24);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-step-icon-swap__slot {
+    transition: opacity var(--duration-quick, 150ms) var(--ease-out, ease-out);
+    transform: none;
+    filter: none;
+  }
+
+  .t-step-icon-swap[data-done="false"] .t-step-icon-swap__slot--done,
+  .t-step-icon-swap[data-done="true"] .t-step-icon-swap__slot--idle {
+    transform: none;
+    filter: none;
+  }
+
+  .t-success-check.is-drawn {
+    animation: none;
+  }
+
+  .t-success-check.is-drawn .t-success-check__path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

@@ -7,6 +7,7 @@ import {
 } from "../lib/domain/roomHeaderTrust";
 import { unencryptedMaterialForIdentity } from "../lib/secureLocalText";
 import { Button } from "./ui/Button";
+import { StepCheckIcon } from "./motion/StepCheckIcon";
 import "./RecoveryDrill.css";
 
 const RECOVERY_BADGE_PENDING = "就差一步";
@@ -136,7 +137,9 @@ export function RecoveryDrill({ identityAddress, passedAtMs, onPassedAtChange, o
 
       <ol className="wb-recovery-drill__steps">
         <li data-state={drill.effectiveSaved ? "done" : "current"}>
-          <span className="wb-recovery-drill__mark" aria-hidden="true">{drill.effectiveSaved ? <Check size={14} strokeWidth={2.4} /> : "1"}</span>
+          <span className="wb-recovery-drill__mark" aria-hidden="true">
+            <StepCheckIcon done={drill.effectiveSaved} size={14} idleSlot="1" />
+          </span>
           <div>
             <strong>① 写下来</strong>
             <p>把房间锁口令写在纸上，放在家里安全的地方。建议打印下面这一页备份，手机没电时纸还能用。</p>
@@ -148,7 +151,9 @@ export function RecoveryDrill({ identityAddress, passedAtMs, onPassedAtChange, o
           </div>
         </li>
         <li data-state={drill.effectiveTried ? "done" : drill.effectiveSaved ? "current" : "locked"} aria-disabled={!drill.effectiveSaved}>
-          <span className="wb-recovery-drill__mark" aria-hidden="true">{drill.effectiveTried ? <Check size={14} strokeWidth={2.4} /> : "2"}</span>
+          <span className="wb-recovery-drill__mark" aria-hidden="true">
+            <StepCheckIcon done={drill.effectiveTried} size={14} idleSlot="2" />
+          </span>
           <div>
             <strong>② {RECOVERY_TRY_LABEL}</strong>
             <p>在无痕（隐私）窗口里，用纸上的口令解锁任意一个房间。能打开就说明备份真的可用——口令请在解锁页面输入，不要在这里输入。</p>
@@ -162,7 +167,9 @@ export function RecoveryDrill({ identityAddress, passedAtMs, onPassedAtChange, o
           </div>
         </li>
         <li data-state={drill.effectiveFamily ? "done" : drill.effectiveTried ? "current" : "locked"} aria-disabled={!drill.effectiveTried}>
-          <span className="wb-recovery-drill__mark" aria-hidden="true">{drill.effectiveFamily ? <Check size={14} strokeWidth={2.4} /> : "3"}</span>
+          <span className="wb-recovery-drill__mark" aria-hidden="true">
+            <StepCheckIcon done={drill.effectiveFamily} size={14} idleSlot="3" />
+          </span>
           <div>
             <strong>③ {RECOVERY_FAMILY_LABEL}</strong>
             <p>告诉一位家人备份放在哪里、什么情况下可以拿出来用。不用把口令说给他们，自己知道位置就好。</p>

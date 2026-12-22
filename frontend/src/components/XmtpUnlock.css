@@ -296,16 +296,19 @@
 
 .unlock-progress-meter > span {
   display: block;
+  inline-size: 100%;
   height: 100%;
   border-radius: inherit;
   background: var(--jade);
-  transition: inline-size var(--dur-3) var(--ease-standard);
+  transform-origin: left center;
+  will-change: transform;
+  transition: transform var(--motion-disclosure-duration, var(--dur-3, 250ms)) var(--motion-disclosure-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)));
 }
 
-.unlock-progress-meter--step-1 > span { inline-size: 25%; }
-.unlock-progress-meter--step-2 > span { inline-size: 50%; }
-.unlock-progress-meter--step-3 > span { inline-size: 75%; }
-.unlock-progress-meter--step-4 > span { inline-size: 100%; }
+.unlock-progress-meter--step-1 > span { transform: scaleX(0.25); }
+.unlock-progress-meter--step-2 > span { transform: scaleX(0.5); }
+.unlock-progress-meter--step-3 > span { transform: scaleX(0.75); }
+.unlock-progress-meter--step-4 > span { transform: scaleX(1); }
 
 .unlock-wrap {
   position: relative;
@@ -410,7 +413,7 @@ body.parlor-room-locking .wb-assistant-strip {
 .unlock-progress {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   color: var(--text-2);
@@ -419,12 +422,25 @@ body.parlor-room-locking .wb-assistant-strip {
   list-style: none;
 }
 
+.unlock-progress li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out, ease-out)),
+    border-color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out, ease-out)),
+    color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out, ease-out));
+}
+
 .unlock-progress li::before {
   content: "";
   display: block;
   width: 14px;
   height: 2px;
-  margin-bottom: 6px;
   border-radius: var(--r-full);
   background: var(--border-3);
 }
@@ -437,13 +453,43 @@ body.parlor-room-locking .wb-assistant-strip {
   background: var(--text-1);
 }
 
+.unlock-progress__icon {
+  width: 20px;
+  height: 20px;
+  color: var(--jade);
+}
+
+.unlock-progress__ring {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-full);
+  border: 1.5px solid var(--border-3);
+  background: var(--bg-surface);
+}
+
+.unlock-progress__active-bar {
+  display: block;
+  width: 18px;
+  height: 3px;
+  border-radius: var(--r-full);
+  background: var(--jade);
+}
+
+.unlock-progress__label {
+  display: block;
+  min-width: 0;
+}
+
 .unlock-progress__current {
+  border-color: var(--border-2);
+  background: var(--bg-subtle);
   color: var(--text-1);
   font-weight: var(--fw-semibold);
 }
 
 .unlock-progress__done {
-  color: var(--text-2);
+  color: var(--text-1);
 }
 
 @media (max-width: 767px) {
@@ -476,7 +522,8 @@ body.parlor-room-locking .wb-assistant-strip {
   body.parlor-room-locking .wb-assistant-strip,
   .unlock-wrap > .pd-atmo,
   .unlock-card .unlock-submit,
-  .unlock-progress-meter > span {
+  .unlock-progress-meter > span,
+  .unlock-progress li {
     transition: none;
   }
 }

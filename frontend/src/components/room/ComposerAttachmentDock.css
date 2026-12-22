@@ -197,6 +197,21 @@
   .composer-attachment-dock__dismiss {
     transition: none;
   }
+
+  .composer-attachment-dock__card,
+  .composer-attachment-dock__card[data-phase="exiting"],
+  .composer-attachment-dock .lg-progress[data-indeterminate] .lg-progress-fill,
+  .encrypted-attachment-preview .lg-progress[data-indeterminate] .lg-progress-fill {
+    animation: none;
+    filter: none;
+    transform: none;
+  }
+
+  .composer-attachment-dock .lg-progress[data-indeterminate] .lg-progress-fill,
+  .encrypted-attachment-preview .lg-progress[data-indeterminate] .lg-progress-fill {
+    width: 100%;
+    opacity: 0.45;
+  }
 }
 
 
@@ -215,7 +230,23 @@
   border-radius: inherit;
   background: var(--accent);
   box-shadow: var(--progress-glow);
-  transition: transform var(--motion-disclosure-duration) var(--motion-disclosure-ease);
+  transition: transform var(--motion-disclosure-duration, var(--duration-fast, 250ms)) var(--motion-disclosure-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)));
+}
+
+.composer-attachment-dock .lg-progress[data-indeterminate] .lg-progress-fill,
+.encrypted-attachment-preview .lg-progress[data-indeterminate] .lg-progress-fill {
+  width: 40%;
+  will-change: transform;
+  animation: attachment-progress-sweep var(--motion-shimmer-duration, 1400ms) var(--ease-in-out, ease-in-out) infinite;
+}
+
+@keyframes attachment-progress-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
 }
 
 /* Composer Attachment Dock Card */
@@ -228,6 +259,66 @@
   background: var(--bg-raised);
   box-shadow: var(--sh-lift);
   color: var(--text-1);
+  will-change: transform, opacity, filter;
+  animation: composer-dock-card-enter var(--motion-panel-enter, var(--duration-slow, 400ms)) var(--motion-panel-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1))) both;
+}
+
+.composer-attachment-dock__card[data-phase="exiting"] {
+  pointer-events: none;
+  animation: composer-dock-card-exit var(--motion-overlay-exit, var(--duration-quick, 150ms)) var(--motion-overlay-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1))) forwards;
+}
+
+@keyframes composer-dock-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-base, 8px)) scale(var(--scale-small, 0.98));
+    filter: blur(var(--blur-small, 2px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes composer-dock-card-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--distance-micro, 4px)) scale(var(--scale-tiny, 0.99));
+    filter: blur(var(--blur-small, 2px));
+  }
+}
+
+.composer-attachment-dock__card--complete .lg-progress-fill {
+  background: var(--jade);
+}
+
+.composer-attachment-dock__progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.composer-attachment-dock__ready-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--jade-border);
+  background: var(--jade-bg);
+  color: var(--jade);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
 }
 
 .composer-attachment-dock__card--error {

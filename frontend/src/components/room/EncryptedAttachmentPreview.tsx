@@ -310,8 +310,26 @@ export function EncryptedAttachmentPreview({
   const [state, setState] = useState<PreviewState>({ kind: "idle" });
   const [sheetPoint, setSheetPoint] = useState<number | string | null>(0.94);
   const controllerRef = useRef<AbortController | null>(null);
+  const decryptPanelRef = useRef<HTMLDivElement | null>(null);
   const narrow = useNarrowViewport();
   const useSheet = layout === "sheet" || (layout === "auto" && narrow);
+
+  useEffect(() => {
+    if (!open || state.kind !== "decrypting") return;
+    const target = decryptPanelRef.current;
+    if (!target) return;
+    let cancelled = false;
+    let stopScan: (() => void) | null = null;
+    void import("../../lib/motion/e2eeScanOverlay").then(({ startE2eeScan }) => {
+      if (cancelled) return;
+      const handle = startE2eeScan(target);
+      stopScan = handle.cancel;
+    });
+    return () => {
+      cancelled = true;
+      stopScan?.();
+    };
+  }, [open, state.kind]);
 
   useEffect(() => {
     if (!open) {
@@ -419,9 +437,14 @@ export function EncryptedAttachmentPreview({
         <span>只在这台设备上解开查看；文件名、内容和附件密钥不会发给服务中心。</span>
       </div>
       {state.kind === "decrypting" && (
-        <div className="encrypted-attachment-preview__waiting">
+        <div
+          key="decrypting"
+          ref={decryptPanelRef}
+          className="encrypted-attachment-preview__waiting encrypted-attachment-preview__stage"
+          data-stage="decrypting"
+        >
           <strong>正在本机解开附件</strong>
-          <Progress aria-label="附件解密进度" value={state.progress} />
+          <Progress aria-label="附件解密进度" value={state.progress > 0 ? state.progress : undefined} />
           <div className="encrypted-attachment-preview__waiting-row">
             <span>{Math.round(state.progress * 100)}%</span>
             <Button variant="secondary" onClick={cancelDecryption}>取消</Button>
@@ -429,9 +452,18 @@ export function EncryptedAttachmentPreview({
         </div>
       )}
       {state.kind === "receiving" && (
-        <div className="encrypted-attachment-preview__waiting encrypted-attachment-preview__waiting--receiving" role="status" aria-live="polite">
+        <div
+          key="receiving"
+          className="encrypted-attachment-preview__waiting encrypted-attachment-preview__waiting--receiving encrypted-attachment-preview__stage"
+          data-stage="receiving"
+          role="status"
+          aria-live="polite"
+        >
           <strong>正在接收加密附件</strong>
-          <Progress aria-label="附件接收进度" value={state.totalChunks === 0 ? 1 : state.receivedChunks / state.totalChunks} />
+          <Progress
+            aria-label="附件接收进度"
+            value={state.totalChunks === 0 ? 1 : state.receivedChunks > 0 ? state.receivedChunks / state.totalChunks : undefined}
+          />
           <div className="encrypted-attachment-preview__waiting-row">
             <span>已收到 {state.receivedChunks}/{state.totalChunks} 块</span>
             <span>收齐后自动打开</span>
@@ -440,26 +472,38 @@ export function EncryptedAttachmentPreview({
         </div>
       )}
       {state.kind === "cancelled" && (
-        <div className="encrypted-attachment-preview__notice" role="status">
+        <div
+          key="cancelled"
+          className="encrypted-attachment-preview__notice encrypted-attachment-preview__stage"
+          data-stage="cancelled"
+          role="status"
+        >
           <strong>已取消。</strong>
           <p>附件没有继续处理。关闭这个窗口后，可以重新打开。</p>
         </div>
       )}
       {state.kind === "error" && (
-        <div className="encrypted-attachment-preview__notice encrypted-attachment-preview__notice--error" role="alert">
+        <div
+          key="error"
+          className="encrypted-attachment-preview__notice encrypted-attachment-preview__notice--error encrypted-attachment-preview__stage"
+          data-stage="error"
+          role="alert"
+        >
           <strong>附件没有打开</strong>
           <p>{state.message}</p>
         </div>
       )}
       {state.kind === "ready" && (
-        <ReadyPreview
-          state={state}
-          senderLabel={senderLabel}
-          assigneeLabel={assigneeLabel}
-          onAddToChecklist={onAddToChecklist}
-          onRequestChanges={onRequestChanges}
-          requestSuccessLabel={requestSuccessLabel}
-        />
+        <div key="ready" className="encrypted-attachment-preview__stage" data-stage="ready">
+          <ReadyPreview
+            state={state}
+            senderLabel={senderLabel}
+            assigneeLabel={assigneeLabel}
+            onAddToChecklist={onAddToChecklist}
+            onRequestChanges={onRequestChanges}
+            requestSuccessLabel={requestSuccessLabel}
+          />
+        </div>
       )}
     </div>
   );
