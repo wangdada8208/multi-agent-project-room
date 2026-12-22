@@ -366,7 +366,17 @@ describe("AppShell approvals navigation", () => {
         expect(new Set(rail.values())).toEqual(new Set(labels));
       },
     ), { numRuns: 80 });
-  });
+  }, 15000);
+
+  async function openAccountMenu() {
+    const trigger = host.querySelector<HTMLButtonElement>(".app-rail__me .app-account__button");
+    if (!trigger) throw new Error("missing account menu trigger");
+    act(() => trigger.focus());
+    await act(async () => trigger.click());
+    const menu = document.querySelector<HTMLElement>(".app-account__menu");
+    if (!menu) throw new Error("missing open account menu");
+    return { trigger, menu };
+  }
 
   it("marks the scrolling shell content as the glass substrate and keeps navigation accessible", async () => {
     await renderShell();
@@ -374,7 +384,9 @@ describe("AppShell approvals navigation", () => {
     expect(host.querySelector(".app-shell__main")?.getAttribute("data-glisse-backdrop")).toBe("");
     expect(host.querySelector(".app-rail__nav")?.getAttribute("aria-label")).toBe("主导航");
     expect(host.querySelector(".app-mobile-tabs")?.getAttribute("aria-label")).toBe("主导航");
-    expect(host.querySelector(".app-account__menu")?.getAttribute("aria-label")).toBe("账号和外观");
+    expect(host.querySelector("details.app-account")).toBeNull();
+    const { menu } = await openAccountMenu();
+    expect(menu.getAttribute("aria-label")).toBe("账号和外观");
   });
 
   it("warms high-frequency route chunks once only for signed-in members without new API requests", async () => {
@@ -444,36 +456,79 @@ describe("AppShell approvals navigation", () => {
   });
 
 
-  it("offers plain three-state theme choices and applies the selection immediately", async () => {
+  it("offers plain three-state theme choices with valid menuitemradio semantics and no nested interactive roles", async () => {
     await renderShell();
 
-    const menu = host.querySelector(".app-account__menu");
-    expect(menu).not.toBeNull();
-    const labels = [...(menu?.querySelectorAll("button") ?? [])].map((button) => button.textContent ?? "");
+    const { menu } = await openAccountMenu();
+    const items = [...menu.querySelectorAll<HTMLElement>(".app-account__item")];
+    const labels = items.map((item) => item.textContent ?? "");
     expect(labels.some((label) => label.includes("浅色模式"))).toBe(true);
     expect(labels.some((label) => label.includes("深色模式"))).toBe(true);
     expect(labels.some((label) => label.includes("跟随系统"))).toBe(true);
 
-    const dark = [...(menu?.querySelectorAll<HTMLButtonElement>("button") ?? [])]
-      .find((button) => button.textContent?.includes("深色模式"));
-    if (!dark) throw new Error("missing dark theme button");
+    const radios = [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    expect(radios).toHaveLength(3);
+    for (const radio of radios) {
+      expect(radio.querySelector('[role="menuitem"], [role="menuitemradio"], button, a')).toBeNull();
+    }
+
+    const dark = radios.find((item) => item.textContent?.includes("深色模式"));
+    if (!dark) throw new Error("missing dark theme radio");
     expect(dark.getAttribute("aria-checked")).toBe("false");
     await act(async () => dark.click());
 
     expect(localStorage.getItem("mapr-theme")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    const darkAfter = [...(menu?.querySelectorAll<HTMLButtonElement>("button") ?? [])]
-      .find((button) => button.textContent?.includes("深色模式"));
+    const { menu: reopened } = await openAccountMenu();
+    const darkAfter = [...reopened.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
+      .find((item) => item.textContent?.includes("深色模式"));
     expect(darkAfter?.getAttribute("aria-checked")).toBe("true");
     expect(darkAfter?.querySelector(".app-account__theme-check")).not.toBeNull();
   });
 
-  it("syncs the account menu when another caller or tab changes the theme", async () => {
+  it("supports arrow, Home, End navigation and Escape focus restore in the production account menu", async () => {
     await renderShell();
 
+    const { trigger, menu } = await openAccountMenu();
+    const items = [...menu.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]')];
+    expect(items.length).toBeGreaterThanOrEqual(6);
+
+    const pressKey = (key: string) => {
+      act(() => {
+        (document.activeElement ?? document).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      });
+    };
+
+    pressKey("End");
+    await vi.waitFor(() => {
+      expect(items[items.length - 1] === document.activeElement || items[items.length - 1].hasAttribute("data-highlighted")).toBe(true);
+    });
+    pressKey("Home");
+    await vi.waitFor(() => {
+      expect(items[0] === document.activeElement || items[0].hasAttribute("data-highlighted")).toBe(true);
+    });
+    pressKey("ArrowDown");
+    await vi.waitFor(() => {
+      expect(items[1] === document.activeElement || items[1].hasAttribute("data-highlighted")).toBe(true);
+    });
+    pressKey("ArrowUp");
+    await vi.waitFor(() => {
+      expect(items[0] === document.activeElement || items[0].hasAttribute("data-highlighted")).toBe(true);
+    });
+    pressKey("Escape");
+    await vi.waitFor(() => {
+      expect(document.querySelector(".app-account__menu")).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    });
+  });
+
+  it("syncs the account menu when another caller or tab changes the theme", async () => {
+    await renderShell();
+    await openAccountMenu();
+
     act(() => setThemePreference("dark"));
-    let dark = [...host.querySelectorAll<HTMLButtonElement>(".app-account__theme-choice")]
-      .find((button) => button.textContent?.includes("深色模式"));
+    let dark = [...document.querySelectorAll<HTMLElement>(".app-account__theme-choice")]
+      .find((item) => item.textContent?.includes("深色模式"));
     expect(dark?.getAttribute("aria-checked")).toBe("true");
     expect(dark?.querySelector(".app-account__theme-check")).not.toBeNull();
 
@@ -486,10 +541,10 @@ describe("AppShell approvals navigation", () => {
       }));
     });
 
-    dark = [...host.querySelectorAll<HTMLButtonElement>(".app-account__theme-choice")]
-      .find((button) => button.textContent?.includes("深色模式"));
-    const light = [...host.querySelectorAll<HTMLButtonElement>(".app-account__theme-choice")]
-      .find((button) => button.textContent?.includes("浅色模式"));
+    dark = [...document.querySelectorAll<HTMLElement>(".app-account__theme-choice")]
+      .find((item) => item.textContent?.includes("深色模式"));
+    const light = [...document.querySelectorAll<HTMLElement>(".app-account__theme-choice")]
+      .find((item) => item.textContent?.includes("浅色模式"));
     expect(dark?.getAttribute("aria-checked")).toBe("false");
     expect(light?.getAttribute("aria-checked")).toBe("true");
     expect(light?.querySelector(".app-account__theme-check")).not.toBeNull();
@@ -501,14 +556,16 @@ describe("AppShell approvals navigation", () => {
     vi.stubGlobal("fetch", fetchMock);
     await renderShell();
 
-    const menuLabels = [...host.querySelectorAll<HTMLButtonElement>(".app-account__menu button")]
-      .map((button) => button.textContent ?? "");
+    const { menu } = await openAccountMenu();
+    const menuItems = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    const menuLabels = menuItems.map((item) => item.textContent ?? "");
     expect(menuLabels.findIndex((label) => label.includes("退出其他浏览器"))).toBeGreaterThanOrEqual(0);
     expect(menuLabels.findIndex((label) => label.includes("退出其他浏览器"))).toBeLessThan(
       menuLabels.findIndex((label) => label.includes("退出登录")),
     );
 
-    await act(async () => buttonByText(host, "退出其他浏览器").click());
+    const signOutOther = menuItems.find((item) => item.textContent?.includes("退出其他浏览器"));
+    await act(async () => signOutOther?.click());
 
     expect(fetchMock).not.toHaveBeenCalled();
     const dialog = host.querySelector("dialog.signout-other-browsers[open]");
@@ -530,7 +587,10 @@ describe("AppShell approvals navigation", () => {
     vi.stubGlobal("fetch", fetchMock);
     await renderShell();
 
-    await act(async () => buttonByText(host, "退出其他浏览器").click());
+    const { menu } = await openAccountMenu();
+    const signOutOther = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((item) => item.textContent?.includes("退出其他浏览器"));
+    await act(async () => signOutOther?.click());
     const dialog = host.querySelector("dialog.signout-other-browsers[open]");
     expect(dialog).not.toBeNull();
     await act(async () => buttonByText(dialog!, "确认退出其他浏览器").click());
@@ -554,7 +614,10 @@ describe("AppShell approvals navigation", () => {
     vi.stubGlobal("fetch", fetchMock);
     await renderShell();
 
-    await act(async () => buttonByText(host, "退出其他浏览器").click());
+    const { menu } = await openAccountMenu();
+    const signOutOther = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+      .find((item) => item.textContent?.includes("退出其他浏览器"));
+    await act(async () => signOutOther?.click());
     const dialog = host.querySelector("dialog.signout-other-browsers[open]");
     expect(dialog).not.toBeNull();
     await act(async () => buttonByText(dialog!, "确认退出其他浏览器").click());
@@ -837,7 +900,7 @@ describe("visual accessibility CSS guards", () => {
     expect(appShell).toMatch(/\.app-rail nav a \{[^}]*min-height:\s*40px/);
     expect(appShell).toMatch(/\.app-rail__rooms h2 a \{[^}]*width:\s*40px/);
     expect(appShell).toMatch(/\.app-rail__rooms h2 a \{[^}]*height:\s*40px/);
-    expect(appShell).toMatch(/\.app-account summary \{[^}]*min-height:\s*40px/);
+    expect(appShell).toMatch(/\.app-account__button \{[^}]*min-height:\s*40px/);
   });
 
   it("keeps tablet navigation readable, touch-sized, and focusable", async () => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Activity, CheckCircle2, CircleOff, Play, SkipForward, Square } from "lucide-react";
 import { apiFetch } from "../../lib/api";
 import type { MessageLoopState } from "../../types/chat";
@@ -26,6 +26,12 @@ async function dialogueRpc(method: string, params: Record<string, unknown>) {
 }
 
 export function DialoguePanel({ roomId, onlineAgents }: DialoguePanelProps) {
+  const fieldId = useId();
+  const topicId = `${fieldId}-topic`;
+  const initiatorId = `${fieldId}-initiator`;
+  const participantId = `${fieldId}-participant`;
+  const maxTurnsId = `${fieldId}-max-turns`;
+  const injectId = `${fieldId}-inject`;
   const [topic, setTopic] = useState("");
   const [initiator, setInitiator] = useState(onlineAgents[0] ?? "");
   const [participant, setParticipant] = useState(onlineAgents[1] ?? "");
@@ -158,8 +164,9 @@ export function DialoguePanel({ roomId, onlineAgents }: DialoguePanelProps) {
       {!loop && (
         <>
           <div className="field">
-            <label>对话主题</label>
+            <label htmlFor={topicId}>对话主题</label>
             <input
+              id={topicId}
               className="input"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
@@ -168,21 +175,22 @@ export function DialoguePanel({ roomId, onlineAgents }: DialoguePanelProps) {
           </div>
           <div className="dialogue-panel__pair">
             <div className="field">
-              <label>发起方</label>
-              <select className="input" value={initiator} onChange={(e) => setInitiator(e.target.value)}>
+              <label htmlFor={initiatorId}>发起方</label>
+              <select id={initiatorId} className="input" value={initiator} onChange={(e) => setInitiator(e.target.value)}>
                 {onlineAgents.map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             </div>
             <div className="field">
-              <label>参与方</label>
-              <select className="input" value={participant} onChange={(e) => setParticipant(e.target.value)}>
+              <label htmlFor={participantId}>参与方</label>
+              <select id={participantId} className="input" value={participant} onChange={(e) => setParticipant(e.target.value)}>
                 {onlineAgents.filter((a) => a !== initiator).map((a) => <option key={a} value={a}>{a}</option>)}
               </select>
             </div>
           </div>
           <div className="field">
-            <label>最大轮数：{maxTurns}</label>
+            <label htmlFor={maxTurnsId}>最大轮数：{maxTurns}</label>
             <input
+              id={maxTurnsId}
               className="dialogue-panel__range"
               type="range"
               min={2}
@@ -245,9 +253,10 @@ export function DialoguePanel({ roomId, onlineAgents }: DialoguePanelProps) {
                 </button>
               </div>
               <div className="field">
-                <label>补充我的意见</label>
+                <label htmlFor={injectId}>补充我的意见</label>
                 <div className="dialogue-panel__inject">
                   <input
+                    id={injectId}
                     className="input"
                     value={injectText}
                     onChange={(e) => setInjectText(e.target.value)}

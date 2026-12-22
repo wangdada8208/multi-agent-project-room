@@ -5,6 +5,7 @@ import {
   formatIdentifierSafe,
 } from "../../lib/domain/roomHeaderTrust";
 import { Button } from "../ui/Button";
+import { Popover } from "../ui/base/Popover";
 import "../ui/surfaces.css";
 import { toast } from "../ui/Toast";
 
@@ -152,7 +153,7 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
   const trust = describeEncryptionTrust(details);
   const label = trust.badgeLabel;
   const shortLabel = trust.shortLabel;
-  const rootRef = useRef<HTMLDivElement | null>(null);
+  const badgeRef = useRef<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const { beginLock, sealing } = useTactileLock(details.onLock, details.address);
   const beginLockRef = useRef(beginLock);
@@ -176,48 +177,43 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
     return () => window.removeEventListener("parlor:room-command", listener, true);
   }, []);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
-      event.preventDefault();
-      setOpen(false);
-      rootRef.current?.querySelector<HTMLButtonElement>(".wb-encryption__badge")?.focus();
-    };
-    const closeOnOutside = (event: Event) => {
-      const target = event.target;
-      if (target instanceof Node && rootRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    document.addEventListener("pointerdown", closeOnOutside, true);
-    return () => {
-      document.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOnOutside, true);
-    };
-  }, [open]);
-
   const lockDetails = details.onLock ? { ...details, onLock: beginLock } : details;
 
-  return <div className="wb-encryption" ref={rootRef}>
-    <Button
-      variant="secondary"
-      size="sm"
-      className={open ? "wb-encryption__badge wb-encryption__badge--open" : "wb-encryption__badge"}
-      icon={<LockKeyhole />}
-      aria-label={`${label}，点按查看说明`}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      aria-controls={open ? id : undefined}
-      data-state={details.ready ? "ready" : details.connecting ? "connecting" : "locked"}
-      onClick={() => setOpen((current) => !current)}
-    >
-      <span className="wb-encryption__label-full">{roomHeader && details.ready ? "只有房间里的人能看到" : label}</span>
-      <span className="wb-encryption__label-short">{shortLabel}</span>
-    </Button>
-    {open && <div id={id} role="dialog" aria-label="加密说明" className="wb-encryption__popover pd-paper-lift">
-      <EncryptionDetails {...lockDetails} />
-      {sealing && <span className="sr-only" role="status">正在上锁</span>}
-    </div>}
-  </div>;
+  return (
+    <div className="wb-encryption">
+      <Popover
+        open={open}
+        onOpenChange={(nextOpen) => setOpen(nextOpen)}
+        side="bottom"
+        align="start"
+        sideOffset={10}
+        collisionPadding={12}
+        positionerClassName="wb-encryption__positioner"
+        className="wb-encryption__popover pd-paper-lift"
+        popupId={id}
+        role="dialog"
+        ariaLabel="加密说明"
+        initialFocus={true}
+        finalFocus={() => badgeRef.current ?? true}
+        trigger={
+          <Button
+            ref={badgeRef}
+            variant="secondary"
+            size="sm"
+            className={open ? "wb-encryption__badge wb-encryption__badge--open" : "wb-encryption__badge"}
+            icon={<LockKeyhole />}
+            aria-label={`${label}，点按查看说明`}
+            aria-haspopup="dialog"
+            data-state={details.ready ? "ready" : details.connecting ? "connecting" : "locked"}
+          >
+            <span className="wb-encryption__label-full">{roomHeader && details.ready ? "只有房间里的人能看到" : label}</span>
+            <span className="wb-encryption__label-short">{shortLabel}</span>
+          </Button>
+        }
+      >
+        <EncryptionDetails {...lockDetails} />
+        {sealing && <span className="sr-only" role="status">正在上锁</span>}
+      </Popover>
+    </div>
+  );
 }

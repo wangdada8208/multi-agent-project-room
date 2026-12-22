@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { KeyRound, Link2, Shield } from "lucide-react";
 import {
   countActiveInvites,
@@ -42,6 +42,7 @@ export function PermissionsInviteSection({
   handleRevokeInvite,
   handleDirectAdd,
 }: PermissionsInviteSectionProps) {
+  const directAddressId = useId();
   const inviteCounts = useMemo(() => countActiveInvites(invites), [invites]);
 
   function inviteStatusLabel(inv: RoomInviteView): string {
@@ -224,6 +225,7 @@ export function PermissionsInviteSection({
             </div>
             <input
               className="input permissions-invite__custom-scope"
+              aria-label="自定义建议事项"
               value={invCustomScope}
               onChange={(e) => setInvCustomScope(e.target.value)}
               placeholder="自定义事项（空格或逗号分隔；支付/凭据类会被自动忽略）"
@@ -231,12 +233,13 @@ export function PermissionsInviteSection({
           </div>
 
           <div className="permissions-invite__direct">
-            <label className="permissions-invite__label permissions-invite__direct-label">
+            <label htmlFor={directAddressId} className="permissions-invite__label permissions-invite__direct-label">
               <KeyRound size={13} strokeWidth={1.8} aria-hidden="true" />
               <span>按加密地址直接拉人入群</span>
             </label>
             <div className="permissions-direct-add">
               <input
+                id={directAddressId}
                 className="input permissions-invite__direct-input"
                 value={directAddress}
                 onChange={(e) => setDirectAddress(e.target.value)}

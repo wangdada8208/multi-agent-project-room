@@ -168,7 +168,7 @@ async function clickImmediateLock() {
   expect(badge).toBeDefined();
   await act(async () => badge?.click());
   await advance();
-  const button = [...container.querySelectorAll("button")].find((item) => item.textContent === "立即锁定");
+  const button = [...document.querySelectorAll("button")].find((item) => item.textContent === "立即锁定");
   expect(button).toBeDefined();
   await act(async () => button?.click());
   await advance();

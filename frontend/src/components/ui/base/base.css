@@ -1,5 +1,6 @@
 .pd-tooltip-popup { background: var(--bg-inverse); color: var(--text-inverse); font-size: var(--fs-caption); line-height: var(--lh-caption);
   padding: 4px 8px; border-radius: var(--r-sm); box-shadow: var(--elev-floating); animation: pd-pop-in var(--motion-overlay-exit) var(--ease-pop); }
+.pd-popover-positioner { z-index: var(--z-popover); }
 .pd-popover-popup { background: var(--bg-surface); color: var(--text-1); box-shadow: var(--elev-floating); border-radius: var(--r-lg);
   padding: 12px; max-width: min(22rem, calc(100vw - 2rem)); animation: pd-pop-in var(--motion-overlay-exit) var(--ease-pop); }
 @keyframes pd-pop-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }

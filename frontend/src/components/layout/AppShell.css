@@ -225,27 +225,75 @@
   transition: background var(--dur-3) var(--ease-paper), color var(--dur-3) var(--ease-paper);
 }
 .app-rail__theme:hover { background: var(--bg-hover); color: var(--text-1); }
-.app-account { flex: none; }
-.app-account.lg-menu { display: block; width: 100%; }
-.app-account.lg-menu > button.lg-button {
+.app-account { flex: none; display: block; width: 100%; }
+.app-account__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-width: 40px;
   min-height: 40px;
+  padding: 6px 9px;
+  border: 0;
   border-radius: var(--r-lg);
   background: transparent;
-  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-standard);
 }
-.app-account.lg-menu > button::before,
-.app-account.lg-menu > button::after,
-.app-account.lg-menu > button > .lg-drawn,
-.app-account.lg-menu > button > button[aria-hidden="true"] { display: none; }
-.app-account.lg-menu > button.lg-button:hover { background: var(--bg-hover); }
-.app-account.lg-menu > button.lg-button:focus-visible { box-shadow: var(--focus-ring); }
-.app-account summary { min-height: 40px; }
-.app-account:not(.app-account--mobile).lg-menu > button.lg-button {
-  height: auto;
+.app-account__button:hover { background: var(--bg-hover); }
+.app-account__button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.app-account__button--mobile {
+  min-height: 52px;
+  padding: 2px 4px;
+  border-radius: 18px;
+  color: var(--text-1);
+}
+.app-account__positioner { z-index: calc(var(--z-popover) + 4); }
+.app-account__menu {
+  min-width: 210px;
+  max-width: calc(100vw - 24px);
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  box-shadow: var(--sh-pop);
+  outline: none;
+}
+.app-account__menu-label {
+  padding: 4px 10px 2px;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-medium);
+}
+.app-account__item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
   min-height: 40px;
-  padding: 6px 9px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.app-account__item:hover,
+.app-account__item[data-highlighted] { background: var(--bg-hover); }
+.app-account__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.app-account__separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border-1);
 }
 .app-account__trigger {
   display: flex;
@@ -268,11 +316,6 @@
   overflow-wrap: anywhere;
 }
 .app-account__identity > small { display: none; }
-.app-account--mobile.lg-menu > button.lg-button {
-  height: 52px;
-  padding: 2px 4px;
-  border-radius: 18px;
-}
 .app-account__mobile-trigger {
   display: flex;
   flex-direction: column;
@@ -285,7 +328,7 @@
 .app-account__theme-choice { display: flex; align-items: center; gap: 7px; width: 100%; }
 .app-account__theme-label { flex: 1; min-width: 0; text-align: left; }
 .app-account__theme-check { flex: none; }
-.app-account__logout { display: inline-flex; align-items: center; gap: 7px; }
+.app-account__logout { display: flex; align-items: center; gap: 7px; }
 .app-mobile-tabs, .app-shell__mobile-topbar { display: none; }
 @media (min-width: 768px) and (max-width: 1023px) {
   .app-rail { width: 184px; padding-inline: 8px; }
@@ -399,7 +442,7 @@
   }
 }
 @media (max-width: 767px) {
-  .app-account .lg-menu-item,
+  .app-account__item,
   .app-account__menu button {
     min-height: 44px;
   }
@@ -501,7 +544,7 @@
   }
   .pd-shell-drawer .app-rail a { text-decoration: none; }
   .pd-shell-drawer .app-rail nav a, .pd-shell-drawer .app-rail__quick-jump,
-  .pd-shell-drawer .app-account.lg-menu > button.lg-button,
+  .pd-shell-drawer .app-account__button,
   .pd-shell-drawer .app-rail__brand, .pd-shell-drawer .app-rail__new,
   .pd-shell-drawer .app-rail__rooms h2 a { min-height: 44px; }
   .pd-shell-drawer .app-rail__rooms h2 a { width: 44px; height: 44px; }
