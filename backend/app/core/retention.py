@@ -91,6 +91,10 @@ async def reconcile_orphan_files(
     now: datetime | None = None,
 ) -> FileReconciliationReport:
     """Converge upload temp/final files with committed ``room_files`` rows."""
+    if not isinstance(dry_run, bool):
+        raise ValueError("dry_run must be a boolean")
+    if not isinstance(upload_dir, Path):
+        raise ValueError("upload_dir must be a Path")
     settings = get_settings()
     grace = settings.file_orphan_grace_seconds if grace_seconds is None else grace_seconds
     if isinstance(grace, bool) or not isinstance(grace, (int, float)) or not math.isfinite(grace):
@@ -105,10 +109,6 @@ async def reconcile_orphan_files(
 
     rows = (await db.execute(select(RoomFile.room_id, RoomFile.stored_name, RoomFile.size))).all()
     active = {(room_id, stored_name): size for room_id, stored_name, size in rows}
-    if not isinstance(dry_run, bool):
-        raise ValueError("dry_run must be a boolean")
-    if not isinstance(upload_dir, Path):
-        raise ValueError("upload_dir must be a Path")
     scan = scan_upload_tree(upload_dir)
     completed_keys: set[tuple[str, str]] = set()
     errored_keys: set[tuple[str, str]] = set()

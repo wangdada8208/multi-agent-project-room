@@ -2,8 +2,13 @@
 
 from datetime import datetime
 from typing import Literal
+import unicodedata
 
 from pydantic import BaseModel, ConfigDict, field_serializer, field_validator
+
+_MAX_COUNT = 2**31 - 1
+_MAX_SCOPES = 64
+_MAX_SCOPE_LEN = 64
 
 
 class RoomInviteView(BaseModel):
@@ -26,7 +31,7 @@ class RoomInviteView(BaseModel):
     @field_validator("max_uses", "use_count", mode="before")
     @classmethod
     def reject_negative_or_bool_counts(cls, value):
-        if type(value) is not int or value < 0:
+        if type(value) is not int or value < 0 or value > _MAX_COUNT:
             raise ValueError("count fields must be non-negative integers")
         return value
 
@@ -37,6 +42,16 @@ class RoomInviteView(BaseModel):
             return []
         if not isinstance(value, list):
             raise ValueError("proposed_scopes must be a list")
+        if len(value) > _MAX_SCOPES:
+            raise ValueError("too many proposed_scopes")
+        for item in value:
+            if (
+                not isinstance(item, str)
+                or not item
+                or len(item) > _MAX_SCOPE_LEN
+                or any(unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for ch in item)
+            ):
+                raise ValueError("invalid proposed_scope entry")
         return value
 
     @field_serializer("expires_at", "used_at", "revoked_at", "created_at")

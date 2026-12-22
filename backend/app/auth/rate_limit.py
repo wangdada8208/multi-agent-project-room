@@ -212,6 +212,8 @@ def _clear_redis_async_clients() -> None:
 
 def _set_redis_state(state: str, reason: str = "") -> None:
     global _redis_state
+    if state not in (_STATE_CLOSED, _STATE_OPEN, _STATE_HALF_OPEN):
+        raise ValueError("Invalid circuit breaker state")
     if state != _redis_state:
         logger.warning("rate limiter Redis circuit breaker: %s -> %s %s", _redis_state, state, reason)
     _redis_state = state
@@ -239,6 +241,8 @@ async def _trip_breaker_async(client: Any) -> None:
 
 
 def _fin(now: float) -> bool:
+    if isinstance(now, bool) or not isinstance(now, (int, float)):
+        return False
     return math.isfinite(now)
 
 

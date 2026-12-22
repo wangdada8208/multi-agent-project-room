@@ -188,8 +188,15 @@ class CheckpointBatchIn(_Strict):
 
 
 class IngestResult(_Strict):
-    accepted: int
-    duplicates: int
+    accepted: int = Field(ge=0, le=MAX_POSTGRES_INTEGER)
+    duplicates: int = Field(ge=0, le=MAX_POSTGRES_INTEGER)
+
+    @field_validator("accepted", "duplicates", mode="before")
+    @classmethod
+    def _check_ingest_counts(cls, v):
+        if type(v) is not int:
+            raise ValueError("ingest counts must be integers")
+        return v
 
 
 class ActivityItem(_Strict):

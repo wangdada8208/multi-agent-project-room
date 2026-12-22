@@ -50,7 +50,7 @@ router = APIRouter(prefix="/a2a", tags=["a2a-dialogue"])
 def _validate_rpc_method(v: str) -> str:
     if "\0" in v or any(0xD800 <= ord(c) <= 0xDFFF for c in v) or v != v.strip():
         raise ValueError("Invalid JSON-RPC method")
-    if any(ord(c) < 32 or ord(c) == 127 for c in v):
+    if any(ord(c) < 32 or ord(c) == 127 or 0x80 <= ord(c) <= 0x9F or c.isspace() for c in v) or "\\" in v:
         raise ValueError("Invalid JSON-RPC method")
     return v
 
@@ -60,7 +60,11 @@ def _reject_bool_rpc_id(v):
         raise ValueError("Invalid JSON-RPC id")
     if isinstance(v, float):
         raise ValueError("Invalid JSON-RPC id")
-    if isinstance(v, str) and ("\0" in v or any(0xD800 <= ord(c) <= 0xDFFF for c in v)):
+    if v is not None and not isinstance(v, (int, str)):
+        raise ValueError("Invalid JSON-RPC id")
+    if isinstance(v, int) and not (-(2**63) <= v <= 2**63 - 1):
+        raise ValueError("Invalid JSON-RPC id")
+    if isinstance(v, str) and (len(v) > 256 or "\0" in v or any(ord(c) < 32 or ord(c) == 127 or 0x80 <= ord(c) <= 0x9F or 0xD800 <= ord(c) <= 0xDFFF for c in v)):
         raise ValueError("Invalid JSON-RPC id")
     return v
 

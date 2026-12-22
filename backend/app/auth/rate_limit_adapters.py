@@ -134,12 +134,25 @@ def _check_rate_limit_sync(request: Request, endpoint: str, identifier: str | No
     return _Reservation(keys, now, member, False)
 
 
+def _clear_token_strictly_safe(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and len(value) <= 512
+        and not any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value)
+    )
+
+
 def _is_safe_clear_token(value: str) -> bool:
+    if not _clear_token_strictly_safe(value):
+        return False
     return bool(value) and "\0" not in value and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
 
 
 async def _clear_attempts_async(request: Request, endpoint: str, identifier: str | None) -> None:
     rl = _canonical()
+    if not isinstance(endpoint, str) or (identifier is not None and not isinstance(identifier, str)):
+        return
     if identifier is not None:
         normalized = identifier.strip().casefold()
         if not normalized:
@@ -169,6 +182,8 @@ async def _clear_attempts_async(request: Request, endpoint: str, identifier: str
 
 def _clear_attempts_sync(request: Request, endpoint: str, identifier: str | None) -> None:
     rl = _canonical()
+    if not isinstance(endpoint, str) or (identifier is not None and not isinstance(identifier, str)):
+        return
     if identifier is not None:
         normalized = identifier.strip().casefold()
         if not normalized:

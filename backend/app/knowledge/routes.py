@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import require_role
+from app.permissions.service import _is_storable_id, require_role
 from app.core.database import get_db
 from app.core.pagination import canonical_integer_query_value
 from app.core.security import get_current_user
@@ -53,6 +53,7 @@ def _reject_duplicate_doc_query(request: Request) -> None:
 
 
 def _reject_unclean_doc_search_query(q: str) -> None:
+    if not isinstance(q, str): raise HTTPException(422, "Invalid search query")
     if not q.strip() or not metadata_text_is_clean(q):
         raise HTTPException(status_code=422, detail="Invalid search query")
 
@@ -119,6 +120,11 @@ async def search_docs(
     return {"results": await knowledge_service.search_docs(db, room_id, q)}
 
 
+def _require_storable_doc_id(doc_id: str) -> None:
+    if not _is_storable_id(doc_id):
+        raise HTTPException(status_code=404, detail="Document not found")
+
+
 @router.get("/{doc_id}")
 async def get_doc(
     room_id: str,
@@ -128,6 +134,7 @@ async def get_doc(
 ) -> dict:
     _perm = await require_role(room_id, current_user, db)
     await _reject_encrypted_room(db, room_id)
+    _require_storable_doc_id(doc_id)
     doc = await knowledge_service.get_doc(db, room_id, doc_id)
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")

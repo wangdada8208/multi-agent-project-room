@@ -7,6 +7,7 @@ send, and local broadcasts enter this same pipeline to avoid ordering races.
 import asyncio
 from contextlib import asynccontextmanager
 import logging
+import math
 import random
 import time
 import uuid
@@ -29,6 +30,15 @@ class RoomSynchronizer:
     def __init__(self, sessions, manager, *, interval=1.0, batch=50, ttl=30, connection_batch=16):
         if any(isinstance(v, bool) for v in (interval, batch, ttl, connection_batch)):
             raise ValueError("Invalid room synchronization bounds")
+        if (
+            type(batch) is not int
+            or type(connection_batch) is not int
+            or not isinstance(interval, (int, float))
+            or not isinstance(ttl, (int, float))
+            or not math.isfinite(interval)
+            or not math.isfinite(ttl)
+        ):
+            raise ValueError("Invalid room synchronization bounds")
         if not 0 < interval <= 10 or not 1 <= batch <= 100 or ttl < 2 or not 1 <= connection_batch <= 32:
             raise ValueError("Invalid room synchronization bounds")
         self.sessions, self.manager = sessions, manager
@@ -45,6 +55,8 @@ class RoomSynchronizer:
         self.event.set()
 
     def set_cursor(self, ws, cursor):
+        if type(cursor) is not int or cursor < 0:
+            raise ValueError("Invalid cursor")
         state = self.states.setdefault(ws, {"cursor": 0, "heartbeat": 0, "snapshot": None, "generation": 0, "metadata": None})
         state["cursor"] = cursor
         state["generation"] += 1

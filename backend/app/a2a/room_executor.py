@@ -18,6 +18,8 @@ def _safe_meta_str(meta, key: str, default: str = "") -> str:
         return default
     if "\0" in raw or any(0xD800 <= ord(ch) <= 0xDFFF for ch in raw):
         return default
+    if len(raw) > 512 or any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
+        return default
     return raw
 
 
@@ -94,6 +96,7 @@ class RoomAgentExecutor(AgentExecutor):
             task_data.get("status", "submitted"), TaskState.TASK_STATE_SUBMITTED
         )
 
+        response_text = "".join(ch for ch in response_text if ch != "\0" and not (0xD800 <= ord(ch) <= 0xDFFF))
         artifact = task.artifacts.add()
         part = artifact.parts.add()
         part.text = response_text
@@ -104,4 +107,9 @@ class RoomAgentExecutor(AgentExecutor):
         """Cancel a running task."""
         task_id = getattr(context, 'task_id', None)
         if task_id:
+            if not _is_safe_tid(task_id): return
             await _server_module().tm.cancel_task(task_id)
+
+
+def _is_safe_tid(t) -> bool:
+    return isinstance(t, str) and "\0" not in t and not any(0xD800 <= ord(c) <= 0xDFFF for c in t)

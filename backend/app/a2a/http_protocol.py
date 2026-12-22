@@ -138,6 +138,8 @@ def _target_matches(existing_target: str | None, target_username: str, target_id
     """
     if not existing_target:
         return False
+    if not isinstance(existing_target, str):
+        return False
     if existing_target in (target_username, target_id):
         return True
     from app.chat.delivery_service import slug
@@ -170,6 +172,8 @@ def decode_http_token(token):
     Pin the algorithm and key locally; never follow jwks/jku or trust token URLs.
     Both formats expire and identify an existing DB account.
     """
+    if not isinstance(token, str) or not token or len(token) > 4096 or any(ord(ch) < 0x20 or ord(ch) == 0x7F or 0xD800 <= ord(ch) <= 0xDFFF for ch in token):
+        raise HTTPException(401, 'Invalid token')
     if token.count('.') != 2:
         claims = decode_access_token(token)
         if claims.get('typ') not in ('human', 'agent'):
@@ -276,8 +280,11 @@ async def check_task(db, task_id, user, cancel=False):
         if not task:
             raise HTTPException(403, 'Access denied')
         if db.get_bind().dialect.name == 'postgresql':
-            await db.execute(select(Room.id).where(Room.id == task.room_id).with_for_update())
-        room = await db.get(Room, task.room_id, populate_existing=True)
+            room = (await db.execute(
+                select(Room).where(Room.id == task.room_id).with_for_update().execution_options(populate_existing=True)
+            )).scalar_one_or_none()
+        else:
+            room = await db.get(Room, task.room_id, populate_existing=True)
         permission = (await db.execute(select(RoomPermission).where(
             RoomPermission.room_id == task.room_id,
             RoomPermission.user_id == user.id,
@@ -431,10 +438,9 @@ async def check_send(db, params, user, *, for_write=False):
     if room.transport == 'xmtp':
         raise HTTPException(400, 'Encrypted room plaintext is not accepted')
     target_id = metadata.get('targetAgent') or metadata.get('target_agent')
-    target = await db.get(User, target_id) if target_id else None
+    target, owner = await _load_target_and_owner(db, target_id)
     if not target or target.user_type != 'agent' or not target.owner_user_id:
         raise HTTPException(403, 'Access denied')
-    owner = await db.get(User, target.owner_user_id)
     if not owner or owner.user_type != 'human' or not target.is_active or not owner.is_active:
         raise HTTPException(403, 'Access denied')
     if serialize:
@@ -517,20 +523,18 @@ class SQLRequestHandler(DefaultRequestHandler):
             is_new_task = True
             existing_msg = None
             if client_msg_id:
-                existing_msg = (await db.execute(
-                    select(Message).where(
-                        Message.room_id == room_id,
-                        Message.sender_id == user_id,
-                        Message.client_message_id == client_msg_id,
-                    )
-                )).scalar_one_or_none()
+                _r = (await db.execute(select(Message, A2ATask).outerjoin(A2ATask, A2ATask.source_message_id == Message.id).where(
+                    Message.room_id == room_id,
+                    Message.sender_id == user_id,
+                    Message.client_message_id == client_msg_id,
+                ))).first()
+                existing_msg, existing_task = _r if _r is not None else (None, None)
+            else:
+                existing_task = None
 
             if existing_msg:
                 if existing_msg.content != text:
                     raise HTTPException(409, 'Idempotency conflict: payload mismatch')
-                existing_task = (await db.execute(
-                    select(A2ATask).where(A2ATask.source_message_id == existing_msg.id)
-                )).scalar_one_or_none()
                 if existing_task:
                     if not _target_matches(existing_task.target_agent, target_username, target_id):
                         raise HTTPException(409, 'Idempotency conflict: target mismatch')
@@ -577,22 +581,18 @@ class SQLRequestHandler(DefaultRequestHandler):
                     # task/delivery, so re-reading is retried a bounded number of
                     # times before the failure is surfaced.
                     for _attempt in range(3):
-                        existing_msg = (await db.execute(
-                            select(Message).where(
-                                Message.room_id == room_id,
-                                Message.sender_id == user_id,
-                                Message.client_message_id == client_msg_id,
-                            )
-                        )).scalar_one_or_none()
-                        if existing_msg is None:
+                        _rr = (await db.execute(select(Message, A2ATask).outerjoin(A2ATask, A2ATask.source_message_id == Message.id).where(
+                            Message.room_id == room_id,
+                            Message.sender_id == user_id,
+                            Message.client_message_id == client_msg_id,
+                        ))).first()
+                        if _rr is None:
                             await db.rollback()
                             await asyncio.sleep(0.05 * (_attempt + 1))
                             continue
+                        existing_msg, existing_task = _rr
                         if existing_msg.content != text:
                             raise HTTPException(409, 'Idempotency conflict: payload mismatch')
-                        existing_task = (await db.execute(
-                            select(A2ATask).where(A2ATask.source_message_id == existing_msg.id)
-                        )).scalar_one_or_none()
                         if existing_task is not None:
                             if not _target_matches(existing_task.target_agent, target_username, target_id):
                                 raise HTTPException(409, 'Idempotency conflict: target mismatch')
@@ -1213,3 +1213,15 @@ def protocol_routes(handler):
         if isinstance(route, Route) and route.endpoint.__name__ in operations:
             routes.append(Route(route.path, guarded(route.endpoint,handler,operations[route.endpoint.__name__]),methods=route.methods))
     return routes
+
+
+async def _load_target_and_owner(db, target_id):
+    if not target_id:
+        return None, None
+    owner_alias = aliased(User)
+    pair = (await db.execute(
+        select(User, owner_alias).select_from(User)
+        .outerjoin(owner_alias, owner_alias.id == User.owner_user_id)
+        .where(User.id == target_id)
+    )).first()
+    return pair if pair is not None else (None, None)

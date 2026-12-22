@@ -34,9 +34,13 @@ def _safe_public_url(raw_url: str) -> str:
         if scheme not in {"http", "https"} or not parsed.hostname:
             return ""
         host = parsed.hostname
+        if not host or host.startswith(".") or ".." in host:
+            return ""
         if ":" in host and not host.startswith("["):
             host = f"[{host}]"
         port = parsed.port
+        if port is not None and port == 0:
+            return ""
     except (TypeError, ValueError):
         return ""
     netloc = host if port is None else f"{host}:{port}"

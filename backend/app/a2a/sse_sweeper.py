@@ -12,6 +12,7 @@ class SSEQuotaSweeper:
         if (
             isinstance(interval, bool)
             or not isinstance(interval, (int, float))
+            or type(interval) not in (int, float)
             or not math.isfinite(interval)
             or interval <= 0
             or interval > 86400

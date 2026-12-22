@@ -16,7 +16,7 @@ def _forwarded_for_header(request: Request) -> str | None:
         if isinstance(raw_values, (list, tuple)):
             values = [value for value in raw_values if isinstance(value, str) and value]
             if values:
-                return ",".join(values)
+                return ",".join(values[-64:])
     raw = headers.get("X-Forwarded-For")
     return raw if isinstance(raw, str) and raw else None
 
@@ -147,6 +147,9 @@ def _client_ip(request: Request) -> str:
     forwarded = _forwarded_for_header(request)
     if not forwarded or not _is_trusted_proxy(client_host):
         return _rate_limit_bucket_key(client_host)
+    # Bound header parsing work from the right before split() so huge
+    # comma-flooded headers cannot allocate unbounded intermediate lists.
+    forwarded = ",".join(forwarded.rsplit(",", 128)[-128:])
     hops = [
         _unmapped_ipv4_host(hop.strip())
         for hop in forwarded.split(",")

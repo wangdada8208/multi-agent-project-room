@@ -41,7 +41,7 @@ def _validate_home_cursor(request: Request) -> None:
         raise HTTPException(422, "Invalid room cursor")
     if cursors and (not cursors[0] or cursors[0] != cursors[0].strip() or "\0" in cursors[0] or any(0xD800 <= ord(c) <= 0xDFFF for c in cursors[0])):
         raise HTTPException(422, "Invalid room cursor")
-    if cursors and (len(cursors[0]) > 512 or any(ord(c) < 32 or ord(c) == 127 for c in cursors[0])):
+    if cursors and (len(cursors[0]) > 512 or any(ord(c) < 32 or ord(c) == 127 or 0x80 <= ord(c) <= 0x9F for c in cursors[0])):
         raise HTTPException(422, "Invalid room cursor")
 
 

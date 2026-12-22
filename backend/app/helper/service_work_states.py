@@ -34,6 +34,7 @@ async def _seat_in_room(db: AsyncSession, room_id: str, seat_id: str) -> AgentSe
 async def set_seat_work_state_by_user(db: AsyncSession, user: User, room_id: str, seat_id: str,
                                       state: work_state_store.WorkState) -> None:
     """Room owner or the seat's human owner may set this ephemeral state."""
+    work_state_store._validate_work_state(state)
     await require_role(room_id, user, db, min_role="member")
     seat = await _seat_in_room(db, room_id, seat_id)
     if not await _can_manage_seat(db, seat, user):

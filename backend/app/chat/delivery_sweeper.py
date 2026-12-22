@@ -58,7 +58,10 @@ class DeliverySweeper:
                             if agent_username is not None else None
                         )
                         if agent and agent.user_type == "agent":
-                            channel = "_agent_" + slug(agent.username)
+                            if isinstance(agent.username, str) and agent.username.strip() and not any(
+                                ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in agent.username
+                            ):
+                                channel = "_agent_" + slug(agent.username)
                     await db.commit()
             except Exception as exc:
                 # One corrupt/expired row must not block fencing the rest of the

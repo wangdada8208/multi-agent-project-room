@@ -35,6 +35,8 @@ def canonical_integer_query_value(raw_values: list[str], value: int) -> bool:
         return True
     if len(raw_values) != 1:
         return False
+    if not isinstance(raw_values[0], str):
+        return False
     try:
         return canonical_integer_boundary(raw_values[0]) == value
     except ValueError:

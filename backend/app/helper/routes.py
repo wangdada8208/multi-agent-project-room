@@ -11,9 +11,10 @@ from functools import wraps
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
+from sqlalchemy import and_, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.auth.rate_limit import check_rate_limit
 from app.config import get_settings
@@ -21,7 +22,7 @@ from app.core.database import get_db
 from app.core.security import get_current_user
 from app.core.timestamps import as_utc
 from app.helper import service
-from app.helper.models import HelperDevice
+from app.helper.models import AgentSeat, HelperDevice
 from app.helper.schemas import (
     AgentSeatStatus,
     CreateSeatRequest,
@@ -40,7 +41,10 @@ from app.helper.schemas import (
     SeatStatusResponse,
     SeatView,
 )
+from app.models.room import Room
+from app.models.room_permission import RoomPermission
 from app.models.user import User
+from app.permissions.service import PermissionDenied, _is_storable_id, ensure_room_role
 
 router = APIRouter(tags=["helpers"])
 _bearer = HTTPBearer(auto_error=False)
@@ -92,6 +96,115 @@ def _database_errors(handler):
 
 def _no_store(response: Response) -> None:
     response.headers["Cache-Control"] = "no-store"
+
+
+async def _room_seats_single_select(room_id: str, db: AsyncSession, user: User) -> list[SeatView]:
+    if not _is_storable_id(room_id):
+        stored = (await db.execute(
+            select(User.user_type, User.is_active)
+            .where(User.id == user.id)
+            .execution_options(populate_existing=True)
+        )).first()
+        if stored is None or stored[0] != "human":
+            raise HTTPException(403, "Human account required")
+        if not stored[1]:
+            raise HTTPException(401, "Inactive account")
+        raise PermissionDenied("No access to this room")
+    agent_user = aliased(User)
+    rows = (await db.execute(
+        select(
+            User.user_type,
+            User.is_active,
+            Room,
+            RoomPermission,
+            AgentSeat,
+            func.coalesce(HelperDevice.owner_user_id, agent_user.owner_user_id),
+            agent_user.display_name,
+        )
+        .select_from(User)
+        .outerjoin(Room, and_(Room.id == room_id, Room.is_active == True))  # noqa: E712
+        .outerjoin(RoomPermission, and_(
+            RoomPermission.room_id == Room.id,
+            RoomPermission.user_id == User.id,
+        ))
+        .outerjoin(AgentSeat, AgentSeat.room_id == Room.id)
+        .outerjoin(HelperDevice, AgentSeat.helper_id == HelperDevice.id)
+        .outerjoin(agent_user, AgentSeat.agent_user_id == agent_user.id)
+        .where(User.id == user.id)
+        .order_by(AgentSeat.created_at, AgentSeat.id)
+        .execution_options(populate_existing=True)
+    )).all()
+    if not rows or rows[0][0] != "human":
+        raise HTTPException(403, "Human account required")
+    if not rows[0][1]:
+        raise HTTPException(401, "Inactive account")
+    room, permission = rows[0][2], rows[0][3]
+    if room is None or permission is None:
+        raise PermissionDenied("No access to this room")
+    ensure_room_role(room, permission, min_role="viewer")
+    return [
+        service._seat_view(seat, owner_user_id, display_name)
+        for _, _, _, _, seat, owner_user_id, display_name in rows
+        if seat is not None
+    ]
+
+
+async def _seat_peers_single_select(room_id: str, db: AsyncSession, user: User) -> list[SeatPeer]:
+    if not _is_storable_id(room_id):
+        if user.user_type == "agent":
+            raise HTTPException(403, "Agent seat required in this room")
+        raise PermissionDenied("No access to this room")
+    if user.user_type == "agent":
+        rows = (await db.execute(
+            select(AgentSeat, User.display_name)
+            .join(User, AgentSeat.agent_user_id == User.id)
+            .where(AgentSeat.room_id == room_id, AgentSeat.removed_at.is_(None))
+            .order_by(AgentSeat.created_at, AgentSeat.id)
+        )).all()
+        if not any(seat.agent_user_id == user.id for seat, _ in rows):
+            raise HTTPException(403, "Agent seat required in this room")
+        return [
+            SeatPeer(
+                agent_display_name=display_name,
+                kind=seat.kind,
+                trust_tier=service.trust_tier(seat.kind),
+                xmtp_address=seat.xmtp_address,
+                source=seat.source,
+                paused_at=as_utc(seat.paused_at).isoformat() if seat.paused_at else None,
+            )
+            for seat, display_name in rows
+        ]
+    rows = (await db.execute(
+        select(Room, RoomPermission, AgentSeat, User.display_name)
+        .select_from(Room)
+        .join(RoomPermission, and_(
+            RoomPermission.room_id == Room.id,
+            RoomPermission.user_id == user.id,
+        ))
+        .outerjoin(AgentSeat, and_(
+            AgentSeat.room_id == Room.id,
+            AgentSeat.removed_at.is_(None),
+        ))
+        .outerjoin(User, AgentSeat.agent_user_id == User.id)
+        .where(Room.id == room_id, Room.is_active == True)  # noqa: E712
+        .order_by(AgentSeat.created_at, AgentSeat.id)
+    )).all()
+    if not rows:
+        raise PermissionDenied("No access to this room")
+    room, permission = rows[0][0], rows[0][1]
+    ensure_room_role(room, permission, min_role="viewer")
+    return [
+        SeatPeer(
+            agent_display_name=display_name,
+            kind=seat.kind,
+            trust_tier=service.trust_tier(seat.kind),
+            xmtp_address=seat.xmtp_address,
+            source=seat.source,
+            paused_at=as_utc(seat.paused_at).isoformat() if seat.paused_at else None,
+        )
+        for _room, _permission, seat, display_name in rows
+        if seat is not None
+    ]
 
 
 # ── human ──
@@ -168,15 +281,15 @@ async def create_join_ticket(helper_id: str, payload: JoinTicketRequest, respons
 
 @router.get("/api/v1/rooms/{room_id}/seats", response_model=list[SeatView])
 @_database_errors
-async def room_seats(room_id: str, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_human)):
-    return await service.list_room_seats(db, user, room_id)
+async def room_seats(room_id: str, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    return await _room_seats_single_select(room_id, db, user)
 
 
 @router.get("/api/v1/rooms/{room_id}/seat-peers", response_model=list[SeatPeer])
 @_database_errors
 async def seat_peers(room_id: str, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     """人类成员与本房席位 Agent 均可读的最小同伴名单（连环护栏用）。"""
-    return await service.list_seat_peers(db, user, room_id)
+    return await _seat_peers_single_select(room_id, db, user)
 
 
 @router.post("/api/v1/rooms/{room_id}/seats/{seat_id}/group-added", status_code=204)

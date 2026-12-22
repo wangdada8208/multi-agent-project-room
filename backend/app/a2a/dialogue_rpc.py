@@ -38,6 +38,8 @@ from app.models.user import User
 
 @rpc_method("dialogues/create")
 async def rpc_dialogues_create(params: dict, user: User) -> dict:
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=400, detail="params must be an object")
     room_id = _validate_dialogue_room_id(_bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id"))
     if not room_id:
         raise HTTPException(status_code=400, detail="room_id is required")
@@ -97,6 +99,8 @@ async def rpc_dialogues_start(params: dict, user: User) -> dict:
 
 @rpc_method("dialogues/send")
 async def rpc_dialogues_send(params: dict, user: User) -> dict:
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=400, detail="params must be an object")
     dialogue_id = _bounded_text(params.get("dialogue_id", ""), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
     content = _bounded_text(params.get("content", ""), MAX_DIALOGUE_CONTENT_CHARS, "content", exact=False, multiline=True)
     sender_id = _bounded_text(params.get("sender_id", ""), MAX_DIALOGUE_SENDER_CHARS, "sender_id")
@@ -191,6 +195,8 @@ async def rpc_dialogues_send(params: dict, user: User) -> dict:
 
 @rpc_method("dialogues/end")
 async def rpc_dialogues_end(params: dict, user: User) -> dict:
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=400, detail="params must be an object")
     dialogue_id = _bounded_text(params.get("dialogue_id", ""), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
     if not dialogue_id:
         raise HTTPException(status_code=400, detail="dialogue_id is required")
@@ -218,6 +224,8 @@ async def rpc_dialogues_end(params: dict, user: User) -> dict:
 @rpc_method("dialogues/status")
 async def rpc_dialogues_status(params: dict, user: User) -> dict:
     """Get the current status of a dialogue loop."""
+    if not isinstance(params, dict):
+        raise HTTPException(status_code=400, detail="params must be an object")
     dialogue_id = _bounded_text(params.get("dialogue_id", ""), MAX_DIALOGUE_ID_CHARS, "dialogue_id")
     if not dialogue_id:
         raise HTTPException(status_code=400, detail="dialogue_id is required")
@@ -261,8 +269,9 @@ async def rpc_agent_register(params: dict, user: User) -> dict:
         or url != url.strip()
         or len(name) > 128
         or len(url) > 2048
-        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in name)
-        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in url)
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0x80 <= ord(ch) <= 0x9F or 0xD800 <= ord(ch) <= 0xDFFF for ch in name)
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0x80 <= ord(ch) <= 0x9F or 0xD800 <= ord(ch) <= 0xDFFF for ch in url)
+        or "\\" in url
     ):
         raise HTTPException(status_code=400, detail="name and url are required")
     async with _session() as db:

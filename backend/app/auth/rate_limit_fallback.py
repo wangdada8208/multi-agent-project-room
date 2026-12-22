@@ -74,6 +74,10 @@ def _entry_timestamp(entry: object) -> float:
         if value < 0.0:
             return 0.0
         return value if math.isfinite(value) else 0.0
+    if isinstance(entry, str) and len(entry.split(":", 1)[0]) > 64:
+        return 0.0
+    if not isinstance(entry, str) and len(str(entry).split(":", 1)[0]) > 64:
+        return 0.0
     try:
         value = float(str(entry).split(":", 1)[0])
         if value < 0.0:
@@ -118,6 +122,8 @@ def _fallback_record(keys: list[str], now: float, member: str | None = None) -> 
 
 def _fallback_release(keys: list[str], member: str) -> None:
     """Drop one exact reservation for each key."""
+    if not isinstance(member, str) or not member:
+        return
     with _fallback_state_lock:
         for key in keys:
             entries = _attempts.get(key)
@@ -144,6 +150,8 @@ def _fallback_zadd_mappings(keys: list[str]) -> list[tuple[str, dict[str, float]
 
 
 def _record_pending_release(keys: list[str], member: str) -> None:
+    if not isinstance(member, str) or not member:
+        return
     now = _clock().time()
     cutoff = now - (WINDOW_SECONDS + BLOCK_SECONDS)
     with _fallback_state_lock:

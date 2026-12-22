@@ -124,7 +124,7 @@ def _key(room_id: str, seat_id: str) -> str:
 
 def _remaining_ttl_seconds(record: WorkstreamMetadataRecord, now_ns: int) -> int:
     remaining_ns = record.updated_at + _WORKSTREAM_TTL_NS - now_ns
-    return max(1, math.ceil(remaining_ns / 1_000_000_000))
+    return min(WORKSTREAM_TTL_SECONDS, max(1, math.ceil(remaining_ns / 1_000_000_000)))
 
 
 def _is_live(record: WorkstreamMetadataRecord, now_ns: int) -> bool:
@@ -132,6 +132,8 @@ def _is_live(record: WorkstreamMetadataRecord, now_ns: int) -> bool:
 
 
 def heartbeat_fingerprint(payload: WorkstreamHeartbeatIn) -> str:
+    if not isinstance(payload, WorkstreamHeartbeatIn):
+        raise ValueError("invalid workstream heartbeat payload")
     data = payload.model_dump(exclude={"epoch", "seq"}, mode="json")
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -142,6 +144,8 @@ def merge_heartbeat(
     now_ns: int,
 ) -> HeartbeatMerge:
     """Fold one validated heartbeat into the consecutive-repeat aggregate."""
+    if type(now_ns) is not int or now_ns <= 0 or now_ns > 2**63 - 1:
+        raise ValueError("invalid heartbeat timestamp")
     fingerprint = heartbeat_fingerprint(payload)
     candidate_base = WorkstreamMetadataRecord(
         seat_id=payload.seat_id,

@@ -23,8 +23,16 @@ def tagged_select(
         raise ValueError("invalid tagged union section")
     if not columns:
         raise ValueError("tagged union columns cannot be empty")
+    if not isinstance(expressions, Mapping):
+        raise ValueError("tagged union expressions must be a mapping")
     column_names = [name for name, _type in columns]
-    if any(not isinstance(name, str) or not name for name in column_names):
+    if any(
+        not isinstance(name, str)
+        or not name
+        or name != name.strip()
+        or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in name)
+        for name in column_names
+    ):
         raise ValueError("invalid tagged union column name")
     if len(column_names) != len(set(column_names)):
         raise ValueError("duplicate tagged union columns")

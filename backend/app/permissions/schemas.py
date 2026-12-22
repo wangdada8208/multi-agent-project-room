@@ -1,6 +1,7 @@
 """Wire projections for the existing room-permission responses."""
 
 from datetime import datetime
+import unicodedata
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
@@ -20,7 +21,18 @@ class RoomPermissionView(BaseModel):
     @classmethod
     def serialize_created_at(cls, value: datetime | str) -> str:
         if not isinstance(value, datetime):
-            if not isinstance(value, str) or not value or any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in value):
+            if (
+                not isinstance(value, str)
+                or not value
+                or len(value) > 64
+                or any(
+                    ord(ch) < 32
+                    or ord(ch) == 127
+                    or 0xD800 <= ord(ch) <= 0xDFFF
+                    or unicodedata.category(ch) in {"Cc", "Cf", "Cs", "Zl", "Zp"}
+                    for ch in value
+                )
+            ):
                 raise ValueError("created_at must be a valid timestamp string")
         return value.isoformat() if isinstance(value, datetime) else value
 
