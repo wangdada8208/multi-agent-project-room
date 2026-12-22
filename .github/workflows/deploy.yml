@@ -22,8 +22,45 @@ env:
   FRONTEND_IMAGE: ghcr.io/wangdada8208/multi-agent-project-room-frontend
 
 jobs:
-  test:
+  test-frontend-member:
+    name: Test frontend and member
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            workers/xmtp-member/package-lock.json
+
+      - name: Member checks
+        working-directory: workers/xmtp-member
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Frontend checks
+        working-directory: frontend
+        env:
+          VITE_XMTP_WORKER_ADDRESS: ${{ vars.VITE_XMTP_WORKER_ADDRESS }}
+          VITE_XMTP_ENV: ${{ vars.VITE_XMTP_ENV }}
+        run: |
+          npm ci
+          npm test
+          node scripts/validate-release-config.mjs
+          npm run build
+
+  test-backend:
+    name: Backend shard ${{ matrix.shard }}/6
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     env:
       # Numeric hosts, not "localhost": several SSRF/interop suites patch
       # socket.getaddrinfo to answer for every hostname, which would hijack the
@@ -70,6 +107,8 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-test.txt
 
       - name: Install dependencies
         run: |
@@ -113,28 +152,6 @@ jobs:
         run: |
           python3 -m alembic upgrade head
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-
-      - name: Member checks
-        working-directory: workers/xmtp-member
-        run: |
-          npm ci
-          npm run typecheck
-          npm test
-
-      - name: Frontend checks
-        working-directory: frontend
-        env:
-          VITE_XMTP_WORKER_ADDRESS: ${{ vars.VITE_XMTP_WORKER_ADDRESS }}
-          VITE_XMTP_ENV: ${{ vars.VITE_XMTP_ENV }}
-        run: |
-          npm ci
-          npm test
-          node scripts/validate-release-config.mjs
-          npm run build
-
       - name: Prove real PostgreSQL and real Redis are wired (no silent skip)
         run: |
           python3 - <<'PY'
@@ -152,11 +169,73 @@ jobs:
           print("OK: PostgreSQL dialect =", C.engine.dialect.name, "| Redis DB =", url)
           PY
 
+      - name: Select balanced backend test shard
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: "6"
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+
+          shard_index = int(os.environ["SHARD_INDEX"])
+          shard_count = int(os.environ["SHARD_COUNT"])
+          all_files = sorted({
+              p.as_posix()
+              for p in pathlib.Path("backend/tests").rglob("test_*.py")
+          } | {"tests/test_local_agent_adapter.py", "tests/test_deploy_script.py"})
+          assert all_files, "no backend test files discovered"
+          for required in ("tests/test_local_agent_adapter.py", "tests/test_deploy_script.py"):
+              assert pathlib.Path(required).is_file(), f"missing {required}"
+
+          buckets = [[] for _ in range(shard_count)]
+          weights = [0] * shard_count
+          for path in sorted(all_files, key=lambda p: (-pathlib.Path(p).stat().st_size, p)):
+              idx = min(range(shard_count), key=lambda i: (weights[i], i))
+              buckets[idx].append(path)
+              weights[idx] += pathlib.Path(path).stat().st_size
+
+          flattened = [p for bucket in buckets for p in bucket]
+          assert sum(len(b) for b in buckets) == len(all_files), "shard count mismatch"
+          assert len(set(flattened)) == len(all_files), "duplicate file across shards"
+          assert set(flattened) == set(all_files), "missing file across shards"
+
+          chosen = sorted(buckets[shard_index])
+          assert chosen, f"shard {shard_index} is empty"
+          pathlib.Path("/tmp/shard-files.txt").write_text("\n".join(chosen) + "\n", encoding="utf-8")
+          print(
+              f"shard={shard_index}/{shard_count} files={len(chosen)}/{len(all_files)} "
+              f"bytes={weights[shard_index]}"
+          )
+          PY
+
       - name: Run tests
         env:
           PYTHONPATH: backend
         run: |
-          python3 -m pytest backend/tests/ tests/test_local_agent_adapter.py tests/test_deploy_script.py -v
+          mapfile -t SHARD_FILES < /tmp/shard-files.txt
+          python3 -m pytest "${SHARD_FILES[@]}" -v
+
+  test:
+    name: Test summary
+    needs: [test-frontend-member, test-backend]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all test jobs succeeded
+        env:
+          FRONTEND_MEMBER_RESULT: ${{ needs.test-frontend-member.result }}
+          BACKEND_RESULT: ${{ needs.test-backend.result }}
+        run: |
+          set -euo pipefail
+          if [ "$FRONTEND_MEMBER_RESULT" != "success" ]; then
+            echo "::error::test-frontend-member failed (result=$FRONTEND_MEMBER_RESULT)."
+            exit 1
+          fi
+          if [ "$BACKEND_RESULT" != "success" ]; then
+            echo "::error::test-backend matrix failed (result=$BACKEND_RESULT)."
+            exit 1
+          fi
+          echo "OK: frontend, member, and all 6 backend shards passed."
 
   build:
     needs: test
