@@ -79,9 +79,11 @@
   box-shadow: none;
 }
 
-.wb-peek-drawer .lg-sheet-close:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-peek-drawer .lg-sheet-close:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 .wb-peek-drawer .lg-modal-body.ui-drawer__body {
@@ -200,8 +202,10 @@
   box-shadow: var(--key-shadow);
 }
 
-.wb-peek .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
-  background: var(--key-bg-hover);
+@media (hover: hover) {
+  .wb-peek .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
+    background: var(--key-bg-hover);
+  }
 }
 
 .wb-peek .ui-glisse-button.ui-button--secondary {
@@ -210,8 +214,10 @@
   box-shadow: var(--ring-hair);
 }
 
-.wb-peek .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-peek .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
 }
 
 .wb-peek .ui-glisse-button.ui-button--ghost {
@@ -220,9 +226,11 @@
   box-shadow: none;
 }
 
-.wb-peek .ui-glisse-button.ui-button--ghost:hover:not(:disabled) {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-peek .ui-glisse-button.ui-button--ghost:hover:not(:disabled) {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 .wb-peek .ui-button:focus-visible {

@@ -33,9 +33,11 @@
   transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.wb-followup .wb-followup__chip:hover {
-  border-color: var(--border-3);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-followup .wb-followup__chip:hover {
+    border-color: var(--border-3);
+    background: var(--bg-hover);
+  }
 }
 
 .wb-followup .wb-followup__chip:active {
@@ -60,9 +62,11 @@
   white-space: nowrap;
 }
 
-.wb-followup .wb-followup__dismiss:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-followup .wb-followup__dismiss:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 @media (max-width: 767px) {

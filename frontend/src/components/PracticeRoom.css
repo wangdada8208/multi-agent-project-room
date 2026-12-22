@@ -226,9 +226,11 @@
   transition: background-color var(--dur-1) var(--ease-pop), border-color var(--dur-1) var(--ease-pop);
 }
 
-.wb-practice__chip:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-2);
+@media (hover: hover) {
+  .wb-practice__chip:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-2);
+  }
 }
 
 .wb-practice__chip[data-recommended="true"] {
@@ -292,7 +294,7 @@
   background: var(--bg-surface);
   color: var(--text-1);
   font-size: var(--fs-body);
-  transition: border-color var(--dur-1) var(--ease-pop), box-shadow var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop);
+  transition: border-color var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop);
 }
 
 .wb-practice__input::placeholder {
@@ -325,8 +327,10 @@
   transition: background-color var(--dur-1) var(--ease-pop);
 }
 
-.wb-practice__send:hover:not(:disabled) {
-  background: var(--key-bg-hover);
+@media (hover: hover) {
+  .wb-practice__send:hover:not(:disabled) {
+    background: var(--key-bg-hover);
+  }
 }
 
 .wb-practice__send:disabled {
@@ -382,9 +386,11 @@
   transition: background-color var(--dur-1) var(--ease-pop), border-color var(--dur-1) var(--ease-pop);
 }
 
-.wb-practice__answer:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-3);
+@media (hover: hover) {
+  .wb-practice__answer:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-3);
+  }
 }
 
 .wb-practice__done p {

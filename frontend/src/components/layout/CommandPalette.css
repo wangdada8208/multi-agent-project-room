@@ -78,9 +78,11 @@
   color: var(--text-2);
   cursor: pointer;
 }
-.command-palette__search > button:hover {
-  background: var(--lg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .command-palette__search > button:hover {
+    background: var(--lg-hover);
+    color: var(--text-1);
+  }
 }
 .pd-cmdk {
   display: flex;
@@ -130,9 +132,11 @@
   color: var(--text-1);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  transition: transform var(--dur-1) var(--ease-standard);
 }
-.command-palette__item:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  .command-palette__item:hover { background: var(--bg-hover); }
+}
 .command-palette__item:active { transform: scale(0.995); }
 .command-palette__item[data-selected="true"] {
   background: var(--bg-muted);
@@ -199,9 +203,13 @@
 .command-palette__item--selected {
   background: var(--selection);
 }
-.command-palette__item--selected.command-palette__item--active,
-.command-palette__item--selected:hover {
+.command-palette__item--selected.command-palette__item--active {
   background: var(--lg-selection);
+}
+@media (hover: hover) {
+  .command-palette__item--selected:hover {
+    background: var(--lg-selection);
+  }
 }
 .command-palette__intent--selected { border-color: var(--accent); background: var(--selection); color: var(--accent); }
 .command-palette__intent--undo { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn); }
@@ -248,8 +256,10 @@
   font-size: var(--fs-caption);
   cursor: pointer;
 }
-.command-palette__undo:hover {
-  background: var(--lg-hover);
+@media (hover: hover) {
+  .command-palette__undo:hover {
+    background: var(--lg-hover);
+  }
 }
 .command-palette__privacy {
   display: flex;
@@ -336,13 +346,17 @@
   font-weight: var(--fw-medium);
   cursor: pointer;
 }
-.command-palette__empty-action:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  .command-palette__empty-action:hover { background: var(--bg-hover); }
+}
 .command-palette__empty-action--primary {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-fg);
 }
-.command-palette__empty-action--primary:hover { background: var(--accent-hover); }
+@media (hover: hover) {
+  .command-palette__empty-action--primary:hover { background: var(--accent-hover); }
+}
 .command-palette__skeleton { display: grid; gap: 2px; padding: var(--s-2); }
 .command-palette__skeleton-row {
   display: block;

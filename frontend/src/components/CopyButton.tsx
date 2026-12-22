@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { copyTextWithFallback, type ClipboardCopyState } from "../lib/domain/workstreamOnboardingFlow";
 
@@ -22,6 +22,9 @@ function execCommandCopy(text: string): boolean {
 /** 复制按钮：优先使用剪贴板接口，不可用时自动回退；成功后短暂显示「已复制」。 */
 export function CopyButton({ text, label = "复制", onCopied, onError, disabled = false }: { text: string; label?: string; onCopied?: () => void; onError?: () => void; disabled?: boolean }) {
   const [copyState, setCopyState] = useState<ClipboardCopyState>("idle");
+  const [lockedWidth, setLockedWidth] = useState<number | undefined>(undefined);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const idleWidthRef = useRef<number | null>(null);
   const timerRef = useRef<number | undefined>(undefined);
   const mountedRef = useRef(true);
 
@@ -36,12 +39,32 @@ export function CopyButton({ text, label = "复制", onCopied, onError, disabled
   const copied = copyState === "copied" || copyState === "fallback_copied";
   const failed = copyState === "failed";
 
+  useLayoutEffect(() => {
+    const el = buttonRef.current;
+    if (!el) return;
+    if (copied || failed) {
+      if (idleWidthRef.current != null && idleWidthRef.current > 0) {
+        setLockedWidth(idleWidthRef.current);
+      }
+      return;
+    }
+    const measured = Math.ceil(el.getBoundingClientRect().width || el.offsetWidth || 0);
+    if (measured > 0) {
+      idleWidthRef.current = measured;
+    }
+    setLockedWidth(undefined);
+  }, [copied, failed, label]);
+
+  const activeLabel = copied ? "已复制" : failed ? "重试复制" : label;
+
   return (
     <button
+      ref={buttonRef}
       type="button"
       className={`copy-btn ${copied ? "copied" : ""}`}
       data-copy-state={copyState}
       disabled={disabled}
+      style={lockedWidth != null ? { minWidth: `${lockedWidth}px` } : undefined}
       onClick={async () => {
         const clipboardWrite = typeof navigator !== "undefined" && navigator.clipboard?.writeText
           ? (value: string) => navigator.clipboard.writeText(value)
@@ -66,17 +89,15 @@ export function CopyButton({ text, label = "复制", onCopied, onError, disabled
         }
       }}
     >
-      {copied ? (
-        <>
-          <Check size={13} strokeWidth={2.2} aria-hidden="true" />
-          <span>已复制</span>
-        </>
-      ) : (
-        <>
-          <Copy size={13} strokeWidth={1.9} aria-hidden="true" />
-          <span>{failed ? "重试复制" : label}</span>
-        </>
-      )}
+      <span className="copy-btn__icon" aria-hidden="true">
+        <span className="copy-btn__icon-layer copy-btn__icon-layer--idle" data-active={!copied ? "true" : "false"}>
+          <Copy size={13} strokeWidth={1.9} />
+        </span>
+        <span className="copy-btn__icon-layer copy-btn__icon-layer--copied" data-active={copied ? "true" : "false"}>
+          <Check size={13} strokeWidth={2.2} />
+        </span>
+      </span>
+      <span key={copied ? "copied" : failed ? "failed" : "idle"} className="copy-btn__label">{activeLabel}</span>
     </button>
   );
 }

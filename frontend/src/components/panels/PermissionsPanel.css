@@ -527,8 +527,10 @@
   transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
 
-.permissions-choice:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .permissions-choice:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .permissions-choice:has(input:focus-visible) {
@@ -685,15 +687,23 @@
   background: var(--bg-canvas);
 }
 
-.permissions-invite__role:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .permissions-invite__role:hover {
+    background: var(--bg-hover);
+  }
 }
 
-.permissions-invite__role--active,
-.permissions-invite__role--active:hover {
+.permissions-invite__role--active {
   background: var(--bg-surface);
   border-color: var(--border-3);
   box-shadow: var(--sh-card);
+}
+@media (hover: hover) {
+  .permissions-invite__role--active:hover {
+    background: var(--bg-surface);
+    border-color: var(--border-3);
+    box-shadow: var(--sh-card);
+  }
 }
 
 .permissions-invite__role input,

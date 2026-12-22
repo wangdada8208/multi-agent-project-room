@@ -30,7 +30,7 @@
   overflow: hidden;
 }
 .wb-checklist-card__head progress::-webkit-progress-bar { background: var(--border-2); }
-.wb-checklist-card__head progress::-webkit-progress-value { background: var(--key-solid); border-radius: 3px; transition: width var(--dur-3) var(--ease-paper); }
+.wb-checklist-card__head progress::-webkit-progress-value { background: var(--key-solid); border-radius: 3px; }
 .wb-checklist-card__head progress::-moz-progress-bar { background: var(--key-solid); border-radius: 3px; }
 .wb-checklist-card__body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 0 8px 8px; overscroll-behavior: contain; }
 .wb-checklist-card__foot { flex: none; padding: 8px; }
@@ -45,7 +45,9 @@
   color: var(--text-2);
   font-size: 13.5px;
 }
-.wb-checklist-card__add:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .wb-checklist-card__add:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 .wb-checklist-card__empty { margin: 4px 10px; color: var(--text-2); font-size: 13px; line-height: 20px; }
 .wb-checklist-card__sync {
   display: flex;
@@ -88,9 +90,13 @@
   white-space: nowrap;
 }
 .wb-checklist-card__primary { background: var(--key-bg); color: var(--accent-fg); }
-.wb-checklist-card__primary:hover:not(:disabled) { background: var(--key-bg-hover); }
+@media (hover: hover) {
+  .wb-checklist-card__primary:hover:not(:disabled) { background: var(--key-bg-hover); }
+}
 .wb-checklist-card__primary:disabled { opacity: 0.55; }
-.wb-checklist-card__secondary:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-checklist-card__secondary:hover { background: var(--bg-hover); }
+}
 .wb-checklist-card__list { list-style: none; padding: 0; margin: 0; }
 .wb-checklist-group + .wb-checklist-group { border-top: 1px solid var(--border-1); }
 .wb-checklist-group summary {
@@ -104,7 +110,9 @@
   cursor: pointer;
 }
 .wb-checklist-group summary::-webkit-details-marker { display: none; }
-.wb-checklist-group summary:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-checklist-group summary:hover { background: var(--bg-hover); }
+}
 .wb-checklist-group summary span, .wb-checklist-group summary svg { color: var(--text-3); }
 .wb-checklist-group summary svg { margin-inline-start: auto; transition: transform var(--dur-3) var(--ease-paper); }
 .wb-checklist-group[open] summary svg { transform: rotate(90deg); }
@@ -118,7 +126,10 @@
   padding: 4px 8px 4px 2px;
   border-radius: var(--r-md);
 }
-.wb-checklist-item:hover, .wb-checklist-item--highlighted { background: var(--bg-hover); }
+.wb-checklist-item--highlighted { background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-checklist-item:hover { background: var(--bg-hover); }
+}
 .wb-checklist-item__main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .wb-checklist-item__main strong { display: block; font-size: 13.5px; font-weight: var(--fw-medium); }
 .wb-checklist-item__main small { color: var(--text-2); font-size: 12px; }
@@ -151,7 +162,10 @@
 
 @media (min-width: 1100px) and (not (pointer: coarse)) {
   .wb-checklist-item__actions { width: 0; opacity: 0; pointer-events: none; }
-  .wb-checklist-item:is(:hover, :focus-within) .wb-checklist-item__actions { width: 80px; opacity: 1; pointer-events: auto; }
+  .wb-checklist-item:focus-within .wb-checklist-item__actions { width: 80px; opacity: 1; pointer-events: auto; }
+  @media (hover: hover) {
+    .wb-checklist-item:hover .wb-checklist-item__actions { width: 80px; opacity: 1; pointer-events: auto; }
+  }
 }
 @media (max-width: 960px), (hover: none) {
   .wb-checklist-card :is(button, summary, input) { min-height: 44px; }

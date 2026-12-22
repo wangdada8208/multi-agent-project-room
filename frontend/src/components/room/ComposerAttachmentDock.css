@@ -36,9 +36,11 @@
   cursor: pointer;
 }
 
-.composer-attachment-dock__trigger:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .composer-attachment-dock__trigger:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .composer-attachment-dock__trigger:focus-visible,
@@ -134,8 +136,10 @@
   cursor: pointer;
 }
 
-.composer-attachment-dock__error-action:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .composer-attachment-dock__error-action:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .composer-attachment-dock__error-action:focus-visible {
@@ -160,8 +164,10 @@
   cursor: pointer;
 }
 
-.composer-attachment-dock__dismiss:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .composer-attachment-dock__dismiss:hover {
+    background: var(--bg-hover);
+  }
 }
 
 @media (max-width: 767px) {
@@ -268,8 +274,10 @@
   display: none;
 }
 
-.composer-attachment-dock__card-foot .ui-glisse-button.ui-button:hover:not(:disabled),
-.encrypted-attachment-preview .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
-  border-color: var(--border-2);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .composer-attachment-dock__card-foot .ui-glisse-button.ui-button:hover:not(:disabled),
+  .encrypted-attachment-preview .ui-glisse-button.ui-button--secondary:hover:not(:disabled) {
+    border-color: var(--border-2);
+    background: var(--bg-hover);
+  }
 }

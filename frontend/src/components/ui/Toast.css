@@ -43,9 +43,11 @@
   transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
-.ui-toast-list .ui-toast__close:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .ui-toast-list .ui-toast__close:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 .ui-toast-list .ui-toast__close:active {

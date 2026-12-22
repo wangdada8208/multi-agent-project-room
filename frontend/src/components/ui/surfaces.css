@@ -7,11 +7,16 @@
 .pd-row { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px;
   border-radius: var(--r-md); color: var(--text-2); font-size: var(--fs-sm); background: transparent;
   transition: background-color var(--dur-1) var(--ease-pop), color var(--dur-1) var(--ease-pop); }
-.pd-row:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .pd-row:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 .pd-row[aria-current="page"], .pd-row[aria-selected="true"] { background: var(--bg-pressed); color: var(--text-1); font-weight: var(--fw-medium); }
 .pd-row__actions { position: absolute; inset-block: 0; inset-inline-end: 4px; display: flex; align-items: center; opacity: 0; pointer-events: none;
   background: var(--pd-row-fill, var(--bg-canvas)); transition: opacity var(--dur-1) var(--ease-pop); }
-.pd-row:is(:hover, :focus-within) .pd-row__actions { opacity: 1; pointer-events: auto; }
+.pd-row:focus-within .pd-row__actions { opacity: 1; pointer-events: auto; }
+@media (hover: hover) {
+  .pd-row:hover .pd-row__actions { opacity: 1; pointer-events: auto; }
+}
 @media (hover: none) { .pd-row__actions { opacity: 1; pointer-events: auto; } }
 @media (max-width: 1023px) { .pd-row { min-height: 44px; } }
 

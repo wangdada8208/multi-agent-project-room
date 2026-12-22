@@ -34,8 +34,10 @@
   text-decoration: none;
 }
 
-.shared-page .topbar__brand:hover {
-  opacity: 0.85;
+@media (hover: hover) {
+  .shared-page .topbar__brand:hover {
+    opacity: 0.85;
+  }
 }
 
 .shared-page .topbar__pill {

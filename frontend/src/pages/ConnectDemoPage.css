@@ -37,9 +37,11 @@
   text-decoration: none;
 }
 
-.connect-demo-page .topbar__brand:hover {
-  text-decoration: none;
-  opacity: 0.85;
+@media (hover: hover) {
+  .connect-demo-page .topbar__brand:hover {
+    text-decoration: none;
+    opacity: 0.85;
+  }
 }
 
 .connect-demo-page .topbar__spacer {
@@ -103,11 +105,13 @@
   border-radius: var(--r-xl);
   background: var(--bg-surface);
   box-shadow: var(--sh-card);
-  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard);
 }
 
-.connect-demo__card:hover {
-  border-color: var(--border-3);
+@media (hover: hover) {
+  .connect-demo__card:hover {
+    border-color: var(--border-3);
+  }
 }
 
 .connect-demo__card {
@@ -163,16 +167,18 @@
   line-height: 1.25;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
 }
 
 .connect-demo-page .btn svg {
   flex: none;
 }
 
-.connect-demo-page .btn:hover:not(:disabled) {
-  background: var(--bg-subtle);
-  text-decoration: none;
+@media (hover: hover) {
+  .connect-demo-page .btn:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    text-decoration: none;
+  }
 }
 
 .connect-demo-page .btn:focus-visible {
@@ -195,9 +201,11 @@
   color: var(--accent-fg);
 }
 
-.connect-demo-page .btn-primary:hover:not(:disabled) {
-  background: var(--key-bg-hover);
-  color: var(--accent-fg);
+@media (hover: hover) {
+  .connect-demo-page .btn-primary:hover:not(:disabled) {
+    background: var(--key-bg-hover);
+    color: var(--accent-fg);
+  }
 }
 
 .connect-demo-page .input {
@@ -212,11 +220,13 @@
   font-size: var(--fs-body);
   line-height: 1.4;
   outline: none;
-  transition: box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard);
 }
 
-.connect-demo-page .input:hover:not(:disabled):not(:focus) {
-  background: var(--bg-raised);
+@media (hover: hover) {
+  .connect-demo-page .input:hover:not(:disabled):not(:focus) {
+    background: var(--bg-raised);
+  }
 }
 
 .connect-demo-page .input:focus,

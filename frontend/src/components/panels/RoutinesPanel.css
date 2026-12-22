@@ -232,9 +232,11 @@
   transition: border-color var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop);
 }
 
-.wb-routines__preset:hover {
-  border-color: var(--border-3);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-routines__preset:hover {
+    border-color: var(--border-3);
+    background: var(--bg-hover);
+  }
 }
 
 .wb-routines__preset:has(input:focus-visible),
@@ -306,9 +308,11 @@
   transition: border-color var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop);
 }
 
-.wb-routines__mode-card:hover {
-  border-color: var(--border-3);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-routines__mode-card:hover {
+    border-color: var(--border-3);
+    background: var(--bg-hover);
+  }
 }
 
 .wb-routines__mode-card:has(input:focus-visible) {

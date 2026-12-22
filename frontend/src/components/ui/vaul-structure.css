@@ -153,9 +153,13 @@
   touch-action: pan-y;
 }
 
-[data-vaul-handle]:hover,
 [data-vaul-handle]:active {
   opacity: 1;
+}
+@media (hover: hover) {
+  [data-vaul-handle]:hover {
+    opacity: 1;
+  }
 }
 
 [data-vaul-handle-hitarea] {

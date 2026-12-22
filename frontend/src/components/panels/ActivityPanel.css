@@ -76,8 +76,10 @@
   color: var(--text-2);
 }
 
-.room-activity__header button:hover:not(:disabled) {
-  background: var(--bg-muted);
+@media (hover: hover) {
+  .room-activity__header button:hover:not(:disabled) {
+    background: var(--bg-muted);
+  }
 }
 
 .room-activity__header button:focus-visible {
@@ -380,9 +382,11 @@
   transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
 }
 
-.wb-files .file-row:hover {
-  border-color: var(--border-3);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-files .file-row:hover {
+    border-color: var(--border-3);
+    background: var(--bg-hover);
+  }
 }
 
 .file-row__icon-box {

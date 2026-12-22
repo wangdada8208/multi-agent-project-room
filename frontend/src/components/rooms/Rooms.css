@@ -301,7 +301,7 @@
   box-shadow: var(--ring-hair-strong);
   color: var(--text-1);
   font-size: var(--fs-body);
-  transition: box-shadow var(--dur-1) var(--ease-pop), background-color var(--dur-1) var(--ease-pop);
+  transition: background-color var(--dur-1) var(--ease-pop);
 }
 
 .wb-create-drawer__input {
@@ -398,7 +398,7 @@
   box-shadow: var(--sh-card);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-pop), border-color var(--dur-1) var(--ease-pop), box-shadow var(--dur-1) var(--ease-pop);
+  transition: background-color var(--dur-1) var(--ease-pop), border-color var(--dur-1) var(--ease-pop);
   min-width: 0;
   color: var(--text-1);
 }
@@ -407,9 +407,11 @@
   grid-column: 1 / -1;
 }
 
-.wb-tpl-opt:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-3);
+@media (hover: hover) {
+  .wb-tpl-opt:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-3);
+  }
 }
 
 .wb-tpl-opt:focus-visible {
@@ -871,10 +873,12 @@
   border-radius: var(--r-lg);
   background: transparent;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-pop), box-shadow var(--dur-1) var(--ease-pop);
+  transition: background-color var(--dur-1) var(--ease-pop);
 }
 
-.wb-onb-scenario:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-onb-scenario:hover { background: var(--bg-hover); }
+}
 .wb-onb-scenario--on {
   background: var(--bg-pressed);
   box-shadow: var(--ring-hair-strong);
@@ -1111,9 +1115,11 @@
   color: var(--text-2);
 }
 
-.wb-rooms-page .wb-onb-collapsible summary:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .wb-rooms-page .wb-onb-collapsible summary:hover {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .wb-onb-collapsible .wb-onb-next {
