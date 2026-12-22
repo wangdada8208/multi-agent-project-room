@@ -88,6 +88,7 @@
 
 .wb-peek-drawer .lg-modal-body.ui-drawer__body {
   padding: 72px 18px max(18px, var(--safe-bottom));
+  overscroll-behavior: contain;
 }
 
 .wb-peek {

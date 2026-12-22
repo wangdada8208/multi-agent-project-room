@@ -129,7 +129,8 @@ function parseJsonc(text: string): ObjectNode {
 
 const unit = "  ";
 function pretty(value: unknown, depth: number): string {
-  const rendered = JSON.stringify(value, null, 2);
+  let rendered: string | undefined;
+  try { rendered = JSON.stringify(value, null, 2); } catch { throw new ConfigWriteError("invalid_json_value"); }
   if (rendered === undefined) throw new ConfigWriteError("invalid_json_value");
   return rendered.split("\n").map((line, i) => i === 0 ? line : unit.repeat(depth) + line).join("\n");
 }
@@ -153,8 +154,10 @@ function insertProperty(text: string, obj: ObjectNode, key: string, value: unkno
 const UNSAFE_JSON_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 function assertSafeJsonKey(key: string): void {
   if (UNSAFE_JSON_KEYS.has(key)) throw new ConfigWriteError("invalid_json_key");
+  chkKeyCtl(key);
 }
 function nestedValue(path: readonly string[], serverName: string, entry: unknown): unknown {
+  chkJson(entry);
   if (JSON.stringify(entry) === undefined) throw new ConfigWriteError("invalid_json_value");
   if (path.length === 0) {
     assertSafeJsonKey(serverName);
@@ -182,6 +185,7 @@ function checked(text: string): string {
   return text;
 }
 export function upsertJsonServer(current: string | null, serverPath: readonly string[], serverName: string, entry: unknown): string {
+  assertValidJsonPath(serverPath, serverName);
   if (current === null || current.trim() === "") {
     return checked(JSON.stringify(nestedValue(serverPath, serverName, entry), null, 2) + "\n");
   }
@@ -190,6 +194,7 @@ export function upsertJsonServer(current: string | null, serverPath: readonly st
 }
 
 export function removeJsonServer(current: string | null, serverPath: readonly string[], serverName: string): string {
+  assertValidJsonPath(serverPath, serverName);
   if (current === null || current.trim() === "") return current ?? "";
   const root = parseJsonc(current);
   let obj: ObjectNode = root;
@@ -222,7 +227,8 @@ export function removeJsonServer(current: string | null, serverPath: readonly st
 }
 
 export function jsonHasManagedServer(current: string | null, serverPath: readonly string[]): boolean {
-  if (!current) return false;
+  if (!current || !Array.isArray(serverPath) || serverPath.length > MAX_JSON_SERVER_PATH_DEPTH) return false;
+  if (serverPath.some((key) => typeof key !== "string" || !key || UNSAFE_JSON_KEYS.has(key))) return false;
   try {
     let obj = parseJsonc(current);
     for (const key of serverPath) {
@@ -232,4 +238,25 @@ export function jsonHasManagedServer(current: string | null, serverPath: readonl
     }
     return obj.properties.some((p) => p.key.startsWith("parlor-"));
   } catch { return false; }
+}
+
+const MAX_JSON_SERVER_PATH_DEPTH = 16;
+function chkKeyCtl(key: string): void {
+  if (typeof key !== "string" || !key || /[\x00-\x1f\x7f]/.test(key) || hasConfigControlChars(key)) {
+    throw new ConfigWriteError("invalid_json_key");
+  }
+}
+function assertValidJsonPath(serverPath: readonly string[], serverName: string): void {
+  if (!Array.isArray(serverPath) || serverPath.length > MAX_JSON_SERVER_PATH_DEPTH) {
+    throw new ConfigWriteError("invalid_json_key");
+  }
+  for (const segment of serverPath) assertSafeJsonKey(segment);
+  assertSafeJsonKey(serverName);
+}
+function chkJson(entry: unknown): void {
+  try {
+    JSON.stringify(entry);
+  } catch {
+    throw new ConfigWriteError("invalid_json_value");
+  }
 }

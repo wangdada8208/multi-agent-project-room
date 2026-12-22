@@ -118,3 +118,27 @@
   font-size: var(--fs-body);
   line-height: var(--lh-body);
 }
+
+/* Wave 213C: crisp narrow-viewport containment and calm motion guard */
+.wb-markdown--stream pre {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.wb-markdown--stream :is(ul, ol) {
+  overflow-wrap: anywhere;
+}
+
+.wb-markdown--stream .wb-table-scroll:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-markdown--stream a {
+    transition: none;
+  }
+}

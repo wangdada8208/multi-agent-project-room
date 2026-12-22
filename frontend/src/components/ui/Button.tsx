@@ -1,4 +1,5 @@
 import { Button as GlisseButton } from "glisse";
+import { resolveButtonAriaBusy } from "../../domain/uiPrimitivesAndRoomTabsUx";
 import "./glisseCompat";
 import { useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 
@@ -31,13 +32,14 @@ export function Button({ variant = "primary", size = "md", loading, disabled, cl
   }, [loading, children, icon, size]);
 
   const classes = `ui-glisse-button ui-button ui-button--${variant} ui-button--${size} ${className}`;
+  const ariaBusy = resolveButtonAriaBusy(loading);
   const mergedStyle = loading && lockedWidth != null
     ? { minWidth: `${lockedWidth}px`, ...style }
     : style;
 
   if (import.meta.env.MODE === "test") {
     return (
-      <button {...props} ref={buttonRef} type={type} disabled={disabled || loading} aria-busy={loading} style={mergedStyle} className={classes}>
+      <button {...props} ref={buttonRef} type={type} disabled={disabled || loading} aria-busy={ariaBusy} style={mergedStyle} className={classes}>
         {loading && <span className="ui-spinner" aria-hidden="true" />}
         {icon}
         {children}
@@ -53,6 +55,7 @@ export function Button({ variant = "primary", size = "md", loading, disabled, cl
       destructive={variant === "danger"}
       loading={loading}
       disabled={disabled}
+      aria-busy={ariaBusy}
       icon={icon}
       size="lg"
       style={mergedStyle}

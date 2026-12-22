@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isSafeEntityId, sanitizeEntityId } from "../../domain/onboardingOverlaysAndHooksGuards";
 import {
   createRemoteMcpToken,
   isRemoteMcpUnavailable,
@@ -36,7 +37,7 @@ export function useRemoteMcpTokens(input: string | { roomId: string }) {
   const query = useQuery({
     queryKey: remoteMcpTokensKey(roomId),
     queryFn: () => listRemoteMcpTokens(roomId),
-    enabled: Boolean(roomId),
+    enabled: isSafeEntityId(roomId),
     retry: false,
     staleTime: 1_000,
     refetchIntervalInBackground: false,
@@ -44,6 +45,11 @@ export function useRemoteMcpTokens(input: string | { roomId: string }) {
   });
 
   const issueToken = useCallback(async (input: RemoteMcpTokenIssueInput) => {
+    if (!isSafeEntityId(roomId)) {
+      const error = new Error("请先选择有效房间");
+      setIssueError(error);
+      throw error;
+    }
     setIssuing(true);
     setIssueError(null);
     try {
@@ -64,12 +70,18 @@ export function useRemoteMcpTokens(input: string | { roomId: string }) {
   }, [queryClient, roomId]);
 
   const revokeToken = useCallback(async (tokenId: string) => {
-    setRevokingId(tokenId);
+    const safeTokenId = sanitizeEntityId(tokenId);
+    if (!safeTokenId) {
+      const error = new Error("密钥编号无效");
+      setRevokeError(error);
+      throw error;
+    }
+    setRevokingId(safeTokenId);
     setRevokeError(null);
     try {
-      await revokeRemoteMcpToken(tokenId);
+      await revokeRemoteMcpToken(safeTokenId);
       queryClient.setQueryData<RemoteMcpTokenView[]>(remoteMcpTokensKey(roomId), (current) =>
-        (current ?? []).filter((token) => token.id !== tokenId),
+        (current ?? []).filter((token) => token.id !== safeTokenId),
       );
     } catch (error) {
       setRevokeError(error);

@@ -15,11 +15,12 @@ export function findConnector(
   if (!Array.isArray(connectors) || typeof scope !== "string") return null;
   if (accountId !== undefined && typeof accountId !== "string") return null;
   if (!scope.trim()) return null;
+  if (scope !== scope.trim()) return null;
   if (hasUnicodeControlText(scope)) return null;
   if (accountId !== undefined && !accountId.trim()) return null;
   if (accountId !== undefined && (accountId !== accountId.trim() || hasUnicodeControlText(accountId))) return null;
   for (const c of connectors) {
-    if (!c || typeof c !== "object" || !Array.isArray(c.scopes)) continue;
+    if (!c || typeof c !== "object" || Array.isArray(c) || !Array.isArray(c.scopes)) continue;
     if (!c.scopes.includes(scope)) continue;
     const hasOwnAccount = Object.hasOwn(c, "accountId");
     if (hasOwnAccount && c.accountId === "") continue;

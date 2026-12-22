@@ -1,6 +1,6 @@
 import { isDateRange, MAX_BUSY_SLOTS } from "../envelope.ts";
 import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
-import { strictIsoTimestampMs } from "../textBoundary.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "../textBoundary.ts";
 import { loadGoogleAccessToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
 import type { Connector, DateRange, FreeBusyPayload } from "./types.ts";
@@ -10,9 +10,7 @@ const CALENDAR_RESPONSE_MAX_BYTES = 1024 * 1024;
 export interface GoogleCalendarConnectorOptions {
   credentialPath: string;
   fetchImpl?: typeof fetch;
-  /** 单次 HTTP 调用超时；默认 15s，最大 60s。 */
   timeoutMs?: number;
-  /** 本凭据文件对应的账户 id；路由按 accountId 精确匹配（WP7 多账户）。 */
   accountId?: string;
 }
 
@@ -33,45 +31,28 @@ export class GoogleCalendarConnector implements Connector {
   private readonly credentialPath: string;
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
-
   constructor(options: GoogleCalendarConnectorOptions) {
+    assertValidCalendarOptions(options);
     this.id = options.accountId ? `google-calendar:${options.accountId}` : "google-calendar";
     this.credentialPath = options.credentialPath;
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.timeoutMs = normalizeConnectorTimeoutMs(options.timeoutMs);
     this.accountId = options.accountId;
-    assertValidCalendarOptions(options);
   }
-
   async fetch(scope: string, constraints: unknown): Promise<FreeBusyPayload> {
-    if (scope !== "calendar.free_busy") {
-      throw new Error(`Unsupported scope: ${scope}`);
-    }
+    if (scope !== "calendar.free_busy") { throw new Error(`Unsupported scope: ${scope}`); }
     if (!isDateRange(constraints)) throw new Error("Invalid calendar date constraints");
     const range: DateRange = constraints;
     const token = await loadGoogleAccessToken(this.credentialPath);
-
     const timeMin = `${range.date_from}T00:00:00.000Z`;
     const timeMax = `${range.date_to}T23:59:59.999Z`;
-
     const res = await this.fetchImpl("https://www.googleapis.com/calendar/v3/freeBusy", connectorFetchInit({
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        timeMin,
-        timeMax,
-        items: [{ id: "primary" }],
-      }),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, },
+      body: JSON.stringify({ timeMin, timeMax, items: [{ id: "primary" }], }),
     }, this.timeoutMs));
-
-    if (!res.ok) {
-      await closeResponseBody(res);
-      throw new Error(`Google Calendar freeBusy request failed with status: ${res.status}`);
-    }
-
+    if (!res.ok) { await closeResponseBody(res); throw new Error(`Google Calendar freeBusy request failed with status: ${res.status}`); }
+    if (res.redirected) { await closeResponseBody(res); throw new Error("Google Calendar freeBusy request redirected"); }
     const data: any = await readJsonResponseBounded(res, CALENDAR_RESPONSE_MAX_BYTES);
     const hasOwnPrimary = Boolean(data && typeof data === "object" && !Array.isArray(data) && Object.hasOwn(data, "calendars") && data.calendars && typeof data.calendars === "object" && Object.hasOwn(data.calendars, "primary"));
     if (!hasOwnPrimary) throw new Error("Google Calendar query failed; availability is unknown");
@@ -87,6 +68,7 @@ export class GoogleCalendarConnector implements Connector {
       throw new Error("Google Calendar busy response is too large");
     }
     const busyRaw = calendar.busy;
+    assertDenseCalendarPayload(data, calendar, busyRaw);
 
     const busy = busyRaw
       .map((b: any) => {
@@ -115,6 +97,15 @@ export class GoogleCalendarConnector implements Connector {
   }
 }
 
+function assertDenseCalendarPayload(data: { calendars?: unknown }, calendar: unknown, busyRaw: unknown[]): void {
+  if (Array.isArray(data.calendars) || Array.isArray(calendar)) {
+    throw new Error("Google Calendar query failed; availability is unknown");
+  }
+  for (let i = 0; i < busyRaw.length; i += 1) {
+    if (!Object.hasOwn(busyRaw, i)) throw new Error("Google Calendar busy slot is malformed");
+  }
+}
+
 function assertOwnCalendarShape(calendar: Record<string, unknown>): void {
   if (!Object.hasOwn(calendar, "busy") || (Object.hasOwn(calendar, "errors") && Array.isArray(calendar.errors) && calendar.errors.length > 0)) {
     throw new Error("Google Calendar query failed; availability is unknown");
@@ -128,7 +119,7 @@ function assertOwnBusySlot(b: unknown): void {
 }
 
 function assertValidCalendarOptions(options: GoogleCalendarConnectorOptions): void {
-  if (typeof options.credentialPath !== "string" || options.credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(options.credentialPath)) {
+  if (!options || typeof options !== "object" || typeof options.credentialPath !== "string" || options.credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(options.credentialPath) || hasUnicodeControlText(options.credentialPath)) {
     throw new Error("invalid_credential_path");
   }
   assertValidCalendarAccountId(options.accountId);

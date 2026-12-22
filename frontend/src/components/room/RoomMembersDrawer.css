@@ -393,3 +393,13 @@
     to { transform: translateY(0); opacity: 1; }
   }
 }
+
+/* Wave 213C: long name wrapping and crisp mobile tap target feel */
+.wb-members-drawer__detail,
+.wb-members-drawer__summary {
+  overflow-wrap: anywhere;
+}
+
+.wb-members-drawer__action {
+  touch-action: manipulation;
+}

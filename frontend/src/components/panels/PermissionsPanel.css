@@ -63,6 +63,7 @@
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: 18px;
+  overflow-wrap: anywhere;
 }
 
 /* Shared warm-white section card */
@@ -106,6 +107,7 @@
   color: var(--text-3);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .permissions-section-card__hint {
@@ -345,6 +347,12 @@
   width: 100%;
   max-width: 100%;
   min-height: 40px;
+}
+
+.permissions-members .permission-row .role-select:focus-visible,
+.permissions-rules__select:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-field);
 }
 
 .permissions-members .permissions-member-remove {
@@ -725,12 +733,14 @@
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);
   line-height: 18px;
+  overflow-wrap: anywhere;
 }
 
 .permissions-invite__role-copy small {
   color: var(--text-2);
   font-size: var(--fs-micro);
   line-height: 17px;
+  overflow-wrap: anywhere;
 }
 
 .permissions-invite__fine-print {
@@ -895,6 +905,7 @@
   width: 76px;
   min-height: 40px;
   font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 .permissions-invite__scopes {
@@ -1032,11 +1043,13 @@
 .permissions-redemptions__name {
   font-weight: var(--fw-semibold);
   color: var(--text-1);
+  overflow-wrap: anywhere;
 }
 
 .permissions-redemptions__meta {
   color: var(--text-2);
   font-size: var(--fs-micro);
+  overflow-wrap: anywhere;
 }
 
 .permissions-redemptions__actions {
@@ -1396,8 +1409,12 @@
   .permissions-missing-addr-confirm__btn,
   .permissions-members .ui-confirm__actions .ui-button,
   .permissions-redemptions__btn,
+  .permissions-invite__uses .input,
+  .permissions-invite__custom-scope,
+  .permissions-invite__direct-input,
   .permissions-rules__scope-input,
   .permissions-rules__select,
+  .permissions-rules__notes,
   .permissions-rules__remove,
   .permissions-rules__add,
   .permissions-rules__save,

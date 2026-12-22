@@ -100,6 +100,8 @@ export function ConnectButton({
       type="button"
       onClick={handleClick}
       disabled={connecting}
+      data-connecting={connecting ? "true" : undefined}
+      aria-busy={connecting || undefined}
       className={`btn btn-primary ${className}`.trim()}
     >
       <Plug size={15} strokeWidth={1.9} />

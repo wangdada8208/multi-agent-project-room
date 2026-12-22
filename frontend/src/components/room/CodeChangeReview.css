@@ -172,6 +172,7 @@
 
 .code-change-review summary > svg {
   color: var(--text-2);
+  transition: transform var(--dur-1) var(--ease-standard);
 }
 
 .code-change-review details[open] > summary > svg {
@@ -439,5 +440,11 @@
   .code-change-review__open-checklist:hover,
   .encrypted-attachment-preview__open-checklist:hover {
     background: var(--bg-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-change-review summary > svg {
+    transition: none;
   }
 }

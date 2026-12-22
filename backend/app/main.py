@@ -48,6 +48,7 @@ from app.activity.routes import router as activity_router
 from app.activity.workstream_routes import router as workstream_router
 from app.helper.routes import router as helper_router
 from app.helper.work_state_routes import router as work_state_router
+from app.remote_mcp.routes import router as remote_mcp_router
 from app.permissions.service import PermissionDenied
 from app.chat.ws_handler import handle_chat
 
@@ -410,6 +411,7 @@ app.include_router(helper_router)      # /api/v1/helpers & /api/v1/rooms/{id}/se
 app.include_router(work_state_router)  # /api/v1/rooms/{id}/seat-work-states
 app.include_router(activity_router)    # /api/v1/helpers/me/activity & /api/v1/rooms/{id}/activity
 app.include_router(workstream_router)  # /api/v1/rooms/{id}/workstreams
+app.include_router(remote_mcp_router)  # /api/v1/remote-mcp & /api/v1/mcp
 app.include_router(routines_router)     # /api/v1/rooms/{id}/routines & /rules/from-correction
 
 # A2A v1.0 — official SDK protocol routes (Agent Card + JSON-RPC)

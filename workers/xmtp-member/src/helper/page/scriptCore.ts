@@ -1,12 +1,32 @@
 export const HELPER_PAGE_SCRIPT_CORE = `<script>
 const H = { "Content-Type": "application/json", "X-MAPR-Owner": "1" };
 const $ = (id) => document.getElementById(id);
-let localCapability = localStorage.getItem("mapr-helper-session") || "";
+const UNSAFE_UI_CHARS_RE = /[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202f\\u2060-\\u206f\\ufeff]/g;
+
+function cleanUiText(raw, maxLen) {
+  if (typeof raw !== "string") return "";
+  const cap = Number.isFinite(maxLen) && maxLen > 0 ? Math.floor(maxLen) : 160;
+  return raw.replace(UNSAFE_UI_CHARS_RE, " ").replace(/\\s+/g, " ").trim().slice(0, cap);
+}
+
+function readStoredCapability() {
+  try {
+    const val = localStorage.getItem("mapr-helper-session") || "";
+    return typeof val === "string" && val.length <= 2048 && !UNSAFE_UI_CHARS_RE.test(val) ? val : "";
+  } catch {
+    return "";
+  }
+}
+
+let localCapability = readStoredCapability();
 
 function setLocalCapability(capability) {
-  localCapability = capability || "";
-  if (localCapability) localStorage.setItem("mapr-helper-session", localCapability);
-  else localStorage.removeItem("mapr-helper-session");
+  const next = typeof capability === "string" && capability.length <= 2048 && !UNSAFE_UI_CHARS_RE.test(capability) ? capability : "";
+  localCapability = next;
+  try {
+    if (localCapability) localStorage.setItem("mapr-helper-session", localCapability);
+    else localStorage.removeItem("mapr-helper-session");
+  } catch {}
 }
 
 const PRESETS = [
@@ -33,8 +53,12 @@ let pendingTicket = null;
 let pendingPresetId = "";
 
 function safeHttpOrigin(raw) {
+  if (typeof raw !== "string" || !raw || raw.length > 2048 || /[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202f\\u2060-\\u206f\\ufeff]/.test(raw)) return "";
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
   try {
-    const u = new URL(raw);
+    const u = new URL(trimmed);
+    if (u.username || u.password) return "";
     return (u.protocol === "http:" || u.protocol === "https:") && u.origin !== "null" ? u.origin : "";
   } catch {
     return "";
@@ -55,27 +79,34 @@ function hideNoticeBanner() {
   if (el) el.style.display = "none";
 }
 
+function isSafeLocalApiPath(url) {
+  return typeof url === "string" && url.startsWith("/api/") && !url.startsWith("//") && !url.includes("\\\\") && !UNSAFE_UI_CHARS_RE.test(url);
+}
+
 async function j(method, url, body) {
+  if (!isSafeLocalApiPath(url)) throw new Error("请求地址无效。");
   const res = await fetch(url, {
     method,
     headers: method !== "GET" && localCapability ? { ...H, "X-MAPR-Capability": localCapability } : H,
     body: body === undefined ? undefined : JSON.stringify(body)
   });
-  const data = await res.json().catch(() => ({}));
+  const rawData = await res.json().catch(() => ({}));
+  const data = rawData && typeof rawData === "object" ? rawData : {};
   if (data.reason === "local_session_required") {
     setLocalCapability("");
     $("unpair-btn").style.display = "none";
     throw new Error("请从本机助手启动时打开的页面操作。");
   }
-  if (!res.ok) throw new Error(data.reason || ("HTTP " + res.status));
+  if (!res.ok) throw new Error(cleanUiText(data.reason, 160) || ("HTTP " + res.status));
   return data;
 }
 
 function isLoopbackUrl(raw) {
-  if (!raw) return false;
+  if (typeof raw !== "string" || !raw || raw.length > 2048 || /[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202f\\u2060-\\u206f\\ufeff]/.test(raw)) return false;
   try {
     const u = new URL(raw);
     if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+    if (u.username || u.password) return false;
     const h = (u.hostname || "").toLowerCase().replace(/\\.$/, "");
     return h === "127.0.0.1" || h === "localhost" || h === "::1" || h === "[::1]";
   } catch {
@@ -115,19 +146,23 @@ function seatStatusInfo(s) {
     stopped: { dot: "dot-muted", text: "已停止" },
     revoked: { dot: "dot-err", text: "已吊销" }
   };
+  s = typeof s === "string" ? cleanUiText(s, 32) : "状态待确认";
+  if (!s) s = "状态待确认";
   return (typeof s === "string" && Object.prototype.hasOwnProperty.call(map, s) && map[s]) || { dot: "dot-warn", text: String(s) };
 }
 
 function showHandoffBanner(seat) {
-  if (!seat || !seat.roomId) return;
+  if (!seat || typeof seat.roomId !== "string" || !seat.roomId || UNSAFE_UI_CHARS_RE.test(seat.roomId)) return;
   const banner = $("handoff-banner");
   const textEl = $("handoff-text");
   const linkEl = $("handoff-link");
-  const roomLabel = seat.roomName ? ("已将席位加入房间「" + seat.roomName + "」") : "已将席位加入房间";
+  const safeName = cleanUiText(seat.roomName, 80);
+  const roomLabel = safeName ? ("已将席位加入房间「" + safeName + "」") : "已将席位加入房间";
   textEl.textContent = roomLabel;
   const safeOrigin = safeHttpOrigin(hubOrigin);
   if (safeOrigin) {
     linkEl.href = safeOrigin + "/rooms/" + encodeURIComponent(seat.roomId);
+    linkEl.rel = "noopener noreferrer";
     linkEl.style.display = "";
   } else {
     linkEl.style.display = "none";

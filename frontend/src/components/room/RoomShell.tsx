@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AppShell } from "../layout/AppShell";
+import { clampComposerClearancePx } from "../../domain/roomStreamAndCreationUx";
 import "./RoomShell.css";
 import "./RoomPaper.css";
 
@@ -29,6 +30,7 @@ export function RoomShell({ roomId, pendingCount, shellReady, header, checklist,
     const measure = () => {
       const height = Math.ceil(dock.getBoundingClientRect().height);
       if (height > 0) chat.style.setProperty("--wb-composer-clearance", `${height + 8}px`);
+      chat.dataset.composerClearance = String(clampComposerClearancePx(height));
     };
     measure();
     if (typeof ResizeObserver === "undefined") {

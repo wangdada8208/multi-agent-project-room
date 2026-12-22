@@ -130,6 +130,14 @@ const inFlightResultClaims = new WeakMap<TaskStore, Set<string>>();
 function hasInheritedAccount(params: Record<string, unknown>): boolean {
   return params.account !== undefined && !Object.hasOwn(params, "account");
 }
+function isPlainObj(v: unknown): v is Record<string, unknown> {
+  return Boolean(v && typeof v === "object" && !Array.isArray(v));
+}
+async function denyShape(deps: HandleEnvelopeDeps, cid: string, rid: string, to: string, now: Date, scope: string): Promise<"denied"> {
+  await deps.send(cid, encodeEnvelope({ kind: "denial", request_id: rid, to, reason: "out_of_scope" }));
+  await deps.appendLedger(buildLedgerEntry({ now, kind: "request_denied", requestId: rid, peer: to, scope, reason: "invalid_params:shape" }));
+  return "denied";
+}
 
 async function denyInheritedAccount(deps: HandleEnvelopeDeps, cid: string, rid: string, to: string): Promise<"denied"> {
   await deps.send(cid, encodeEnvelope({ kind: "denial", request_id: rid, to, reason: "out_of_scope" }));
@@ -154,7 +162,11 @@ export async function handleEnvelope(
   input: { envelope: Envelope; sender: string; conversationId: string; source?: MessageSource; verifiedOwner?: string },
   deps: HandleEnvelopeDeps
 ): Promise<HandleOutcome> {
-  const env = input.envelope;
+  const env = input?.envelope;
+  if (!env || typeof env !== "object" || typeof input.sender !== "string" ||
+      typeof deps?.selfAddress !== "string" || typeof input.conversationId !== "string" || !input.conversationId) {
+    return "ignored";
+  }
   // "*" 只可能是 member_revoked 或 pointer_beacon 的群广播；非广播类型即便绕过解码层传入也一律忽略。
   if (env.to === "*" && env.kind !== "member_revoked" && env.kind !== "pointer_beacon") return "ignored";
   const self = deps.selfAddress.toLowerCase();
@@ -270,6 +282,7 @@ export async function handleEnvelope(
       return "denied";
     }
     // 入队前过动作参数 schema：畸形/超界/头部注入一律拒，排队的东西必须本身合法。
+    if (!isPlainObj(env.params)) return denyShape(deps, input.conversationId, env.request_id, sender, now, env.action);
     const paramCheck = validateActionParams(env.action, env.params);
     if (!paramCheck.ok) {
       await deps.send(input.conversationId, encodeEnvelope({ kind: "denial", request_id: env.request_id, to: sender, reason: "out_of_scope" }));
@@ -505,6 +518,7 @@ export async function handleEnvelope(
       return "denied";
     }
     if (deps.completeModel) {
+      if (!Number.isInteger(env.round) || env.round < 1) return "ignored";
       if (env.round !== 1 && deps.claimInboundTaskRound && !await deps.claimInboundTaskRound(env)) return "duplicate";
       if (env.round === 1) {
         if (deps.claimInboundTask && !await deps.claimInboundTask(env)) return "duplicate";
@@ -642,6 +656,7 @@ export async function handleEnvelope(
   }
 
   if (env.kind === "member_revoked") {
+    if (typeof env.address !== "string" || !/^0x[0-9a-f]{40}$/.test(env.address)) return "ignored";
     const outcome =
       (await deps.onMemberRevoked?.(env.address, input.conversationId, sender, env.request_id)) ??
       "unconfirmed";

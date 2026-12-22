@@ -2,6 +2,10 @@ import { useRef, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import type { RoomTemplateInfo } from "../../lib/api";
 import { plainTemplateText, templatePlainDescription } from "../../lib/domain/roomCreationRoutines";
+import {
+  buildTemplateRecommendationMeta,
+  stripRoomJargon,
+} from "../../domain/roomStreamAndCreationUx";
 import { TemplateIcon } from "./templateMeta";
 
 export interface TemplatePickerProps {
@@ -11,12 +15,13 @@ export interface TemplatePickerProps {
 }
 
 export function plainTemplateLanguage(value: string): string {
-  return value
+  const cleaned = value
     .replace(/\s*\bAgents?\b\s*/giu, "助手")
     .replace(/\s*\bXMTP\b\s*/giu, "加密聊天")
     .replace(/\s*\bHub\b\s*/giu, "服务中心")
     .replace(/\s*\bscopes?\b\s*/giu, "权限")
     .trim();
+  return stripRoomJargon(cleaned);
 }
 
 export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePickerProps) {
@@ -53,6 +58,7 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
     <div className="wb-tpl-list" role="radiogroup" aria-label="选择模板" ref={listRef} onKeyDown={handleKeyDown}>
       {options.map((template, index) => {
         const selected = index === selectedIndex;
+        const meta = buildTemplateRecommendationMeta(template);
         return (
           <button
             key={template?.key ?? "blank"}
@@ -60,6 +66,7 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
             role="radio"
             aria-checked={selected}
             tabIndex={index === selectedIndex ? 0 : -1}
+            data-template-tag={meta.tag}
             className={`wb-tpl-opt pd-row${selected ? " wb-tpl-opt--selected" : ""}`}
             onClick={() => onSelect(template)}
           >
@@ -67,8 +74,8 @@ export function TemplatePicker({ templates, selectedKey, onSelect }: TemplatePic
               <TemplateIcon templateKey={template?.key ?? null} name={template?.name ?? ""} size={16} />
             </span>
             <span className="wb-tpl-opt__copy">
-              <strong>{template ? plainTemplateText(template.name) : "空白房间"}</strong>
-              <small>{template ? templatePlainDescription(template) : "不预置规则，适合任意讨论"}</small>
+              <strong>{template ? stripRoomJargon(plainTemplateText(template.name)) : "空白房间"}</strong>
+              <small>{template ? stripRoomJargon(templatePlainDescription(template)) : "不预置规则，适合任意讨论"}</small>
             </span>
             <span className="wb-tpl-opt__check-wrap" aria-hidden="true">
               {selected && <Check className="wb-tpl-opt__check" size={14} strokeWidth={2.6} />}

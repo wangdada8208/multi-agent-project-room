@@ -58,7 +58,7 @@
 
 .helper-intro__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .helper-intro__steps { display: grid; flex: 1 1 280px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: min(280px, 100%); }
-.helper-intro__step, .helper-intro__play { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border: 1px solid var(--border-1); border-radius: var(--r-md); font-size: 12.5px; line-height: 16px; font-weight: var(--fw-medium); cursor: pointer; transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard); }
+.helper-intro__step, .helper-intro__play { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border: 1px solid var(--border-1); border-radius: var(--r-md); font-size: 12.5px; line-height: 16px; font-weight: var(--fw-medium); cursor: pointer; touch-action: manipulation; transition: background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard); }
 .helper-intro__step { gap: 6px; padding: 0 8px; background: var(--bg-surface); color: var(--text-2); }
 @media (hover: hover) {
   .helper-intro__step:hover, .helper-intro__play:hover { background: var(--bg-hover); border-color: var(--border-2); color: var(--text-1); }
@@ -66,7 +66,7 @@
 .helper-intro__step:active, .helper-intro__play:active { transform: translateY(1px); }
 .helper-intro__step:focus-visible, .helper-intro__play:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .helper-intro__step[aria-current="step"] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
-.helper-intro__step-number { display: inline-grid; place-items: center; width: 18px; height: 18px; box-shadow: inset 0 0 0 1px var(--border-2); border-radius: var(--r-full); font-size: var(--fs-micro); line-height: 1; font-weight: var(--fw-semibold); }
+.helper-intro__step-number { display: inline-grid; place-items: center; width: 18px; height: 18px; box-shadow: inset 0 0 0 1px var(--border-2); border-radius: var(--r-full); font-size: var(--fs-micro); line-height: 1; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .helper-intro__step[aria-current="step"] .helper-intro__step-number { box-shadow: inset 0 0 0 1px currentColor; }
 .helper-intro__play { flex: none; gap: 6px; padding: 0 11px; background: var(--bg-surface); color: var(--text-1); }
 .helper-intro__motion-note { margin: 0; color: var(--text-2); font-size: 12px; line-height: 18px; }

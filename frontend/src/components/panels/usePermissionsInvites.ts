@@ -1,3 +1,8 @@
+import {
+  clampInviteMaxUses,
+  plainPermissionErrorMessage,
+  summarizeInviteUrlPlain,
+} from "../../domain/shellPanelsAndPermissionsUx";
 import { useCallback, useEffect, useState } from "react";
 import { sanitizeScopes } from "../../lib/api";
 import {
@@ -115,7 +120,7 @@ export function usePermissionsInvites({
       }
       void refreshInvites();
     } catch (err) {
-      setLinkError(err instanceof Error ? err.message : "生成邀请链接失败");
+      setLinkError(err instanceof Error ? err.message : plainPermissionErrorMessage(null, "生成邀请链接失败"));
     } finally {
       setCreatingLink(false);
     }
@@ -190,8 +195,12 @@ export function usePermissionsInvites({
     }
   }
 
+  const generatedInviteSummary = generatedInvite ? summarizeInviteUrlPlain(generatedInvite.url) : null;
+  const clampedInvMaxUses = clampInviteMaxUses(invMaxUses);
+
   return {
     invMaxUses,
+    clampedInvMaxUses,
     setInvMaxUses,
     invRequiresApproval,
     setInvRequiresApproval,
@@ -200,6 +209,7 @@ export function usePermissionsInvites({
     invCustomScope,
     setInvCustomScope,
     generatedInvite,
+    generatedInviteSummary,
     showGeneratedInviteUrl,
     setShowGeneratedInviteUrl,
     creatingLink,

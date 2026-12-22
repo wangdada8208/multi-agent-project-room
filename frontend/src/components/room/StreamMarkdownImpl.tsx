@@ -1,6 +1,11 @@
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { Streamdown, type Components } from "streamdown";
 import { cjk } from "@streamdown/cjk";
+import {
+  cleanCodeCopyPayload,
+  normalizeFenceLanguage,
+  stabilizeStreamingMarkdown,
+} from "../../domain/streamingMarkdownAndComposerUx";
 import { describeEnvelope } from "../../lib/envelopeView";
 import { isSafeMarkdownHref, sanitizeCodeCopyText } from "../../lib/domain/messageReadingFlow";
 import { CodeBlock, MarkdownLite, safeLinkUrl } from "./MarkdownLite";
@@ -45,12 +50,14 @@ const components: Components = {
   blockquote: ({ children }) => <blockquote>{children}</blockquote>,
   pre: ({ children, node }) => {
     const code = sanitizeCodeCopyText(codeText(children)).replace(/\n$/u, "");
+    const cleanedCode = cleanCodeCopyPayload(code);
     const element = node?.children?.[0];
     const classNames = element?.type === "element" ? element.properties.className : undefined;
-    const language = Array.isArray(classNames)
+    const rawLanguage = Array.isArray(classNames)
       ? String(classNames.find((className) => String(className).startsWith("language-")) ?? "").slice(9)
       : "";
-    return <CodeBlock language={language} code={code} lineCount={code.split("\n").length} />;
+    const language = normalizeFenceLanguage(rawLanguage);
+    return <CodeBlock language={language} code={cleanedCode} lineCount={cleanedCode.split("\n").length} />;
   },
   code: ({ children }) => <code>{children}</code>,
   inlineCode: ({ children }) => <code>{children}</code>,
@@ -65,11 +72,12 @@ const rehypePlugins: [] = [];
 
 export function StreamMarkdownImpl(props: ComponentProps<typeof MarkdownLite>) {
   const safeText = sanitizeCodeCopyText(props.text);
-  if (describeEnvelope(safeText) || /@[\p{L}\p{N}_.-]/u.test(safeText)) return <MarkdownLite {...props} text={safeText} />;
+  const stabilized = stabilizeStreamingMarkdown(safeText);
+  if (describeEnvelope(safeText) || /@[\p{L}\p{N}_.-]/u.test(safeText)) return <MarkdownLite {...props} text={stabilized.text} />;
   return <Streamdown className="wb-markdown wb-markdown--stream" mode="streaming" components={components}
     allowedElements={allowedElements} rehypePlugins={rehypePlugins} skipHtml controls={false}
     parseIncompleteMarkdown={false} plugins={{ cjk }}
     urlTransform={(url) => (isSafeMarkdownHref(url) ? safeLinkUrl(url)?.href ?? "" : "")}>
-    {safeText}
+    {stabilized.text}
   </Streamdown>;
 }

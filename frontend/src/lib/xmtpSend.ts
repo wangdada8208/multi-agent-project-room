@@ -1,4 +1,11 @@
 import type { ChatMessage, SenderType } from "../types/chat";
+import {
+  isAllowedRevocationStatus,
+  isValidGroupId,
+  isValidIdempotencyKey,
+  isWithinUtf8ByteLimit,
+  MAX_XMTP_TEXT_PAYLOAD_BYTES,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 
 export interface RevocationSendGateState {
@@ -27,7 +34,8 @@ export function revocationGateMessage(state: RevocationGateState): string {
 }
 
 export function hasUnclosedRevocation(revocations: readonly RevocationSendGateState[] | undefined | null): boolean {
-  return (revocations ?? []).some((item) => item.status === "revoking");
+  const valid = (revocations ?? []).filter((item) => item.status === undefined || isAllowedRevocationStatus(item.status));
+  return valid.some((item) => item.status === "revoking");
 }
 
 export function revocationGateSnapshot(input: {
@@ -142,8 +150,18 @@ async function idempotentSendOpts(
   explicit: string | undefined,
   parts: string[],
 ): Promise<{ idempotencyKey: string } | undefined> {
+  explicit = explicit !== undefined && isValidIdempotencyKey(explicit) ? explicit.trim() : undefined;
   const key = explicit ?? (await defaultIdempotencyKey(parts));
   return key ? { idempotencyKey: key } : undefined;
+}
+
+function assertValidSendPayload(groupId: string, content: string, reply = false): void {
+  if (!isValidGroupId(groupId)) {
+    throw new Error("暂时无法定位这个加密房间，请刷新后重试。");
+  }
+  if (!isWithinUtf8ByteLimit(content, MAX_XMTP_TEXT_PAYLOAD_BYTES)) {
+    throw new Error(reply ? "这条回复太长，暂时无法发送。请缩短后再试。" : "这条消息太长，暂时无法发送。请缩短或分开发送。");
+  }
 }
 
 export async function sendXmtpMessage(options: {
@@ -155,6 +173,7 @@ export async function sendXmtpMessage(options: {
   revocations?: readonly RevocationSendGateState[];
   revocationGate?: RevocationGateSnapshot;
 }): Promise<void> {
+  assertValidSendPayload(options.groupId, options.content);
   if (options.revocationGate) assertRevocationGateClear(options.revocationGate);
   else assertNoUnclosedRevocation(options.revocations);
   const conversation = await resolveGroupConversation(options.client, options.groupId);
@@ -181,6 +200,7 @@ export async function sendXmtpReply(options: {
   revocations?: readonly RevocationSendGateState[];
   revocationGate?: RevocationGateSnapshot;
 }): Promise<void> {
+  assertValidSendPayload(options.groupId, options.content, true);
   if (options.revocationGate) assertRevocationGateClear(options.revocationGate);
   else assertNoUnclosedRevocation(options.revocations);
   const conversation = await resolveGroupConversation(options.client, options.groupId);

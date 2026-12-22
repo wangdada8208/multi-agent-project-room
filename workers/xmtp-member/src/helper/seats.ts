@@ -46,6 +46,7 @@ function isSeatRecordShape(value: unknown): value is SeatRecord {
   if (!SEAT_ID_RE.test(record.seatId || "")) return false;
   if (!boundedPlainText(record.agentKey, 128) || !boundedPlainText(record.roomId, 128)) return false;
   if (!boundedPlainText(record.roomName, 262_208) || !boundedPlainText(record.agentUsername, 256)) return false;
+  if (isMagicSeatIdentifier(record.seatId) || isMagicSeatIdentifier(record.agentKey) || isMagicSeatIdentifier(record.roomId)) return false;
   if (!XMTP_PRIVATE_KEY_RE.test(record.xmtpWalletKey || "") || !XMTP_PRIVATE_KEY_RE.test(record.xmtpDbEncryptionKey || "")) return false;
   if (!XMTP_ADDRESS_RE.test(record.xmtpAddress || "")) return false;
   if (record.xmtpGroupId !== null && !boundedPlainText(record.xmtpGroupId, 512)) return false;
@@ -240,7 +241,7 @@ export function seatEnv(
   const env: Record<string, string> = {};
   for (const key of ["PATH", "HOME", "LANG"] as const) {
     const value = process.env[key];
-    if (value !== undefined) env[key] = value;
+    if (value !== undefined && !/[\0\r\n]/.test(value)) env[key] = value;
   }
   env.XMTP_SELF_NAME = agent.displayName;
   env.XMTP_ENV = xmtpEnv;
@@ -595,8 +596,9 @@ function messageOf(err: unknown): string {
 
 export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
   const states = new Map<string, ProcState>();
-  const delayFor =
+  const rawDelayFor =
     deps.restartDelayMs ?? ((failures: number) => Math.min(2000 * 2 ** (failures - 1), 60_000));
+  const delayFor = (failures: number) => clampRestartDelay(rawDelayFor(failures));
 
   const ensureState = (seatId: string): ProcState => {
     let state = states.get(seatId);
@@ -961,4 +963,12 @@ export function createSeatSupervisor(deps: SupervisorDeps): SeatSupervisor {
     },
   };
   return api;
+}
+
+const MAGIC_SEAT_IDENTIFIERS = new Set(["__proto__", "constructor", "prototype"]);
+function isMagicSeatIdentifier(value: unknown): boolean {
+  return typeof value === "string" && MAGIC_SEAT_IDENTIFIERS.has(value);
+}
+function clampRestartDelay(raw: number): number {
+  return Number.isFinite(raw) && raw >= 0 ? Math.min(2_147_483_647, Math.floor(raw)) : raw;
 }

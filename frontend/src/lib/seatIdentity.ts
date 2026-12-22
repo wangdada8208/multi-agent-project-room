@@ -1,3 +1,5 @@
+import { isPrototypePollutionKey, resolveTrustTierFromKind } from "../domain/xmtpE2eeAndSeatSyncGuards";
+
 /** 与 workers/xmtp-member/src/engines/types.ts 的 AgentKind 保持一致（cloud-agent = 邀请入房的云端 Agent）。 */
 export type AgentKind = "claude-code" | "codex" | "gemini-cli" | "cli-agent" | "openai-compatible" | "webhook" | "http-model" | "cloud-agent";
 
@@ -16,6 +18,8 @@ const TIER_BY_KIND: Record<AgentKind, TrustTier> = {
 };
 
 export function trustTierOf(kind: AgentKind | string): TrustTier {
+  if (typeof kind !== "string" || isPrototypePollutionKey(kind)) return resolveTrustTierFromKind("");
+  if (!Object.prototype.hasOwnProperty.call(TIER_BY_KIND, kind)) return resolveTrustTierFromKind(kind);
   return TIER_BY_KIND[kind as AgentKind] ?? "custom-webhook";
 }
 

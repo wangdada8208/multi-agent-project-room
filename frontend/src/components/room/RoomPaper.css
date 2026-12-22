@@ -337,3 +337,18 @@
   color: var(--text-2);
   font-size: var(--fs-caption);
 }
+
+/* Wave 213C: narrow-viewport message containment and tabular date chip */
+.wb-paper-room .wb-stream-day time {
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-paper-room .wb-message__content {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .wb-paper-room .wb-checklist-toggle {
+    touch-action: manipulation;
+  }
+}

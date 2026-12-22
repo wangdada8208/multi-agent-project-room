@@ -1109,7 +1109,7 @@ matrix(ACTIVITY_SVC, "m141_act_batched_activity_summaries", (
     'elif row["section"] == "task_event":',
     'title=row["title"] if plaintext_room else None,',
 ), observable_rows(computed_rows(ACT_BS_ITEMS, _act_batched_summaries_model), _act_batched_summaries_model, ACT_BS_FAULTS),
-    _act_batched_summaries_model, ACT_BS_FAULTS, gap=2700)
+    _act_batched_summaries_model, ACT_BS_FAULTS, gap=4600)
 
 
 def _act_agent_batch_ingest_model(state, fault):

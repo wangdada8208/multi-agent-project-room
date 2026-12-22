@@ -115,6 +115,7 @@ export function validateTriggerConfig(raw: any): TriggerValidation {
   if (hasUnicodeControlText(raw.query)) return fail("invalid_query");
   if (typeof raw.action !== "string") return fail("invalid_action");
   const action = normalizeScope(raw.action);
+  if (!action || action.length > 128 || /\s/.test(action) || hasUnicodeControlText(action)) return fail("invalid_action");
   const template = raw.action_params_template;
   if (!template || typeof template !== "object" || Array.isArray(template)) {
     return fail("invalid_template");
@@ -159,11 +160,9 @@ function renderTemplate(
 ): unknown {
   if (depth > 8) return value;
   if (typeof value === "string") {
-    let out = value;
-    for (const [slot, resolve] of Object.entries(TEMPLATE_SLOTS)) {
-      if (out.includes(slot)) out = out.split(slot).join(resolve(ctx));
-    }
-    return out;
+    return value.replace(/\{\{(?:external_event_id|trigger_id|account_id)\}\}/g, (slot) =>
+      Object.hasOwn(TEMPLATE_SLOTS, slot) ? TEMPLATE_SLOTS[slot](ctx) : slot,
+    );
   }
   if (Array.isArray(value)) return value.map((v) => renderTemplate(v, ctx, depth + 1));
   if (value && typeof value === "object") {
@@ -277,7 +276,7 @@ export class TriggerStore {
   constructor(file: string, options: { maxTriggers?: number } = {}) {
     this.file = file;
     this.maxTriggers = options.maxTriggers ?? DEFAULT_MAX_TRIGGERS;
-    if (!Number.isInteger(this.maxTriggers) || this.maxTriggers <= 0) throw new Error("invalid_trigger_store_limit");
+    if (!Number.isSafeInteger(this.maxTriggers) || this.maxTriggers <= 0) throw new Error("invalid_trigger_store_limit");
   }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {
@@ -372,12 +371,14 @@ export class TriggerStore {
 
   /** 游标/限频/退避字段的整体更新（引擎每轮结束后调用）。 */
   async updateState(id: string, patch: Partial<TriggerState>): Promise<void> {
+    if (!patch || typeof patch !== "object" || Array.isArray(patch)) return;
     await this.enqueue(async () => {
       const idx = this.items.findIndex((t) => t.id === id);
       if (idx === -1) return;
       const previous = this.items[idx];
       const updated = { ...previous, ...patch };
       updated.id = previous.id;
+      if (Array.isArray(updated.seen_ids)) updated.seen_ids = updated.seen_ids.slice(-MAX_SEEN_IDS);
       this.items[idx] = updated;
       try {
         await writeJsonSecure(this.file, this.items);
@@ -441,9 +442,9 @@ async function listNewFromHistory(
       (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
     const data = await gmailGet(fetchImpl, url, token);
     historyId = typeof data?.historyId === "string" ? data.historyId : historyId;
-    for (const h of data?.history ?? []) {
+    for (const h of Array.isArray(data?.history) ? data.history : []) {
       const recordId = typeof h?.id === "string" && h.id.length > 0 && h.id.length <= 64 ? h.id : undefined;
-      for (const added of h?.messagesAdded ?? []) {
+      for (const added of Array.isArray(h?.messagesAdded) ? h.messagesAdded : []) {
         const id = added?.message?.id;
         if (typeof id === "string" && id.length > 0 && id.length <= 128) ids.push(id);
       }
@@ -479,7 +480,7 @@ async function listQueryMatchingIds(
       `${GMAIL_BASE}/messages?q=${encodeURIComponent(query)}&maxResults=500` +
       (pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "");
     const data = await gmailGet(fetchImpl, url, token);
-    for (const raw of data?.messages ?? []) {
+    for (const raw of Array.isArray(data?.messages) ? data.messages : []) {
       const id = raw?.id;
       if (typeof id === "string" && id.length > 0 && id.length <= 128) ids.add(id);
     }
@@ -500,7 +501,7 @@ async function listNewFromMessages(
 ): Promise<GmailListResult> {
   const url = `${GMAIL_BASE}/messages?q=${encodeURIComponent(query)}&maxResults=50`;
   const data = await gmailGet(fetchImpl, url, token);
-  const ids: string[] = (data?.messages ?? [])
+  const ids: string[] = (Array.isArray(data?.messages) ? data.messages : [])
     .map((m: any) => m?.id)
     .filter((id: any) => typeof id === "string" && id.length > 0 && id.length <= 128);
   let historyId: string | undefined = typeof data?.historyId === "string" ? data.historyId : undefined;
@@ -623,6 +624,13 @@ export class TriggerEngine {
 
   private async recordFailure(state: TriggerState, err: unknown): Promise<void> {
     const now = this.now();
+    const normalizedFailures = typeof state.consecutive_failures === "number" && Number.isSafeInteger(state.consecutive_failures) && state.consecutive_failures > 0
+      ? Math.min(state.consecutive_failures, 1023)
+      : 0;
+    const normalizedPollMs = typeof state.poll_interval_ms === "number" && Number.isFinite(state.poll_interval_ms) && state.poll_interval_ms >= MIN_POLL_MS
+      ? state.poll_interval_ms
+      : MIN_POLL_MS;
+    state = { ...state, consecutive_failures: normalizedFailures, poll_interval_ms: normalizedPollMs };
     const failures = (state.consecutive_failures ?? 0) + 1;
     const backoff = Math.min(state.poll_interval_ms * 2 ** Math.min(failures - 1, 6), MAX_BACKOFF_MS);
     // 错误原文可能回显邮件正文、查询串或令牌；账本只保留封闭分类。

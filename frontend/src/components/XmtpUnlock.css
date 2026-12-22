@@ -253,7 +253,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px 18px;
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   padding: 12px 0 0;
   border-top: 1px solid var(--border-1);
   list-style: none;
@@ -266,6 +266,7 @@
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
+  font-weight: var(--fw-medium);
 }
 
 .unlock-trust-strip svg {
@@ -498,11 +499,11 @@ body.parlor-room-locking .wb-assistant-strip {
 .unlock-card.unlock-card--paper {
   box-sizing: border-box;
   width: min(100%, 440px);
-  padding: clamp(18px, 5vw, 26px);
+  padding: clamp(20px, 5vw, 28px);
   border: 1px solid var(--border-2);
   border-radius: var(--r-xl);
   background: var(--bg-surface);
-  box-shadow: var(--sh-card);
+  box-shadow: var(--sh-lift);
 }
 
 .unlock-card .unlock-field .input {

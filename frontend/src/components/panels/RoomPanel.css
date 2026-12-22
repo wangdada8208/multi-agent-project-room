@@ -47,6 +47,13 @@
   box-shadow: var(--sh-card);
   color: var(--text-1);
   overflow-wrap: anywhere;
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+@media (hover: hover) {
+  .room-panel__card:hover {
+    border-color: var(--border-2);
+  }
 }
 
 .room-panel__empty {
@@ -93,6 +100,8 @@
   color: var(--text-2);
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .room-panel__meta span {
@@ -340,6 +349,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .room-panel__card,
+  .room-panel__empty,
   .room-panel__actions > button,
   .room-panel__primary,
   .room-panel__doc-title {

@@ -92,6 +92,11 @@
   .app-rail__new:hover { background: var(--bg-hover); border-color: var(--border-3); }
 }
 .app-rail__new > span { flex: 1; text-align: start; }
+.app-rail__new .pd-kbd,
+.app-rail__quick-jump .pd-kbd {
+  box-shadow: 0 1px 0 var(--border-2);
+  font-variant-numeric: tabular-nums;
+}
 .app-rail__brand { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 6px 12px; color: var(--text-1); }
 .app-rail__brand strong { font-size: 15px; font-weight: var(--fw-semibold); letter-spacing: -0.01em; }
 .app-rail__nav, .app-rail__rooms { display: flex; flex-direction: column; gap: 2px; }
@@ -132,6 +137,16 @@
 }
 .app-rail__nav > a[aria-current="page"]:not(:focus-visible),
 .app-rail__rooms a[aria-current="page"]:not(:focus-visible) { background: var(--bg-surface); }
+.app-rail__rooms a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 10px;
+  bottom: 10px;
+  width: 2.5px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
 .app-rail nav a svg { flex: none; }
 .app-rail__nav a > span { flex: 1; min-width: 0; }
 .app-nav-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding-inline: 6px; border-radius: var(--r-full); background: var(--attn-bg); color: var(--attn); font-size: 12px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; line-height: 1; }

@@ -7,5 +7,6 @@ export class HubError extends Error {
     super(boundedHttpErrorMessage(message, "hub_request_failed"));
     this.status = boundedHttpErrorStatus(status, { allowZero: true });
     this.revoked = revoked === true;
+    this.name = "HubError";
   }
 }

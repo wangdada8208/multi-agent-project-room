@@ -19,6 +19,7 @@ import { InlineDecisionCard } from "./InlineDecisionCard";
 import { StreamMarkdown } from "./StreamMarkdown";
 import { EncryptedAttachmentMessage } from "./EncryptedAttachmentMessage";
 import { useCopyFeedback } from "./useCopyFeedback";
+import { stripRoomJargon, truncatePinnedSummaryText } from "../../domain/roomStreamAndCreationUx";
 import "./MessageStream.css";
 
 export interface MessageSearchHighlight {
@@ -57,9 +58,9 @@ function isInteractiveTarget(target: EventTarget | null) {
 }
 
 function plainSourceSubtitle(sourceSubtitle: string) {
-  return sourceSubtitle
+  return stripRoomJargon(sourceSubtitle
     .replaceAll("云端 Agent", "云端助手")
-    .replaceAll("电脑端 Agent", "电脑端助手");
+    .replaceAll("电脑端 Agent", "电脑端助手"));
 }
 
 function readableMessageBody(content: string): { text: string; isAttachment: boolean } {
@@ -114,7 +115,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
     || (message.sender_type === "agent" && /^\s*\[CONSENSUS\]/iu.test(body.text));
   const conflicts = conclusion ? [] : detectConflicts(body.text);
   const replyBody = replyTo ? readableMessageBody(replyTo.content) : null;
-  const replyExcerpt = replyBody ? (replyBody.text.replace(/\s+/gu, " ").slice(0, 60) || "加密附件") : "";
+  const replyExcerpt = replyBody ? (truncatePinnedSummaryText(replyBody.text, 60) || "加密附件") : "";
 
   return (
     <article className={`wb-message wb-message--${message.actor}${continued ? " wb-message--continued" : ""}${nextContinued ? " wb-message--group-next" : ""}${menu ? " wb-message--actions-open" : ""}`}
