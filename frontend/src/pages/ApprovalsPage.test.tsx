@@ -300,9 +300,11 @@ describe("ApprovalsPage", () => {
     await renderApp();
 
     expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
-    await vi.waitFor(() => expect(document.title).toBe("待你拍板 · Parlor"), { timeout: 1000, interval: 20 });
-    expect(container.textContent).toContain("先看清楚谁想进哪个房间、同意后会发生什么");
-    expect(container.textContent).toContain("目前没有等你拍板的事项");
+    await vi.waitFor(() => {
+      expect(document.title).toBe("待你拍板 · Parlor");
+      expect(container.textContent).toContain("先看清楚谁想进哪个房间、同意后会发生什么");
+      expect(container.textContent).toContain("目前没有等你拍板的事项");
+    }, { timeout: 1000, interval: 20 });
   });
 
   it("answers who is coming, what approval means, and what rejection means in plain language", async () => {

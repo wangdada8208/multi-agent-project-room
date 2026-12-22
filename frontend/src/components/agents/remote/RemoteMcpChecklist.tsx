@@ -10,7 +10,7 @@ export interface RemoteMcpChecklistItem {
 
 export function RemoteMcpChecklist({ items }: { items: readonly RemoteMcpChecklistItem[] }) {
   return <ol className="remote-mcp-checklist">
-    {items.map((item, index) => <li key={item.title} data-state={item.state}>
+    {items.map((item, index) => <li key={item.title} data-state={item.state} aria-current={item.state === "current" ? "step" : undefined}>
       <span className="remote-mcp-checklist__number" aria-hidden="true">
         {item.state === "done" ? <Check size={14} strokeWidth={2.2} /> : index + 1}
       </span>

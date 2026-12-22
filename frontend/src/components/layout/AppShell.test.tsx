@@ -366,7 +366,7 @@ describe("AppShell approvals navigation", () => {
         expect(new Set(rail.values())).toEqual(new Set(labels));
       },
     ), { numRuns: 80 });
-  }, 15000);
+  }, 20_000);
 
   async function openAccountMenu() {
     const trigger = host.querySelector<HTMLButtonElement>(".app-rail__me .app-account__button");

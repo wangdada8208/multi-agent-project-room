@@ -1229,8 +1229,13 @@
 
   .approvals-batch__actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     width: 100%;
+  }
+
+  .approvals-batch__actions > :first-child {
+    grid-column: 1 / -1;
   }
 
   .approvals-undo-batch__actions {
@@ -1243,7 +1248,8 @@
   .approvals-undo-batch__actions .ui-button {
     width: 100%;
     min-height: 44px;
-    padding-inline: 8px;
+    padding-inline: 12px;
+    white-space: nowrap;
   }
 
   .approvals-room__head {
@@ -1454,3 +1460,65 @@
 }
 .approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject:hover:not(:disabled) { background: var(--bg-subtle); }
 .approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject:focus-visible { box-shadow: var(--focus-ring); }
+
+/* Wave 209C — Direction C warm-paper triage polish (Superhuman/Linear clarity) */
+.approvals-head {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-1);
+}
+
+.approvals-kbd-hints {
+  background: var(--bg-surface);
+  box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card);
+  padding: 6px 12px;
+  color: var(--text-2);
+}
+
+.approvals-batch {
+  border: 1px solid var(--attn-border);
+  background: var(--bg-surface);
+}
+
+.approvals-batch__copy strong {
+  color: var(--text-1);
+}
+
+.approvals-room__head h2 {
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+
+.approvals-room__meta > span {
+  font-variant-numeric: tabular-nums;
+}
+
+.approval-item--keyboard-active {
+  box-shadow: inset 3px 0 0 var(--attn-dot), inset 0 0 0 1px var(--attn-border), var(--sh-lift);
+}
+
+.approval-item__state {
+  letter-spacing: 0.01em;
+}
+
+.approval-item__reject-confirm {
+  align-items: center;
+  border-radius: var(--r-lg);
+}
+
+.approvals-empty--clear {
+  box-shadow: inset 0 0 0 1px var(--jade-border), var(--sh-card);
+}
+
+@media (max-width: 767px) {
+  .approvals-head {
+    padding-bottom: 12px;
+  }
+
+  .approvals-page {
+    overflow-x: clip;
+  }
+
+  .approval-item {
+    overflow-x: clip;
+  }
+}

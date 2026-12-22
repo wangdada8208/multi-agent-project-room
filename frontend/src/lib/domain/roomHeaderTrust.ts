@@ -8,6 +8,11 @@
 
 import type { SeatWorkState } from "../seatWorkStates";
 import { excerptAroundMatch, splitTextMatches, type TextMatchPart } from "../textHighlight";
+import {
+  stableCompareStrings,
+  stripControlCharacters,
+  wrapCyclicIndex,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 /* -------------------------------------------------------------------------- */
 /*  1. Encryption trust (Signal-grade plain language)                         */
@@ -175,7 +180,7 @@ export function safeSearchExcerpt(text: string, query: string, maxLength = 132):
 }
 
 function sanitizeQueryPreview(query: string, maxChars = 24): string {
-  const collapsed = query.replace(/[\r\n\t]+/gu, " ").replace(/\s+/gu, " ").trim();
+  const collapsed = stripControlCharacters(query, false).replace(/\s+/gu, " ").trim();
   if (collapsed.length <= maxChars) return collapsed;
   return `${collapsed.slice(0, Math.max(1, maxChars - 1))}…`;
 }
@@ -214,6 +219,8 @@ export function wrapSearchResultIndex(currentIndex: number, delta: -1 | 1, total
     : delta > 0
       ? -1
       : 0;
+  const wrapped = wrapCyclicIndex(base + delta, count);
+  if (wrapped < 0) return -1;
   return (base + delta + count) % count;
 }
 
@@ -383,6 +390,8 @@ export function formatPinnedSummary(
   excerpt: string,
   maxExcerptLength = 88,
 ): { sender: string; excerpt: string; truncated: boolean } {
+  sender = stripControlCharacters(sender, true);
+  excerpt = stripControlCharacters(excerpt, true);
   const safeSender = sender.replace(/\s+/gu, " ").trim() || "房间成员";
   const normalizedExcerpt = excerpt.replace(/\s+/gu, " ").trim();
   if (!normalizedExcerpt) {
@@ -487,7 +496,7 @@ export function sortDrawerHumans<T extends MemberHumanLike>(humans: readonly T[]
     const rank = (h: MemberHumanLike) => (h.isOwner ? 0 : h.isMe ? 1 : h.online ? 2 : 3);
     const diff = rank(a) - rank(b);
     if (diff !== 0) return diff;
-    return a.name.localeCompare(b.name, "zh-CN");
+    return a.name.localeCompare(b.name, "zh-CN") || stableCompareStrings(a.id, b.id);
   });
 }
 
@@ -508,7 +517,7 @@ export function sortDrawerAssistants<T extends MemberAssistantLike>(assistants: 
   return [...assistants].sort((a, b) => {
     const diff = assistantSortRank(a) - assistantSortRank(b);
     if (diff !== 0) return diff;
-    return a.name.localeCompare(b.name, "zh-CN");
+    return a.name.localeCompare(b.name, "zh-CN") || stableCompareStrings(a.id, b.id);
   });
 }
 

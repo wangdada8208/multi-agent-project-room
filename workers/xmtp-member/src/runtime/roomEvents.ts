@@ -84,6 +84,9 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
   deps: RoomEventRuntimeDeps
 ): RoomEventRuntime<TContext> {
   const processText = async (ctx: TContext, markdown: boolean) => {
+    if (!ctx || typeof ctx !== "object" || !ctx.conversation || !ctx.message || typeof ctx.isGroup !== "function") return;
+    if (typeof ctx.message.id !== "string" || !ctx.message.id) return;
+    if (!(ctx.message.sentAt instanceof Date) || !Number.isFinite(ctx.message.sentAt.getTime())) return;
     const isGroup = ctx.isGroup();
     if (isGroup && deps.activeGroupTerminal?.() && ctx.conversation.id === deps.activeGroupId()) return;
     // SEC-P0-04：房间席位先按物理群绑定裁决入口。这里故意不读取正文；
@@ -132,6 +135,7 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
     });
     if (currentBinding.kind === "drop" || currentBinding.channel !== admission.channel) return;
     if (admission.channel === "bound-group" && deps.activeGroupTerminal?.()) return;
+    if (typeof ctx.message.content !== "string") return;
     const extracted = roomTextForProcessing(ctx.message.content);
     const text = extracted.text;
     if (hasInvisibleUnicodeControlText(text, { allowJoiners: true })) return;
@@ -272,6 +276,7 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
   };
 
   const enqueue = (ctx: TContext, markdown = false) => {
+    if (!ctx || typeof ctx !== "object" || !ctx.conversation || !ctx.message) return;
     if (pending.length >= maxPendingEvents) {
       overflowDrops += 1;
       if (!overflowOpen) {

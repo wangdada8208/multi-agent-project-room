@@ -31,6 +31,7 @@ import {
   summarizeAssistantHubCounts,
 } from "../lib/domain/assistantsHub";
 import { assistantHealthLabel } from "../lib/domain/streamItems";
+import { computeAgentOnboardingProgress, sanitizeStoredShortcutFlag } from "../lib/domain/approvalsAndWorkspaceHooks";
 import { KeyboardHintBar } from "../components/layout/ShellSidebar";
 import "../components/agents/Agents.css";
 import "./AgentsPage.css";
@@ -361,6 +362,7 @@ function AssistantOnboardingGuide({ onboarding }: { onboarding: OnboardingContex
     isMobile: onboarding.isMobile,
   });
   const roomHref = onboarding.roomId ? `/rooms/${encodeURIComponent(onboarding.roomId)}` : "/home";
+  const progress = computeAgentOnboardingProgress(steps);
   const [copiedLink, setCopiedLink] = useState(false);
 
   async function handleCopyPageLink() {
@@ -375,6 +377,7 @@ function AssistantOnboardingGuide({ onboarding }: { onboarding: OnboardingContex
 
   return (
     <div className="agent-onboarding" aria-label="三步接入小助手">
+      <p className="agent-onboarding__progress" aria-live="polite">{progress.label}</p>
       <ol className="agent-onboarding__steps">
         {steps.map((step) => (
           <li key={step.id} className="agent-onboarding__step" data-state={step.state}>
@@ -530,7 +533,7 @@ function AgentsPageContent() {
   const [params, setParams] = useSearchParams();
   const [managing, setManaging] = useState(false);
   const [shortcutsEnabled, setShortcutsEnabled] = useState(() => {
-    try { return localStorage.getItem(AGENT_SHORTCUTS_OFF_KEY) !== "1"; } catch { return true; }
+    try { return sanitizeStoredShortcutFlag(localStorage.getItem(AGENT_SHORTCUTS_OFF_KEY)); } catch { return true; }
   });
   const phone = useViewportWidth() < 768 || isMobileBrowser();
   const preset = findAgentPreset(params.get("agent") ?? (phone ? "grok" : ""));

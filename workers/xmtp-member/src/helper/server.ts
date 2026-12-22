@@ -286,8 +286,13 @@ function decodeSegment(raw: string): string {
   }
 }
 
+const MAGIC_IDENTIFIER_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 function decodeIdentifier(raw: string): string {
   const value = decodeSegment(raw);
+  if (value.length === 0 || value === "." || value === ".." || MAGIC_IDENTIFIER_KEYS.has(value)) {
+    throw new HelperHttpError(400, "bad_uri_segment");
+  }
   if (HIDDEN_IDENTIFIER_RE.test(value)) throw new HelperHttpError(400, "bad_uri_segment");
   if (value.includes("/") || value.includes("\\")) throw new HelperHttpError(400, "bad_uri_segment");
   return value;
@@ -541,6 +546,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         const scriptHash = createHash("sha256").update(script).digest("base64");
         res.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
+          "X-Frame-Options": "DENY",
           "Content-Security-Policy": `default-src 'self'; script-src 'sha256-${scriptHash}'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`,
         });
         res.end(HELPER_PAGE_HTML);
@@ -702,6 +708,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
             detected_assistants: detectedAssistants,
             capability: createLocalSession(paired.helperToken) });
         } finally {
+          if (deps.pendingDeviceLabel) deps.pendingDeviceLabel.value = undefined;
           pairing = false;
         }
         return;
@@ -716,6 +723,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
           localSession = undefined;
           localBootstrap = undefined;
         } finally {
+          if (deps.pendingDeviceLabel) deps.pendingDeviceLabel.value = undefined;
           pairing = false;
         }
         send(200, { ok: true });

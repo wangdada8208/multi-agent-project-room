@@ -38,9 +38,93 @@ jobs:
           fi
           echo "OK: no production side effect from this workflow."
 
-  backend:
-    name: Backend (real PostgreSQL + real Redis + Alembic)
+  changes:
+    name: Detect changed paths
     runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      member: ${{ steps.filter.outputs.member }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed files
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "member=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Changed-path filter"
+              echo "- event: \`workflow_dispatch\` (all suites enabled)"
+              echo "- backend: \`true\`, frontend: \`true\`, member: \`true\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git fetch --no-tags --quiet origin "$BASE_REF"
+          git merge-base "origin/$BASE_REF" HEAD >/dev/null 2>&1 || {
+            echo "::error::no merge base with origin/$BASE_REF"
+            exit 1
+          }
+          git diff --name-only --no-renames "origin/$BASE_REF...HEAD" > /tmp/changed-files.txt
+
+          python3 - <<'PY'
+          import os, pathlib, re
+
+          files = [
+              line.strip()
+              for line in pathlib.Path("/tmp/changed-files.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip()
+          ]
+          backend_re = re.compile(
+              r"^(backend/|tests/|alembic\.ini|scripts/generate_hub_contracts\.py"
+              r"|\.github/workflows/audit-round4-ci\.yml|\.github/workflows/deploy\.yml)"
+          )
+          frontend_re = re.compile(
+              r"^(frontend/|scripts/check_frontend_tokens\.py"
+              r"|\.github/workflows/audit-round4-ci\.yml)"
+          )
+          member_re = re.compile(
+              r"^(workers/xmtp-member/|\.github/workflows/audit-round4-ci\.yml)"
+          )
+
+          backend = any(backend_re.search(f) for f in files)
+          frontend = any(frontend_re.search(f) for f in files)
+          member = any(member_re.search(f) for f in files)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"backend={'true' if backend else 'false'}\n")
+              out.write(f"frontend={'true' if frontend else 'false'}\n")
+              out.write(f"member={'true' if member else 'false'}\n")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("### Changed-path filter\n")
+              summary.write(f"- changed files: `{len(files)}`\n")
+              summary.write(
+                  f"- backend: `{str(backend).lower()}`, "
+                  f"frontend: `{str(frontend).lower()}`, "
+                  f"member: `{str(member).lower()}`\n"
+              )
+          print(f"changed={len(files)} backend={backend} frontend={frontend} member={member}")
+          PY
+
+  backend-shard:
+    needs: [changes]
+    if: needs.changes.outputs.backend == 'true'
+    name: Backend shard ${{ matrix.shard }}/6
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     services:
       postgres:
         # PG 17 on purpose: the isolated-PG17 gates below run a PG17 pg_dump
@@ -91,6 +175,8 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements-test.txt
 
       - name: Install backend dependencies
         run: |
@@ -98,6 +184,7 @@ jobs:
           pip install -r backend/requirements-test.txt
 
       - name: Check generated Hub response contracts
+        if: matrix.shard == 0
         run: python scripts/generate_hub_contracts.py --check
 
       - name: Wait for PostgreSQL and Redis
@@ -130,6 +217,7 @@ jobs:
           PY
 
       - name: Alembic single-head check
+        if: matrix.shard == 0
         run: |
           python -m alembic heads | tee /tmp/alembic-heads.txt
           test "$(grep -c '(head)' /tmp/alembic-heads.txt)" = "1"
@@ -139,12 +227,61 @@ jobs:
         run: python -m alembic upgrade head
 
       - name: Alembic downgrade + re-upgrade round trip
+        if: matrix.shard == 0
         run: |
           python -m alembic downgrade g70c20261012
           python -m alembic upgrade head
           python -m alembic current | grep 'q70c20261206'
 
+      - name: Select balanced backend test shard
+        id: shard
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: "6"
+        run: |
+          python - <<'PY'
+          import os, pathlib
+
+          shard_index = int(os.environ["SHARD_INDEX"])
+          shard_count = int(os.environ["SHARD_COUNT"])
+          all_files = sorted({
+              p.as_posix()
+              for root in ("backend/tests", "tests")
+              for p in pathlib.Path(root).rglob("test_*.py")
+          })
+          assert all_files, "no backend/integration test files discovered"
+
+          buckets = [[] for _ in range(shard_count)]
+          weights = [0] * shard_count
+          for path in sorted(all_files, key=lambda p: (-pathlib.Path(p).stat().st_size, p)):
+              idx = min(range(shard_count), key=lambda i: (weights[i], i))
+              buckets[idx].append(path)
+              weights[idx] += pathlib.Path(path).stat().st_size
+
+          flattened = [p for bucket in buckets for p in bucket]
+          assert sum(len(b) for b in buckets) == len(all_files), "shard count mismatch"
+          assert len(set(flattened)) == len(all_files), "duplicate file across shards"
+          assert set(flattened) == set(all_files), "missing file across shards"
+
+          chosen = sorted(buckets[shard_index])
+          assert chosen, f"shard {shard_index} is empty"
+          pathlib.Path("/tmp/shard-files.txt").write_text("\n".join(chosen) + "\n", encoding="utf-8")
+
+          pg17_markers = ("MAPR_SSE_QUOTA_PG_ROOT", "MAPR_ISOLATED_PG_ROOT")
+          needs_pg17_tree = any(
+              any(marker in pathlib.Path(p).read_text(encoding="utf-8", errors="ignore") for marker in pg17_markers)
+              for p in chosen
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"needs_pg17_tree={'true' if needs_pg17_tree else 'false'}\n")
+          print(
+              f"shard={shard_index}/{shard_count} files={len(chosen)}/{len(all_files)} "
+              f"bytes={weights[shard_index]} needs_pg17_tree={needs_pg17_tree}"
+          )
+          PY
+
       - name: Stage an isolated PostgreSQL 17 binary tree
+        if: steps.shard.outputs.needs_pg17_tree == 'true'
         run: |
           set -euo pipefail
           # Several gate suites (SSE quota, distributed reliability, room-sync
@@ -207,11 +344,12 @@ jobs:
       - name: Full backend + integration test suite
         run: |
           set -o pipefail
-          python -m pytest backend/tests tests -q -ra | tee /tmp/pytest-summary.txt
+          mapfile -t SHARD_FILES < /tmp/shard-files.txt
+          python -m pytest "${SHARD_FILES[@]}" -q -ra | tee /tmp/pytest-summary.txt
 
       - name: Report every skipped test (gates that did not execute)
         run: |
-          echo "### Skipped tests in this run" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Skipped tests in this run (shard ${{ matrix.shard }}/6)" >> "$GITHUB_STEP_SUMMARY"
           if grep -qE '^SKIPPED' /tmp/pytest-summary.txt; then
             echo "::warning::Some gated suites did not execute. Each reason is listed below." \
               >> "$GITHUB_STEP_SUMMARY"
@@ -221,13 +359,58 @@ jobs:
           fi
           tail -1 /tmp/pytest-summary.txt >> "$GITHUB_STEP_SUMMARY"
 
-  frontend:
-    name: Frontend (vitest + build)
+  backend:
+    name: Backend (real PostgreSQL + real Redis + Alembic)
+    needs: [changes, backend-shard]
+    if: always()
     runs-on: ubuntu-latest
     steps:
+      - name: Verify backend gate outcome
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          CHANGES_BACKEND: ${{ needs.changes.outputs.backend }}
+          SHARD_RESULT: ${{ needs.backend-shard.result }}
+        run: |
+          set -euo pipefail
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::changes job did not succeed (result=$CHANGES_RESULT)."
+            exit 1
+          fi
+          if [ "$CHANGES_BACKEND" != "true" ]; then
+            echo "Skipped backend PG17 matrix (no backend/tests/alembic files changed)."
+            exit 0
+          fi
+          if [ "$SHARD_RESULT" != "success" ]; then
+            echo "::error::Backend shard matrix failed (result=$SHARD_RESULT)."
+            exit 1
+          fi
+          echo "OK: all 6 backend PG17 shards passed."
+
+  frontend:
+    name: Frontend (vitest + build)
+    needs: [changes]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify path filter result
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          CHANGES_FRONTEND: ${{ needs.changes.outputs.frontend }}
+          CHANGES_MEMBER: ${{ needs.changes.outputs.member }}
+        run: |
+          set -euo pipefail
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::changes job did not succeed (result=$CHANGES_RESULT)."
+            exit 1
+          fi
+          if [ "$CHANGES_FRONTEND" != "true" ] && [ "$CHANGES_MEMBER" != "true" ]; then
+            echo "Skipped frontend and xmtp-member checks (no relevant files changed)."
+          fi
+
       - uses: actions/checkout@v6
+        if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.member == 'true'
 
       - uses: actions/setup-node@v6
+        if: needs.changes.outputs.frontend == 'true' || needs.changes.outputs.member == 'true'
         with:
           node-version: "22"
           cache: npm
@@ -236,18 +419,22 @@ jobs:
             workers/xmtp-member/package-lock.json
 
       - name: Install frontend dependencies
+        if: needs.changes.outputs.frontend == 'true'
         working-directory: frontend
         run: npm ci
 
       - name: Frontend tests
+        if: needs.changes.outputs.frontend == 'true'
         working-directory: frontend
         run: npm test
 
       - name: Frontend production build
+        if: needs.changes.outputs.frontend == 'true'
         working-directory: frontend
         run: npm run build
 
       - name: XMTP member typecheck and tests
+        if: needs.changes.outputs.member == 'true'
         working-directory: workers/xmtp-member
         run: |
           npm ci

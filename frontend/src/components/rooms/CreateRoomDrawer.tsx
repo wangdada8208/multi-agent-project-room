@@ -17,6 +17,10 @@ import {
   templateBadgeLabel,
   templateRoomPlaceholder,
 } from "../../lib/domain/roomCreationRoutines";
+import {
+  normalizeTemplateHouseRules,
+  sanitizeRoomNameInput,
+} from "../../domain/roomStreamAndCreationUx";
 import { Button } from "../ui/Button";
 import { Drawer } from "../ui/Drawer";
 import { Sheet } from "../ui/Sheet";
@@ -57,7 +61,7 @@ function TemplatePickerSkeleton() {
 }
 
 export function buildTemplateOverrides(draft: TemplateOverrideDraft) {
-  return {
+  const rawOverrides = {
     house_rules: {
       scopes: Object.fromEntries(
         Object.entries(draft.house_rules.scopes)
@@ -68,6 +72,14 @@ export function buildTemplateOverrides(draft: TemplateOverrideDraft) {
     } satisfies HouseRules,
     team_config_markdown: draft.team_config_markdown,
     ...(draft.default_max_rounds ? { default_max_rounds: draft.default_max_rounds } : {}),
+  };
+  const safeRules = normalizeTemplateHouseRules(rawOverrides.house_rules.scopes, rawOverrides.house_rules.notes);
+  return {
+    ...rawOverrides,
+    house_rules: {
+      scopes: safeRules.scopes as Record<string, HouseRuleDecision>,
+      notes: safeRules.notes,
+    } satisfies HouseRules,
   };
 }
 
@@ -109,6 +121,8 @@ export function CreateRoomDrawer({ open, onClose, onCreated, initialRoomName }: 
       setOverrideDraft(draftFromTemplate(first));
       const presetName = initialRoomName?.trim() ?? "";
       if (presetName) { setRoomName(presetName); setNameEdited(true); } else { setRoomName(defaultRoomName(first.name)); }
+      const sanitizedPreset = sanitizeRoomNameInput(presetName);
+      if (sanitizedPreset && sanitizedPreset !== presetName) setRoomName(sanitizedPreset);
       setInitialized(true);
     }
   }, [open, initialized, templates, initialRoomName]);
@@ -131,6 +145,11 @@ export function CreateRoomDrawer({ open, onClose, onCreated, initialRoomName }: 
     event.preventDefault();
     const trimmedName = roomName.trim();
     if (!trimmedName) {
+      setError("请输入房间名称。");
+      return;
+    }
+    const cleanName = sanitizeRoomNameInput(trimmedName);
+    if (!cleanName) {
       setError("请输入房间名称。");
       return;
     }

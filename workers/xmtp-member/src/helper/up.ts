@@ -171,7 +171,9 @@ export async function readRoomSettingsVersion(file: string): Promise<number> {
 }
 
 function normalizeHubOrigin(raw: string, reason = "invalid_hub_origin"): string {
+  if (typeof raw !== "string") throw new Error(reason);
   const trimmed = raw.trim();
+  if (hasUnicodeControlText(trimmed)) throw new Error(reason);
   if (!/^https?:\/\/[^\/?#\s]+\/?$/i.test(trimmed)) throw new Error(reason);
   if (trimmed.includes("\\")) throw new Error(reason);
   let url: URL;
@@ -186,7 +188,9 @@ function normalizeHubOrigin(raw: string, reason = "invalid_hub_origin"): string 
 
 export function parseUpArgs(flags: Record<string, string>, env: NodeJS.ProcessEnv, homeDir: string): UpOptions {
   const hubOrigin = normalizeHubOrigin(flags.hub || env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN, "--hub must be an http(s) origin");  const pairCode = (flags.pair || "").trim() || undefined;
+  if (pairCode && hasUnicodeControlText(pairCode)) throw new Error("invalid_pair_code");
   const rootDir = (flags.dir || env.MAPR_DIR || path.join(homeDir, ".mapr")).trim();
+  if (!rootDir || hasUnicodeControlText(rootDir)) throw new Error("invalid_root_dir");
   const openBrowser = flags["no-browser"] === undefined && flags.browser !== "false";
   const caps = flags.cap ?? env.MAPR_CAPS;
   const mode = flags.mode ?? env.MAPR_RESPONSE_MODE;

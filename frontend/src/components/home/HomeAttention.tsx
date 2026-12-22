@@ -5,6 +5,11 @@ import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/a
 import type { HomeCompletionItem, HomeWorkingAssistantItem } from "../../lib/domain/homeTriage";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY } from "../motion";
+import {
+  attentionToneForKind,
+  summarizeTriageLanes,
+  truncateCardSummary,
+} from "../../lib/domain/homeAttentionTriage";
 import { dedupeAttentionItems } from "../../lib/domain/homeWorkspace";
 import { HOME_STATUS_LABELS, homeAttentionItemCopy } from "./plainStatus";
 import { Avatar } from "../ui/Avatar";
@@ -53,14 +58,23 @@ export function HomeTriagePulse({
 }) {
   if (waitingCount === 0 && workingItems.length === 0 && completedItems.length === 0) return null;
   const roomActivityItems = completedItems;
+  const laneSummary = summarizeTriageLanes(waitingCount, workingItems.length, roomActivityItems.length);
   return (
     <section className="wb-attention-pulse" aria-label="首页态势总览">
       <div className="wb-attention-triage">
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--waiting pd-card" aria-label="等你拍板">
-          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="attention" />等你拍板</span><strong>{waitingCount}</strong></div>
-          <p>{waitingTitle || "现在没有等你拍板的事。"}</p>
+        <section
+          className="wb-attention-triage__lane wb-attention-triage__lane--waiting pd-card"
+          data-empty={laneSummary.waitingHasUrgency ? "false" : "true"}
+          aria-label="等你拍板"
+        >
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind={laneSummary.waitingHasUrgency ? "attention" : "idle"} />等你拍板</span><strong>{laneSummary.waitingCount}</strong></div>
+          <p>{waitingTitle ? truncateCardSummary(waitingTitle, 64) : "现在没有等你拍板的事。"}</p>
         </section>
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--working pd-card" aria-label="正在处理的助手">
+        <section
+          className="wb-attention-triage__lane wb-attention-triage__lane--working pd-card"
+          data-empty={laneSummary.workingHasActive ? "false" : "true"}
+          aria-label="正在处理的助手"
+        >
           <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind={workingItems.length ? "working" : "idle"} />{HOME_STATUS_LABELS.working}</span><strong>{workingItems.length}</strong></div>
           {workingItems.length === 0 ? <p>目前没有助手在处理事项。</p> : (
             <ul>
@@ -75,14 +89,18 @@ export function HomeTriagePulse({
             </ul>
           )}
         </section>
-        <section className="wb-attention-triage__lane wb-attention-triage__lane--done pd-card" aria-label="近期房间动态">
-          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="done" />近期房间动态</span><strong>{roomActivityItems.length}</strong></div>
+        <section
+          className="wb-attention-triage__lane wb-attention-triage__lane--done pd-card"
+          data-empty={laneSummary.completedHasItems ? "false" : "true"}
+          aria-label="近期房间动态"
+        >
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind={laneSummary.completedHasItems ? "done" : "idle"} />近期房间动态</span><strong>{laneSummary.completedCount}</strong></div>
           {roomActivityItems.length === 0 ? <p>还没有可显示的房间动态。</p> : (
             <ul>
               {roomActivityItems.slice(0, 2).map((item) => (
                 <li key={item.id}>
                   <Link to={item.href} aria-label={`${item.roomName}，${item.actorName}${item.text}，进房查看`}>
-                    <b>{item.roomName}</b><span>{item.actorName} · {item.text}</span>
+                    <b>{item.roomName}</b><span>{item.actorName} · {truncateCardSummary(item.text, 56)}</span>
                     {formatRelativeTime(item.createdAt) && <small>{formatRelativeTime(item.createdAt)}</small>}
                   </Link>
                 </li>
@@ -211,6 +229,7 @@ export function HomeAttention({
                 const selected = selectedIds.has(item.id);
                 const selectable = selectableIds.has(item.id);
                 const expanded = expandedItemId === item.id && !selectionMode;
+                const tone = attentionToneForKind(item.kind);
                 const copy = homeAttentionItemCopy(item);
                 const detailId = `attention-detail-${item.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
                 const decisionActionsVisible = item.kind === "approval" && (!decisionState || decisionState.status === "failed");
@@ -280,9 +299,9 @@ export function HomeAttention({
                           <small className="wb-attention__meta">
                             <span
                               className="wb-attention__kind-chip"
-                              data-tone={item.kind === "needsReview" ? "review" : "attention"}
+                              data-tone={tone}
                             >
-                              {item.kind === "needsReview" ? "等你验收" : "等你拍板"}
+                              {tone === "review" ? "等你验收" : "等你拍板"}
                             </span>
                             {copy.detail && <span className="wb-attention__detail">{copy.detail}</span>}
                           </small>

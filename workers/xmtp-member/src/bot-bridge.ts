@@ -116,15 +116,37 @@ const BLOCKED_BRIDGE_HOSTS = new Set([
   "metadata.goog",
   "metadata.azure.com",
   "metadata.aws.internal",
+  "metadata.local",
+  "instance-data",
 ]);
+
+function hasObfuscatedIpv4BridgeAuthority(authority: string): boolean {
+  if (!authority || authority.startsWith("[")) return false;
+  const host = authority.split(":")[0].toLowerCase().replace(/\.+$/, "");
+  if (!host) return false;
+  if (/^0x[0-9a-f]+$/.test(host) || /^\d+$/.test(host)) return true;
+  const parts = host.split(".");
+  if (parts.length > 1 && parts.length <= 4 && parts.every((part) => /^(?:0x[0-9a-f]+|\d+)$/.test(part))) {
+    if (parts.length < 4) return true;
+    return parts.some((part) => part.startsWith("0x") || (part.length > 1 && part.startsWith("0")));
+  }
+  return false;
+}
 
 function isBlockedBridgeHost(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.+$/, "");
   if (BLOCKED_BRIDGE_HOSTS.has(host)) return true;
-  if (host === "0.0.0.0" || host === "100.100.100.200" || /^169\.254\./.test(host)) return true;
+  if (host === "0.0.0.0" || host === "100.100.100.200" || /^0\.\d+\.\d+\.\d+$/.test(host) || /^169\.254\./.test(host)) return true;
   const ipv6 = host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
   if (ipv6 === "::" || ipv6 === "::0" || ipv6 === "0:0:0:0:0:0:0:0") return true;
   if (ipv6 === "fd00:ec2::254" || /^fe[89ab][0-9a-f]?:/i.test(ipv6)) return true;
+  if (/^(?:::|::ffff:|64:ff9b::)/.test(ipv6)) {
+    const tail = ipv6.replace(/^(?:::ffff:|64:ff9b::|::)/, "");
+    if (tail === "" || tail === "0.0.0.0" || tail === "0:0" || /^0\.\d+\.\d+\.\d+$/.test(tail) || /^(?:0|[0-9a-f]{1,2}):[0-9a-f]{1,4}$/.test(tail)) return true;
+    if (tail === "100.100.100.200" || tail === "6464:64c8") return true;
+    if (/^169\.254\./.test(tail) || /^a9fe:[0-9a-f]{1,4}$/.test(tail)) return true;
+  }
+  if (/^2002:a9fe:[0-9a-f]{1,4}:/i.test(ipv6)) return true;
   if (ipv6.startsWith("::ffff:")) {
     const mapped = ipv6.slice("::ffff:".length);
     if (mapped === "0.0.0.0" || mapped === "0:0" || mapped === "100.100.100.200" || mapped === "6464:64c8") return true;
@@ -135,7 +157,7 @@ function isBlockedBridgeHost(hostname: string): boolean {
 
 function hubOrigin(value: string): string {
   try {
-    if (/[\x00-\x1f\x7f]/.test(value)) throw new Error("control");
+    assertSafeBridgeUrl(value, false);
     const url = new URL(value);
     if (url.port === "0" || isBlockedBridgeHost(url.hostname)) throw new Error("blocked");
     if ((url.protocol === "https:" || url.protocol === "http:") &&
@@ -148,7 +170,7 @@ function hubOrigin(value: string): string {
 
 function wakeUrl(value: string): string {
   try {
-    if (/[\x00-\x1f\x7f]/.test(value)) throw new Error("control");
+    assertSafeBridgeUrl(value, true);
     const url = new URL(value);
     if (url.port === "0" || isBlockedBridgeHost(url.hostname)) throw new Error("blocked");
     const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
@@ -158,6 +180,15 @@ function wakeUrl(value: string): string {
     }
   } catch { /* URL 解析错误可能含原始输入。 */ }
   throw new BridgeUsageError("--wake-url 必须使用 HTTPS 或本机回环 HTTP，且 URL 中不可含账号或密码");
+}
+
+function assertSafeBridgeUrl(value: string, rejectEncodedControls: boolean): void {
+  if (/[\x00-\x1f\x7f\s]/.test(value)) throw new Error("control");
+  if (rejectEncodedControls && /%(?:0[0-9a-f]|1[0-9a-f]|7f)/i.test(value)) throw new Error("control");
+  const authority = value.match(/^https?:\/\/([^/?#]+)/i)?.[1] ?? "";
+  if (!authority || authority.includes("@") || authority.includes("%") || authority.includes("\\") || hasObfuscatedIpv4BridgeAuthority(authority)) {
+    throw new Error("authority");
+  }
 }
 
 function strictDecimalInteger(raw: string, min: number, max: number, message: string): number {
@@ -650,7 +681,6 @@ function bridgeExecKeyDenied(name: string, wakeKeyEnv?: string): boolean {
   wakeKeyEnv = wakeKeyEnv?.toUpperCase();
   return name === wakeKeyEnv || BRIDGE_EXEC_DENIED_RE.test(name);
 }
-
 export function bridgeExecEnv(parent: NodeJS.ProcessEnv, wakeKeyEnv?: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   if (!parent || typeof parent !== "object") return { ...extra };
   const out: NodeJS.ProcessEnv = {};
@@ -663,6 +693,7 @@ export function bridgeExecEnv(parent: NodeJS.ProcessEnv, wakeKeyEnv?: string, ex
     const value = parent[key];
     if (!bridgeExecKeyDenied(key, wakeKeyEnv) && typeof value === "string" && value) out[key] = value;
   }
+  stripDangerousExecInjectVars(out);
   if (wakeKeyEnv) delete out[wakeKeyEnv.toUpperCase()];
   const merged: NodeJS.ProcessEnv = { ...out, ...extra };
   if (wakeKeyEnv) {
@@ -672,6 +703,13 @@ export function bridgeExecEnv(parent: NodeJS.ProcessEnv, wakeKeyEnv?: string, ex
     }
   }
   return merged;
+}
+
+const BRIDGE_EXEC_DANGEROUS_INJECT_RE = /^(?:LD_PRELOAD|LD_LIBRARY_PATH|DYLD_INSERT_LIBRARIES|DYLD_LIBRARY_PATH|NODE_OPTIONS|BASH_ENV|IFS)$/i;
+function stripDangerousExecInjectVars(env: NodeJS.ProcessEnv): void {
+  for (const key of Object.keys(env)) {
+    if (BRIDGE_EXEC_DANGEROUS_INJECT_RE.test(key)) delete env[key];
+  }
 }
 
 /** --exec 由本机操作者配置；群消息只通过 stdin 和两个显式环境变量传给子进程。 */

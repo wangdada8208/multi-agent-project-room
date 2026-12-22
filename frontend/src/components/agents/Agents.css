@@ -124,7 +124,7 @@
     pointer-events: none;
   }
 }
-.wb-command pre { padding: 10px 12px 12px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 230px; overflow: auto; font-family: var(--font-mono); }
+.wb-command pre { padding: 10px 12px 12px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 230px; overflow: auto; overscroll-behavior-x: contain; font-family: var(--font-mono); }
 .wb-timeline { display: grid; list-style: none; }
 .wb-timeline li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; position: relative; min-height: 33px; padding-bottom: 10px; font-size: 13px; line-height: 19px; }
 .wb-timeline li:not(:last-child)::before { content: ""; position: absolute; width: 1px; background: var(--border-2); top: 20px; bottom: 0; left: 8.5px; }

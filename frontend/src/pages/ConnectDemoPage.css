@@ -357,3 +357,24 @@
     transform: none;
   }
 }
+
+/* Wave 209C — Direction C warm-paper focus & zero-overflow polish */
+.connect-demo-page {
+  background: var(--bg-canvas);
+  overflow-x: clip;
+}
+
+.connect-demo-page .topbar__brand:focus-visible,
+.connect-demo-page a[href]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--r-md);
+}
+
+.connect-demo__card {
+  box-shadow: inset 0 0 0 1px var(--border-1), var(--sh-card);
+}
+
+.connect-demo__result {
+  box-shadow: inset 0 0 0 1px var(--ok-border);
+}

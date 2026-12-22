@@ -169,7 +169,7 @@ export function RoomMembersDrawer({ open, humans, assistants, busyAssistantId = 
             <div className="wb-members-drawer__header">
               <div className="wb-members-drawer__head-copy">
                 <Dialog.Title render={<h2 />}>房间成员与助手</Dialog.Title>
-                <p className="wb-members-drawer__summary">{summaryText}</p>
+                <p className="wb-members-drawer__summary" aria-live="polite">{summaryText}</p>
                 <DrawerSummaryPills counts={roleCounts} />
               </div>
               <IconButton ref={closeButtonRef} label="关闭成员列表" className="wb-members-drawer__close" onClick={onClose}>

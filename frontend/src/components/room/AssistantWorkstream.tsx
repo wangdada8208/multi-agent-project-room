@@ -11,6 +11,7 @@ import {
   normalizeWorkstreamStepStage,
   workstreamStageMeta,
 } from "../../lib/domain/workstreamOnboardingFlow";
+import { summarizeWorkstreamBreadcrumb } from "../../domain/roomWorkstreamAndAttachmentUx";
 import "./AssistantWorkstream.css";
 import { StalledRecoveryCard } from "./StalledRecoveryCard";
 
@@ -49,6 +50,14 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
           const stageMeta = workstreamStageMeta(stage);
           const elapsedMs = lane.updatedAt && nowMs !== undefined ? nowMs - Date.parse(lane.updatedAt) : Number.NaN;
           const elapsedLabel = Number.isFinite(elapsedMs) && elapsedMs >= 0 ? formatElapsedDurationMs(elapsedMs) : null;
+          const breadcrumb = summarizeWorkstreamBreadcrumb({
+            seatName: view.seatName,
+            workState: lane.workState,
+            phaseCode: lane.phaseCode,
+            currentAction: view.currentActionText,
+            blockerHint: lane.blockerHint,
+            elapsedMs,
+          });
           const directive = view.blockedHelpText ?? `下一步：${view.nextStepText}`;
           const canAsk = lane.workState === "blocked" || lane.workState === "working";
           const ctaLabel = canAsk && onAskLane ? "去问一句" : view.ctaLabel;
@@ -56,6 +65,7 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
             `${view.seatName}，${view.stateLabel}`,
             stageMeta.label !== view.stateLabel && stageMeta.label,
             view.phaseLabel !== view.stateLabel && view.phaseLabel,
+            breadcrumb.reversibility.label !== view.stateLabel && breadcrumb.reversibility.label,
             `正在做：${view.currentActionText}`,
             directive,
             view.relativeUpdatedAt,
@@ -64,13 +74,18 @@ export function AssistantWorkstream({ lanes, onOpenLane, onAskLane, nowMs, onSta
           ].filter(Boolean).join("，");
           return <button key={lane.seatId} type="button"
             className={`pd-logrow wb-assistant-workstream__lane wb-assistant-workstream__lane--${lane.workState}`}
-            data-state={lane.workState} data-stage={stage} data-importance={view.importance} data-assistant-seat-id={lane.seatId}
+            data-state={lane.workState} data-stage={stage} data-reversibility={breadcrumb.reversibility.level} data-importance={view.importance} data-assistant-seat-id={lane.seatId}
             aria-label={ariaLabel}
             onClick={() => canAsk && onAskLane ? onAskLane(lane) : onOpenLane(lane)}>
             <span className="wb-assistant-workstream__topline">
               <StatusDot kind={workstreamStatus[lane.workState]} />
               <strong className="wb-assistant-workstream__name">{view.seatName}</strong>
               <span className="wb-assistant-workstream__state">{view.stateLabel}</span>
+              {breadcrumb.reversibility.label !== view.stateLabel && (
+                <span className={`wb-assistant-workstream__trust wb-assistant-workstream__trust--${breadcrumb.reversibility.tone}`}>
+                  {breadcrumb.reversibility.label}
+                </span>
+              )}
             </span>
             <span className="wb-assistant-workstream__action">正在做：{view.currentActionText}</span>
             <span className="wb-assistant-workstream__nextline">

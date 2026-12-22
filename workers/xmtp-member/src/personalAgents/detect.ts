@@ -7,8 +7,8 @@ import { hasUnicodeControlText } from "../textBoundary.ts";
 
 export type PersonalAgentDetectDeps = Pick<DetectDeps, "findOnPath" | "readVersion" | "exists"> & { platform?: NodeJS.Platform };
 
-function validBinaryPath(value: string): boolean {
-  return value.trim().length > 0 && !/[\x00-\x1f\x7f]/.test(value) && !hasUnicodeControlText(value);
+function validBinaryPath(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0 && !/[\x00-\x1f\x7f]/.test(value) && !hasUnicodeControlText(value);
 }
 
 async function probeOr<T>(probe: () => Promise<T>, fallback: T): Promise<T> {
@@ -44,10 +44,11 @@ export async function detectOnePersonalAgent(spec: PersonalAgentSpec, deps: Pers
   let version: string | undefined;
   if (binaryPath && spec.verificationProbe) {
     const verificationProbe = spec.verificationProbe;
-    const probeOutput = (await probeOr(
+    const rawProbe = (await probeOr(
       () => deps.readVersion(binaryPath, [...verificationProbe.argv], verificationProbe.timeoutMs),
       null,
     )) ?? undefined;
+    const probeOutput = typeof rawProbe === "string" ? rawProbe : undefined;
     version = spec.verificationProbe.argv[0] === "--version" ? sanitizeDiscoveredText(probeOutput) : undefined;
     probeState = probeOutput ? "passed" : "failed";
     if (typeof probeOutput !== "string" || probeOutput.trim().length === 0) {
@@ -73,7 +74,7 @@ export async function detectPersonalAgents(deps: PersonalAgentDetectDeps): Promi
 }
 
 export function resolveWhitelistedPath(homeDir: string, target: ConfigTarget, platform: NodeJS.Platform): string {
-  if (typeof homeDir !== "string" || !target || typeof target !== "object") {
+  if (typeof homeDir !== "string" || !target || typeof target !== "object" || Array.isArray(target) || !target.paths || typeof target.paths !== "object") {
     throw new Error("unsafe_config_path");
   }
   const rel = targetPathFor(target, platform);

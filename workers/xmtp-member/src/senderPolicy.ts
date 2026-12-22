@@ -1,6 +1,8 @@
 import type { RevocationStore } from "./revocations.ts";
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 
 export function parseAllowedSenders(raw: string | undefined): string[] {
+  if (typeof raw !== "string") return [];
   return (raw || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
@@ -67,8 +69,10 @@ export class GroupMemberCache {
   constructor(ttlMs = 60_000, maxGroups = DEFAULT_MAX_GROUP_MEMBER_CACHE_GROUPS) {
     this.ttlMs = ttlMs;
     this.maxGroups = maxGroups;
+    if (this.ttlMs > Number.MAX_SAFE_INTEGER) throw new Error("invalid_group_member_cache_ttl");
     if (!Number.isFinite(this.ttlMs) || this.ttlMs < 0) throw new Error("invalid_group_member_cache_ttl");
     if (!Number.isInteger(this.maxGroups) || this.maxGroups <= 0) throw new Error("invalid_group_member_cache_limit");
+    if (!Number.isSafeInteger(this.maxGroups)) throw new Error("invalid_group_member_cache_limit");
   }
 
   epoch(groupId: string): number {
@@ -93,6 +97,7 @@ export class GroupMemberCache {
   }
 
   invalidate(groupId: string): void {
+    if (typeof groupId !== "string" || !groupId) return;
     this.invalidations.delete(groupId);
     this.invalidations.set(groupId, ++this.nextEpoch);
     while (this.invalidations.size > this.maxGroups) {
@@ -173,6 +178,7 @@ export async function isSenderAuthorized(
   input: { sender: string; isGroup: boolean | null | undefined; conversation: GroupLike },
   deps: SenderAuthorizationDeps
 ): Promise<boolean> {
+  if (!input || typeof input !== "object" || !deps || typeof deps !== "object") return false;
   if (typeof input.sender !== "string") return false;
   if (typeof input.isGroup !== "boolean") return false;
   const sender = input.sender.toLowerCase();
@@ -180,9 +186,11 @@ export async function isSenderAuthorized(
   const explicitlyAllowed = isAllowedSender(sender, deps.allowedSenders);
   if (!input.isGroup) return explicitlyAllowed;
   if (!explicitlyAllowed && !deps.allowGroupMembers) return false;
+  if (!explicitlyAllowed && deps.allowGroupMembers !== true) return false;
   if (!input.conversation || typeof input.conversation !== "object") return false;
   const conversationId = input.conversation.id;
   if (typeof conversationId !== "string" || conversationId.trim().length === 0) return false;
+  if (HIDDEN_IDENTIFIER_RE.test(conversationId)) return false;
 
   const wasRevoked = deps.revoked.has(sender, conversationId);
   const epochBefore = deps.groupMembers.epoch(conversationId);

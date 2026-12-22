@@ -1,4 +1,8 @@
 import type { RedemptionView } from "../localHelper";
+import {
+  dedupeByKeyPreservingOrder,
+  stripControlCharacters,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 export type PendingRequest = RedemptionView & { displayName: string };
 export type ApprovalActorKind = "human" | "agent";
@@ -15,6 +19,11 @@ export interface ApprovalDecisionAnswers {
 
 function cleanIdentityText(value: unknown): string | null {
   if (typeof value !== "string") return null;
+  const sanitized: string = stripControlCharacters(value, false);
+  return cleanTrimmed(sanitized);
+}
+
+function cleanTrimmed(value: string): string | null {
   const cleaned = value.trim();
   return cleaned || null;
 }
@@ -56,13 +65,15 @@ export function approvalDecisionActionLabel(action: ApprovalDecisionAction): str
   return action === "approve" ? "同意" : "拒绝";
 }
 
-export function pendingRequestsFrom(redemptions: readonly RedemptionView[], lookupName: (token: string) => string | null): PendingRequest[] {
-  return redemptions
-    .filter((row) => row.status === "pending" && (row.kind === "human" || row.kind === "agent"))
-    .map((row) => {
-      return {
-        ...row,
-        displayName: row.kind === "agent" ? lookupName(row.token) || "云端助手" : humanApplicantName(row) || "协作者",
-      };
-    });
+export function pendingRequestsFrom(redemptions: readonly RedemptionView[], rawLookupName: (token: string) => string | null): PendingRequest[] {
+  const lookupName = (token: string) => cleanIdentityText(rawLookupName(token));
+  return dedupeByKeyPreservingOrder(
+    redemptions.filter((row) => row.status === "pending" && (row.kind === "human" || row.kind === "agent")),
+    (row) => row.id,
+  ).map((row) => {
+    return {
+      ...row,
+      displayName: row.kind === "agent" ? lookupName(row.token) || "云端助手" : humanApplicantName(row) || "协作者",
+    };
+  });
 }

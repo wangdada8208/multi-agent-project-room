@@ -36,7 +36,7 @@ export const HELPER_PAGE_BODY = `<body>
       </svg>
       <span id="handoff-text">已将席位加入房间</span>
     </div>
-    <a id="handoff-link" class="btn btn-primary" href="#">返回线上房间继续协作</a>
+    <a id="handoff-link" class="btn btn-primary" href="#" rel="noopener noreferrer">返回线上房间继续协作</a>
   </div>
 
   <section id="permission-receipt-section" class="card">
@@ -81,7 +81,7 @@ export const HELPER_PAGE_BODY = `<body>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <input id="pair-code" size="38" placeholder="粘贴配对码（如 mpc_…）">
+      <input id="pair-code" size="38" maxlength="128" autocomplete="off" placeholder="粘贴配对码（如 mpc_…）">
       <input id="pair-device-label" size="20" maxlength="24" placeholder="给这台电脑起个名字（可选，如：我的工作电脑）">
       <button id="pair-btn" class="btn btn-primary" type="button">完成配对</button>
       <span id="pair-msg" class="inline-msg"></span>
@@ -158,22 +158,22 @@ export const HELPER_PAGE_BODY = `<body>
         </div>
         <div class="field">
           <label for="m-name">席位显示名称</label>
-          <input id="m-name" placeholder="例如 Grok / Muse">
+          <input id="m-name" maxlength="120" placeholder="例如 Grok / Muse">
         </div>
       </div>
 
       <div id="m-openai" class="form-grid">
         <div class="field">
           <label for="m-base">接口地址（Base URL）</label>
-          <input id="m-base" placeholder="https://api.x.ai/v1 或 http://127.0.0.1:11434/v1">
+          <input id="m-base" maxlength="2048" placeholder="https://api.x.ai/v1 或 http://127.0.0.1:11434/v1">
         </div>
         <div class="field">
           <label for="m-model">模型名称</label>
-          <input id="m-model" placeholder="grok-3-mini">
+          <input id="m-model" maxlength="160" placeholder="grok-3-mini">
         </div>
         <div class="field">
           <label for="m-apikey">API Key</label>
-          <input id="m-apikey" type="password" autocomplete="off" placeholder="只保存在你自己的电脑里，绝不上传平台服务器">
+          <input id="m-apikey" type="password" autocomplete="off" maxlength="4096" placeholder="只保存在你自己的电脑里，绝不上传平台服务器">
         </div>
       </div>
 
@@ -181,11 +181,11 @@ export const HELPER_PAGE_BODY = `<body>
         <div class="form-grid">
           <div class="field">
             <label for="m-url">Webhook 接收地址</label>
-            <input id="m-url" placeholder="http://127.0.0.1:9001/grokbot 或 https://…">
+            <input id="m-url" maxlength="2048" placeholder="http://127.0.0.1:9001/grokbot 或 https://…">
           </div>
           <div class="field">
             <label for="m-secret">HMAC 签名密钥（Secret）</label>
-            <input id="m-secret" type="password" autocomplete="off" placeholder="用于校验 X-MAPR-Signature 请求头">
+            <input id="m-secret" type="password" maxlength="4096" autocomplete="off" placeholder="用于校验 X-MAPR-Signature 请求头">
           </div>
         </div>
         <details id="webhook-guide" class="snippet-box">
@@ -235,7 +235,7 @@ http.createServer((req, res) => {
             </svg>
             当前运行中的房间席位
           </h2>
-          <p class="card-sub">每个席位拥有独立 XMTP 密钥与隔离沙箱；加入后请确保线上房间页面已打开以完成加密群成员同步。</p>
+          <p class="card-sub">每个席位拥有独立端到端加密密钥与隔离运行环境；加入后请确保线上房间页面已打开以完成加密群成员同步。</p>
         </div>
       </div>
       <div id="seats" class="empty-state">暂无运行中的席位。</div>

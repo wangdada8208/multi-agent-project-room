@@ -1,4 +1,5 @@
 import type { LedgerEntry } from "./ledger.ts";
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 
 export interface ScoreboardItem {
   peer: string;
@@ -58,6 +59,8 @@ type C={accepted:number;rejected:number};
 function ce(raw: LedgerEntry[]): LedgerEntry[] {
   return (Array.isArray(raw) ? raw : []).filter(
     (entry) => Boolean(entry) && typeof entry === "object" &&
-      (entry.kind !== "verdict_sent" || entry.reason === "accepted" || entry.reason === "rejected")
+      Object.hasOwn(entry, "kind") && Object.hasOwn(entry, "peer") && Object.hasOwn(entry, "reason") &&
+      (entry.kind !== "verdict_sent" || entry.reason === "accepted" || entry.reason === "rejected") &&
+      (entry.kind !== "verdict_sent" || typeof entry.peer !== "string" || !HIDDEN_IDENTIFIER_RE.test(entry.peer))
   );
 }

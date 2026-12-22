@@ -107,6 +107,9 @@ function validate(text: string): Line[] {
 function validateFields(fields: readonly string[]): void {
   for (const field of fields) {
     if (/[\x00-\x1f\x7f]/.test(field) || hasConfigControlChars(field)) throw new ConfigWriteError("yaml_field_injection");
+    if (field.trimStart().startsWith("# mapr-") || /^(?:---|\.\.\.)(?:\s|$)/.test(field.trimStart())) {
+      throw new ConfigWriteError("yaml_field_injection");
+    }
   }
 }
 
@@ -218,11 +221,13 @@ function cleanupOwnedRoot(text: string, rootKey: string): string {
 
 function validateRootKey(rootKey: string): void {
   if (!/^[A-Za-z0-9_-]+$/.test(rootKey)) throw new ConfigWriteError("invalid_root_key");
+  if (rootKey.length > 128) throw new ConfigWriteError("invalid_root_key");
 }
 function checked(text: string): string { validate(text); return text; }
 export function upsertYamlServer(current: string | null, rootKey: string, serverName: string, fields: readonly string[]): string {
   validateRootKey(rootKey);
   if (!/^[A-Za-z0-9_-]+$/.test(serverName)) throw new ConfigWriteError("invalid_server_name");
+  if (serverName.length > 128) throw new ConfigWriteError("invalid_server_name");
   validateFields(fields);
   if (!current || current.trim() === "") return checked(rootBlock(rootKey, serverName, fields, "\n"));
   const lines = validate(current);
@@ -252,6 +257,7 @@ export function upsertYamlServer(current: string | null, rootKey: string, server
 
 export function removeYamlServer(current: string | null, rootKey: string, serverName: string): string {
   validateRootKey(rootKey);
+  if (!/^[A-Za-z0-9_-]+$/.test(serverName) || serverName.length > 128) throw new ConfigWriteError("invalid_server_name");
   if (!current) return "";
   const lines = validate(current);
   const marked = markedRanges(lines, "server", serverName, "duplicate_yaml_key");
@@ -271,6 +277,7 @@ export function removeYamlServer(current: string | null, rootKey: string, server
 export function yamlHasManagedServer(current: string | null, rootKey: string): boolean {
   if (!current) return false;
   try {
+    validateRootKey(rootKey);
     const lines = validate(current);
     const top = topLevel(lines, rootKey);
     if (!top) return false;

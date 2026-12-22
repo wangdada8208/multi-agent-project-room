@@ -212,7 +212,7 @@ export function E2eeBadge({ roomHeader, ...details }: EncryptionDetailsProps & {
         }
       >
         <EncryptionDetails {...lockDetails} />
-        {sealing && <span className="sr-only" role="status">正在上锁</span>}
+        {sealing && <span className="sr-only" role="status" aria-live="polite">正在上锁</span>}
       </Popover>
     </div>
   );

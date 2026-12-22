@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  clampMonotonicWindow,
+  dedupeSenderOptions,
+  formatPlainErrorMessage,
+  isCurrentRequestSeq,
+  normalizeChatMessageList,
+} from "../../domain/roomHooksAndApiResilience";
 import { searchMessages } from "../../lib/api";
 import type { DisplayMessage, RawXmtpMessage } from "../../lib/domain/displayMessages";
 import { toLocalChatMessage } from "../../lib/xmtpSend";
@@ -48,14 +55,14 @@ export function useMessageSearch({ roomId, transport, groupId, rawMessages, disp
     setIsSearching(true);
     try {
       const results = await searchMessages(roomId, query);
-      if (request === sequence.current) setHubResults(results);
-    } catch {
-      if (request === sequence.current) {
+      if (isCurrentRequestSeq(request, sequence.current)) setHubResults(normalizeChatMessageList(results));
+    } catch (error) {
+      if (isCurrentRequestSeq(request, sequence.current)) {
         setHubResults([]);
-        setSearchError("搜索失败，请重试。");
+        setSearchError(formatPlainErrorMessage(error, "搜索失败，请重试。"));
       }
     } finally {
-      if (request === sequence.current) setIsSearching(false);
+      if (isCurrentRequestSeq(request, sequence.current)) setIsSearching(false);
     }
   }
 
@@ -85,18 +92,18 @@ export function useMessageSearch({ roomId, transport, groupId, rawMessages, disp
   const totalMatches = xmtpSearch?.matches.length ?? searchResults.length;
 
   const xmtpSenderOptions = useMemo(() => {
-    const options = new Map<string, string>();
+    const entries: Array<[string, string]> = [];
     for (const message of displayById.values()) {
-      if (message.xmtpSenderInboxId && !options.has(message.xmtpSenderInboxId)) {
-        options.set(message.xmtpSenderInboxId, message.sender_name ?? message.sender_id.slice(0, 8));
+      if (message.xmtpSenderInboxId) {
+        entries.push([message.xmtpSenderInboxId, message.sender_name ?? message.sender_id.slice(0, 8)]);
       }
     }
-    return [...options.entries()];
+    return dedupeSenderOptions(entries);
   }, [displayById]);
 
   return { searchQuery, setSearchQuery, showSearch, setShowSearch, searchResults, isSearching, searchSender,
     setSearchSender, xmtpSenderOptions, handleSearch, closeSearch, searchError, totalMatches,
     range: xmtpSearch?.range ?? null,
-    loadMore: () => setLimit((current) => current + XMTP_SEARCH_PAGE_SIZE),
+    loadMore: () => setLimit((current) => clampMonotonicWindow(current, XMTP_SEARCH_PAGE_SIZE, { min: XMTP_SEARCH_PAGE_SIZE })),
   };
 }

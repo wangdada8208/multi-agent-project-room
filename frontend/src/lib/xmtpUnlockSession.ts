@@ -1,3 +1,6 @@
+const SESSION_GEN_TOKEN_RE = /^[A-Za-z0-9._:-]{1,128}$/u;
+const MAX_WAITING_DRAFT_CHARS = 16_000;
+
 export const LEGACY_STORAGE_KEY = "mapr-xmtp-inbox-key";
 const LEGACY_MIGRATION_STORAGE_KEY = "mapr-xmtp-legacy-migration";
 export const SESSION_UNLOCK_STORAGE_KEY = "mapr-xmtp-session-unlock";
@@ -123,8 +126,10 @@ function reconcileGenerations(): void {
 
 channel?.addEventListener("message", (event: MessageEvent<unknown>) => {
   const data = event.data;
-  if (!data || typeof data !== "object" || !("reason" in data) || !("generation" in data)) return;
-  if ((data.reason === "lock" || data.reason === "logout") && typeof data.generation === "string") {
+  if (!data || typeof data !== "object" || Array.isArray(data) || !("reason" in data) || !("generation" in data)) return;
+  const proto = Object.getPrototypeOf(data);
+  if (proto !== Object.prototype && proto !== null) return;
+  if ((data.reason === "lock" || data.reason === "logout") && typeof data.generation === "string" && SESSION_GEN_TOKEN_RE.test(data.generation)) {
     // Prefer the durable generation when the publisher confirmed the write.
     if ("persisted" in data && data.persisted === true) reconcileGeneration(data.reason, data.generation);
     else applyInvalidation(data.reason, data.generation);

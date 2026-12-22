@@ -7,6 +7,12 @@ import {
   type RoomChecklistEventProvenance,
   serializeRoomChecklistEvent,
 } from "./domain/roomChecklist";
+import {
+  isSafePlainRecord,
+  parseSafeJsonObject,
+  safeStorageGetItem,
+  safeStorageRemoveItem,
+} from "../domain/e2eeStorageAndTriageInvariants";
 
 /**
  * 房间验收清单加密存储：
@@ -83,7 +89,8 @@ function isStatus(value: unknown): value is RoomChecklistStatus {
 
 function parseItem(value: unknown, fallbackOrigin: "shared" | "local"): RoomChecklistItem | null {
   if (!value || typeof value !== "object") return null;
-  const candidate = value as Record<string, unknown>;
+  if (!isSafePlainRecord(value)) return null;
+  const candidate = value;
   if (
     typeof candidate.id !== "string" || !candidate.id
     || typeof candidate.title !== "string" || !candidate.title
@@ -107,8 +114,8 @@ function parseItem(value: unknown, fallbackOrigin: "shared" | "local"): RoomChec
 }
 
 function parseSnapshot(plaintext: string): RoomChecklistSnapshot {
-  const parsed: unknown = JSON.parse(plaintext);
-  if (!parsed || typeof parsed !== "object") throw new Error("bad checklist payload");
+  const parsed = parseSafeJsonObject(plaintext, 16);
+  if (!parsed) throw new Error("bad checklist payload");
   const container = parsed as { v?: unknown; items?: unknown; sharedEvents?: unknown; pendingEvents?: unknown };
   if ((container.v !== 1 && container.v !== 2 && container.v !== 3) || !Array.isArray(container.items)) throw new Error("bad checklist payload");
   const items: RoomChecklistItem[] = [];
@@ -185,13 +192,15 @@ export async function loadEncryptedRoomChecklist(input: RoomChecklistScope & {
   let raw: string | null;
   try {
     await writeTails.get(storageKey);
-    raw = storage.getItem(storageKey);
+    raw = safeStorageGetItem(storage, storageKey);
   } catch {
     return null;
   }
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as StoredChecklistRecord;
+    const parsedObj = parseSafeJsonObject(raw, 4);
+    if (!parsedObj) throw new Error("bad checklist record");
+    const parsed = parsedObj as unknown as StoredChecklistRecord;
     if (parsed?.v !== 1 || typeof parsed.iv !== "string" || typeof parsed.ct !== "string") {
       throw new Error("bad checklist record");
     }
@@ -206,7 +215,7 @@ export async function loadEncryptedRoomChecklist(input: RoomChecklistScope & {
     try {
       storage.removeItem(storageKey);
     } catch {
-      // 浏览器拒绝写入时，读取失败仍然安全地表现为空清单。
+      safeStorageRemoveItem(storage, storageKey);
     }
     return null;
   }
@@ -259,5 +268,5 @@ export function subscribeRoomChecklistEvents(
 }
 
 export function receiveRoomChecklistEvent(event: RoomChecklistEvent, provenance: RoomChecklistEventProvenance): void {
-  for (const listener of listenersByRoom.get(event.roomId) ?? []) listener(event, provenance);
+  for (const listener of [...(listenersByRoom.get(event.roomId) ?? [])]) listener(event, provenance);
 }

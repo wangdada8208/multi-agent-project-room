@@ -5,6 +5,16 @@
 // - 未解锁（无 key material）时读取返回 []，调用方必须渲染「需要先解锁」占位，绝不抛错、绝不泄漏内容。
 
 import { openSecureText, secureTextStorage } from "./secureLocalText";
+import {
+  hasControlCharacters,
+  isSafeNonNegativeInteger,
+  isSafePlainRecord,
+  parseSafeJsonValue,
+  safeStorageKey,
+  safeStorageLength,
+  safeStorageRemoveItem,
+  stableCompareStrings,
+} from "../domain/e2eeStorageAndTriageInvariants";
 
 export type LocalPrefKind = "pin" | "later" | "unread" | "quiet" | "recovery" | "checked" | "homePin" | "done";
 
@@ -48,7 +58,7 @@ function prefDraftScope(scope: LocalPrefScope): { roomId: string; identityAddres
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return isSafePlainRecord(value);
 }
 
 function isKind(value: unknown): value is LocalPrefKind {
@@ -57,7 +67,7 @@ function isKind(value: unknown): value is LocalPrefKind {
 }
 
 function cleanId(value: unknown): string | null {
-  if (typeof value !== "string") return null;
+  if (typeof value !== "string" || hasControlCharacters(value, false)) return null;
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > 160) return null;
   return trimmed;
@@ -80,6 +90,7 @@ function cleanRecord(value: unknown): LocalPrefRecord | null {
   }
   if (value.dueAt !== undefined) {
     if (typeof value.dueAt !== "number" || !Number.isSafeInteger(value.dueAt) || value.dueAt < 0) return null;
+    if (!isSafeNonNegativeInteger(value.dueAt)) return null;
     record.dueAt = value.dueAt;
   }
   return record;
@@ -90,12 +101,9 @@ function cleanRecord(value: unknown): LocalPrefRecord | null {
  * 并截断到上限防止本机存储被写爆。任何含正文字段的记录整条丢弃。
  */
 export function parseLocalPrefs(raw: string): LocalPrefRecord[] {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return [];
-  }
+  const safeParsed = parseSafeJsonValue(raw, 8);
+  if (!safeParsed.ok) return [];
+  const parsed = safeParsed.value;
   if (!Array.isArray(parsed)) return [];
   const cleaned = parsed.map(cleanRecord).filter((r): r is LocalPrefRecord => r !== null);
   const byKey = new Map<string, LocalPrefRecord>();
@@ -108,7 +116,7 @@ export function parseLocalPrefs(raw: string): LocalPrefRecord[] {
   const records = [...byKey.values()];
   records.sort((a, b) => {
     if (a.kind === "later" && b.kind === "later") return (a.dueAt ?? 0) - (b.dueAt ?? 0) || a.at - b.at;
-    return a.at - b.at;
+    return a.at - b.at || stableCompareStrings(a.roomId, b.roomId) || stableCompareStrings(a.messageId ?? "", b.messageId ?? "");
   });
   return records.slice(-MAX_RECORDS);
 }
@@ -173,11 +181,12 @@ export function clearLocalPref(scope: LocalPrefScope, storage?: PrefStorage): vo
     const draftBase = `mapr-draft-v1:${scope.roomId}${PREF_SCOPE_SUFFIX}:${scope.identityAddress.toLowerCase()}`;
     const draftPrefix = `${draftBase}:revision:`;
     const keys: string[] = [];
-    for (let index = 0; index < target.length; index += 1) {
-      const key = target.key(index);
+    const total = safeStorageLength(target);
+    for (let index = 0; index < total; index += 1) {
+      const key = safeStorageKey(target, index);
       if (key && (key === draftBase || key.startsWith(draftPrefix) || key === baseKey || key.startsWith(prefix))) keys.push(key);
     }
-    for (const key of keys) target.removeItem(key);
+    for (const key of keys) safeStorageRemoveItem(target, key);
   } catch {
     // 存储不可用时静默。
   }
