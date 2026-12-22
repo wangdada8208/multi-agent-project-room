@@ -32,41 +32,28 @@ const DEFAULT_HOUSE_RULES: Record<string, RuleDecision> = { "*": "ask" };
 /** 硬禁区：无论 House Rules 怎么写都 cannot。项目红线——不碰钱、不碰凭据。 */
 const HARD_CANNOT_PREFIXES = ["payment.", "banking.", "credentials.", "password.", "card.", "wallet."];
 const HARD_CANNOT_SCOPES = ["data.export_all"];
-
 const DECISIONS: RuleDecision[] = ["allow", "ask", "cannot"];
 const MAX_RULE_SCOPE_CHARS = 128;
 const MAX_RULE_ACTOR_CHARS = 128;
 const MAX_RULE_SCOPES = 256;
 const MAX_RULE_ACTORS = 128;
 const OBJECT_MAGIC_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-
-function isObjectMagicKey(key: string): boolean {
-  return OBJECT_MAGIC_KEYS.has(key);
-}
-
+function isObjectMagicKey(key: string): boolean { return OBJECT_MAGIC_KEYS.has(key); }
 function ownRule<T>(record: Record<string, T>, key: string): T | undefined {
   return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
 }
-
 function validRuleScope(scope: string): boolean {
   if (hasUnicodeControlText(scope)) return false;
   const normalized = normalizeScope(scope);
   if (hasUnicodeControlText(normalized)) return false;
   return scope.length <= MAX_RULE_SCOPE_CHARS && normalized.length > 0 && !isObjectMagicKey(normalized);
 }
-
-function boundedEntries(value: object, maxEntries: number): [string, unknown][] {
-  return Object.entries(value).slice(0, maxEntries);
-}
-
-function isDecision(value: unknown): value is RuleDecision {
-  return DECISIONS.includes(value as RuleDecision);
-}
+function boundedEntries(value: object, maxEntries: number): [string, unknown][] { return Object.entries(value).slice(0, maxEntries); }
+function isDecision(value: unknown): value is RuleDecision { return DECISIONS.includes(value as RuleDecision); }
 
 export function normalizeRules(raw: any): RulesConfig {
-  const house: Record<string, RuleDecision> = {};
-  const actors: Record<string, Record<string, RuleDecision>> = {};
-  if (raw && typeof raw === "object") {
+  const house: Record<string, RuleDecision> = {}, actors: Record<string, Record<string, RuleDecision>> = {};
+  if ((raw = ownRuleSlice(raw)) && typeof raw === "object") {
     if (raw.house && typeof raw.house === "object") {
       for (const [scope, decision] of boundedEntries(raw.house, MAX_RULE_SCOPES)) {
         if (validRuleScope(scope) && isDecision(decision)) house[normalizeScope(scope)] = decision;
@@ -75,18 +62,16 @@ export function normalizeRules(raw: any): RulesConfig {
     if (raw.actors && typeof raw.actors === "object") {
       for (const [actor, scopes] of boundedEntries(raw.actors, MAX_RULE_ACTORS)) {
         if (!actor || actor.length > MAX_RULE_ACTOR_CHARS || isObjectMagicKey(actor.toLowerCase()) || hasUnicodeControlText(actor) || !scopes || typeof scopes !== "object") continue;
+        if (Array.isArray(scopes)) continue;
         const per: Record<string, RuleDecision> = {};
-        for (const [scope, decision] of boundedEntries(scopes, MAX_RULE_SCOPES)) {
+        for (const [scope, decision] of boundedEntries(scopes, MAX_RULE_SCOPES))
           if (validRuleScope(scope) && isDecision(decision)) per[normalizeScope(scope)] = decision;
-        }
         if (Object.keys(per).length > 0) actors[actor.toLowerCase()] = per;
       }
     }
   }
   return { house, actors };
 }
-
-/** policy.rules 叠加出厂默认；policy 里没有 rules 字段时等于只有 "*"→ask。 */
 export function effectiveRules(policy: Policy): RulesConfig {
   const config = policy.rules ?? { house: {}, actors: {} };
   return { house: { ...DEFAULT_HOUSE_RULES, ...config.house }, actors: config.actors };
@@ -94,15 +79,13 @@ export function effectiveRules(policy: Policy): RulesConfig {
 
 /** 硬禁区判定（规范化后）：供 CLI 落盘 approved_scopes 前过滤、供外部代码复用同一红线。 */
 export function isHardForbiddenScope(scope: string): boolean {
+  if (typeof scope !== "string") return true;
   const s = normalizeScope(scope);
   return HARD_CANNOT_SCOPES.includes(s) || HARD_CANNOT_PREFIXES.some((p) => s.startsWith(p));
 }
-
-export function decide(
-  rules: RulesConfig,
-  policy: Policy,
-  input: { actor: string; kind: RequestKind; scope: string }
-): RuleHit {
+export function decide(rules: RulesConfig, policy: Policy, input: { actor: string; kind: RequestKind; scope: string }): RuleHit {
+  if (!assertDecideInput(input)) return { decision: "cannot", rule: "invalid_rule_key:type" };
+  policy = ownPolicyAllow(policy);
   const actor = input.actor.toLowerCase();
   if (hasUnicodeControlText(input.scope) || hasUnicodeControlText(input.actor)) {
     return { decision: "cannot", rule: "invalid_rule_key:control_text" };
@@ -236,6 +219,14 @@ const STRICTNESS: Record<RuleDecision, number> = { allow: 0, ask: 1, cannot: 2 }
  * 本机 `*` 缺省时 Hub `*`→cannot 可以填空收紧。decide() 里 actor 覆盖仍在本机层先行，
  * 因此本机 actor 规则天然压过一切 Hub 建议。
  */
+function nullProtoCopy<T extends Record<string, RuleDecision>>(source: T): Record<string, RuleDecision> {
+  const clean = Object.create(null) as Record<string, RuleDecision>;
+  for (const [key, value] of Object.entries(source)) {
+    if (!isObjectMagicKey(key)) clean[key] = value;
+  }
+  return clean;
+}
+
 export function mergeHubHouseRules(policy: Policy, settings: HubRoomSettings | null | undefined): RulesConfig {
   const base = effectiveRules(policy);
   if (!settings) return base;
@@ -258,8 +249,34 @@ export function mergeHubHouseRules(policy: Policy, settings: HubRoomSettings | n
   return { house, actors: base.actors };
 }
 
+function isValidRawRuleRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function assertDecideInput(input: unknown): input is { actor: string; kind: RequestKind; scope: string } {
+  return Boolean(input && typeof input === "object"
+    && typeof Reflect.get(input, "actor") === "string"
+    && typeof Reflect.get(input, "scope") === "string");
+}
+
+function ownPolicyAllow(policy: Policy): Policy {
+  const allow = Object.create(null) as Record<string, string[]>;
+  if (policy?.allow && typeof policy.allow === "object") {
+    for (const [k, v] of Object.entries(policy.allow)) allow[k] = v;
+  }
+  return { ...policy, allow };
+}
+
+function ownRuleSlice(raw: unknown): { house?: unknown; actors?: unknown } | null {
+  if (!isValidRawRuleRecord(raw)) return null;
+  const h = Object.prototype.hasOwnProperty.call(raw, "house") ? Reflect.get(raw, "house") : undefined;
+  const a = Object.prototype.hasOwnProperty.call(raw, "actors") ? Reflect.get(raw, "actors") : undefined;
+  return { house: isValidRawRuleRecord(h) ? h : undefined, actors: isValidRawRuleRecord(a) ? a : undefined };
+}
+
 function escapeTeamConfigTags(value: string): string {
-  return value.replace(/<\/?\s*team_config\b[^>]*>/gi, (tag) => tag.replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+  const spaced = value.replace(/<\s+\/?\s*team_config\b[^>]*>/gi, (tag) => tag.replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+  return spaced.replace(/<\/?\s*team_config\b[^>]*>/gi, (tag) => tag.replace(/</g, "&lt;").replace(/>/g, "&gt;"));
 }
 
 /**

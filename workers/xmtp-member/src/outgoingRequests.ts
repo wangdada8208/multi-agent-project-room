@@ -116,6 +116,7 @@ export class OutgoingRequests {
   }
 
   get(requestId: string): OutgoingRequestRecord | null {
+    if (typeof requestId !== "string" || requestId.length === 0) return null;
     const found = this.items.find((i) => i.request_id === requestId);
     return found ? { ...found } : null;
   }
@@ -152,6 +153,7 @@ export class OutgoingRequests {
 
   /** 仅在内存认领处理权；崩溃后由 inbox 去重与重投完成恢复，不产生持久化半状态。 */
   claimResponse(requestId: string): boolean {
+    if (typeof requestId !== "string" || requestId.length === 0) return false;
     const found = this.items.find((i) => i.request_id === requestId);
     if (!found || found.responded_at || this.responseClaims.has(requestId)) return false;
     this.responseClaims.add(requestId);
@@ -159,6 +161,7 @@ export class OutgoingRequests {
   }
 
   releaseResponse(requestId: string): void {
+    if (typeof requestId !== "string" || requestId.length === 0) return;
     this.responseClaims.delete(requestId);
   }
 
@@ -174,6 +177,7 @@ export class OutgoingRequests {
   }
 
   async markResponded(requestId: string, responseGrantId: string | null, now: Date): Promise<boolean> {
+    if (typeof requestId !== "string" || requestId.length === 0) return false;
     return this.enqueue(async () => {
       this.assertMarkRespondedArgs(responseGrantId, now);
       const found = this.items.find((i) => i.request_id === requestId);

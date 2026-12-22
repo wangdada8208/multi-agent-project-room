@@ -1,4 +1,4 @@
-import { redactSensitiveText } from "../diagnostics.ts";
+import { redactSensitiveText as br } from "../diagnostics.ts";
 
 const MAX_ERROR_MESSAGE_CHARS = 240;
 
@@ -26,8 +26,8 @@ function countRedactions(value: string): number {
 
 function sanitizeErrorSegment(segment: string): string {
   if (!INVISIBLE_FORMAT_RE.test(segment)) return segment;
-  const spaced = redactSensitiveText(segment.replace(CONTROL_OR_SEPARATOR_RE, " "));
-  const joined = redactSensitiveText(segment.replace(/\p{Cf}+/gu, ""));
+  const spaced = br(segment.replace(CONTROL_OR_SEPARATOR_RE, " "));
+  const joined = br(segment.replace(/\p{Cf}+/gu, ""));
   const spacedCount = countRedactions(spaced);
   const joinedCount = countRedactions(joined);
   if (joinedCount > spacedCount) return joined;
@@ -37,13 +37,21 @@ function sanitizeErrorSegment(segment: string): string {
 
 function sanitizeErrorText(text: string): string {
   const withoutPem = text.replace(PEM_KEY_BLOCK_RE, "[redacted-private-key-pem]");
-  const segmentPass = INVISIBLE_FORMAT_RE.test(withoutPem)
-    ? withoutPem
+  let pemStripped = withoutPem;
+  if (INVISIBLE_FORMAT_RE.test(withoutPem)) {
+    const collapsed = withoutPem.replace(/\p{Cf}+/gu, "");
+    const collapsedRedacted = collapsed.replace(PEM_KEY_BLOCK_RE, "[redacted-private-key-pem]");
+    if (collapsedRedacted !== collapsed) {
+      pemStripped = collapsedRedacted;
+    }
+  }
+  const segmentPass = INVISIBLE_FORMAT_RE.test(pemStripped)
+    ? pemStripped
       .split(/(\s+)/)
       .map((part) => (/\s/.test(part) ? part : sanitizeErrorSegment(part)))
       .join("")
-    : withoutPem;
-  const finalPass = redactSensitiveText(segmentPass)
+    : pemStripped;
+  const finalPass = br(segmentPass)
     .replace(CONTROL_OR_SEPARATOR_RE, " ")
     .replace(/\s+/gu, " ")
     .trim();
@@ -58,4 +66,8 @@ export function sanitizeHttpErrorMessage(message: unknown, fallback: string): st
   const safeFallback = typeof fallback === "string" && fallback.trim() ? sanitizeErrorText(fallback) || "error" : "error";
   if (typeof message !== "string" || !message.trim()) return safeFallback;
   return sanitizeErrorText(message) || safeFallback;
+}
+
+function redactSensitiveText(text: string): string {
+  return sanitizeErrorText(text);
 }

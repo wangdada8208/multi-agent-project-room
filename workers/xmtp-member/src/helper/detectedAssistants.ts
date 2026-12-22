@@ -94,11 +94,10 @@ const MAX_WINDOWS_PATH_EXTS = 32;
 const WINDOWS_PATH_EXT_RE = /^\.[A-Za-z0-9]{1,16}$/;
 
 export function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platform): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
+  const seen = new Set<string>(), out: string[] = [];
   for (const raw of dirs) {
     if (out.length >= MAX_ASSISTANT_SEARCH_DIRS) break;
-    const dir = String(raw ?? "").trim();
+    if (typeof raw !== "string") continue; const dir = String(raw ?? "").trim();
     if (!dir) continue;
     if (hasPathControlChars(dir)) continue;
     const absolute = platform === "win32" ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir);
@@ -111,11 +110,7 @@ export function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platf
   return out;
 }
 
-/**
- * 构造只读扫描目录：原 PATH 优先，再补常见用户级/系统级安装位置。
- * Windows 保留 PATH 分号语义，并补 npm、Scoop 与常见用户安装目录；POSIX 复用
- * buildExpandedPath 已有的用户包管理器/nvm 目录扩展，再补系统 bin 目录。
- */
+/** 构造只读扫描目录：原 PATH 优先，再补常见用户级/系统级安装位置。 */
 export function assistantSearchDirs(
   env: NodeJS.ProcessEnv,
   homeDir: string,
@@ -184,6 +179,7 @@ function windowsPathExtensions(pathExts: readonly string[]): string[] {
   const out: string[] = [];
   for (const raw of pathExts) {
     if (out.length >= MAX_WINDOWS_PATH_EXTS) break;
+    if (typeof raw !== "string") continue;
     const ext = raw.trim().toLowerCase();
     if (!WINDOWS_PATH_EXT_RE.test(ext) || seen.has(ext)) continue;
     seen.add(ext);
@@ -194,6 +190,7 @@ function windowsPathExtensions(pathExts: readonly string[]): string[] {
 
 export function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
   if (platform !== "win32") return [command];
+  pathExts = pathExts?.filter((ext): ext is string => typeof ext === "string");
   const rawExts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"]).map((ext) => ext.toLowerCase());
   const exts = windowsPathExtensions(rawExts);
   return [command, ...exts.map((ext) => `${command}${ext}`)];

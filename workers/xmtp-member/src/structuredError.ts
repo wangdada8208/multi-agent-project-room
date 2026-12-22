@@ -47,13 +47,19 @@ export function structuredErrorInfo(
   options: { exitCode?: number | null; occurredAt?: Date; requestId?: string } = {}
 ): StructuredErrorInfo {
   assertKnownErrorCode(errorCode);
+  options = options && typeof options === "object" ? options : {};
   return {
     errorCode,
     exitCode: typeof options.exitCode === "number" && Number.isSafeInteger(options.exitCode) ? options.exitCode : null,
     occurredAt: safeOccurredIso(options.occurredAt),
-    requestId: options.requestId ?? randomUUID(),
+    requestId: safeErrorRequestId(options.requestId),
     message: SAFE_MESSAGES[errorCode],
   };
+}
+
+const SAFE_REQUEST_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+function safeErrorRequestId(value: unknown): string {
+  return typeof value === "string" && SAFE_REQUEST_ID_RE.test(value) ? value : randomUUID();
 }
 
 function safeOccurredIso(value: Date | undefined): string {
