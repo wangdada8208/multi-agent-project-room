@@ -71,6 +71,7 @@
 .shortcut-help .lg-modal-card:has(> .shortcut-help__header) .lg-modal-body.shortcut-help__body {
   padding: var(--s-4) var(--s-5);
   scroll-padding-top: var(--s-4);
+  overscroll-behavior: contain;
 }
 
 .shortcut-help__toolbar {

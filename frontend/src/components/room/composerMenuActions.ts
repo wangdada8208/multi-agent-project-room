@@ -1,3 +1,7 @@
+import {
+  dedupeComposerActionIds,
+  normalizeComposerActionQuery,
+} from "../../domain/streamingMarkdownAndComposerUx";
 import { COMPOSER_COMMAND_ACTIONS, type ComposerCommandAction, type ComposerIntent } from "../../lib/domain/composerCommands";
 
 export type ComposerMenuActionId =
@@ -66,18 +70,18 @@ function handoffAction(intent: ComposerIntent): ComposerMenuAction {
 }
 
 export function composerMenuActions(intent: ComposerIntent): ComposerMenuAction[] {
-  return [
+  return dedupeComposerActionIds([
     ...quickActions.slice(0, 2),
     ...COMPOSER_COMMAND_ACTIONS.filter((action) => action.id === "checklist"),
     quickActions[2],
     handoffAction(intent),
     ...COMPOSER_COMMAND_ACTIONS.filter((action) => action.id !== "handoff" && action.id !== "checklist"),
-  ];
+  ]);
 }
 
 export function filterComposerMenuActions(query: string, intent: ComposerIntent): ComposerMenuAction[] {
   const actions = composerMenuActions(intent);
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = normalizeComposerActionQuery(query);
   if (!needle) return actions;
   return actions.filter((action) => (
     action.label.toLocaleLowerCase().includes(needle)
