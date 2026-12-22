@@ -257,6 +257,7 @@ async def check_email_otp_cooldown(
 ) -> None:
     """Enforce resend cooldown; optionally reserve the cooldown window."""
     cooldown = max(1, int(settings.email_otp_cooldown_seconds))
+    cooldown = _bounded_otp_seconds(cooldown)
     cd_key = _cooldown_key(purpose, normalized_email)
 
     client = await _get_redis_async(settings)
@@ -296,6 +297,7 @@ async def issue_email_otp(
     await check_email_otp_cooldown(normalized_email, purpose, settings, reserve=True)
 
     ttl = max(60, int(settings.email_otp_ttl_seconds))
+    ttl = _bounded_otp_seconds(ttl, minimum=60)
     code = f"{secrets.randbelow(1_000_000):06d}"
     digest = _otp_digest(settings, purpose, normalized_email, code)
     c_key = _code_key(purpose, normalized_email)
@@ -592,6 +594,7 @@ def _validate_otp_scope(normalized_email: str, purpose: str) -> None:
         or any(ch in normalized_email for ch in (":", "\0", "\r", "\n", " ", "\t"))
     ):
         raise HTTPException(status_code=422, detail="请输入有效的邮箱地址")
+    _validate_otp_scope_extra(normalized_email)
 
 
 def _validate_delivery_headers(from_address: str, from_name: str, to_email: str) -> None:
@@ -600,3 +603,20 @@ def _validate_delivery_headers(from_address: str, from_name: str, to_email: str)
         raise HTTPException(status_code=503, detail="邮件服务配置无效")
     if not metadata_text_is_clean(to_email):
         raise HTTPException(status_code=422, detail="邮箱包含非法控制字符")
+
+
+def _bounded_otp_seconds(value: object, *, minimum: int = 1, maximum: int = 3600) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return minimum
+    try:
+        coerced = int(value)
+    except (OverflowError, ValueError):
+        return minimum
+    return min(maximum, max(minimum, coerced))
+
+
+def _validate_otp_scope_extra(normalized_email: str) -> None:
+    if any(ord(ch) < 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in normalized_email):
+        raise HTTPException(status_code=422, detail="请输入有效的邮箱地址")
+    if has_invisible_metadata_chars(normalized_email):
+        raise HTTPException(status_code=422, detail="请输入有效的邮箱地址")

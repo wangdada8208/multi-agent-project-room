@@ -107,6 +107,8 @@ class PgWakeup:
                 raise ValueError("Wakeup timing must be finite and positive")
         if retry_min > retry_max or type(queue_size) is not int or not 1 <= queue_size <= 4096:
             raise ValueError("Invalid wakeup bounds")
+        if connect_factory is not None and not callable(connect_factory):
+            raise ValueError("connect_factory must be callable")
         url = make_url(database_url)
         backend = url.get_backend_name()
         if backend not in {"sqlite", "postgresql", "postgres"}:
@@ -214,7 +216,10 @@ class PgWakeup:
         try:
             if not isinstance(payload, str) or len(payload) > 512:
                 return
-            value = json.loads(payload)
+            value = json.loads(
+                payload,
+                parse_constant=lambda _token: (_ for _ in ()).throw(ValueError("Non-finite JSON constant")),
+            )
             if not isinstance(value, dict) or set(value) != {"v", "kind", "id"} or type(value["v"]) is not int or value["v"] != 1:
                 return
             hint = _hint(value["kind"], value["id"])

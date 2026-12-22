@@ -33,6 +33,8 @@ router = APIRouter(prefix="/api/v1/rooms/{room_id}", tags=["routines"])
 
 
 async def _lock_room(db: AsyncSession, room_id: str) -> Room | None:
+    if not _is_storable_id(room_id):
+        return None
     if db.get_bind().dialect.name == "postgresql":
         lock_record = (db.info.get("mapr_room_write_locks") or {}).get(room_id)
         if lock_record is not None:

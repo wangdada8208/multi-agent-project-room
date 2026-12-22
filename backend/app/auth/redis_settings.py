@@ -18,6 +18,12 @@ def is_test_environment() -> bool:
 def effective_redis_url(settings: Settings | None = None) -> str:
     test_url = os.environ.get("MAPR_TEST_REDIS_URL")
     if test_url:
+        if (
+            test_url != test_url.strip()
+            or any(ord(ch) <= 32 or ord(ch) == 127 or 0xD800 <= ord(ch) <= 0xDFFF for ch in test_url)
+            or urlsplit(test_url).scheme not in {"redis", "rediss", "unix"}
+        ):
+            raise ValueError("MAPR_TEST_REDIS_URL must be a valid redis/rediss/unix URL")
         return test_url
 
     base_url = (get_settings() if settings is None else settings).redis_url
