@@ -349,6 +349,66 @@ describe("RoomMembersDrawer", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("stays mounted with data-state=closed during exit and unmounts after 350ms", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("matchMedia", vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })));
+    try {
+      const onClose = vi.fn();
+      render({ open: true, onClose });
+      expect(host.querySelector('[role="dialog"]')?.getAttribute("data-state")).toBe("open");
+
+      act(() => root.render(
+        <RoomMembersDrawer
+          open={false}
+          humans={[HUMAN_ME]}
+          assistants={[assistant("a1")]}
+          onClose={onClose}
+        />,
+      ));
+      expect(host.querySelector('[role="dialog"]')?.getAttribute("data-state")).toBe("closed");
+      expect(host.querySelector('[data-testid="room-members-overlay"]')?.getAttribute("data-state")).toBe("closed");
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(349);
+      });
+      expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(host.querySelector('[role="dialog"]')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("unmounts immediately on close when prefers-reduced-motion: reduce is active", () => {
+    const matchMediaMock = vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal("matchMedia", matchMediaMock);
+    render({ open: true });
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull();
+
+    act(() => root.render(
+      <RoomMembersDrawer
+        open={false}
+        humans={[HUMAN_ME]}
+        assistants={[assistant("a1")]}
+        onClose={vi.fn()}
+      />,
+    ));
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
+  });
+
   it("states who can see messages in the footer", () => {
     render();
     expect(host.querySelector(".wb-members-drawer__foot")?.textContent)

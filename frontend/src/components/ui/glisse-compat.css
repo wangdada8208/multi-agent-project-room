@@ -143,11 +143,6 @@
   box-shadow: none;
 }
 
-.ui-glisse-drawer.ui-drawer--right[open],
-.ui-glisse-drawer.ui-drawer--bottom[open] {
-  animation: none;
-}
-
 .ui-glisse-drawer .ui-drawer__body {
   color: var(--text-1);
 }

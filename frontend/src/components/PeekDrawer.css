@@ -6,10 +6,6 @@
   box-shadow: none;
 }
 
-.wb-peek-drawer.ui-drawer--right[open] {
-  animation: none;
-}
-
 .wb-peek-drawer::backdrop {
   background: transparent;
   backdrop-filter: none;

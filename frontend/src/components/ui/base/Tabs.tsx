@@ -11,8 +11,13 @@ export function PdTabsRoot({ className = "", ...props }: RootProps) {
   return <BaseTabs.Root className={`pd-tabs ${className}`} {...props} />;
 }
 
-export function PdTabsList({ className = "", ...props }: ListProps) {
-  return <BaseTabs.List className={`pd-tabs__list ${className}`} {...props} />;
+export function PdTabsList({ className = "", children, ...props }: ListProps) {
+  return (
+    <BaseTabs.List className={`pd-tabs__list ${className}`} {...props}>
+      {children}
+      <BaseTabs.Indicator className="pd-tabs__indicator" />
+    </BaseTabs.List>
+  );
 }
 
 export function PdTabsTab({ className = "", children, ...props }: TabProps) {

@@ -12,15 +12,13 @@ export interface TooltipProps {
 
 export function Tooltip({ label, children, side = "top", align = "center", className = "" }: TooltipProps) {
   return (
-    <BaseTooltip.Provider delay={500}>
-      <BaseTooltip.Root>
-        <BaseTooltip.Trigger render={children} />
-        <BaseTooltip.Portal>
-          <BaseTooltip.Positioner side={side} align={align} sideOffset={6}>
-            <BaseTooltip.Popup className={`pd-tooltip-popup ${className}`}>{label}</BaseTooltip.Popup>
-          </BaseTooltip.Positioner>
-        </BaseTooltip.Portal>
-      </BaseTooltip.Root>
-    </BaseTooltip.Provider>
+    <BaseTooltip.Root>
+      <BaseTooltip.Trigger render={children} />
+      <BaseTooltip.Portal>
+        <BaseTooltip.Positioner side={side} align={align} sideOffset={6}>
+          <BaseTooltip.Popup className={`pd-tooltip-popup ${className}`}>{label}</BaseTooltip.Popup>
+        </BaseTooltip.Positioner>
+      </BaseTooltip.Portal>
+    </BaseTooltip.Root>
   );
 }
