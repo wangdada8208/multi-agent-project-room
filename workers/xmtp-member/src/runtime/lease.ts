@@ -20,6 +20,7 @@ export interface SeatLease {
  * 停机后所有新动作走 lifetime，已登记审批仍作为同一批收尾等待。
  */
 export function createSeatLease(managedSeatId: string): SeatLease {
+  managedSeatId = typeof managedSeatId === "string" ? managedSeatId.trim() : "";
   const lifetime = new AbortController();
   const unverified = AbortSignal.abort(new DOMException("stale_lease", "AbortError"));
   const operation = new AsyncLocalStorage<AbortSignal>();
@@ -53,6 +54,10 @@ export function createSeatLease(managedSeatId: string): SeatLease {
     seatUnavailable,
     guardedFetch,
     setPoller: (poller) => {
+      if (stopping) {
+        try { poller?.stop(); } catch { /* ignore late poller stop failure */ }
+        return;
+      }
       seatPoller = poller;
     },
     poller: () => seatPoller,
