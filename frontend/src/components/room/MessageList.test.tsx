@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
+import * as uiGeneration from "../../lib/ui-generation/ui-generation";
 import { MessageList } from "./MessageList";
 
 function message(input: {
@@ -302,5 +303,69 @@ describe("MessageList reading flow dividers", () => {
     expect(html).not.toContain("Invalid Date");
     expect(html).toContain("异常时间");
     expect(html).toContain("正常时间");
+  });
+
+  it("triggers generation reveal only for newly appended live ConclusionCards, not initial history or scrollback", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const cancel = vi.fn();
+    const generateSpy = vi.spyOn(uiGeneration, "generate").mockImplementation((el) => ({
+      finished: Promise.resolve(el as Element),
+      cancel,
+      element: el as Element,
+    }));
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+
+    const historyConclusion = message({
+      id: "hist-1",
+      createdAt: "2026-11-29T10:00:00.000Z",
+      msgType: "consensus",
+      content: "# 历史结论\n\n已按计划完成。",
+    });
+    const scrollbackConclusion = message({
+      id: "older-0",
+      createdAt: "2026-11-29T09:00:00.000Z",
+      msgType: "consensus",
+      content: "# 更早的历史结论\n\n已按计划完成。",
+    });
+    const liveConclusion = message({
+      id: "live-2",
+      createdAt: "2026-11-29T10:05:00.000Z",
+      msgType: "consensus",
+      content: "# 实时新结论\n\n已按计划完成。",
+    });
+
+    try {
+      // 1. Initial history load: no animation.
+      act(() => root.render(<MessageList roomId="room-1" messages={[historyConclusion]} byId={byId([historyConclusion])} />));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(generateSpy).not.toHaveBeenCalled();
+
+      // 2. Older history scrollback prepended: still no animation.
+      const withOlder = [scrollbackConclusion, historyConclusion];
+      act(() => root.render(<MessageList roomId="room-1" messages={withOlder} byId={byId(withOlder)} />));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(generateSpy).not.toHaveBeenCalled();
+
+      // 3. New live conclusion appended at the end: triggers generation variant once.
+      const withLive = [scrollbackConclusion, historyConclusion, liveConclusion];
+      act(() => root.render(<MessageList roomId="room-1" messages={withLive} byId={byId(withLive)} />));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(generateSpy).toHaveBeenCalledTimes(1);
+      const liveCard = host.querySelector('[data-message-id="live-2"] .wb-conclusion');
+      expect(generateSpy).toHaveBeenCalledWith(liveCard, { variant: "generation", mode: "skeleton" });
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
   });
 });

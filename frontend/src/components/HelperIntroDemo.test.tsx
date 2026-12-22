@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as uiGeneration from "../lib/ui-generation/ui-generation";
 import { HelperIntroDemo } from "./HelperIntroDemo";
 
 let container: HTMLDivElement;
@@ -168,5 +169,55 @@ describe("HelperIntroDemo", () => {
     expect(css).toContain('data-step="pair"] .helper-intro__assistant-status { color: var(--attn); }');
     expect(css).toContain('data-step="collaborate"] .helper-intro__assistant-status { color: var(--jade); }');
     expect(css).toContain("min-height: 44px;");
+  });
+
+  it("runs scan on DevicePane during discover while playing and cancels on pause, step exit, or unmount", async () => {
+    const cancel = vi.fn();
+    const scanSpy = vi.spyOn(uiGeneration, "scan").mockImplementation((el) => ({
+      finished: Promise.resolve(el as Element),
+      cancel,
+      element: el as Element,
+    }));
+
+    mountDemo();
+    try {
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(scanSpy).toHaveBeenCalledTimes(1);
+      expect(scanSpy).toHaveBeenCalledWith(container.querySelector(".helper-intro__device"));
+
+      act(() => buttonByText("暂停演示").click());
+      expect(cancel).toHaveBeenCalledTimes(1);
+
+      act(() => buttonByText("播放演示").click());
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(scanSpy).toHaveBeenCalledTimes(2);
+
+      act(() => buttonByText("配对").click());
+      expect(cancel).toHaveBeenCalledTimes(2);
+    } finally {
+      unmountDemo();
+    }
+  });
+
+  it("skips scan when prefers-reduced-motion is enabled", async () => {
+    const scanSpy = vi.spyOn(uiGeneration, "scan").mockImplementation((el) => ({
+      finished: Promise.resolve(el as Element),
+      cancel: vi.fn(),
+      element: el as Element,
+    }));
+    installMatchMedia(true);
+    mountDemo();
+    try {
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(scanSpy).not.toHaveBeenCalled();
+    } finally {
+      unmountDemo();
+    }
   });
 });

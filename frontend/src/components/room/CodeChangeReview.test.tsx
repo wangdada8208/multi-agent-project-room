@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseUnifiedPatch, type AttachmentChecklistDraft } from "../../lib/domain/attachmentReview";
+import * as uiGeneration from "../../lib/ui-generation/ui-generation";
 import type { CodeChangeRequestContext } from "./CodeChangeReview";
 import { CodeChangeReview } from "./CodeChangeReview";
 
@@ -284,5 +285,94 @@ describe("CodeChangeReview", () => {
     renderReview({ patchText: mixedPatch, files: parsed.files });
     const tones = [...host.querySelectorAll("tbody tr")].map((tr) => tr.getAttribute("data-tone"));
     expect(tones).toEqual(["same", "changed", "added"]);
+  });
+
+  it("runs scan while busy submitting or analyzing and cancels cleanly when settled", async () => {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    });
+    const cancel = vi.fn();
+    const scanSpy = vi.spyOn(uiGeneration, "scan").mockImplementation((el) => ({
+      finished: Promise.resolve(el as Element),
+      cancel,
+      element: el as Element,
+    }));
+
+    try {
+      let resolveAction!: (value: boolean) => void;
+      const onAddToChecklist = vi.fn(() => new Promise<boolean>((resolve) => {
+        resolveAction = resolve;
+      }));
+      renderReview({ onAddToChecklist });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(scanSpy).not.toHaveBeenCalled();
+
+      const addButton = [...host.querySelectorAll<HTMLButtonElement>("button")].find((item) => item.textContent === "加入核对清单");
+      await act(async () => {
+        addButton?.click();
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(scanSpy).toHaveBeenCalledTimes(1);
+      expect(scanSpy).toHaveBeenCalledWith(host.querySelector(".code-change-review"));
+      expect(cancel).not.toHaveBeenCalled();
+
+      await act(async () => {
+        resolveAction(true);
+        await Promise.resolve();
+      });
+      await flush();
+      expect(cancel).toHaveBeenCalledTimes(1);
+
+      renderReview({ analyzing: true });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(scanSpy).toHaveBeenCalledTimes(2);
+
+      renderReview({ analyzing: false });
+      expect(cancel).toHaveBeenCalledTimes(2);
+    } finally {
+      Object.defineProperty(window, "matchMedia", { configurable: true, value: originalMatchMedia });
+    }
+  });
+
+  it("skips scan in CodeChangeReview when prefers-reduced-motion is enabled", async () => {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (query: string) => ({
+        matches: true,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }),
+    });
+    const scanSpy = vi.spyOn(uiGeneration, "scan").mockImplementation((el) => ({
+      finished: Promise.resolve(el as Element),
+      cancel: vi.fn(),
+      element: el as Element,
+    }));
+    try {
+      renderReview({ analyzing: true });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(scanSpy).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, "matchMedia", { configurable: true, value: originalMatchMedia });
+    }
   });
 });

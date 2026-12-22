@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as uiGeneration from "../lib/ui-generation/ui-generation";
 import { useAuthStore } from "../stores/authStore";
 import { LandingPage } from "./LandingPage";
 
@@ -195,6 +196,72 @@ describe("LandingPage", () => {
       expect(host.textContent).not.toMatch(ENGINEERING_JARGON);
     } finally {
       unmount();
+    }
+  });
+
+  it("exposes .lp-product-window as a region landmark with focusable approval buttons", () => {
+    const { host, unmount } = mountLanding();
+    try {
+      const preview = host.querySelector(".lp-product-window");
+      expect(preview?.tagName).toBe("SECTION");
+      expect(preview?.getAttribute("role")).toBe("region");
+      expect(preview?.getAttribute("aria-label")).toBe("Parlor 房间示例：三位助手在同一个加密房间里协作");
+
+      const pendingButtons = [...(preview?.querySelectorAll<HTMLButtonElement>(".lp-strip button") ?? [])];
+      expect(pendingButtons.map((btn) => btn.textContent)).toEqual(["拒绝", "同意"]);
+      for (const btn of pendingButtons) {
+        expect(btn.disabled).toBe(false);
+        expect(btn.tabIndex).toBe(0);
+      }
+
+      act(() => pendingButtons[1]?.click());
+      const replayButton = preview?.querySelector<HTMLButtonElement>(".lp-strip button");
+      expect(replayButton?.textContent).toBe("再看一次");
+      expect(replayButton?.tabIndex).toBe(0);
+    } finally {
+      unmount();
+    }
+  });
+
+  it("runs ui generation with skeleton-texts on wide desktop viewports and skeleton on narrow viewports", async () => {
+    const cancel = vi.fn();
+    const generateSpy = vi.spyOn(uiGeneration, "generate").mockImplementation((el) => ({
+      finished: Promise.resolve(el as Element),
+      cancel,
+      element: el as Element,
+    }));
+
+    const originalWidth = window.innerWidth;
+    try {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+      const wide = mountLanding();
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(generateSpy).toHaveBeenCalledTimes(1);
+      expect(generateSpy).toHaveBeenLastCalledWith(
+        wide.host.querySelector(".lp-product-window"),
+        { variant: "ui", mode: "skeleton-texts" },
+      );
+      wide.unmount();
+      expect(cancel).toHaveBeenCalledTimes(1);
+
+      generateSpy.mockClear();
+      cancel.mockClear();
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
+      const narrow = mountLanding();
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(generateSpy).toHaveBeenCalledTimes(1);
+      expect(generateSpy).toHaveBeenLastCalledWith(
+        narrow.host.querySelector(".lp-product-window"),
+        { variant: "ui", mode: "skeleton" },
+      );
+      narrow.unmount();
+      expect(cancel).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
     }
   });
 });

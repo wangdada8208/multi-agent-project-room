@@ -9,6 +9,9 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/primitives.css";
 
+void import("./lib/ui-generation/ui-generation.css");
+void import("./lib/ui-generation/text-image-generation.css");
+
 initializeTheme();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

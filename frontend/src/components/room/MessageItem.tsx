@@ -69,7 +69,7 @@ function readableMessageBody(content: string): { text: string; isAttachment: boo
   return { text: content, isAttachment: false };
 }
 
-export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, onPin, onLater, pinned = false, continued = false, nextContinued = false, searchHighlightQuery }: {
+export function MessageItem({ message, replyTo, owner, candidates, onReply, onPrefill, onAddToChecklist, onPin, onLater, pinned = false, continued = false, nextContinued = false, searchHighlightQuery, liveArrival = false }: {
   message: DisplayMessage;
   replyTo?: DisplayMessage;
   owner?: boolean;
@@ -83,6 +83,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
   continued?: boolean;
   nextContinued?: boolean;
   searchHighlightQuery?: string;
+  liveArrival?: boolean;
 }) {
   const [menu, setMenu] = useState(false);
   const [laterOpen, setLaterOpen] = useState(false);
@@ -146,7 +147,7 @@ export function MessageItem({ message, replyTo, owner, candidates, onReply, onPr
         )}
         {message.replyToId && <div className="wb-quote">↩ 回复 {replyTo ? `${replyTo.sender_name || "一条消息"}：${replyExcerpt}` : "一条消息"}</div>}
         {conclusion
-          ? <ConclusionCard content={body.text} author={name} candidates={candidates} onPrefill={onPrefill} />
+          ? <ConclusionCard content={body.text} author={name} candidates={candidates} onPrefill={onPrefill} liveArrival={liveArrival} />
           : (!body.isAttachment || body.text.trim()) && (message.actor === "cloud" || message.actor === "local"
             ? <AssistantMessageBody text={body.text} renderMarkdown={(md) => <StreamMarkdown text={md} candidates={candidates} highlightQuery={searchHighlightQuery} />} />
             : <StreamMarkdown text={body.text} candidates={candidates} highlightQuery={searchHighlightQuery} />)}
@@ -188,9 +189,9 @@ export interface StreamItemDecisionActions {
   onDecide: (request: PendingRequest, allow: boolean) => void;
 }
 
-type MessageActionProps = Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "nextContinued" | "searchHighlightQuery">;
+type MessageActionProps = Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "nextContinued" | "searchHighlightQuery" | "liveArrival">;
 
-export function StreamItemView({ item, continued, nextContinued, replyTo, decisionActions, onAssistantStatusSelect, searchHighlight, ...messageActions }: MessageActionProps & {
+export function StreamItemView({ item, continued, nextContinued, replyTo, decisionActions, onAssistantStatusSelect, searchHighlight, liveArrival = false, ...messageActions }: MessageActionProps & {
   item: StreamItem;
   continued: boolean;
   nextContinued?: boolean;
@@ -198,10 +199,12 @@ export function StreamItemView({ item, continued, nextContinued, replyTo, decisi
   decisionActions?: StreamItemDecisionActions;
   onAssistantStatusSelect?: (row: AssistantStatusRow) => void;
   searchHighlight?: MessageSearchHighlight;
+  liveArrival?: boolean;
 }) {
   if (item.type === "message") {
     return <MessageItem message={item.message} continued={continued} nextContinued={nextContinued} replyTo={replyTo}
-      searchHighlightQuery={searchHighlight?.messageId === item.message.id ? searchHighlight.query : undefined} {...messageActions} />;
+      searchHighlightQuery={searchHighlight?.messageId === item.message.id ? searchHighlight.query : undefined}
+      liveArrival={liveArrival} {...messageActions} />;
   }
   if (item.type === "decision") {
     return <InlineDecisionCard request={item.request} canDecide={item.canDecide} syncingName={item.syncingName}

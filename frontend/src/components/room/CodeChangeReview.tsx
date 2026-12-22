@@ -10,6 +10,8 @@ import {
   type CodePatchFile,
   type CodePatchSummary,
 } from "../../lib/domain/attachmentReview";
+import { awaitFontsReady, usePrefersReducedMotion } from "../../lib/ui-generation/helpers";
+import { scan, type UIGenerationHandle } from "../../lib/ui-generation/ui-generation";
 import { Button } from "../ui/Button";
 import "./CodeChangeReview.css";
 
@@ -40,6 +42,7 @@ interface CodeChangeReviewProps {
   onRequestChanges?: (context: CodeChangeRequestContext) => ReviewActionResult;
   checklistSuccessLabel?: string;
   requestSuccessLabel?: string;
+  analyzing?: boolean;
 }
 
 type ReviewFeedback =
@@ -137,10 +140,13 @@ export function CodeChangeReview({
   onRequestChanges,
   checklistSuccessLabel = "已加入核对清单。",
   requestSuccessLabel = "已记下打回意见。",
+  analyzing = false,
 }: CodeChangeReviewProps) {
   const reviewId = useId();
   const [feedback, setFeedback] = useState<ReviewFeedback>({ kind: "idle" });
   const mountedRef = useRef(true);
+  const reviewRef = useRef<HTMLElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -195,11 +201,28 @@ export function CodeChangeReview({
   };
 
   const busy = feedback.kind === "busy";
+  const scanning = (busy || analyzing) && !reducedMotion;
   const showTruncationNotice = truncated || summary.truncated;
   const canCopy = patchText.trim().length > 0;
 
+  useEffect(() => {
+    if (!scanning) return undefined;
+    const el = reviewRef.current;
+    if (!el) return undefined;
+    let cancelled = false;
+    let run: UIGenerationHandle | null = null;
+    void awaitFontsReady().then(() => {
+      if (cancelled) return;
+      run = scan(el);
+    });
+    return () => {
+      cancelled = true;
+      run?.cancel();
+    };
+  }, [scanning]);
+
   return (
-    <article className="code-change-review" aria-label={`代码变更前后对照：${fileName}`}>
+    <article ref={reviewRef} className="code-change-review" aria-label={`代码变更前后对照：${fileName}`}>
       <header className="code-change-review__header">
         <div className="code-change-review__intro">
           <h3>{fileName}</h3>

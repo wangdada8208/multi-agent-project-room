@@ -1,9 +1,11 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, LockKeyhole, MessageCircle, ShieldCheck, UserCheck } from "lucide-react";
 import { ParlorBadge } from "../components/BrandMark";
 import { BrandIcon } from "../components/ui/BrandIcon";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { awaitFontsReady } from "../lib/ui-generation/helpers";
+import { generate, type UIGenerationHandle } from "../lib/ui-generation/ui-generation";
 import { useAuthStore } from "../stores/authStore";
 import "../components/landing/Landing.css";
 
@@ -51,9 +53,54 @@ function Face({ brand }: { brand: string }) {
 
 function ProductPreview() {
   const [decision, setDecision] = useState<"pending" | "allowed" | "denied">("pending");
+  const previewRef = useRef<HTMLElement | null>(null);
+  const hasStartedRef = useRef(false);
+
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el || hasStartedRef.current) return undefined;
+
+    let cancelled = false;
+    let run: UIGenerationHandle | null = null;
+
+    const start = () => {
+      if (cancelled || hasStartedRef.current) return;
+      hasStartedRef.current = true;
+      void awaitFontsReady().then(() => {
+        if (cancelled) return;
+        const mode = typeof window !== "undefined" && window.innerWidth >= 1280 ? "skeleton-texts" : "skeleton";
+        run = generate(el, { variant: "ui", mode });
+      });
+    };
+
+    if (typeof IntersectionObserver === "function") {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            start();
+          }
+        },
+        { threshold: 0.1 },
+      );
+      observer.observe(el);
+      return () => {
+        cancelled = true;
+        observer.disconnect();
+        run?.cancel();
+      };
+    }
+
+    start();
+    return () => {
+      cancelled = true;
+      run?.cancel();
+    };
+  }, []);
+
   return (
     <div className="lp-hero-stage">
-      <div className="lp-product-window" role="img" aria-label="Parlor 房间示例：三位助手在同一个加密房间里协作">
+      <section ref={previewRef} className="lp-product-window" role="region" aria-label="Parlor 房间示例：三位助手在同一个加密房间里协作">
         <div className="lp-demo-head">
           <span className="lp-room-icon" aria-hidden="true">发</span>
           <div className="lp-demo-head__title">
@@ -103,7 +150,7 @@ function ProductPreview() {
           <span>@ 一位助手，或直接说你想做什么…</span>
           <i><ArrowRight size={14} strokeWidth={2} /></i>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

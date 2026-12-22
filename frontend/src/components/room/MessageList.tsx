@@ -111,7 +111,7 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
   </div>;
 }
 
-export function MessageList({ roomId, messages, byId, notice, items, decisionActions, onAssistantStatusSelect, searchHighlight, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "searchHighlightQuery"> & {
+export function MessageList({ roomId, messages, byId, notice, items, decisionActions, onAssistantStatusSelect, searchHighlight, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "searchHighlightQuery" | "liveArrival"> & {
   roomId: string;
   messages: DisplayMessage[];
   byId: ReadonlyMap<string, DisplayMessage>;
@@ -159,6 +159,43 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
   const lastId = streamItemsLastId(items, messages);
   const fallbackStreamItems = useMemo(() => messageStreamItems(messages), [messages]);
   const streamItems = items ?? fallbackStreamItems;
+  const arrivalTrackingRef = useRef<{
+    roomId: string;
+    initialized: boolean;
+    lastMessageId: string | undefined;
+    liveIds: Set<string>;
+  }>({
+    roomId,
+    initialized: false,
+    lastMessageId: undefined,
+    liveIds: new Set<string>(),
+  });
+  const messageIds = useMemo(
+    () => streamItems.flatMap((item) => (item.type === "message" ? [item.message.id] : [])),
+    [streamItems],
+  );
+  const arrivalTracking = arrivalTrackingRef.current;
+  if (arrivalTracking.roomId !== roomId) {
+    arrivalTracking.roomId = roomId;
+    arrivalTracking.initialized = messageIds.length > 0;
+    arrivalTracking.lastMessageId = messageIds.at(-1);
+    arrivalTracking.liveIds = new Set<string>();
+  } else if (!arrivalTracking.initialized) {
+    if (messageIds.length > 0) {
+      arrivalTracking.initialized = true;
+      arrivalTracking.lastMessageId = messageIds.at(-1);
+    }
+  } else if (messageIds.length > 0) {
+    const previousLastIndex = arrivalTracking.lastMessageId ? messageIds.lastIndexOf(arrivalTracking.lastMessageId) : -1;
+    if (previousLastIndex >= 0 && previousLastIndex < messageIds.length - 1) {
+      for (let idx = previousLastIndex + 1; idx < messageIds.length; idx += 1) {
+        arrivalTracking.liveIds.add(messageIds[idx]);
+      }
+      arrivalTracking.lastMessageId = messageIds.at(-1);
+    } else if (previousLastIndex === -1) {
+      arrivalTracking.lastMessageId = messageIds.at(-1);
+    }
+  }
   const groupMetaById = useMemo(() => {
     const messageItems = streamItems.flatMap((item) => (item.type === "message" ? [item.message] : []));
     const metaList = groupMessagesForReading(messageItems, { windowMs: MESSAGE_GROUP_WINDOW_MS });
@@ -172,12 +209,14 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
     const dateLabel = meta?.showDateDivider ? meta.dateLabel : undefined;
     const continued = Boolean(message && previous?.type === "message" && meta?.continued);
     const nextContinued = Boolean(message && next?.type === "message" && meta?.nextContinued);
+    const liveArrival = Boolean(message && arrivalTrackingRef.current.liveIds.has(message.id));
     return <Fragment key={item.id}>
       {dateLabel && message && <div className="wb-stream-day"><time dateTime={message.created_at}>{dateLabel}</time></div>}
       <StreamItemView item={item}
         continued={continued}
         nextContinued={nextContinued}
         replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
+        liveArrival={liveArrival}
         decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} searchHighlight={searchHighlight} {...actions} />
     </Fragment>;
   }, [byId, groupMetaById, decisionActions, onAssistantStatusSelect, searchHighlight, actions]);

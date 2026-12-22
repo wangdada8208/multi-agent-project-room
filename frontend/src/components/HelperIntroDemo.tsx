@@ -1,5 +1,7 @@
 import { Check, Lock, Pause, Play, SquareTerminal } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { awaitFontsReady } from "../lib/ui-generation/helpers";
+import { scan, type UIGenerationHandle } from "../lib/ui-generation/ui-generation";
 import { AssistantBrand } from "./agents/CloudAgentCard";
 import "./HelperIntroDemo.css";
 
@@ -74,9 +76,27 @@ function stepAfter(step: DemoStep) {
   return DEMO_STEPS[(index + 1) % DEMO_STEPS.length];
 }
 
-function DevicePane({ step }: { step: DemoStep }) {
+function DevicePane({ step, scanning }: { step: DemoStep; scanning: boolean }) {
+  const paneRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!scanning) return undefined;
+    const el = paneRef.current;
+    if (!el) return undefined;
+    let cancelled = false;
+    let run: UIGenerationHandle | null = null;
+    void awaitFontsReady().then(() => {
+      if (cancelled) return;
+      run = scan(el);
+    });
+    return () => {
+      cancelled = true;
+      run?.cancel();
+    };
+  }, [scanning]);
+
   return (
-    <section className="helper-intro__panel helper-intro__device">
+    <section ref={paneRef} className="helper-intro__panel helper-intro__device">
       <header className="helper-intro__panel-head">
         <span className="helper-intro__panel-title">
           <SquareTerminal size={14} strokeWidth={1.8} />
@@ -188,7 +208,7 @@ export function HelperIntroDemo() {
         </div>
 
         <div className="helper-intro__scene" data-step={activeStep.id} aria-hidden="true">
-          <DevicePane step={activeStep} />
+          <DevicePane step={activeStep} scanning={activeStep.id === "discover" && playing && !reducedMotion} />
           <div className="helper-intro__connector">
             <span className="helper-intro__connector-dot" />
           </div>
