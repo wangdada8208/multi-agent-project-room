@@ -390,6 +390,8 @@ import model149_frontend_domain_triage_a11y_bounds as m149_dom  # noqa: E402
 import model149_frontend_e2ee_crypto_storage_bounds as m149_e2ee  # noqa: E402
 import model150_backend193b_bindings_helper_repo_bounds as m150_be  # noqa: E402
 import model150_member195d_frontend202c_203c_bounds as m150_mf  # noqa: E402
+import model151_backend194b_a2a_invites_storage_bounds as m151_be  # noqa: E402
+import model151_member196d_frontend204c_connectors_shortcuts_bounds as m151_mf  # noqa: E402
 from source_anchors import verify_anchors, missing_anchors  # noqa: E402
 
 
@@ -785,6 +787,8 @@ def run_suite(mutate: bool = False) -> tuple[dict, int]:
     checks.extend(m149_e2ee.run_checks(mutate=mutate))
     checks.extend(m150_be.run_checks(mutate=mutate))
     checks.extend(m150_mf.run_checks(mutate=mutate))
+    checks.extend(m151_be.run_checks(mutate=mutate))
+    checks.extend(m151_mf.run_checks(mutate=mutate))
     results = []
     failures = 0
     for result, formatter, expectation in checks:
