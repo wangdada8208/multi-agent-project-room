@@ -1,4 +1,11 @@
 /* Wave 184C / 194C 房间成员与助手抽屉：Linear 级暖白纯色面 + 1px 细线，零渐变、零旧玻璃层。 */
+.wb-members-drawer__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: transparent;
+}
+
 .wb-members-drawer__overlay {
   position: fixed;
   inset: 0;

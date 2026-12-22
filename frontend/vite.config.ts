@@ -107,9 +107,9 @@ export default defineConfig(({ command }) => ({
           if (!has("node_modules")) return undefined;
           if (
             has("/node_modules/react/") ||
-            has("/react-dom/") ||
+            has("/node_modules/react-dom/") ||
             has("react-router") ||
-            has("/scheduler/")
+            has("/node_modules/scheduler/")
           ) {
             return "vendor-react";
           }

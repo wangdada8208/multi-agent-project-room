@@ -249,6 +249,7 @@ describe("ApprovalsPage", () => {
         import("../components/motion/WorkspaceMotion"),
         import("../components/ui/base/TooltipProvider"),
         import("../AuthenticatedRoutes"),
+        import("../components/layout/AppShell"),
         import("./ApprovalsPage"),
       ]);
     });

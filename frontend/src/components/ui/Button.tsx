@@ -1,13 +1,13 @@
 import { Button as GlisseButton } from "glisse";
 import { resolveButtonAriaBusy } from "../../domain/uiPrimitivesAndRoomTabsUx";
 import "./glisseCompat";
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
 
 export type ButtonStatus = "idle" | "loading" | "success" | "error";
 
 type VisualPhase = "idle" | "pending-quiet" | "spinner" | "success";
 
-export type ButtonProps = ComponentPropsWithoutRef<"button"> & {
+export type ButtonProps = ComponentPropsWithRef<"button"> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
@@ -56,6 +56,7 @@ export function Button({
   children,
   type = "button",
   icon,
+  ref,
   ...props
 }: ButtonProps) {
   const effectiveStatus: ButtonStatus = status ?? (loading ? "loading" : "idle");
@@ -152,6 +153,7 @@ export function Button({
     return (
       <button
         {...props}
+        ref={ref}
         type={type}
         disabled={disabled || isBusy}
         aria-busy={resolveButtonAriaBusy(isBusy)}
@@ -166,6 +168,7 @@ export function Button({
   return (
     <GlisseButton
       {...props}
+      ref={ref}
       type={type}
       variant={variant === "primary" ? "filled" : "glass"}
       destructive={variant === "danger"}

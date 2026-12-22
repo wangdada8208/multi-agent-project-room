@@ -4,7 +4,7 @@
 .pd-tooltip-popup[data-starting-style] { opacity: 0; transform: scale(0.97); }
 .pd-tooltip-popup[data-ending-style] { opacity: 0; transform: scale(0.97); transition: none; }
 .pd-tooltip-popup[data-instant] { transition: none; }
-
+.pd-popover-positioner { z-index: var(--z-popover); }
 .pd-popover-popup { background: var(--bg-surface); color: var(--text-1); box-shadow: var(--elev-floating); border-radius: var(--r-lg);
   padding: 12px; max-width: min(22rem, calc(100vw - 2rem)); transform-origin: var(--transform-origin);
   transition: transform 250ms var(--ease-pop), opacity 250ms var(--ease-pop); }
