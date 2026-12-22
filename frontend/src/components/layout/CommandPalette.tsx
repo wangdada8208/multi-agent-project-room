@@ -1114,6 +1114,18 @@ export function CommandPalette({
   const emptyStateModel = commandPaletteEmptyStateModel(query);
   const summaryLoading = location.pathname === "/approvals" && summaryQuery.isPending;
   const loadingModel = commandPaletteLoadingModel({ isLoading: summaryLoading, entryCount: entries.length });
+  const prevShowSkeletonRef = useRef(loadingModel.showSkeleton);
+  const [revealedFromSkeleton, setRevealedFromSkeleton] = useState(false);
+
+  useEffect(() => {
+    if (prevShowSkeletonRef.current && !loadingModel.showSkeleton && entries.length > 0) {
+      setRevealedFromSkeleton(true);
+    } else if (loadingModel.showSkeleton) {
+      setRevealedFromSkeleton(false);
+    }
+    prevShowSkeletonRef.current = loadingModel.showSkeleton;
+  }, [loadingModel.showSkeleton, entries.length]);
+
   const activeOptionId = entries[active] ? (paletteOptionDomId(active) ?? undefined) : undefined;
 
   function undoPaletteBatch(batch: CommandPaletteBatch): void {
@@ -1176,7 +1188,12 @@ export function CommandPalette({
             if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") event.preventDefault();
           }}>
           <Command.List asChild ref={listRef} label="可用命令">
-            <PaletteListElement className="command-palette__list pd-cmdk__list" id="command-palette-list" aria-activedescendant={undefined}>
+            <PaletteListElement
+              className="command-palette__list pd-cmdk__list"
+              id="command-palette-list"
+              data-skeleton-reveal={revealedFromSkeleton ? "true" : undefined}
+              aria-activedescendant={undefined}
+            >
               {loadingModel.showSkeleton && (
                 <div className="command-palette__skeleton" role="status" aria-label={loadingModel.statusLabel}>
                   {Array.from({ length: loadingModel.skeletonRowCount }, (_, skeletonIndex) => (

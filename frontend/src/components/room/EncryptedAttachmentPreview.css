@@ -409,4 +409,31 @@
   color: var(--text-2);
 }
 
+.encrypted-attachment-preview__stage {
+  min-width: 0;
+  will-change: transform, opacity, filter;
+  animation: encrypted-preview-stage-reveal var(--motion-swap-duration, var(--duration-fast, 250ms)) var(--motion-swap-ease, var(--ease-in-out, ease-in-out)) both;
+}
+
+@keyframes encrypted-preview-stage-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-micro, 4px));
+    filter: blur(var(--blur-small, 2px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .encrypted-attachment-preview__stage {
+    animation: none;
+    transform: none;
+    filter: none;
+  }
+}
+
 /* Smooth Liquid Progress Bar across Dock & Preview */
