@@ -5,6 +5,7 @@ import {
   resolveRecoveryDrillState,
   type RecoveryDrillStep,
 } from "../lib/domain/roomHeaderTrust";
+import { describeRecoveryDrillRhythm } from "../domain/roomWorkstreamAndAttachmentUx";
 import { unencryptedMaterialForIdentity } from "../lib/secureLocalText";
 import { Button } from "./ui/Button";
 import "./RecoveryDrill.css";
@@ -85,6 +86,12 @@ export function RecoveryDrill({ identityAddress, passedAtMs, onPassedAtChange, o
     passedAtMs,
   });
   const step: RecoveryStep = drill.step;
+  const rhythm = describeRecoveryDrillRhythm({
+    saved: drill.effectiveSaved,
+    tried: drill.effectiveTried,
+    family: drill.effectiveFamily,
+    hasPassedRecord: drill.passed,
+  });
   const badge = recoveryBadge(step === "passed" ? "passed" : "write", persistedPassedAt ?? passedAtMs ?? (step === "passed" ? Date.now() : null));
 
   function markSaved() {
@@ -111,7 +118,13 @@ export function RecoveryDrill({ identityAddress, passedAtMs, onPassedAtChange, o
   ];
 
   return (
-    <section className="wb-recovery-drill pd-card" aria-labelledby="recovery-drill-title" data-step={drill.step}>
+    <section
+      className="wb-recovery-drill pd-card"
+      aria-labelledby="recovery-drill-title"
+      data-step={drill.step}
+      data-percent={rhythm.percent}
+      data-progress-label={rhythm.progressLabel}
+    >
       <div className="wb-recovery-drill__head">
         <div className="wb-recovery-drill__title-wrap">
           <span className={`wb-recovery-drill__shield${drill.passed ? " wb-recovery-drill__shield--passed" : ""}`} aria-hidden="true">
@@ -119,7 +132,7 @@ export function RecoveryDrill({ identityAddress, passedAtMs, onPassedAtChange, o
           </span>
           <div>
             <h3 id="recovery-drill-title">恢复演练清单</h3>
-            <p className="wb-recovery-drill__subtitle">花两分钟演练一次，换手机或丢设备时不慌。</p>
+            <p className="wb-recovery-drill__subtitle">{rhythm.reassuranceLine}</p>
           </div>
         </div>
         <span className={`wb-recovery-drill__badge${drill.passed ? " wb-recovery-drill__badge--passed" : ""}`} role="status">
