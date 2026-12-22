@@ -1,3 +1,9 @@
+import {
+  parseSafeJsonObject,
+  stripControlCharacters,
+  toSafeNullProtoRecord,
+} from "../domain/e2eeStorageAndTriageInvariants";
+
 const PREFIX = "MAPR1 ";
 
 const DENIAL_LABEL: Record<string, string> = {
@@ -15,31 +21,33 @@ const ACTION_STATUS_LABEL: Record<string, string> = {
 };
 
 function short(address: unknown): string {
+  if (typeof address === "string") address = stripControlCharacters(address, false);
   return typeof address === "string" && address.length > 10 ? `${address.slice(0, 6)}…${address.slice(-4)}` : "?";
 }
 
 function record(input: unknown): Record<string, unknown> {
-  return input !== null && typeof input === "object" ? { ...input } : {};
+  return toSafeNullProtoRecord(input);
 }
 
 function scalar(value: unknown): string {
-  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+  if (typeof value === "string") return stripControlCharacters(value, false);
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  return "";
 }
 
-function labelFor(labels: Record<string, string>, value: unknown) {
+function labelFor(labels: Record<string, string>, rawValue: unknown) {
+  const value = typeof rawValue === "string" ? stripControlCharacters(rawValue, false) : rawValue;
   if (typeof value !== "string") return "未知";
   return Object.hasOwn(labels, value) ? labels[value] : value;
 }
 
 export function describeEnvelope(text: string): string | null {
   if (!text.startsWith(PREFIX)) return null;
-  let value: unknown;
-  try {
-    value = JSON.parse(text.slice(PREFIX.length));
-  } catch {
+  const parsed = parseSafeJsonObject(text.slice(PREFIX.length), 12);
+  if (!parsed) {
     return "【无法识别的结构化消息】";
   }
-  const raw = record(value);
+  const raw = record(parsed);
   const payload = record(raw.payload);
   const constraints = record(raw.constraints);
   const range = raw?.constraints ? `${scalar(constraints.date_from)} 到 ${scalar(constraints.date_to)}` : "";
@@ -60,12 +68,13 @@ export function describeEnvelope(text: string): string | null {
     case "task":
       return `【派单】向 ${short(raw.to)} 派发任务：${scalar(raw.goal)}（第 ${scalar(raw.round)} 轮）`;
     case "result":
-      return `【成果】向 ${short(raw.to)} 提交第 ${scalar(raw.round)} 轮成果：${typeof raw.summary === "string" ? raw.summary.slice(0, 40) : ""}`;
+      return `【成果】向 ${short(raw.to)} 提交第 ${scalar(raw.round)} 轮成果：${typeof raw.summary === "string" ? stripControlCharacters(raw.summary, false).slice(0, 40) : ""}`;
     case "verdict":
       return `【裁决】向 ${short(raw.to)} 裁决：${raw.accepted === true ? "验收通过" : "质疑 - " + scalar(raw.challenge)}`;
     case "action_request":
       return `【动作请示】请 ${short(raw.to)} 执行 ${scalar(raw.action)}`;
     case "action_result":
+      if (typeof raw.summary === "string") raw.summary = stripControlCharacters(raw.summary, false);
       return `【动作回执】${labelFor(ACTION_STATUS_LABEL, raw.status)}${typeof raw.summary === "string" && raw.summary ? "：" + raw.summary : ""}`;
     case "member_revoked":
       return `【成员移出】${short(raw.address)} 已被移出加密群`;

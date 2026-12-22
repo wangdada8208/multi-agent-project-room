@@ -57,3 +57,9 @@ export type { RoomTemplateInfo } from "./api/templates";
 export { fetchTemplates, createRoomFromTemplate } from "./api/templates";
 export { sharedMessagesPath, SharedLinkError, fetchSharedRoomMessages } from "./api/shared";
 export type { SharedRoomView } from "./api/shared";
+export {
+  isDangerousPrototypeKey,
+  safeRecordLookup,
+  isSafeNavigationUrl,
+  encodeSafePathSegment,
+} from "../domain/coreDomainAndClientGuards";

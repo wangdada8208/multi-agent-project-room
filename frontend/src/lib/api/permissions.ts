@@ -1,4 +1,8 @@
 import { apiFetch } from "./io";
+import {
+  containsDangerousPrototypeKeyDeep,
+  isDangerousPrototypeKey,
+} from "../../domain/coreDomainAndClientGuards";
 
 /** 与 backend/app/api/invites.py 的硬禁 scope 清单保持一致（前端预检，后端仍是权威）。 */
 export const FORBIDDEN_SCOPE_PREFIXES = [
@@ -26,6 +30,10 @@ export function sanitizeScopes(scopes: string[]): { kept: string[]; dropped: str
   for (const raw of scopes) {
     const s = raw.trim().toLowerCase();
     if (!s) continue;
+    if (isDangerousPrototypeKey(s)) {
+      dropped.push(raw.trim());
+      continue;
+    }
     if (scopeIsForbidden(s) || !SCOPE_PATTERN.test(s)) {
       dropped.push(raw.trim());
     } else if (!kept.includes(s)) {
@@ -62,6 +70,9 @@ export async function updateRoomSettings(
   roomId: string,
   settings: Record<string, unknown>,
 ): Promise<RoomSettingsUpdateResult> {
+  if (containsDangerousPrototypeKeyDeep(settings)) {
+    throw new Error("房间设置包含不安全的字段");
+  }
   const response = await apiFetch(`/api/v1/rooms/${encodeURIComponent(roomId)}/settings`, {
     method: "PATCH",
     body: JSON.stringify({ settings }),

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { ShieldCheck, UserPlus, Users, X } from "lucide-react";
+import { describeMemberAccessInPlainLanguage } from "../../lib/domain/commandPaletteAndPermissions";
 import {
   formatTechnicalAddressPreview,
   presentRoomMember,
@@ -254,6 +255,7 @@ export function PermissionsMembersSection({
                     }}
                     className="role-select"
                     aria-label={`${view.displayName}的角色`}
+                    title={describeMemberAccessInPlainLanguage({ role: m.role, isAssistant: view.isAssistant, isEncrypted, hasEncryptionAddress: view.hasEncryptionAddress })}
                     disabled={!effectiveIsOwner || roleChangeBusy}
                   >
                     <option value="owner">{ROLE_LABELS.owner}</option>

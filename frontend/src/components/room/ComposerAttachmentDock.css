@@ -92,6 +92,16 @@
   line-height: var(--lh-caption);
 }
 
+.composer-attachment-dock__card-meta {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .composer-attachment-dock__card-foot .ui-button {
   min-height: 40px;
 }

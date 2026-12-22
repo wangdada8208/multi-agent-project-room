@@ -10,21 +10,19 @@ const IDENTITY_CONTROL_TEXT_RE = /[\p{C}\p{Zl}\p{Zp}]/u;
 function hasIdentityControlText(value: string): boolean {
   return IDENTITY_CONTROL_TEXT_RE.test(value);
 }
-
-const identityTextBytes = (s: string) => Buffer.byteLength(s, "utf8");
-export class BoundedIdentityCache {
-  private _v = new Map<string, string>();
-  private get values() { this.currentWindow(); return this._v; }
-  private byteSize = 0;
-  private readonly limit: number;
+const identityTextBytes=(s:string)=>Buffer.byteLength(s,"utf8");
+export class BoundedIdentityCache{
+  private _v=new Map<string,string>();
+  private get values(){if(!this._f)this.currentWindow();return this._f??this._v;}
+  private byteSize=0;
+  private readonly limit:number;
   constructor(limit = 512) {
     if (!Number.isSafeInteger(limit) || limit < 1) throw new Error("invalid_identity_cache_limit");
     if (limit > IDENTITY_CACHE_MAX_ENTRIES) throw new Error("invalid_identity_cache_limit");
     this.limit = limit;
   }
-  get size() { return this.values.size; }
-  private remove(k: string) { const v = this.values.get(k); if (v !== undefined) { this.values.delete(k); this.byteSize -= identityTextBytes(k) + identityTextBytes(v); } }
-
+  get size(){return this.values.size;}
+  private remove(k:string){const v=this.values.get(k);if(v!==undefined){this.values.delete(k);this.byteSize-=identityTextBytes(k)+identityTextBytes(v);}}
   async resolve(inboxId: string, lookup: (inboxId: string) => Promise<string>): Promise<string> {
     if (typeof inboxId !== "string" || !inboxId || hasIdentityControlText(inboxId)) return "";
     const hit = this.values.get(inboxId);
@@ -42,6 +40,7 @@ export class BoundedIdentityCache {
     const keyBytes = identityTextBytes(inboxId);
     const valueBytes = identityTextBytes(value);
     if (keyBytes > IDENTITY_CACHE_MAX_KEY_BYTES || valueBytes > IDENTITY_CACHE_MAX_VALUE_BYTES) return value;
+    this._f=this._v;try{
     const previousValue = this.values.get(inboxId);
     if (this.values.has(inboxId)) this.values.delete(inboxId);
     if (previousValue !== undefined) this.byteSize -= keyBytes + identityTextBytes(previousValue);
@@ -59,6 +58,7 @@ export class BoundedIdentityCache {
       if (oldest.done) break;
       this.remove(oldest.value);
     }
+    } finally { this._f = null; }
     return value;
   }
 
@@ -73,6 +73,7 @@ export class BoundedIdentityCache {
     return isXmtpPeerAddress(resolved) ? resolved : "";
   }
 
+  private _f: Map<string, string> | null = null;
   private windowStart = 0;
 
   private currentWindow(): number {

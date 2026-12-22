@@ -712,3 +712,18 @@
     box-shadow: var(--sh-pop);
   }
 }
+
+/* Wave 213C: inspector text wrapping and calm touch response */
+.wb-inspector__health,
+.wb-files__intro,
+.wb-files__empty {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023px) {
+  .wb-inspector-status-pill,
+  .wb-peek-assistant__action,
+  .wb-lock-card__action {
+    touch-action: manipulation;
+  }
+}

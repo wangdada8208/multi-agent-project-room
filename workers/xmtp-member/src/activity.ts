@@ -404,6 +404,7 @@ export function queryLocalActivity(
   const statuses =
     filter?.status === undefined ? null : new Set(Array.isArray(filter.status) ? filter.status : [filter.status]);
   let matched = entries.filter((entry) => {
+    if (!entry || typeof entry !== "object") return false;
     if (actor && entry.peer !== actor && entry.sender !== actor) return false;
     if (kinds && !kinds.has(entry.kind)) return false;
     if (statuses && !statuses.has(ledgerEntryStatus(entry))) return false;

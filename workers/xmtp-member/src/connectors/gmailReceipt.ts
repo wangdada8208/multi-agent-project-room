@@ -60,6 +60,7 @@ export class GmailReceiptConnector implements Connector {
   private readonly timeoutMs: number;
 
   constructor(options: GmailReceiptConnectorOptions) {
+    assertGmailConstructorOptions(options);
     this.id = options.accountId ? `gmail-receipt:${options.accountId}` : "gmail-receipt";
     assertValidGmailCredentialPath(options?.credentialPath);
     this.credentialPath = options.credentialPath;
@@ -202,6 +203,14 @@ export class GmailReceiptConnector implements Connector {
 function assertValidGmailCredentialPath(credentialPath: unknown): void {
   if (typeof credentialPath !== "string" || credentialPath.trim().length === 0 || hasUnicodeControlText(credentialPath)) {
     throw new Error("Invalid credential file path");
+  }
+}
+
+function assertGmailConstructorOptions(options: unknown): asserts options is GmailReceiptConnectorOptions {
+  if (!options || typeof options !== "object") throw new Error("Invalid credential file path");
+  const acct = (options as GmailReceiptConnectorOptions).accountId;
+  if (acct !== undefined && (typeof acct !== "string" || acct.trim().length === 0 || acct.length > 128 || hasUnicodeControlText(acct))) {
+    throw new Error("Invalid Gmail account id");
   }
 }
 

@@ -86,6 +86,7 @@ function grantMessage(grant: Grant): string {
 }
 
 export async function signGrant(grant: Grant, privateKey: string): Promise<string> {
+  if (!okSignGrant(grant)) throw new Error("invalid_grant_input");
   const account = privateKeyToAccount(privateKey as `0x${string}`);
   if (account.address.toLowerCase() !== grant.owner) {
     throw new Error("grant owner does not match signing key");
@@ -130,6 +131,7 @@ export async function signActionResult(
   },
   privateKey: string
 ): Promise<string> {
+  chkRes(input);
   const account = privateKeyToAccount(privateKey as `0x${string}`);
   return account.signMessage({ message: actionResultMessage(input) });
 }
@@ -152,7 +154,7 @@ export async function verifyActionResultSignature(input: {
   summary?: string;
   signature?: string;
 }): Promise<boolean> {
-  if (!validResultSigShape(input) || !validResultSigInput(input)) return false;
+  if (!validResultSigShape(input) || !validResultSigInput(input) || !optS(input)) return false;
   if (typeof input.signature !== "string" || input.signature.length === 0) return false;
   try {
     return await verifyMessage({
@@ -314,4 +316,36 @@ function sigOk(v: unknown): v is string {
 function assertSig(v: string): `0x${string}` {
   if (!sigOk(v)) throw new Error("bad_signature");
   return v as `0x${string}`;
+}
+
+function optS(i: { receipt?: unknown; summary?: unknown }): boolean {
+  return (i.receipt === undefined || typeof i.receipt === "string") && (i.summary === undefined || typeof i.summary === "string");
+}
+function okSignGrant(grant: unknown): grant is Grant {
+  if (!grant || typeof grant !== "object") return false;
+  const g = grant as Grant;
+  return isBoundedGrantText(g.grant_id, 64) && isAddress(g.owner) && isValidAudience(g.audience) &&
+    isBoundedGrantText(g.request_id, 64) && isBoundedGrantText(g.scope, 64) &&
+    typeof g.payload_hash === "string" && /^[0-9a-f]{64}$/.test(g.payload_hash) &&
+    typeof g.expires_at === "string" && g.max_uses === 1 &&
+    (isDateRange(g.constraints) || isEmptyRange(g.constraints));
+}
+function chkRes(input: {
+  grant_id: string;
+  request_id: string;
+  params_hash: string;
+  status: "executed" | "failed" | "uncertain";
+  receipt?: string;
+  summary?: string;
+}): void {
+  if (
+    !isBoundedGrantText(input.grant_id, 64) ||
+    !isBoundedGrantText(input.request_id, 64) ||
+    typeof input.params_hash !== "string" ||
+    !/^[0-9a-f]{64}$/.test(input.params_hash) ||
+    (input.receipt !== undefined && typeof input.receipt !== "string") ||
+    (input.summary !== undefined && typeof input.summary !== "string")
+  ) {
+    throw new Error("invalid_grant_input");
+  }
 }

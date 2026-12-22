@@ -117,6 +117,9 @@ export class RevocationStore {
           || typeof e.conversation_id !== "string" || e.conversation_id.length === 0) {
           throw new Error("Revocation store is corrupt; refusing to load");
         }
+        if (Array.isArray(e) || Object.hasOwn(e, "__proto__") || Object.hasOwn(e, "constructor") || Object.hasOwn(e, "prototype")) {
+          throw new Error("Revocation store is corrupt; refusing to load");
+        }
         const entry = {
           address: e.address,
           at: typeof e.at === "string" ? e.at : "",
@@ -165,6 +168,7 @@ export class RevocationStore {
   }
 
   has(address: string, conversationId: string): boolean {
+    if (this.overflowAll === null && (typeof address !== "string" || typeof conversationId !== "string")) return false;
     return this.overflowAll !== null
       || this.overflowConversations.has(conversationId)
       || this.entries.has(this.key(address, conversationId));
@@ -182,7 +186,7 @@ export class RevocationStore {
         !revocationAddressText(entry.address) ||
         !revocationAddressText(entry.sender) ||
         !boundedRevocationIdText(entry.conversation_id) ||
-        typeof entry.at !== "string"
+        typeof entry.at !== "string" || entry.at.length > 64 || hasUnicodeControlText(entry.at)
       ) {
         throw new Error("invalid_revocation_entry");
       }
@@ -206,6 +210,7 @@ export class RevocationStore {
   }
 
   async remove(address: string, conversationId: string): Promise<void> {
+    if (typeof address !== "string" || typeof conversationId !== "string") return;
     return this.enqueue(async () => {
       const previous = this.snapshotState();
       const key = this.key(address, conversationId);
@@ -271,6 +276,9 @@ export class RevocationDedup {
 
   /** 返回 false = 同 request_id 已见过。 */
   seenOnce(requestId: string): boolean {
+    if (typeof requestId !== "string" || requestId.length === 0 || requestId.length > MAX_REVOCATION_ID_CHARS || hasUnicodeControlText(requestId)) {
+      return false;
+    }
     if (this.seenSet.has(requestId)) return false;
     this.seenSet.add(requestId);
     this.seen.push(requestId);
@@ -407,6 +415,7 @@ export class RevocationRetries {
         if (Object.hasOwn(value, "__proto__") || Object.hasOwn(value, "constructor") || Object.hasOwn(value, "prototype")) {
           throw new Error("Pending revocation store corrupt");
         }
+        if (typeof value.conversationId !== "string") throw new Error("Pending revocation store corrupt");
         const entry = { ...value, address: value.address.toLowerCase(), sender: lowerIfString(value.sender) };
         const key = this.key(entry.address, entry.conversationId);
         if (restored.has(key)) throw new Error("Pending revocation store is corrupt; refusing to load");
@@ -608,12 +617,34 @@ async function verifyAbsent(
  * 处理一条 member_revoked 广播：上下文与目标状态校验 → 去重/限速 → sync+members 核实 → 清理并持久化。
  * 返回 outcome；unconfirmed 由调用方决定是否 schedule 进 RevocationRetries。
  */
+function assertRevocableTargetInput(input: { address: string; sender: string; conversationId: string; requestId: string }): boolean {
+  return Boolean(input && typeof input === "object" && typeof input.address === "string"
+    && typeof input.sender === "string" && typeof input.conversationId === "string" && typeof input.requestId === "string");
+}
+
+function ownPolicyForRevocation(policy: Policy): Policy {
+  const allow = Object.create(null) as Record<string, string[]>;
+  if (policy.allow && typeof policy.allow === "object") {
+    for (const [k, v] of Object.entries(policy.allow)) allow[k] = v;
+  }
+  const actors = policy.rules?.actors
+    ? Object.assign(Object.create(null), Object.fromEntries(Object.entries(policy.rules.actors)))
+    : undefined;
+  return {
+    ...policy,
+    allow,
+    ...(policy.rules ? { rules: { ...policy.rules, actors: actors ?? Object.create(null) } } : {}),
+  };
+}
+
 export async function applyMemberRevoked(
   input: { address: string; conversationId: string; sender: string; requestId: string },
   deps: ApplyRevokedDeps
 ): Promise<ApplyRevokedResult> {
-  const target = input.address.toLowerCase();
   const none = { deniedRequestIds: [] };
+  if (!assertRevocableTargetInput(input)) return { outcome: "ignored_context", ...none };
+  deps = { ...deps, policy: ownPolicyForRevocation(deps.policy) };
+  const target = input.address.toLowerCase();
   const now = deps.now().getTime();
   requireRevocationClock(now);
 

@@ -19,6 +19,11 @@ import {
   subscribeChunkedAttachmentSendProgress,
 } from "../../lib/encryptedAttachmentChunks";
 import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
+import {
+  describeEncryptedAttachmentTrust,
+  formatSafeByteSize,
+  sanitizeDisplayFileName,
+} from "../../domain/roomWorkstreamAndAttachmentUx";
 import { Button } from "../ui/Button";
 import { renderBodyPortal, useAnchoredOverlay } from "./roomOverlayPortal";
 import "./ComposerAttachmentDock.css";
@@ -211,12 +216,16 @@ export function ComposerAttachmentDock({ disabled = false, onReady, triggerRef }
     void startEncryption(state.retryFile);
   };
 
+  const encTrust = encrypting ? describeEncryptedAttachmentTrust({ byteSize: state.byteSize }) : null;
+  const encName = encrypting ? sanitizeDisplayFileName(state.fileName, "未命名附件", 60) : "";
+
   const card = state.kind === "encrypting" ? (
-    <div ref={cardRef} className="composer-attachment-dock__card composer-attachment-dock__card--portaled" role="status" aria-live="polite">
+    <div ref={cardRef} className="composer-attachment-dock__card composer-attachment-dock__card--portaled" role="status" aria-live="polite" data-trust-badge={encTrust?.badge}>
       <div className="composer-attachment-dock__card-head">
         <strong>正在本机加密附件</strong>
-        <span>{formatAttachmentBytes(state.byteSize)}</span>
+        <span>{formatSafeByteSize(state.byteSize)}</span>
       </div>
+      <p className="composer-attachment-dock__card-meta" title={encName}>{encName} · {encTrust?.badge}</p>
       <Progress aria-label="附件加密进度" value={state.progress} />
       <div className="composer-attachment-dock__card-foot">
         <span>{Math.round(state.progress * 100)}%</span>

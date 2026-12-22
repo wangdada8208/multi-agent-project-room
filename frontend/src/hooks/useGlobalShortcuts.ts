@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { G_SEQUENCE_TIMEOUT_MS, resolveGSequenceTarget } from "../lib/domain/approvalsAndWorkspaceHooks";
 
 export interface GlobalShortcutActions {
   toggleCommandPalette: () => void;
@@ -14,7 +15,7 @@ export interface GlobalShortcutActions {
   goNextRoom: () => void;
 }
 
-const G_SEQUENCE_WINDOW_MS = 800;
+const G_SEQUENCE_WINDOW_MS = G_SEQUENCE_TIMEOUT_MS;
 
 export function isEditableShortcutTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -60,17 +61,17 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions, page: "room" 
     }
 
     function runGSequence(key: string): boolean {
-      switch (key) {
-        case "h":
+      switch (resolveGSequenceTarget(key)) {
+        case "home":
           actionsRef.current.goHome();
           return true;
-        case "p":
+        case "approvals":
           actionsRef.current.goApprovals();
           return true;
-        case "a":
+        case "agents":
           actionsRef.current.goAgents();
           return true;
-        case "u":
+        case "attention":
           actionsRef.current.goFirstAttention();
           return true;
         default:
@@ -129,7 +130,7 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions, page: "room" 
 
       if (key === "g") {
         event.preventDefault();
-        startGSequence();
+        if (!event.repeat) startGSequence();
         return;
       }
 

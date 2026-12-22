@@ -1,3 +1,9 @@
+import {
+  clampMaxExcerptLength,
+  computeSafeTextMatchRanges,
+  normalizeSearchQuery,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
+
 export type TextMatchPart = {
   text: string;
   match: boolean;
@@ -5,6 +11,7 @@ export type TextMatchPart = {
 
 /** Split plain text into non-overlapping case-insensitive query matches without treating the query as a regex. */
 export function splitTextMatches(text: string, query: string): TextMatchPart[] {
+  query = normalizeSearchQuery(query);
   const needle = query.trim().toLowerCase();
   if (!text || !needle) return [{ text, match: false }];
   const haystack = text.toLowerCase();
@@ -19,11 +26,13 @@ export function splitTextMatches(text: string, query: string): TextMatchPart[] {
   }
   if (cursor === 0) return [{ text, match: false }];
   if (cursor < text.length) parts.push({ text: text.slice(cursor), match: false });
-  return parts;
+  return parts.length > 0 ? parts : computeSafeTextMatchRanges(text, query).map((r) => ({ text: text.slice(r.start, r.end), match: r.match }));
 }
 
 /** Collapse a long message into a deterministic single-line excerpt centered on the first match. */
 export function excerptAroundMatch(text: string, query: string, maxLength = 132): string {
+  maxLength = clampMaxExcerptLength(maxLength);
+  query = normalizeSearchQuery(query);
   const normalized = text.replace(/\s+/gu, " ").trim();
   if (normalized.length <= maxLength) return normalized;
   const needle = query.trim().toLowerCase();

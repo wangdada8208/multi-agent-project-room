@@ -35,6 +35,9 @@ import {
   normalizeApprovalRoomFilter,
   type ApprovalsEmptyCopy,
 } from "../lib/domain/approvalsInbox";
+import {
+  groupEntriesByBatchId,
+} from "../lib/domain/approvalsAndWorkspaceHooks";
 import "./ApprovalsPage.css";
 
 
@@ -475,14 +478,13 @@ function ApprovalsPageContent() {
   }, [batchMode, selectableItems]);
 
   const undoBatches = useMemo(() => {
-    const batches = new Map<string, { batchId: string; action: ApprovalDecisionAction; items: ApprovalCenterItem[] }>();
-    for (const entry of Object.values(decisionQueue.entries)) {
-      if (entry.status !== "undo") continue;
-      const batch = batches.get(entry.batchId) ?? { batchId: entry.batchId, action: entry.action, items: [] };
-      batch.items.push(entry.item);
-      batches.set(entry.batchId, batch);
-    }
-    return [...batches.values()];
+    const undoEntries = Object.values(decisionQueue.entries).filter((entry) => entry.status === "undo");
+    const grouped = groupEntriesByBatchId(undoEntries);
+    return [...grouped.entries()].map(([batchId, entries]) => ({
+      batchId,
+      action: entries[0].action,
+      items: entries.map((entry) => entry.item),
+    }));
   }, [decisionQueue.entries]);
   const batchSizes = useMemo(() => new Map(undoBatches.map((batch) => [batch.batchId, batch.items.length])), [undoBatches]);
   const multiUndoBatches = undoBatches.filter((batch) => batch.items.length > 1);
@@ -682,7 +684,7 @@ function ApprovalsPageContent() {
 
         {!center.isPending && !center.isError && visibleItems.length > 0 && (
           <p className="approvals-kbd-hints" aria-label="审批键盘提示">
-            <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>1</kbd> 同意 · <kbd>2</kbd> 拒绝 · <kbd>?</kbd> 快捷键
+            <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>A</kbd> / <kbd>1</kbd> 同意 · <kbd>R</kbd> / <kbd>2</kbd> 拒绝 · <kbd>空格</kbd> 速览 · <kbd>?</kbd> 快捷键
             {activeTriageIndex >= 0 && <span className="approvals-kbd-hints__position" aria-live="polite">第 {activeTriageIndex + 1} / {filteredItems.length} 条</span>}
           </p>
         )}

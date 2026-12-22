@@ -61,6 +61,10 @@ import {
   parsePaletteRecentRoomIds,
   recordPaletteRecentRoom,
 } from "../../lib/domain/commandPaletteSearch";
+import {
+  buildEmptyStateSuggestions,
+  formatGroupCountLabel,
+} from "../../lib/domain/commandPaletteAndPermissions";
 import type { ApprovalDecisionAction } from "../../lib/domain/pendingRequests";
 import { setThemePreference, useThemePreference, type ThemePreference } from "../../lib/theme";
 import { HOME_SUMMARY_QUERY_KEY } from "../../hooks/useWorkspaceAttention";
@@ -1184,6 +1188,7 @@ export function CommandPalette({
                 <Command.Group className="command-palette__group" key={group.id} value={group.id} heading={
                   <div className="command-palette__group-heading">
                     <span>{group.title}</span>
+                    <small className="command-palette__group-count" aria-hidden="true">{formatGroupCountLabel(group.rows.length)}</small>
                     {group.hint && <kbd className="pd-kbd" aria-label={`按 ${group.hint} 快速切房`}>{group.hint}</kbd>}
                   </div>
                 }>
@@ -1261,6 +1266,23 @@ export function CommandPalette({
                     >
                       {emptyStateModel.createLabel}
                     </button>
+                  </div>
+                  <div className="command-palette__empty-suggestions" aria-label="快捷搜索建议">
+                    {buildEmptyStateSuggestions(query).map((suggestion) => (
+                      <button
+                        key={suggestion.id}
+                        type="button"
+                        className="command-palette__empty-chip"
+                        onClick={() => {
+                          setQuery(suggestion.query);
+                          setActiveKey(null);
+                          setHotkeysArmed(false);
+                          inputRef.current?.focus();
+                        }}
+                      >
+                        {suggestion.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
                 ) : (

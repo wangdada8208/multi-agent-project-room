@@ -5,6 +5,12 @@ import {
   type AttentionItemVm,
   type AttentionSnoozeRecord,
 } from "./attentionQueue";
+import {
+  clampNonNegativeInt,
+  isDangerousPrototypeKey,
+  safeRecordLookup,
+  safeStringField,
+} from "../../domain/coreDomainAndClientGuards";
 
 export const COMMAND_PALETTE_LATER_STORAGE_KEY = "mapr-command-palette-later-v1";
 export const COMMAND_PALETTE_LATER_UNDO_MS = 5000;
@@ -45,9 +51,7 @@ export type CommandPaletteFooterSubject =
   | { kind: "navigation" };
 
 function cleanIdentityText(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const cleaned = value.trim();
-  return cleaned || null;
+  return safeStringField(value);
 }
 
 export function approvalCenterItemFromHomeRedemption(
@@ -105,11 +109,20 @@ function countOneBatch(
       else counts.processed += 1;
       continue;
     }
+    if (isDangerousPrototypeKey(itemId) || (itemId in decisionErrors && !safeRecordLookup(decisionErrors, itemId))) {
+      const entry = safeRecordLookup(decisionEntries, itemId);
+      if (entry?.status === "undo") counts.undoable += 1;
+      else if (entry?.status === "submitting") counts.inProgress += 1;
+      else if (entry?.status === "succeeded") counts.processed += 1;
+      else if (batch.undoableUntilMs !== null && nowMs < batch.undoableUntilMs) counts.undoable += 1;
+      else counts.processed += 1;
+      continue;
+    }
     if (decisionErrors[itemId]) {
       counts.failed += 1;
       continue;
     }
-    const entry = decisionEntries[itemId];
+    const entry = safeRecordLookup(decisionEntries, itemId);
     if (entry?.status === "undo") counts.undoable += 1;
     else if (entry?.status === "submitting") counts.inProgress += 1;
     else if (entry?.status === "succeeded") counts.processed += 1;
@@ -133,6 +146,7 @@ export function summarizeCommandPaletteBatches(
   decisionErrors: Readonly<Record<string, string | undefined>>,
   nowMs: number,
 ): CommandPaletteBatchCounts {
+  nowMs = Number.isFinite(nowMs) ? nowMs : 0;
   const ownerByItemId = latestBatchOwnership(batches);
   const total: CommandPaletteBatchCounts = { processed: 0, failed: 0, undoable: 0, inProgress: 0 };
   for (const batch of batches) {
@@ -153,6 +167,7 @@ export function undoableCommandPaletteBatchIds(
   decisionEntries: Readonly<Record<string, CommandPaletteDecisionEntryLike | undefined>>,
   nowMs: number,
 ): string[] {
+  nowMs = Number.isFinite(nowMs) ? nowMs : 0;
   return batches
     .filter((batch) => {
       const itemIds = new Set(batch.itemIds);
@@ -160,7 +175,7 @@ export function undoableCommandPaletteBatchIds(
         return batch.undoableUntilMs !== null && nowMs < batch.undoableUntilMs && itemIds.size > 0;
       }
       return [...itemIds].some((itemId) => {
-        const entry = decisionEntries[itemId];
+        const entry = safeRecordLookup(decisionEntries, itemId);
         return entry?.status === "undo" || (!entry && batch.undoableUntilMs !== null && nowMs < batch.undoableUntilMs);
       });
     })
@@ -169,9 +184,9 @@ export function undoableCommandPaletteBatchIds(
 
 export function commandPaletteFooterModel({
   subject,
-  selectedCount,
-  selectedApprovalCount,
-  selectedLaterCount,
+  selectedCount: rawSelectedCount,
+  selectedApprovalCount: rawSelectedApprovalCount,
+  selectedLaterCount: rawSelectedLaterCount,
   quickKeysAvailable,
 }: {
   subject: CommandPaletteFooterSubject;
@@ -180,6 +195,9 @@ export function commandPaletteFooterModel({
   selectedLaterCount: number;
   quickKeysAvailable: boolean;
 }): CommandPaletteFooterModel {
+  const selectedCount = clampNonNegativeInt(rawSelectedCount);
+  const selectedApprovalCount = clampNonNegativeInt(rawSelectedApprovalCount);
+  const selectedLaterCount = clampNonNegativeInt(rawSelectedLaterCount);
   const hints: CommandPaletteFooterHint[] = [{ key: "↑↓", label: "选择" }];
   let consequence: string | null = null;
 

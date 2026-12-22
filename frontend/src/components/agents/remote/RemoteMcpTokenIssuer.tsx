@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { validateRemoteTokenDraft } from "../../../lib/domain/panelShellAndCloudConnect";
 import { Button } from "../../ui/Button";
 import { formatRemoteMcpError, REMOTE_MCP_SCOPES, type RemoteMcpScope } from "../../../lib/remoteMcp";
 import type { RemoteMcpTokenIssueInput } from "../../../hooks/agents/useRemoteMcpTokens";
@@ -18,12 +19,15 @@ export function RemoteMcpTokenIssuer({ roomSelected, unavailable, disabled, issu
   error: unknown;
   onIssue: (input: RemoteMcpTokenIssueInput) => Promise<unknown>;
 }) {
-  const [name, setName] = useState("Instinct on phone");
+  const [name, setName] = useState("手机上的 Instinct");
   const [scopes, setScopes] = useState<RemoteMcpScope[]>(["read", "write"]);
   const [expiresInDays, setExpiresInDays] = useState(7);
+  const [validationError, setValidationError] = useState("");
+  const inFlightRef = useRef(false);
   const blocked = disabled || unavailable || !roomSelected || !scopes.length;
 
   function toggle(scope: RemoteMcpScope) {
+    setValidationError("");
     setScopes((current) => current.includes(scope)
       ? current.filter((item) => item !== scope)
       : [...current, scope]);
@@ -31,15 +35,27 @@ export function RemoteMcpTokenIssuer({ roomSelected, unavailable, disabled, issu
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (blocked || issuing) return;
-    void onIssue({ name, scopes, expires_in_days: expiresInDays }).catch(() => {});
+    if (blocked || issuing || inFlightRef.current) return;
+    const validated = validateRemoteTokenDraft({ name, scopes, expiresInDays });
+    if (!validated.ok) {
+      setValidationError(validated.error);
+      return;
+    }
+    setValidationError("");
+    inFlightRef.current = true;
+    void onIssue(validated.draft)
+      .catch(() => {})
+      .finally(() => { inFlightRef.current = false; });
   }
 
   return <form className="remote-mcp-issuer" onSubmit={submit}>
     <div className="remote-mcp-issuer__grid">
       <label className="remote-mcp-field">连接名称
         <input className="input" value={name} maxLength={80} required disabled={disabled || unavailable}
-          onChange={(event) => setName(event.target.value)} />
+          onChange={(event) => {
+            setValidationError("");
+            setName(event.target.value);
+          }} />
       </label>
       <label className="remote-mcp-field">有效期
         <select className="input" value={expiresInDays} disabled={disabled || unavailable}
@@ -64,6 +80,7 @@ export function RemoteMcpTokenIssuer({ roomSelected, unavailable, disabled, issu
       </Button>
       <p>密钥只显示一次。复制后如果丢失，请吊销并重新生成。</p>
     </div>
+    {validationError ? <p className="remote-mcp-error" role="alert">{validationError}</p> : null}
     {error ? <p className="remote-mcp-error" role="alert">{formatRemoteMcpError(error, "生成接入密钥失败，请重试")}</p> : null}
   </form>;
 }

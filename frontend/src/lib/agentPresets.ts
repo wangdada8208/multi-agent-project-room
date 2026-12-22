@@ -1,5 +1,11 @@
 import type { AgentKind, TrustTier } from "./localHelper";
 import type { XmtpEnv } from "./xmtpEnv";
+import {
+  isDangerousPrototypeKey,
+  isSafeAbsoluteHttpUrl,
+  safeStringField,
+  stripControlAndZeroWidthChars,
+} from "../domain/coreDomainAndClientGuards";
 
 interface PresetDescription {
   title: string;
@@ -107,6 +113,10 @@ export const AGENT_PRESETS: readonly AgentPresetItem[] = [
 ];
 
 export function findAgentPreset(id: string): AgentPresetItem | undefined {
+  if (typeof id !== "string" || isDangerousPrototypeKey(id)) return undefined;
+  const cleaned = safeStringField(id);
+  if (!cleaned) return undefined;
+  if (cleaned !== id) return AGENT_PRESETS.find((item) => item.id === cleaned);
   return AGENT_PRESETS.find((item) => item.id === id);
 }
 
@@ -121,7 +131,9 @@ export function cloudAgentConnectCommand({
   title: CloudAgentPreset["title"];
   env: XmtpEnv;
 }): string {
-  const quote = (arg: string) => `"${arg.replace(/["\\$`]/g, "\\$&")}"`;
+  if (!isSafeAbsoluteHttpUrl(hubOrigin)) throw new Error("无效的服务地址");
+  if (!isSafeAbsoluteHttpUrl(inviteUrl)) throw new Error("无效的邀请链接");
+  const quote = (arg: string) => `"${stripControlAndZeroWidthChars(arg).replace(/["\\$`]/g, "\\$&")}"`;
   const downloadUrl = new URL("/downloads/xmtp-member-latest.tar.gz", hubOrigin).href;
   const downloadArg = /^[\w:/.-]+$/.test(downloadUrl) ? downloadUrl : quote(downloadUrl);
   return [

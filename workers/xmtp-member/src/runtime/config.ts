@@ -32,6 +32,7 @@ export interface MemberConfig {
 }
 
 export function normalizeOwnerNotesPort(raw: string | undefined): string {
+  if (raw !== undefined && typeof raw !== "string") throw new Error("invalid_owner_notes_port");
   const text = raw === undefined ? "8787" : raw;
   if (!/^\d{1,5}$/.test(text)) throw new Error("invalid_owner_notes_port");
   const port = Number(text);
@@ -40,6 +41,7 @@ export function normalizeOwnerNotesPort(raw: string | undefined): string {
 }
 
 function validHubRoomId(value: string): boolean {
+  if (typeof value !== "string") return false;
   if (value === "." || value === "..") return false;
   return value.length > 0 && value.length <= 128 && !/[\x00-\x1F\x7F\s]/u.test(value) && !HIDDEN_IDENTIFIER_RE.test(value);
 }
@@ -47,6 +49,7 @@ function validHubRoomId(value: string): boolean {
 const XMTP_GROUP_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:/+=_-]{0,127}$/;
 
 function validHubBindingToken(value: string): boolean {
+  if (typeof value !== "string") return false;
   return isPrintableAsciiText(value);
 }
 
@@ -74,6 +77,15 @@ function validHubBindingOrigin(value: string): boolean {
   }
 }
 
+function assertValidMemberEnvScalars(env: NodeJS.ProcessEnv): void {
+  if (env.XMTP_ROLE !== undefined && (typeof env.XMTP_ROLE !== "string" || env.XMTP_ROLE.length > 64 || HIDDEN_IDENTIFIER_RE.test(env.XMTP_ROLE))) {
+    throw new Error("invalid_member_role");
+  }
+  if (env.XMTP_ENV !== undefined && (typeof env.XMTP_ENV !== "string" || env.XMTP_ENV.length > 64 || HIDDEN_IDENTIFIER_RE.test(env.XMTP_ENV))) {
+    throw new Error("invalid_xmtp_env");
+  }
+}
+
 function splitList(raw: string | undefined): string[] {
   return (raw || "")
     .split(",")
@@ -82,6 +94,7 @@ function splitList(raw: string | undefined): string[] {
 }
 
 export function loadConfigFromEnv(env: NodeJS.ProcessEnv = process.env): MemberConfig {
+  assertValidMemberEnvScalars(env);
   for (const value of [env.XMTP_SELF_NAME, env.XMTP_PARTICIPANTS]) {
     if (value !== undefined && HIDDEN_IDENTIFIER_RE.test(value)) throw new Error("invalid_member_identity");
   }
@@ -137,6 +150,12 @@ export async function appendOwnerNote(
   filePath: string,
   note: OwnerNote
 ): Promise<void> {
+  if (typeof filePath !== "string" || !filePath.trim() || filePath.includes("\0")) {
+    throw new Error("unsafe_owner_note_directory");
+  }
+  if (!note || typeof note !== "object" || Array.isArray(note)) {
+    throw new Error("invalid_owner_note");
+  }
   await assertNoSymlinkedPathComponents(path.dirname(filePath), () => new Error("unsafe_owner_note_directory"));
   await mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
   await appendJsonLineBounded(filePath, note);
@@ -149,6 +168,7 @@ export async function bindGroupToHub(
   groupId: string,
   options: { fetchImpl?: typeof fetch; timeoutMs?: number; signal?: AbortSignal } = {}
 ): Promise<void> {
+  if (typeof groupId !== "string") throw new Error("invalid_xmtp_group_id");
   if (!validHubRoomId(hubRoomId)) throw new Error("invalid_hub_room_id");
   if (!XMTP_GROUP_ID_RE.test(groupId)) throw new Error("invalid_xmtp_group_id");
   if (!validHubBindingToken(hubToken)) throw new Error("invalid_hub_token");

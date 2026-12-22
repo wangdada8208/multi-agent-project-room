@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { sanitizePrefId, sanitizePrefTimestamp } from "../lib/domain/approvalsAndWorkspaceHooks";
 import type { LocalPrefRecord } from "../lib/localPrefs";
 
 const LOCAL_PREFS_CHANGED_EVENT = "parlor:local-prefs-changed";
@@ -65,17 +66,23 @@ function derive(records: readonly LocalPrefRecord[], roomId: string): RoomPrefs 
  */
 export function useRoomPrefs(scope: RoomPrefsScope): RoomPrefs {
   const [records, setRecords] = useState<LocalPrefRecord[]>([]);
+  const recordsRef = useRef<LocalPrefRecord[]>(records);
   const { roomId, identityAddress, material } = scope;
+
+  const commitRecords = useCallback((next: LocalPrefRecord[]) => {
+    recordsRef.current = next;
+    setRecords(next);
+  }, []);
 
   const refresh = useCallback(async () => {
     if (!material) {
-      setRecords([]);
+      commitRecords([]);
       return;
     }
     const prefs = await loadLocalPrefs();
     const next = await prefs.getLocalPrefs({ roomId, identityAddress }, material);
-    setRecords(next);
-  }, [roomId, identityAddress, material]);
+    commitRecords(next);
+  }, [roomId, identityAddress, material, commitRecords]);
 
   useEffect(() => {
     void refresh();
@@ -92,15 +99,15 @@ export function useRoomPrefs(scope: RoomPrefsScope): RoomPrefs {
 
   const persist = useCallback(async (next: LocalPrefRecord[]) => {
     if (!material) return;
-    setRecords(next);
+    commitRecords(next);
     const prefs = await loadLocalPrefs();
     await prefs.putLocalPref({ roomId, identityAddress }, material, next);
-  }, [roomId, identityAddress, material]);
+  }, [roomId, identityAddress, material, commitRecords]);
 
   const mutate = useCallback(async (fn: (current: LocalPrefRecord[]) => LocalPrefRecord[]) => {
-    const next = fn(records);
+    const next = fn(recordsRef.current);
     await persist(next);
-  }, [records, persist]);
+  }, [persist]);
 
   const base = derive(records, roomId);
   return {
@@ -108,21 +115,34 @@ export function useRoomPrefs(scope: RoomPrefsScope): RoomPrefs {
     locked: !material,
     setPin: (messageId) => mutate((current) => {
       const rest = current.filter((r) => !(r.kind === "pin" && r.roomId === roomId));
-      return messageId ? [...rest, { v: 1, kind: "pin", roomId, messageId, at: Date.now() }] : rest;
+      const cleanId = messageId ? sanitizePrefId(messageId) : null;
+      return cleanId ? [...rest, { v: 1, kind: "pin", roomId, messageId: cleanId, at: Date.now() }] : rest;
     }),
-    addLater: (messageId, dueAt) => mutate((current) => [
-      ...current.filter((r) => !(r.kind === "later" && r.roomId === roomId && r.messageId === messageId)),
-      { v: 1, kind: "later", roomId, messageId, dueAt, at: Date.now() },
-    ]),
-    clearLater: (messageId) => mutate((current) => current.filter((r) => !(r.kind === "later" && r.roomId === roomId && r.messageId === messageId))),
+    addLater: (messageId, dueAt) => mutate((current) => {
+      const cleanId = sanitizePrefId(messageId);
+      const safeDue = sanitizePrefTimestamp(dueAt);
+      if (!cleanId || safeDue === null) return current;
+      return [
+        ...current.filter((r) => !(r.kind === "later" && r.roomId === roomId && r.messageId === cleanId)),
+        { v: 1, kind: "later", roomId, messageId: cleanId, dueAt: safeDue, at: Date.now() },
+      ];
+    }),
+    clearLater: (messageId) => mutate((current) => {
+      const cleanId = sanitizePrefId(messageId);
+      if (!cleanId) return current;
+      return current.filter((r) => !(r.kind === "later" && r.roomId === roomId && r.messageId === cleanId));
+    }),
     toggleUnread: (messageId) => mutate((current) => {
-      const exists = current.some((r) => r.kind === "unread" && r.roomId === roomId && r.messageId === messageId);
-      if (exists) return current.filter((r) => !(r.kind === "unread" && r.roomId === roomId && r.messageId === messageId));
-      return [...current, { v: 1, kind: "unread", roomId, messageId, at: Date.now() }];
+      const cleanId = sanitizePrefId(messageId);
+      if (!cleanId) return current;
+      const exists = current.some((r) => r.kind === "unread" && r.roomId === roomId && r.messageId === cleanId);
+      if (exists) return current.filter((r) => !(r.kind === "unread" && r.roomId === roomId && r.messageId === cleanId));
+      return [...current, { v: 1, kind: "unread", roomId, messageId: cleanId, at: Date.now() }];
     }),
     setQuietUntil: (until) => mutate((current) => {
       const rest = current.filter((r) => !(r.kind === "quiet" && r.roomId === roomId));
-      return until ? [...rest, { v: 1, kind: "quiet", roomId, dueAt: until, at: Date.now() }] : rest;
+      const safeUntil = until === null ? null : sanitizePrefTimestamp(until);
+      return safeUntil ? [...rest, { v: 1, kind: "quiet", roomId, dueAt: safeUntil, at: Date.now() }] : rest;
     }),
     setHomePinned: (pinned) => mutate((current) => {
       const rest = current.filter((r) => !(r.kind === "homePin" && r.roomId === roomId));

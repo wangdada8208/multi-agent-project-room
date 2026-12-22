@@ -12,6 +12,11 @@ import {
 } from "../../lib/domain/streamItems";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import { rhythmStripLanes, type AssistantWorkstream as WorkstreamLane } from "../../lib/domain/assistantWorkstream";
+import {
+  buildLivingBreadcrumbs,
+  buildMidTaskSteeringDraft,
+  steeringAriaLabel,
+} from "../../lib/domain/agentSteeringAutonomyTrust";
 import { sanitizePresenceText } from "../../lib/domain/messageStreamPresence";
 import { useRoomWorkstreams } from "../../hooks/room/useRoomWorkstreams";
 import { AssistantWorkstream } from "./AssistantWorkstream";
@@ -191,24 +196,41 @@ export function AssistantStatusStrip({ rows, onSelect, onStalledAction }: {
       }, 0);
     };
     const askLane = (lane: WorkstreamLane) => {
-      if (roomId) writeToRoomComposer(roomId, `@${lane.seatName} `);
+      if (roomId) writeToRoomComposer(roomId, buildMidTaskSteeringDraft({ assistantName: lane.seatName }));
     };
     return <AssistantWorkstream lanes={lanes} onOpenLane={openLane} onAskLane={askLane} onStalledAction={onStalledAction} />;
   }
   if (activity.rows.length === 0) return null;
   const visible = activity.rows.slice(0, 2);
   const overflow = activity.rows.length - visible.length;
+  const breadcrumbSummary = buildLivingBreadcrumbs(
+    activity.rows.map((row) => ({
+      seatId: row.seatId,
+      seatName: row.label,
+      workState: row.workState,
+      stepSummary: assistantActivitySummaryText(row, activity.summariesLocked),
+      updatedAt: activity.summariesLocked ? null : (row.activity?.createdAt ?? row.updatedAt),
+    })),
+    { locked: activity.summariesLocked, maxVisible: 2 },
+  );
+  const breadcrumbBySeat = new Map(breadcrumbSummary.visible.map((item) => [item.seatId, item]));
 
-  return <div className="wb-assistant-strip" aria-label="助手状态">
+  return <div className="wb-assistant-strip" aria-label="助手状态" data-steering-headline={breadcrumbSummary.headline}>
     {visible.map((row) => {
       const stateLabel = assistantWorkStateLabel[row.workState];
       const actionLabel = assistantWorkStateActionLabel[row.workState];
       const summary = sanitizePresenceText(assistantActivitySummaryText(row, activity.summariesLocked), "", 96);
       const safeName = sanitizePresenceText(row.label, "未命名助手", 48);
+      const crumb = breadcrumbBySeat.get(row.seatId);
+      const rowAria = crumb
+        ? `${steeringAriaLabel(crumb)}，${actionLabel}`
+        : `${safeName} ${stateLabel}，${summary}，${actionLabel}`;
+      const elapsedSuffix = !activity.summariesLocked && crumb?.elapsedLabel ? ` · ${crumb.elapsedLabel}` : "";
       return <button key={row.seatId} type="button"
         className={`pd-logrow wb-assistant-strip__row wb-assistant-strip__row--${row.workState}`}
         data-assistant-seat-id={row.seatId}
-        aria-label={`${safeName} ${stateLabel}，${summary}，${actionLabel}`}
+        title={crumb?.actionHint ?? actionLabel}
+        aria-label={rowAria}
         onClick={() => onSelect(row)}>
         <StatusDot kind={row.workState === "working" ? "working" : row.workState === "needs_review" ? "done" : "attention"} />
         <span className="wb-assistant-strip__name">{safeName}</span>
@@ -218,7 +240,7 @@ export function AssistantStatusStrip({ rows, onSelect, onStalledAction }: {
             <span aria-hidden="true"><TextShimmer text={stateLabel} active /></span>
           </> : stateLabel}
         </span>
-        <span className="wb-assistant-strip__summary">{summary}</span>
+        <span className="wb-assistant-strip__summary">{summary}{elapsedSuffix}</span>
       </button>;
     })}
     {overflow > 0 && <button type="button" className="wb-assistant-strip__more"

@@ -3,6 +3,18 @@ import {
   type XmtpAttachmentEnvelope,
   type XmtpAttachmentKey,
 } from "./xmtpAttachments";
+import {
+  computeExpectedChunkCount,
+  computeExpectedChunkPlaintextBytes,
+  isSafePlainRecord,
+  isSafeStorageToken,
+  isValidBase64UrlString,
+  isValidChunkByteSize,
+  isValidChunkCiphertextLength,
+  isValidChunkCount,
+  isValidChunkIndex,
+  isValidIvLength,
+} from "../domain/e2eeStorageAndTriageInvariants";
 
 export const CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES = 160 * 1024;
 export const CHUNKED_ATTACHMENT_FRAME_PREFIX = "MAPRA1C|";
@@ -137,6 +149,7 @@ function base64UrlLength(byteLength: number): number {
 }
 
 function base64UrlDecodedLength(value: string): number | null {
+  if (!isValidBase64UrlString(value)) return null;
   if (!BASE64URL_PATTERN.test(value) || value.length % 4 === 1) return null;
   const remainder = value.length % 4;
   return Math.floor(value.length / 4) * 3 + (remainder === 0 ? 0 : remainder - 1);
@@ -170,8 +183,8 @@ export async function sha256Hex(subtle: SubtleCrypto, bytes: Uint8Array): Promis
 }
 
 export function asRecord(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
+  if (!isSafePlainRecord(value)) return null;
+  return value;
 }
 
 export function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
@@ -183,6 +196,9 @@ export function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
 }
 
 export function chunkInitializationVector(baseIv: Uint8Array, chunkIndex: number): Uint8Array {
+  if (!isValidIvLength(baseIv, AES_GCM_IV_BYTES) || !isValidChunkIndex(chunkIndex, MAX_CHUNKED_ATTACHMENT_CHUNKS)) {
+    throw invalidInput("附件分块校验信息不对，无法处理。");
+  }
   const iv = new Uint8Array(baseIv);
   const view = new DataView(iv.buffer, iv.byteOffset, AES_GCM_IV_BYTES);
   view.setUint32(8, (view.getUint32(8) + chunkIndex) >>> 0);
@@ -201,10 +217,19 @@ export function chunkAdditionalData(manifest: Pick<ChunkedAttachmentManifest, "a
 }
 
 export function expectedChunkCount(byteSize: number): number {
+  const count = computeExpectedChunkCount(byteSize, CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES, MAX_ENCRYPTED_ATTACHMENT_BYTES);
+  if (count !== null) return count;
   return byteSize === 0 ? 0 : Math.ceil(byteSize / CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES);
 }
 
 export function expectedChunkPlaintextBytes(byteSize: number, chunkIndex: number): number {
+  const expected = computeExpectedChunkPlaintextBytes(
+    byteSize,
+    chunkIndex,
+    CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES,
+    MAX_ENCRYPTED_ATTACHMENT_BYTES,
+  );
+  if (expected === null) return 0;
   const start = chunkIndex * CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES;
   return Math.min(CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES, Math.max(0, byteSize - start));
 }
@@ -222,11 +247,14 @@ export function validateManifestRecord(value: unknown): ChunkedAttachmentManifes
   const chunkCiphertextDigests = record.chunkCiphertextDigests;
   const baseIv = record.baseIv;
   if (typeof attachmentId !== "string" || !attachmentId.trim() || attachmentId.length > 96) return null;
+  if (!isSafeStorageToken(attachmentId, 96)) return null;
   if (typeof fileName !== "string" || fileName.length > MAX_FILE_NAME_CHARS) return null;
   if (typeof mimeType !== "string" || mimeType.length > MAX_MIME_TYPE_CHARS) return null;
   if (typeof byteSize !== "number" || !Number.isSafeInteger(byteSize) || byteSize < 0 || byteSize > MAX_ENCRYPTED_ATTACHMENT_BYTES) return null;
+  if (!isValidChunkByteSize(byteSize, MAX_ENCRYPTED_ATTACHMENT_BYTES)) return null;
   if (typeof plaintextSha256 !== "string" || !SHA256_HEX_PATTERN.test(plaintextSha256)) return null;
   if (typeof chunkCount !== "number" || !Number.isSafeInteger(chunkCount) || chunkCount < 0 || chunkCount > MAX_CHUNKED_ATTACHMENT_CHUNKS) return null;
+  if (!isValidChunkCount(chunkCount, MAX_CHUNKED_ATTACHMENT_CHUNKS)) return null;
   if (chunkPlaintextBytes !== CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES) return null;
   if (chunkCount !== expectedChunkCount(byteSize)) return null;
   if (typeof chunkCiphertextDigests !== "string") return null;
@@ -312,7 +340,11 @@ export function serializeChunkedAttachmentFrame(input: {
   ciphertext: Uint8Array;
 }): string {
   if (!input.attachmentId.trim() || input.attachmentId.length > 96) throw invalidInput("附件编号格式不对，无法处理。");
+  if (!isSafeStorageToken(input.attachmentId, 96)) throw invalidInput("附件编号格式不对，无法处理。");
   if (!Number.isSafeInteger(input.index) || input.index < 0 || input.index >= MAX_CHUNKED_ATTACHMENT_CHUNKS) throw invalidInput("附件分块编号不对，无法处理。");
+  if (!isValidChunkCiphertextLength(input.ciphertext.byteLength, CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES, AES_GCM_TAG_BYTES)) {
+    throw invalidInput("附件分块大小不对，无法安全发送。");
+  }
   const encoded = `${CHUNKED_ATTACHMENT_FRAME_PREFIX}${JSON.stringify({
     v: 1,
     kind: "encrypted-attachment-chunk",
@@ -336,10 +368,12 @@ export function parseChunkedAttachmentFrame(content: string): { attachmentId: st
     const index = record.index;
     const encodedCiphertext = record.ciphertext;
     if (typeof attachmentId !== "string" || !attachmentId.trim() || attachmentId.length > 96) return null;
+    if (!isSafeStorageToken(attachmentId, 96)) return null;
     if (typeof index !== "number" || !Number.isSafeInteger(index) || index < 0 || index >= MAX_CHUNKED_ATTACHMENT_CHUNKS) return null;
     if (typeof encodedCiphertext !== "string") return null;
     const ciphertext = base64UrlToBytes(encodedCiphertext);
     if (!ciphertext) return null;
+    if (!isValidChunkCiphertextLength(ciphertext.byteLength, CHUNKED_ATTACHMENT_CHUNK_PLAINTEXT_BYTES, AES_GCM_TAG_BYTES)) return null;
     return { attachmentId, index, ciphertext };
   } catch {
     return null;

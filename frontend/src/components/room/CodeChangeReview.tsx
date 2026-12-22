@@ -199,7 +199,11 @@ export function CodeChangeReview({
   const canCopy = patchText.trim().length > 0;
 
   return (
-    <article className="code-change-review" aria-label={`代码变更前后对照：${fileName}`}>
+    <article
+      className="code-change-review"
+      data-busy={busy ? "true" : undefined}
+      aria-label={`代码变更前后对照：${fileName}`}
+    >
       <header className="code-change-review__header">
         <div className="code-change-review__intro">
           <h3>{fileName}</h3>
