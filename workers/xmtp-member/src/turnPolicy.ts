@@ -1,3 +1,5 @@
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
+
 export interface TurnPolicyInput {
   text: string;
   selfName: string;
@@ -11,9 +13,10 @@ export interface TurnDecision {
   reason: "mentioned" | "turn" | "not_this_turn";
 }
 
-const BROADCAST_MENTION_RE = /(?:^|[^\w])@(?:all|全体)(?![\w-])/i;
+const WORD_OR_HYPHEN_RE = /[\p{L}\p{N}_-]/u;
+const BROADCAST_MENTION_RE = /(?:^|[^\w])@(?:all|全体)(?![\p{L}\p{N}_-])/iu;
 
-export function hasBroadcastMention(text: string): boolean {
+function hasBroadcastMention(text: string): boolean {
   return BROADCAST_MENTION_RE.test(text);
 }
 
@@ -25,7 +28,7 @@ function isSelfDirectlyMentioned(
 ): boolean {
   const candidates: string[] = [];
   const seenLower = new Set<string>();
-  for (const raw of [trimmedSelf, ...participants, ...(peerNames ?? [])]) {
+  for (const raw of cleanTurnNames(trimmedSelf, participants, peerNames)) {
     const name = raw.trim();
     if (!name) continue;
     const lower = name.toLowerCase();
@@ -50,7 +53,7 @@ function isSelfDirectlyMentioned(
       const endIdx = atIdx + 1 + candidate.length;
       if (endIdx > text.length) continue;
       if (text.slice(atIdx + 1, endIdx).toLowerCase() !== candidate.toLowerCase()) continue;
-      if (endIdx < text.length && /[a-zA-Z0-9_-]/.test(text[endIdx])) continue;
+      if (endIdx < text.length && WORD_OR_HYPHEN_RE.test(text[endIdx])) continue;
       matchedCandidate = candidate;
       break;
     }
@@ -69,7 +72,8 @@ function isSelfDirectlyMentioned(
 }
 
 export function decideReply(input: TurnPolicyInput): TurnDecision {
-  const { text, selfName, participants, peerNames, turnIndex } = input;
+  const { selfName, participants, peerNames, turnIndex } = input;
+  const text = input.text.replace(new RegExp(HIDDEN_IDENTIFIER_RE, "gu"), (char) => /[\t\r\n]/.test(char) ? char : "_");
 
   const trimmedSelf = selfName.trim();
   if (trimmedSelf.length > 0 && isSelfDirectlyMentioned(text, trimmedSelf, participants, peerNames)) {
@@ -80,12 +84,28 @@ export function decideReply(input: TurnPolicyInput): TurnDecision {
     return { reply: true, reason: "mentioned" };
   }
 
-  if (participants.length > 0) {
-    const currentParticipant = participants[turnIndex % participants.length];
+  if (trimmedSelf.length === 0) {
+    return { reply: false, reason: "not_this_turn" };
+  }
+
+  if (participants.length > 0 && Number.isSafeInteger(turnIndex) && turnIndex >= 0) {
+    const safeTurnIndex = Number.isSafeInteger(turnIndex) && turnIndex >= 0 ? turnIndex : 0;
+    const hit = matchTrimmedTurn(participants[safeTurnIndex % participants.length], trimmedSelf);
+    if (hit !== null) return hit;
+    const currentParticipant = participants[safeTurnIndex % participants.length];
     if (currentParticipant.toLowerCase() === selfName.toLowerCase()) {
       return { reply: true, reason: "turn" };
     }
   }
 
   return { reply: false, reason: "not_this_turn" };
+}
+
+function matchTrimmedTurn(raw: unknown, trimmedSelf: string): TurnDecision | null {
+  if (typeof raw !== "string") return { reply: false, reason: "not_this_turn" };
+  return raw.trim().toLowerCase() === trimmedSelf.toLowerCase() ? { reply: true, reason: "turn" } : null;
+}
+
+function cleanTurnNames(self: string, participants: unknown[], peers?: unknown[]): string[] {
+  return [self, ...participants, ...(peers ?? [])].filter((x): x is string => typeof x === "string");
 }

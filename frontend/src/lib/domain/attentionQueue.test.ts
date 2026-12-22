@@ -216,7 +216,7 @@ describe("approvalAttentionItem", () => {
     });
 
     expect(item.title).toBe("协作者想进入「产品发布」");
-    expect(item.href).toBe("/rooms/room%201?panel=members");
+    expect(item.href).toBe("/rooms/room%201?panel=members&focus=approval&redemption=join+1");
     expect(item.primaryLabel).toBe("去拍板");
   });
 });

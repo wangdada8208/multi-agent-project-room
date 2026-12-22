@@ -1,9 +1,14 @@
 import { spawn } from "node:child_process";
 import { constants, readdirSync } from "node:fs";
-import { access, readFile, stat } from "node:fs/promises";
+import { access, lstat, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { stripVTControlCharacters } from "node:util";
+import { redactSecrets } from "../connectors/redact.ts";
 import { CLI_AGENT_SPECS } from "../engines/cliAgentSpecs.ts";
+import { readStateFileNoFollow } from "../secureFile.ts";
+import { probeChildEnv } from "./probeChildEnv.ts";
+import { cleanDisplayName } from "./displayName.ts";
 import type { HelperConfig, KnownCliAgent, LocalAgent, LoginState } from "./types.ts";
 
 /**
@@ -15,8 +20,13 @@ export function buildExpandedPath(
   homeDir?: string,
   platform: NodeJS.Platform = process.platform
 ): string {
+  const absoluteDir = (dir: string): boolean => platform === "win32" ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir);
   if (platform === "win32") {
-    return env.PATH ?? env.Path ?? "";
+    return (env.PATH ?? env.Path ?? "")
+      .split(";")
+      .map((dir) => dir.trim())
+      .filter((dir) => dir && absoluteDir(dir))
+      .join(";");
   }
 
   const home = (homeDir ?? env.HOME ?? os.homedir()).trim();
@@ -24,7 +34,8 @@ export function buildExpandedPath(
   const entries: string[] = [];
   const push = (dir: string | undefined) => {
     const cleaned = (dir || "").trim();
-    if (!cleaned || seen.has(cleaned)) return;
+    if (cleaned.includes(path.posix.delimiter) || /[\p{Cc}\p{Cs}]/u.test(cleaned)) return;
+    if (!cleaned || !absoluteDir(cleaned) || seen.has(cleaned)) return;
     seen.add(cleaned);
     entries.push(cleaned);
   };
@@ -105,8 +116,8 @@ export const KNOWN_CLI_AGENTS: readonly KnownCliAgent[] = [
 export interface DetectDeps {
   /** 在 PATH 中查找命令，返回绝对路径或 null。不得调用 shell（不用 `which`）。 */
   findOnPath: (binary: string) => Promise<string | null>;
-  /** 运行 `<binary> --version`，3 秒超时，返回首行或 null。 */
-  readVersion: (binaryPath: string, args: string[]) => Promise<string | null>;
+  /** 直接执行只读探测命令；默认 3 秒、调用方可给更严格超时，返回首行或 null。 */
+  readVersion: (binaryPath: string, args: string[], timeoutMs?: number) => Promise<string | null>;
   /** 判断存在与否，不读内容；minBytes 时文件还需达到最小字节数。 */
   exists: (pathFromHome: string, minBytes?: number) => Promise<boolean>;
   /** 运行命令并返回 stdout 全部行（Magpie `ls` 这类多行输出用）；失败/超时返回 null。 */
@@ -121,6 +132,12 @@ export interface DetectDeps {
   platform?: NodeJS.Platform;
 }
 
+const MAGPIE_MAX_ROWS = 128;
+const MAGPIE_MAX_LINE_CHARS = 1_024;
+const MAGPIE_MAX_NAME_CHARS = 64;
+const MAGPIE_MAX_MODEL_CHARS = 80;
+const MAGPIE_AGENT_KEY_MAX_CHARS = 45;
+
 /**
  * magpie ls 一行 → {name, model}。模型列是 `—` / `provider` / 空时记 null（Magpie 未托管该 Agent 的模型）。
  * 行尾必须是 Agent 配置文件路径（~ 或 / 开头），否则不是有效 Agent 行。
@@ -129,16 +146,17 @@ export interface DetectDeps {
  */
 export function parseMagpieLs(lines: string[]): { name: string; model: string | null }[] {
   const rows: { name: string; model: string | null }[] = [];
-  for (const line of lines) {
+  for (const line of lines.slice(0, MAGPIE_MAX_ROWS)) {
+    if (line.length > MAGPIE_MAX_LINE_CHARS) continue;
     const m = /^\s*(.+?)\s{2,}(.+?)\s{2,}((?:~|\/)\S+)\s*$/.exec(line);
     if (!m) continue;
     const name = m[1].trim();
-    if (!name || /not detected/i.test(m[2])) continue;
+    if (!name || name.length > MAGPIE_MAX_NAME_CHARS || /not detected/i.test(m[2])) continue;
     let spec = m[2].split("·")[0].trim().replace(/\[.*?\]\s*$/, "");
     if (spec.startsWith("magpie/")) spec = spec.slice("magpie/".length);
     // "provider —" 这类「用回自家服务商」的写法也算未托管；模型 id 本身不含空格。
     spec = spec.split(/\s+/)[0];
-    const model = spec === "—" || spec === "-" || spec === "provider" || !spec ? null : spec;
+    const model = spec === "—" || spec === "-" || spec === "provider" || !spec || spec.length > MAGPIE_MAX_MODEL_CHARS ? null : spec;
     rows.push({ name, model });
   }
   return rows;
@@ -179,11 +197,55 @@ const MAGPIE_GATEWAY_JSON_CANDIDATES = [
   "Library/Application Support/magpie/config/gateway.json",
 ] as const;
 
-function magpieAgentKey(name: string): string {
-  return `magpie:${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
+function homePathAllowedOnPlatform(pathFromHome: string, platform: NodeJS.Platform): boolean {
+  const normalized = pathFromHome.replace(/\\/g, "/");
+  if (normalized.startsWith("Library/")) return platform === "darwin";
+  if (normalized.startsWith("AppData/")) return platform === "win32";
+  return true;
 }
 
-export const AGENT_PROBE_CONCURRENCY = 6;
+function magpieAgentKey(name: string): string | null {
+  const key = `magpie:${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
+  return key.length > "magpie:".length && key.length <= MAGPIE_AGENT_KEY_MAX_CHARS ? key : null;
+}
+
+/** 只接受明确的回环网关地址；`localhost.evil` 或畸形的 127 串绝不能变成出站 URL。 */
+function magpieGatewayBaseUrl(addr: string): string | null {
+  const trimmed = addr.trim();
+  if (!trimmed || trimmed.length > 128 || /[\s/?#]/.test(trimmed)) return null;
+
+  let host: string | null = null;
+  let portText: string | undefined;
+  const localhost = /^localhost(?::(\d{1,5}))?$/i.exec(trimmed);
+  const bracketedIpv6 = /^\[::1\](?::(\d{1,5}))?$/.exec(trimmed);
+  const bareIpv6 = /^::1$/.exec(trimmed);
+  const ipv4 = /^(127(?:\.(?:\d{1,3})){3})(?::(\d{1,5}))?$/.exec(trimmed);
+  if (localhost) {
+    host = "localhost";
+    portText = localhost[1];
+  } else if (bracketedIpv6) {
+    host = "[::1]";
+    portText = bracketedIpv6[1];
+  } else if (bareIpv6) {
+    host = "[::1]";
+  } else if (ipv4) {
+    if (ipv4[1].split(".").some((part) => /^0\d/.test(part))) return null;
+    const octets = ipv4[1].split(".").map(Number);
+    if (octets.some((part) => part > 255)) return null;
+    host = ipv4[1];
+    portText = ipv4[2];
+  }
+  if (!host) return null;
+  let port = "";
+  if (portText !== undefined) {
+    const parsed = Number(portText);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) return null;
+    port = `:${parsed}`;
+  }
+  return `http://${host}${port}/v1`;
+}
+
+const AGENT_PROBE_CONCURRENCY = 6;
 
 async function mapWithConcurrency<T, R>(
   items: readonly T[],
@@ -206,6 +268,35 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
+/** 探测输出进入本机页面与 Hub 心跳前一律降敏：控制字符折叠、密钥模式遮盖、绝对路径整条丢弃。 */
+export function sanitizeDiscoveredText(input: unknown, maxLength = 80): string | undefined {
+  if (typeof input !== "string") return undefined;
+  const value = stripVTControlCharacters(input);
+  const cleaned = cleanDisplayName(redactSecrets(value), maxLength);
+  if (!cleaned) return undefined;
+  if (/(^|[^\p{L}\p{N}_./\\-])(?:\/+|~[\\/]|[A-Za-z]:[\\/]|\\\\)/u.test(cleaned)) return undefined;
+  return cleaned;
+}
+
+/** Hardened discovery sanitizer that also defeats invisible-format (ZWS/bidi) split secrets. */
+export function sanitizeDiscoveredTextStrict(input: unknown, maxLength = 80): string | undefined {
+  if (typeof input !== "string") return undefined;
+  const stripped = stripVTControlCharacters(input);
+  const spaced = redactSecrets(stripped.replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]+/gu, " "));
+  const compactedRaw = stripped.replace(/\p{Cf}+/gu, "");
+  const compacted = redactSecrets(compactedRaw);
+  const best = compacted !== compactedRaw && compacted.includes("[REDACTED") ? compacted : spaced;
+  return sanitizeDiscoveredText(best, maxLength);
+}
+
+async function safeProbe<T>(probe: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await probe();
+  } catch {
+    return fallback;
+  }
+}
+
 async function detectKnownCliAgent(
   spec: KnownCliAgent,
   deps: DetectDeps,
@@ -213,17 +304,27 @@ async function detectKnownCliAgent(
 ): Promise<LocalAgent | null> {
   let binaryPath: string | null = null;
   for (const name of spec.binaries) {
-    binaryPath = await deps.findOnPath(name);
+    binaryPath = await safeProbe(() => deps.findOnPath(name), null);
     if (binaryPath) break;
   }
   if (!binaryPath) return null;
-  const version = (await deps.readVersion(binaryPath, spec.versionArgs)) ?? undefined;
+  let sanitizedVersion: string | undefined;
+  try {
+    const version = sanitizeDiscoveredText(await deps.readVersion(binaryPath, spec.versionArgs));
+    sanitizedVersion = version;
+  } catch {
+    sanitizedVersion = undefined;
+  }
+  const version = sanitizedVersion;
 
   let loginState: LoginState = "needs-login";
   for (const marker of spec.loginMarkers) {
     const markerPath = typeof marker === "string" ? marker : marker.path;
     const markerMin = typeof marker === "string" ? undefined : marker.minBytes;
-    if (await deps.exists(markerPath, markerMin)) {
+    const markerPlatforms = typeof marker === "string" ? undefined : marker.platforms;
+    const platformAllowed = !markerPlatforms || markerPlatforms.some((item) => item === "posix" ? platform !== "win32" : item === platform);
+    if (!platformAllowed || !homePathAllowedOnPlatform(markerPath, platform)) continue;
+    if (await safeProbe(() => deps.exists(markerPath, markerMin), false)) {
       loginState = "likely-ready";
       break;
     }
@@ -231,11 +332,11 @@ async function detectKnownCliAgent(
   if (spec.kind === "codex") {
     let sandboxReady = false;
     if (platform === "darwin" && deps.hasDarwinSandbox) {
-      sandboxReady = await deps.hasDarwinSandbox();
+      sandboxReady = await safeProbe(() => deps.hasDarwinSandbox!(), false);
     } else if (deps.hasBwrap) {
-      sandboxReady = await deps.hasBwrap();
+      sandboxReady = await safeProbe(() => deps.hasBwrap!(), false);
     } else if (platform === "linux") {
-      sandboxReady = Boolean(await deps.findOnPath("bwrap"));
+      sandboxReady = Boolean(await safeProbe(() => deps.findOnPath("bwrap"), null));
     }
     if (!sandboxReady) loginState = "unknown";
   }
@@ -256,16 +357,19 @@ interface MagpieDetection {
 }
 
 async function detectMagpie(deps: DetectDeps): Promise<MagpieDetection> {
-  const magpiePath = await deps.findOnPath("magpie");
+  const magpiePath = await safeProbe(() => deps.findOnPath("magpie"), null);
   if (!magpiePath || !deps.runLines) return { rows: [], gatewayBaseUrl: null };
-  const rows = parseMagpieLs((await deps.runLines(magpiePath, ["ls"])) ?? []);
+  const rows = parseMagpieLs((await safeProbe(() => deps.runLines!(magpiePath, ["ls"]), null)) ?? []);
+  const platform = deps.platform ?? process.platform;
   let gatewayBaseUrl: string | null = null;
   if (rows.some((r) => r.model !== null) && deps.readJsonFile) {
     for (const rel of MAGPIE_GATEWAY_JSON_CANDIDATES) {
-      const j = (await deps.readJsonFile(rel)) as { addr?: unknown } | null;
+      if (!homePathAllowedOnPlatform(rel, platform)) continue;
+      const j = (await safeProbe(() => deps.readJsonFile!(rel), null)) as { addr?: unknown } | null;
       const addr = typeof j?.addr === "string" ? j.addr.trim() : "";
-      if (/^127\.|^\[?::1\]?$|^localhost[:.]/i.test(addr)) {
-        gatewayBaseUrl = `http://${addr}/v1`;
+      const parsed = magpieGatewayBaseUrl(addr);
+      if (parsed) {
+        gatewayBaseUrl = parsed;
         break;
       }
     }
@@ -294,9 +398,9 @@ export async function detectLocalAgents(
   const platform = deps.platform ?? process.platform;
   const [detected, magpie] = await Promise.all([
     mapWithConcurrency(KNOWN_CLI_AGENTS, AGENT_PROBE_CONCURRENCY, (spec) =>
-      detectKnownCliAgent(spec, deps, platform)
+      safeProbe(() => detectKnownCliAgent(spec, deps, platform), null)
     ),
-    detectMagpie(deps),
+    safeProbe(() => detectMagpie(deps), { rows: [], gatewayBaseUrl: null } as MagpieDetection),
   ]);
   const out = detected.filter((agent): agent is LocalAgent => agent !== null);
 
@@ -312,14 +416,18 @@ export async function detectLocalAgents(
       }
     }
     if (row.model === null || !magpie.gatewayBaseUrl) continue;
+    const model = sanitizeDiscoveredText(row.model, 80);
+    if (!model) continue;
+    const key = magpieAgentKey(row.name);
+    if (!key) continue;
     out.push({
-      key: magpieAgentKey(row.name),
+      key,
       kind: "openai-compatible",
-      displayName: row.name,
+      displayName: sanitizeDiscoveredText(row.name, 64) ?? "Magpie Agent",
       source: "detected",
       baseUrl: magpie.gatewayBaseUrl,
-      model: row.model,
-      version: row.model,
+      model,
+      version: model,
       loginState: "likely-ready",
     });
   }
@@ -334,7 +442,13 @@ export async function detectLocalAgents(
       ...(manual.baseUrl ? { baseUrl: manual.baseUrl } : {}),
     });
   }
-  return out;
+  const emittedMagpieKeys = new Set<string>();
+  return out.filter((agent) => {
+    if (!agent.key.startsWith("magpie:")) return true;
+    if (emittedMagpieKeys.has(agent.key)) return false;
+    emittedMagpieKeys.add(agent.key);
+    return true;
+  });
 }
 
 /**
@@ -343,14 +457,15 @@ export async function detectLocalAgents(
  * - readVersion：spawn 直接执行（无 shell，注入扩展 PATH 保证 #!/usr/bin/env node 可用），3 秒超时杀进程。
  * - exists：相对家目录拼接，只 stat 不读内容。
  */
-/** spawn 直接执行（无 shell，注入扩展 PATH），超时杀进程，返回 stdout 全文或 null。 */
+/** spawn 直接执行（无 shell，注入扩展 PATH），超时杀进程；退出码为 0 才返回 stdout。 */
 function runAndCapture(
   binaryPath: string,
   args: string[],
   searchPath: string,
   timeoutMs: number
 ): Promise<string | null> {
-  return new Promise((resolve) => {
+  let closeCode: number | null = null;
+  const completed = new Promise<string | null>((resolve) => {
     let out = "";
     let done = false;
     const finish = (value: string | null) => {
@@ -362,25 +477,39 @@ function runAndCapture(
     let child;
     try {
       child = spawn(binaryPath, args, {
-        env: { ...process.env, PATH: searchPath },
+        env: probeChildEnv(searchPath, process.env, process.platform),
         stdio: ["ignore", "pipe", "ignore"],
         shell: false,
-        timeout: timeoutMs,
+        detached: process.platform !== "win32",
       });
     } catch {
       finish(null);
       return;
     }
+    const killTree = () => {
+      if (process.platform !== "win32" && typeof child.pid === "number") {
+        try { process.kill(-child.pid, "SIGKILL"); } catch {}
+      }
+      try { child.kill("SIGKILL"); } catch {}
+    };
+    const timer = setTimeout(() => {
+      killTree();
+      finish(null);
+    }, Math.max(1, timeoutMs));
+    timer.unref?.();
     child.stdout?.on("data", (chunk: Buffer) => {
-      out += chunk.toString("utf8");
+      if (out.length < 64 * 1024) out += chunk.toString("utf8", 0, Math.min(chunk.length, 64 * 1024 - out.length));
+      if (out.length >= 64 * 1024) killTree();
     });
-    child.on("error", () => finish(null));
-    child.on("close", () => finish(out));
+    child.on("close", (code) => { closeCode = code; });
+    child.on("error", () => { clearTimeout(timer); finish(null); });
+    child.on("close", () => { clearTimeout(timer); finish(out); });
   });
+  return completed.then((out) => closeCode === 0 ? out : null);
 }
 
-export function defaultDetectDeps(): DetectDeps {
-  const home = os.homedir();
+export function defaultDetectDeps(homeDir?: string): DetectDeps {
+  const home = homeDir ?? os.homedir();
   const searchPath = buildExpandedPath(process.env, home);
   const pathexts =
     process.platform === "win32"
@@ -416,8 +545,8 @@ export function defaultDetectDeps(): DetectDeps {
   return {
     platform: process.platform,
     findOnPath,
-    readVersion(binaryPath, args) {
-      return runAndCapture(binaryPath, args, searchPath, 3000).then(
+    readVersion(binaryPath, args, timeoutMs = 3000) {
+      return runAndCapture(binaryPath, args, searchPath, timeoutMs).then(
         (out) =>
           out
             ?.split(/\r?\n/)
@@ -433,17 +562,18 @@ export function defaultDetectDeps(): DetectDeps {
     async readJsonFile(pathFromHome) {
       try {
         const p = path.join(home, pathFromHome);
-        const st = await stat(p);
-        if (!st.isFile() || st.size > 1024 * 1024) return null;
-        return JSON.parse(await readFile(p, "utf8")) as unknown;
+        const text = await readStateFileNoFollow(p, "assistant config", 1024 * 1024);
+        if (text === null) return null;
+        return JSON.parse(text) as unknown;
       } catch {
         return null;
       }
     },
     async exists(pathFromHome, minBytes) {
       try {
-        const st = await stat(path.join(home, pathFromHome));
-        if (minBytes !== undefined && st.isFile()) return st.size >= minBytes;
+        const st = await lstat(path.join(home, pathFromHome));
+        if (st.isSymbolicLink()) return false;
+        if (minBytes !== undefined) return st.isFile() && st.size >= minBytes;
         return true;
       } catch {
         return false;

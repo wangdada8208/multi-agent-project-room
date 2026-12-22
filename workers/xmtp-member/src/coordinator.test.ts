@@ -78,6 +78,9 @@ test("nextStep honors injected maxRounds and falls back to 3 on bad input", () =
   // Hub 建议 max_rounds=2：第 2 轮被拒即升级，不再重试。
   assert.equal(nextStep({ ...task, round: 2 }, { accepted: false, challenge: "x" }, 2), "escalate");
   assert.equal(nextStep({ ...task, round: 1 }, { accepted: false, challenge: "x" }, 2), "retry");
+  assert.equal(nextStep({ ...task, round: 3 }, { accepted: false, challenge: "x" }, 4), "retry");
+  assert.equal(nextStep({ ...task, round: 4 }, { accepted: false, challenge: "x" }, 4), "escalate");
+  assert.equal(nextStep({ ...task, round: 64 }, { accepted: false, challenge: "x" }, 99), "escalate");
   // 非法值回落出厂默认 3。
   assert.equal(nextStep({ ...task, round: 3 }, { accepted: false, challenge: "x" }, 0), "escalate");
   assert.equal(nextStep({ ...task, round: 2 }, { accepted: false, challenge: "x" }, Number.NaN), "retry");

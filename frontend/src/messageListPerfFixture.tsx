@@ -61,7 +61,7 @@ window.renderMessageListFixture = (count: number) => {
   const byId = new Map(currentMessages.map((message) => [message.id, message]));
   const started = performance.now();
   flushSync(() => {
-    root.render(<MessageList messages={currentMessages} byId={byId} />);
+    root.render(<MessageList roomId="room-1" messages={currentMessages} byId={byId} />);
   });
   const ms = performance.now() - started;
   const stream = document.querySelector<HTMLElement>(".wb-stream");

@@ -9,18 +9,24 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, case, delete, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.permissions.service import get_room_permission, require_role
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import normalize_visible_name
+from app.core.text import (
+    has_invisible_metadata_chars,
+    metadata_text_is_clean,
+    normalize_visible_name,
+    validate_xmtp_group_id,
+)
 from app.models.room import Room
 from app.models.user import User
 from app.models.room_permission import RoomPermission
 from app.models.room_invite import RoomInvite
 from app.models.room_invite_redemption import RoomInviteRedemption
+from app.api.invites_support import _require_role_for_update
+from app.permissions.service import _is_storable_id
 
 router = APIRouter(prefix="/api/v1/rooms", tags=["rooms"])
 
@@ -42,10 +48,15 @@ def room_page_after(cursor: str | None):
         if not isinstance(values, list) or len(values) != 2:
             raise ValueError
         created_at, room_id = values
+        if not metadata_text_is_clean(room_id) or has_invisible_metadata_chars(room_id):
+            raise ValueError
         created_at = datetime.fromisoformat(created_at)
+        if created_at.tzinfo is None or created_at.utcoffset() is None:
+            raise ValueError
+        created_at = created_at.astimezone(timezone.utc)
         if not isinstance(room_id, str) or not 1 <= len(room_id) <= 36 or "\0" in room_id:
             raise ValueError
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         raise HTTPException(422, "Invalid room cursor") from None
     return or_(
         Room.created_at < created_at,
@@ -60,6 +71,7 @@ _SAFE_SETTINGS_KEYS = frozenset({
     "team_config_markdown",
     "default_max_rounds",
     "suggested_scopes",
+    "routines",
 })
 _FORBIDDEN_PLAINTEXT_KEY_NAMES = frozenset({
     "content",
@@ -161,7 +173,18 @@ def _walk_forbidden_settings_tokens(value, scope_is_forbidden, _depth: int = 0) 
 def _is_schema_settings_key(path: tuple[str, ...], key: str) -> bool:
     if not path:
         return key in _SAFE_SETTINGS_KEYS
-    return path == ("house_rules",) and key in {"scopes", "notes"}
+    if path == ("house_rules",):
+        return key in {"scopes", "notes", "corrections"}
+    if path == ("house_rules", "corrections"):
+        return key in {"title", "rule_text", "author_id", "source_approval_id", "doc_id", "created_at"}
+    if path == ("routines",):
+        return key in {
+            "id", "name", "seat_ref", "preset_id", "prompt_template",
+            "cadence", "mode", "enabled", "max_runs_per_day", "output_kind",
+        }
+    if path == ("routines", "cadence"):
+        return key in {"kind", "hour", "weekday", "interval_hours"}
+    return False
 
 
 def _reject_plaintext_carrier_keys(value, _path: tuple[str, ...] = (), _depth: int = 0) -> None:
@@ -200,7 +223,13 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
 
     if "template_key" in settings:
         value = settings["template_key"]
-        if not isinstance(value, str) or not value.strip() or len(value) > 64:
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value) > 64
+            or not metadata_text_is_clean(value)
+            or has_invisible_metadata_chars(value)
+        ):
             raise HTTPException(status_code=422, detail="template_key must be a bounded string")
 
     if "house_rules" in settings:
@@ -209,7 +238,10 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
             _validate_house_rules(value)
         elif isinstance(value, list):
             if len(value) > _MAX_HOUSE_RULE_NOTES or any(
-                not isinstance(note, str) or len(note) > _MAX_HOUSE_RULE_NOTE_CHARS for note in value
+                not isinstance(note, str)
+                or len(note) > _MAX_HOUSE_RULE_NOTE_CHARS
+                or not metadata_text_is_clean(note, allow_newline=True)
+                for note in value
             ):
                 raise HTTPException(status_code=422, detail="house_rules notes are too large")
         else:
@@ -217,7 +249,11 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
 
     if "team_config_markdown" in settings:
         value = settings["team_config_markdown"]
-        if not isinstance(value, str) or len(value) > _MAX_TEAM_CONFIG_CHARS:
+        if (
+            not isinstance(value, str)
+            or len(value) > _MAX_TEAM_CONFIG_CHARS
+            or not metadata_text_is_clean(value, allow_newline=True)
+        ):
             raise HTTPException(status_code=422, detail="team_config_markdown must be a bounded string")
 
     if "default_max_rounds" in settings:
@@ -231,10 +267,15 @@ def _validate_safe_settings_schema(settings: dict, validate_scope_list) -> None:
             raise HTTPException(status_code=422, detail="suggested_scopes must be a list")
         validate_scope_list(value, field="settings suggested_scopes")
 
+    if "routines" in settings:
+        from app.routines.schemas import validate_routines
+
+        validate_routines(settings["routines"])
+
 
 def validate_room_settings_payload(settings: dict) -> dict:
     """Validate safe metadata + hard-forbidden scope rules for settings_json."""
-    from app.api.invites import scope_is_forbidden, validate_scope_list
+    from app.api.invites_support import scope_is_forbidden, validate_scope_list
 
     try:
         serialized = json.dumps(settings, ensure_ascii=False)
@@ -269,13 +310,12 @@ async def update_room_settings(
     rules). Each write bumps settings_version so helpers detect the change via
     heartbeat.
     """
-    await require_role(room_id, current_user, db, min_role="owner")
+    room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
-    room = await db.get(Room, room_id, populate_existing=True, with_for_update=True)
-    if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
-
+    await _validate_routine_seats(db, room, payload.settings)
     validate_room_settings_payload(payload.settings)
+    if room.settings_version >= 2**31 - 1:
+        raise HTTPException(status_code=409, detail="房间设置版本已达上限，无法继续修改")
     room.settings_json = payload.settings
     room.settings_version += 1
     await db.commit()
@@ -284,6 +324,42 @@ async def update_room_settings(
         "settings_version": room.settings_version,
         "settings_json": room.settings_json,
     }
+
+
+async def _validate_routine_seats(db: AsyncSession, room: Room, settings) -> None:
+    """Wave 128B: every routines[].seat_ref must resolve to a live seat of
+    this room (no silent downgrade). Bounded pre-check for well-formed
+    entries only — validate_room_settings_payload still rejects every
+    malformed shape before the write, and this runs before any assignment
+    so a rejection leaves settings_json/settings_version untouched.
+    """
+    routines = settings.get("routines") if isinstance(settings, dict) else None
+    if not isinstance(routines, list) or not 1 <= len(routines) <= 4:
+        return
+    refs = [
+        routine.get("seat_ref")
+        for routine in routines
+        if isinstance(routine, dict)
+        and isinstance(routine.get("seat_ref"), str)
+        and routine.get("seat_ref").strip()
+    ]
+    if not refs:
+        return
+    from app.routines.engine import resolve_room_seat, resolve_room_seats
+
+    # One batched SELECT primes this transaction's seat resolution; the
+    # per-ref checks below then answer from that snapshot instead of
+    # issuing one SELECT per routine. The first unresolvable ref in
+    # routine order still rejects the whole write.
+    await resolve_room_seats(db, room.id, refs)
+    for routine in routines:
+        ref = routine.get("seat_ref") if isinstance(routine, dict) else None
+        if isinstance(ref, str) and ref.strip():
+            if await resolve_room_seat(db, room.id, ref) is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail="routines[].seat_ref does not resolve to a room seat",
+                )
 
 
 @router.get("")
@@ -338,7 +414,6 @@ async def create_room(
     )
     db.add(perm)
     await db.commit()
-    await db.refresh(room)
     return {"room": room.to_dict()}
 
 
@@ -348,11 +423,40 @@ async def get_room(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> dict:
-    from app.chat.service import resolve_room
-    room = await resolve_room(db, room_id)
-    if room is None or not room.is_active:
+    if not _is_storable_id(room_id):
+        raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
+    if len(room_id) > 120 or not metadata_text_is_clean(room_id):
+        raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
+    room_rows = (await db.execute(
+        select(Room, RoomPermission)
+        .select_from(Room)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == Room.id,
+                RoomPermission.user_id == current_user.id,
+            ),
+        )
+        .where(or_(
+            Room.id == room_id,
+            and_(Room.name == room_id, Room.is_active == True),
+        ))
+        .order_by(case((Room.id == room_id, 0), else_=1), Room.created_at, Room.id)
+        .limit(2)
+    )).all()
+    room_row = None
+    if room_rows and room_rows[0][0].id == room_id:
+        room_row = room_rows[0]
+    elif len(room_rows) == 1:
+        room_row = room_rows[0]
+    room = room_row[0] if room_row is not None else None
+    permission = room_row[1] if room_row is not None else None
+    if room is None:
+        raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
+    if not room.is_active:
+        if permission is None:
+            raise HTTPException(status_code=403, detail="你还没有这个房间的访问权限")
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
-    permission = await get_room_permission(room.id, current_user, db)
     if permission is None:
         now = datetime.now(timezone.utc)
         pending = (await db.execute(
@@ -377,21 +481,22 @@ async def get_room(
 @router.delete("/{room_id}")
 async def deactivate_room(room_id: str, db: AsyncSession = Depends(get_db),
                           current_user: User = Depends(get_current_user)) -> dict:
-    """Owner-only soft deletion; retain FK history, revoke all live subscriptions."""
-    room = await db.get(Room, room_id)
-    if room is None:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    """Owner-only soft deletion."""
+    if not _is_storable_id(room_id): raise HTTPException(403, "只有房主可以执行此操作")
+    room = await db.get(Room, room_id, populate_existing=True, with_for_update=True)
     permission = (await db.execute(select(RoomPermission).where(
         RoomPermission.room_id == room_id, RoomPermission.user_id == current_user.id))).scalar_one_or_none()
+    not_found = HTTPException(status_code=404, detail="房间不存在或已关闭")
     if not permission or permission.role != "owner":
         raise HTTPException(status_code=403, detail="只有房主可以执行此操作")
+    if room is None or not room.is_active: raise not_found
     room.is_active = False
     await db.commit()  # ORM hook queues room-only hint in this transaction.
     return {"ok": True}
 
 
 class ShareLinkRequest(BaseModel):
-    expires_hours: int = Field(default=72, ge=1, le=720)
+    expires_hours: int = Field(default=72, ge=1, le=720, strict=True)
 
 
 import secrets as _secrets
@@ -406,11 +511,7 @@ async def create_share_link(
 ) -> dict:
     """Generate a shareable read-only link for a room."""
 
-    await require_role(room_id, current_user, db, min_role="owner")
-
-    room = await db.get(Room, room_id)
-    if room is None:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+    room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
     # End-to-end encrypted rooms have no body on the Hub, so a read-only share
     # link is meaningless there. Refuse it outright instead of handing out a
@@ -449,40 +550,44 @@ async def get_shared_room_messages(
     token: str,
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Public endpoint for shared room read access. No auth required."""
-    from sqlalchemy import select
+    """Public endpoint for shared room read access. No auth required.
+
+    The token, its still-privileged creator, and the room load in ONE
+    boundary query (outer joins keep each failure mode mapped to its
+    existing status code instead of conflating them)."""
     from app.models.room_share import RoomShareToken
-    from datetime import datetime, timezone
 
-    stmt = select(RoomShareToken).where(
-        RoomShareToken.token == token,
-        RoomShareToken.expires_at > datetime.now(timezone.utc),
-    )
-    result = await db.execute(stmt)
-    share = result.scalars().first()
-    if share is None:
+    if not _is_storable_id(token):
         raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
-
-    creator = await db.get(User, share.created_by)
-    if creator is None or getattr(creator, "is_active", True) is False:
-        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
-
-    creator_perm = (await db.execute(
-        select(RoomPermission).where(
-            RoomPermission.room_id == share.room_id,
-            RoomPermission.user_id == share.created_by,
+    row = (await db.execute(
+        select(RoomShareToken, User.is_active, RoomPermission, Room)
+        .select_from(RoomShareToken)
+        .outerjoin(User, User.id == RoomShareToken.created_by)
+        .outerjoin(
+            RoomPermission,
+            and_(
+                RoomPermission.room_id == RoomShareToken.room_id,
+                RoomPermission.user_id == RoomShareToken.created_by,
+            ),
         )
-    )).scalar_one_or_none()
-    if not creator_perm or creator_perm.role not in ("owner", "member"):
+        .outerjoin(Room, Room.id == RoomShareToken.room_id)
+        .where(
+            RoomShareToken.token == token,
+            RoomShareToken.expires_at > datetime.now(timezone.utc),
+        )
+    )).first()
+    if row is None:
         raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
-
-    from app.chat.service import list_messages
-    room = await db.get(Room, share.room_id)
+    share, creator_active, creator_perm, room = row
+    if creator_active is not True or not creator_perm or creator_perm.role not in ("owner", "member"):
+        raise HTTPException(status_code=404, detail="分享链接不存在或已过期")
     if room is None or not room.is_active:
         raise HTTPException(status_code=404, detail="房间不存在或已关闭")
+
+    from app.chat.service import list_messages
     messages = [] if room.transport == "xmtp" else await list_messages(db, share.room_id, page=1, limit=100)
     return {
-        "room_name": room.name if room else "Room",
+        "room_name": "Room" if room.transport == "xmtp" else room.name,
         "messages": [m.to_dict() for m in messages],
     }
 
@@ -496,15 +601,15 @@ async def revoke_share_token(
 ) -> dict:
     from app.models.room_share import RoomShareToken
 
-    await require_role(room_id, current_user, db, min_role="owner")
-    stmt = select(RoomShareToken).where(
+    await _require_role_for_update(db, room_id, current_user, min_role="owner")
+    if not _is_storable_id(token):
+        raise HTTPException(status_code=404, detail="分享链接不存在")
+    stmt = delete(RoomShareToken).where(
         RoomShareToken.room_id == room_id,
         RoomShareToken.token == token,
-    )
-    share = (await db.execute(stmt)).scalar_one_or_none()
-    if share is None:
+    ).returning(RoomShareToken.id)
+    if (await db.execute(stmt)).scalar_one_or_none() is None:
         raise HTTPException(status_code=404, detail="分享链接不存在")
-    await db.delete(share)
     await db.commit()
     return {"revoked": True, "token": token}
 
@@ -517,19 +622,50 @@ async def revoke_all_share_tokens(
 ) -> dict:
     from app.models.room_share import RoomShareToken
 
-    await require_role(room_id, current_user, db, min_role="owner")
-    stmt = select(RoomShareToken).where(RoomShareToken.room_id == room_id)
-    tokens = (await db.execute(stmt)).scalars().all()
-    count = len(tokens)
-    for t in tokens:
-        await db.delete(t)
+    await _require_role_for_update(db, room_id, current_user, min_role="owner")
+    # One bulk DELETE for the whole room instead of loading every token row
+    # and deleting them one round trip at a time.
+    from sqlalchemy import delete as _delete
+
+    result = await db.execute(
+        _delete(RoomShareToken)
+        .where(RoomShareToken.room_id == room_id)
+        .execution_options(synchronize_session=False)
+    )
     await db.commit()
-    return {"revoked": True, "count": count}
+    return {"revoked": True, "count": result.rowcount or 0}
 
 
 class XmtpBindingRequest(BaseModel):
     model_config = {"extra": "forbid"}
     xmtp_group_id: str = Field(min_length=1, max_length=128)
+
+    _check_group_id = field_validator("xmtp_group_id")(validate_xmtp_group_id)
+
+
+async def _xmtp_group_is_unclaimed(db: AsyncSession, group_id: str, room_id: str) -> bool:
+    """Serialize same-group claims on PostgreSQL, then reject active occupants.
+
+    There is deliberately no schema change here: the transaction-scoped advisory
+    lock is the cross-room serialization point, and the locked transaction then
+    checks for another live XMTP room before its conditional first-claim UPDATE.
+    """
+    if db.get_bind().dialect.name == "postgresql":
+        await db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:group_id, 0))"),
+            {"group_id": group_id},
+        )
+    holder_id = await db.scalar(
+        select(Room.id)
+        .where(
+            Room.transport == "xmtp",
+            Room.is_active == True,  # noqa: E712
+            Room.xmtp_group_id == group_id,
+            Room.id != room_id,
+        )
+        .limit(1)
+    )
+    return holder_id is None
 
 
 def _xmtp_binding_conflict() -> HTTPException:
@@ -550,16 +686,15 @@ async def bind_xmtp_group(
     current_user: User = Depends(get_current_user),
 ) -> dict:
 
-    await require_role(room_id, current_user, db, min_role="owner")
+    room, _permission = await _require_role_for_update(db, room_id, current_user, min_role="owner")
 
-    room = await db.get(Room, room_id)
-    if room is None or not room.is_active:
-        raise HTTPException(status_code=404, detail="房间不存在或已关闭")
     if room.transport != "xmtp":
         raise HTTPException(status_code=409, detail="Only xmtp rooms can be bound")
     if room.xmtp_group_id:
         if room.xmtp_group_id == payload.xmtp_group_id:
             return room.to_dict()
+        raise _xmtp_binding_conflict()
+    if not await _xmtp_group_is_unclaimed(db, payload.xmtp_group_id, room_id):
         raise _xmtp_binding_conflict()
 
     # The first binding is claimed in one database statement.  PostgreSQL's row
@@ -578,10 +713,11 @@ async def bind_xmtp_group(
     )
     if result.rowcount == 1:
         await db.commit()
-        refreshed = (await db.execute(
-            select(Room).where(Room.id == room_id).execution_options(populate_existing=True)
-        )).scalar_one()
-        return refreshed.to_dict()
+        # rowcount==1 proves this transaction claimed the row with exactly
+        # the requested group id, so the locked copy already in hand is
+        # authoritative once its one changed column is set in memory.
+        room.xmtp_group_id = payload.xmtp_group_id
+        return room.to_dict()
 
     # No row was changed.  End the now-empty transaction so the re-read is a
     # fresh PostgreSQL snapshot, then classify idempotent retry versus conflict.

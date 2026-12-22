@@ -33,26 +33,6 @@ def _canonical():
     return rate_limit
 
 
-def _flush_redis_state() -> None:
-    """Drop test-scoped Redis-backed limiter keys."""
-    rl = _canonical()
-    client = rl._get_redis_sync()
-    if client is None:
-        return
-    try:
-        if not redis_settings.can_reset_redis():
-            return
-        keys = []
-        for key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):
-            k_str = key.decode("utf-8", "replace") if isinstance(key, bytes) else str(key)
-            if k_str.startswith(_KEY_PREFIX):
-                keys.append(key)
-        if keys:
-            client.delete(*keys)
-    except Exception:
-        rl._trip_breaker()
-
-
 def _get_redis_sync() -> Any:
     rl = _canonical()
     if not rl._breaker_allows_attempt(rl.time.time()):
@@ -154,78 +134,21 @@ def _check_rate_limit_sync(request: Request, endpoint: str, identifier: str | No
     return _Reservation(keys, now, member, False)
 
 
-async def _record_attempt_async(request: Request, endpoint: str, identifier: str | None) -> None:
-    rl = _canonical()
-    ip = rl._client_ip(request)
-    keys = rl._rate_limit_keys(endpoint, ip, identifier)
-    now = rl.time.time()
-    member = rl._unique_member(now)
-
-    client = await rl._get_redis_async()
-    if client is not None:
-        try:
-            with rl._inflight_reservation(keys):
-                await rl._sync_fallback_to_redis_async(client, keys)
-                await client.eval(
-                    rl.LUA_CHECK_AND_RESERVE,
-                    len(keys) * 2,
-                    *rl._redis_key_args(keys),
-                    str(now),
-                    str(WINDOW_SECONDS),
-                    str(MAX_ATTEMPTS),
-                    str(BLOCK_SECONDS),
-                    member,
-                )
-                rl._mirror_redis_reservation(keys, now, member)
-                return
-        except Exception:
-            await rl._trip_breaker_async(client)
-
-    if rl._shared_rate_limit_required():
-        rl._raise_shared_rate_limit_unavailable()
-    rl._fallback_record(keys, now, member)
-    rl._mark_fallback_dirty(keys)
-
-
-def _record_attempt_sync(request: Request, endpoint: str, identifier: str | None) -> None:
-    rl = _canonical()
-    ip = rl._client_ip(request)
-    keys = rl._rate_limit_keys(endpoint, ip, identifier)
-    now = rl.time.time()
-    member = rl._unique_member(now)
-
-    client = rl._get_redis_sync()
-    if client is not None:
-        try:
-            with rl._inflight_reservation(keys):
-                rl._sync_fallback_to_redis_sync(client, keys)
-                client.eval(
-                    rl.LUA_CHECK_AND_RESERVE,
-                    len(keys) * 2,
-                    *rl._redis_key_args(keys),
-                    str(now),
-                    str(WINDOW_SECONDS),
-                    str(MAX_ATTEMPTS),
-                    str(BLOCK_SECONDS),
-                    member,
-                )
-                rl._mirror_redis_reservation(keys, now, member)
-                return
-        except Exception:
-            rl._trip_breaker()
-
-    if rl._shared_rate_limit_required():
-        rl._raise_shared_rate_limit_unavailable()
-    rl._fallback_record(keys, now, member)
-    rl._mark_fallback_dirty(keys)
+def _is_safe_clear_token(value: str) -> bool:
+    return bool(value) and "\0" not in value and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in value)
 
 
 async def _clear_attempts_async(request: Request, endpoint: str, identifier: str | None) -> None:
     rl = _canonical()
-    if identifier:
-        keys = [f"{endpoint}:acc:{identifier.strip().casefold()}"]
+    if identifier is not None:
+        normalized = identifier.strip().casefold()
+        if not normalized:
+            return
+        keys = [f"{endpoint}:acc:{normalized}"]
     else:
         keys = [f"{endpoint}:ip:{rl._client_ip(request)}"]
+    if not isinstance(endpoint, str) or not _is_safe_clear_token(endpoint.strip()) or (identifier is not None and not _is_safe_clear_token(normalized)):
+        return
 
     redis_clear_lost = False
     client = await rl._get_redis_async()
@@ -246,10 +169,15 @@ async def _clear_attempts_async(request: Request, endpoint: str, identifier: str
 
 def _clear_attempts_sync(request: Request, endpoint: str, identifier: str | None) -> None:
     rl = _canonical()
-    if identifier:
-        keys = [f"{endpoint}:acc:{identifier.strip().casefold()}"]
+    if identifier is not None:
+        normalized = identifier.strip().casefold()
+        if not normalized:
+            return
+        keys = [f"{endpoint}:acc:{normalized}"]
     else:
         keys = [f"{endpoint}:ip:{rl._client_ip(request)}"]
+    if not isinstance(endpoint, str) or not _is_safe_clear_token(endpoint.strip()) or (identifier is not None and not _is_safe_clear_token(normalized)):
+        return
 
     redis_clear_lost = False
     client = rl._get_redis_sync()

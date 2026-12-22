@@ -11,7 +11,7 @@ from sqlalchemy import select, update
 from starlette.applications import Starlette
 from a2a.server.routes.jsonrpc_routes import create_jsonrpc_routes
 from a2a.types import a2a_pb2 as pb
-from app.a2a import http_protocol as protocol, server
+from app.a2a import http_protocol as protocol, server, sse_global_quota as quota
 from app.a2a.task_service import TaskService
 from app.chat import delivery_service as ds
 from app.chat.models import Message
@@ -130,7 +130,7 @@ async def test_stream_interrupt_and_permission_revoke_release_slots(client,db,ac
 async def test_global_stream_quota_and_failed_send_release_slot(client,actors,monkeypatch):
     tid=await send(client,actors)
     leases = []
-    for i in range(protocol.MAX_STREAMS):
+    for i in range(quota.MAX_STREAMS):
         async with protocol.sessions() as quota_db:
             leases.append(await protocol.quota_policy.acquire(quota_db, 'other-account-'+str(i), tid, protocol.HUB_ID))
     reply=await client.get('/a2a/tasks/'+tid+':subscribe',headers=actors.headers['owner'])

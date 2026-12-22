@@ -2,17 +2,22 @@ import { m } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttentionDecisionState, AttentionItemVm } from "../../lib/domain/attentionQueue";
+import type { HomeCompletionItem, HomeWorkingAssistantItem } from "../../lib/domain/homeTriage";
 import { formatRelativeTime } from "../rooms/templateMeta";
-import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY, WorkspaceMotion } from "../motion";
-import { homeAttentionItemCopy } from "./plainStatus";
+import { MorphingSurface, SpringPresence, SPRING_GENTLE, SPRING_SNAPPY } from "../motion";
+import { dedupeAttentionItems } from "../../lib/domain/homeWorkspace";
+import { HOME_STATUS_LABELS, homeAttentionItemCopy } from "./plainStatus";
 import { Avatar } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { PaperIcon } from "../ui/PaperIcon";
+import { StatusDot } from "../ui/StatusDot";
 import "./HomeAttention.css";
 
 const EMPTY_DECISIONS: ReadonlyMap<string, AttentionDecisionState> = new Map();
 const EMPTY_IDS: ReadonlySet<string> = new Set();
 const EMPTY_BATCH_SIZES: ReadonlyMap<string, number> = new Map();
+const EMPTY_WORKING_ITEMS: readonly HomeWorkingAssistantItem[] = [];
+const EMPTY_COMPLETION_ITEMS: readonly HomeCompletionItem[] = [];
 function noop() {}
 
 function decisionName(state: AttentionDecisionState): "同意" | "拒绝" {
@@ -33,6 +38,61 @@ function attentionHint(item: AttentionItemVm): string {
   if (item.kind === "approval") return "同意后 5 秒内可以撤销";
   if (item.kind === "blocked") return "进房看停在哪里，再决定怎么处理";
   return "验收后会记进清单";
+}
+
+export function HomeTriagePulse({
+  waitingCount,
+  waitingTitle,
+  workingItems = EMPTY_WORKING_ITEMS,
+  completedItems = EMPTY_COMPLETION_ITEMS,
+}: {
+  waitingCount: number;
+  waitingTitle?: string | null;
+  workingItems?: readonly HomeWorkingAssistantItem[];
+  completedItems?: readonly HomeCompletionItem[];
+}) {
+  if (waitingCount === 0 && workingItems.length === 0 && completedItems.length === 0) return null;
+  const roomActivityItems = completedItems;
+  return (
+    <section className="wb-attention-pulse" aria-label="首页态势总览">
+      <div className="wb-attention-triage">
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--waiting pd-card" aria-label="等你拍板">
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="attention" />等你拍板</span><strong>{waitingCount}</strong></div>
+          <p>{waitingTitle || "现在没有等你拍板的事。"}</p>
+        </section>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--working pd-card" aria-label="正在处理的助手">
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind={workingItems.length ? "working" : "idle"} />{HOME_STATUS_LABELS.working}</span><strong>{workingItems.length}</strong></div>
+          {workingItems.length === 0 ? <p>目前没有助手在处理事项。</p> : (
+            <ul>
+              {workingItems.slice(0, 2).map((item) => (
+                <li key={item.id}>
+                  <Link to={item.href} aria-label={`${item.name}，在${item.roomName}，进房查看`}>
+                    <b>{item.name}</b><span>在「{item.roomName}」</span>
+                    {formatRelativeTime(item.updatedAt) && <small>{formatRelativeTime(item.updatedAt)}</small>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="wb-attention-triage__lane wb-attention-triage__lane--done pd-card" aria-label="近期房间动态">
+          <div className="wb-attention-triage__lane-head"><span className="wb-attention-triage__lane-label"><StatusDot kind="done" />近期房间动态</span><strong>{roomActivityItems.length}</strong></div>
+          {roomActivityItems.length === 0 ? <p>还没有可显示的房间动态。</p> : (
+            <ul>
+              {roomActivityItems.slice(0, 2).map((item) => (
+                <li key={item.id}>
+                  <Link to={item.href} aria-label={`${item.roomName}，${item.actorName}${item.text}，进房查看`}>
+                    <b>{item.roomName}</b><span>{item.actorName} · {item.text}</span>
+                    {formatRelativeTime(item.createdAt) && <small>{formatRelativeTime(item.createdAt)}</small>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </section>
+  );
 }
 
 export function HomeAttention({
@@ -88,13 +148,13 @@ export function HomeAttention({
   }, [selectionMode]);
 
   if (items.length === 0 && snoozedItems.length === 0) return null;
+  const visibleItems = dedupeAttentionItems(items);
 
   return (
-    <WorkspaceMotion>
       <section className={`wb-attention${selectionMode ? " wb-attention--selection" : ""}`} aria-label="等你处理">
         <div className="wb-section-head wb-attention__head">
           <h2>等你处理</h2>
-          <span className="wb-section-head__count">{items.length > 0 ? items.length : "已清空"}</span>
+          <span className="wb-section-head__count">{visibleItems.length > 0 ? visibleItems.length : "已清空"}</span>
           <div className="wb-section-head__right">
             {snoozedItems.length > 0 && (
               <button
@@ -144,7 +204,7 @@ export function HomeAttention({
         {items.length > 0 && (
           <ul className="wb-attention__list">
             <SpringPresence>
-              {items.map((item) => {
+              {visibleItems.map((item) => {
                 const decisionState = decisionStates.get(item.id);
                 const decisionBatchSize = decisionBatchSizes.get(item.id) ?? 1;
                 const highlighted = item.id === highlightedItemId;
@@ -172,9 +232,9 @@ export function HomeAttention({
                     transition={SPRING_GENTLE}
                   >
                     <div
-                      className="wb-attention__row"
+                      className="wb-attention__row pd-row"
                       onClick={(event) => {
-                        if (event.target instanceof HTMLElement && event.target.closest("button, a, input, label, summary")) return;
+                        if (event.target instanceof Element && event.target.closest("button, a, input, label, summary")) return;
                         if (selectionMode && selectable) onToggleSelection(item);
                         else if (!selectionMode) toggle();
                       }}
@@ -194,6 +254,7 @@ export function HomeAttention({
                         </label>
                       )}
                       <Avatar actor={item.actor?.kind === "agent" ? "cloud" : "human"} name={item.actor?.name ?? item.roomName} />
+                      <StatusDot kind={item.kind === "needsReview" ? "done" : "attention"} className="wb-attention__status-dot" />
                       <div className="wb-attention__text">
                         <p>
                           {item.actor && item.action ? (
@@ -216,10 +277,28 @@ export function HomeAttention({
                             <span>正在提交「{decisionName(decisionState)}」…</span>
                           </div>
                         ) : (
-                          copy.detail && <small>{item.kind === "blocked" && "等你拍板 · "}{copy.detail}</small>
+                          <small className="wb-attention__meta">
+                            <span
+                              className="wb-attention__kind-chip"
+                              data-tone={item.kind === "needsReview" ? "review" : "attention"}
+                            >
+                              {item.kind === "needsReview" ? "等你验收" : "等你拍板"}
+                            </span>
+                            {copy.detail && <span className="wb-attention__detail">{copy.detail}</span>}
+                          </small>
                         )}
                       </div>
                       {time && <span className="wb-attention__time">{time}</span>}
+                      {!selectionMode && item.kind !== "approval" && (
+                        <button
+                          type="button"
+                          className="wb-attention__snooze wb-text-button"
+                          aria-label={`${copy.title}，稍后提醒`}
+                          onClick={() => onSnooze(item)}
+                        >
+                          稍后
+                        </button>
+                      )}
                       {!selectionMode && (
                         <button
                           type="button"
@@ -286,20 +365,9 @@ export function HomeAttention({
                                   )}
                                 </>
                               ) : (
-                                <>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="wb-attention__snooze"
-                                    aria-label={`${copy.title}，稍后提醒`}
-                                    onClick={() => onSnooze(item)}
-                                  >
-                                    稍后
-                                  </Button>
-                                  <Link className="ui-button ui-button--primary ui-button--sm wb-attention__action" to={item.href}>
-                                    {item.primaryLabel}
-                                  </Link>
-                                </>
+                                <Link className="ui-button ui-button--primary ui-button--sm wb-attention__action" to={item.href}>
+                                  {item.primaryLabel}
+                                </Link>
                               )}
                             </div>
                           </div>
@@ -312,6 +380,5 @@ export function HomeAttention({
           </ul>
         )}
       </section>
-    </WorkspaceMotion>
   );
 }

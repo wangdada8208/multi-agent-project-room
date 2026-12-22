@@ -8,6 +8,7 @@ Usage:
 """
 
 import asyncio
+import inspect
 import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -96,6 +97,7 @@ async def check_database_connection() -> dict:
 
 EXPECTED_ALEMBIC_HEAD = "q70c20261206"
 CRITICAL_TABLES = ("users",)
+READINESS_QUERY_TIMEOUT_SECONDS = 2.0
 
 
 async def check_database_readiness(session: AsyncSession | None = None) -> dict:
@@ -104,28 +106,92 @@ async def check_database_readiness(session: AsyncSession | None = None) -> dict:
         import asyncio
         from sqlalchemy import text
 
-        await asyncio.wait_for(sess.execute(text("SELECT 1")), timeout=2.0)
+        critical_probes = ", ".join(
+            f"(SELECT 1 FROM {table} LIMIT 1)" for table in CRITICAL_TABLES
+        )
+        combined_probe = "SELECT (SELECT version_num FROM alembic_version LIMIT 1)"
+        if critical_probes:
+            combined_probe += ", " + critical_probes
+
+        loop = asyncio.get_running_loop()
+        started_at = loop.time()
+
+        def remaining_timeout() -> float:
+            remaining = READINESS_QUERY_TIMEOUT_SECONDS - (loop.time() - started_at)
+            if remaining <= 0:
+                raise asyncio.TimeoutError()
+            return remaining
+
+        async def bounded_execute(statement):
+            return await asyncio.wait_for(
+                sess.execute(statement),
+                timeout=remaining_timeout(),
+            )
+
+        async def bounded_rollback() -> None:
+            await asyncio.wait_for(
+                sess.rollback(),
+                timeout=remaining_timeout(),
+            )
+
+        get_bind = getattr(sess, "get_bind", None)
+        bind = None
+        if callable(get_bind) and not inspect.iscoroutinefunction(get_bind):
+            try:
+                bind = get_bind()
+            except Exception:
+                bind = None
+        dialect_name = getattr(getattr(bind, "dialect", None), "name", engine.dialect.name)
+
+        def is_missing_alembic_table(error: Exception) -> bool:
+            orig_error = getattr(error, "orig", None)
+            sqlstate = getattr(orig_error, "sqlstate", None) or getattr(
+                orig_error, "pgcode", None
+            )
+            if sqlstate == "42P01":
+                return True
+            if dialect_name != "sqlite":
+                return False
+            message = str(orig_error or error).lower()
+            return "no such table" in message and "alembic_version" in message
+
         current_rev = None
+        schema_probed = False
         try:
-            rev_result = await sess.execute(text("SELECT version_num FROM alembic_version LIMIT 1"))
-            rev_row = rev_result.first()
-            current_rev = rev_row[0] if rev_row else None
-        except Exception:
-            # A failed statement leaves a real PostgreSQL transaction in the
-            # aborted state: every later statement on this session keeps failing
-            # with "current transaction is aborted, commands ignored until end
-            # of transaction block" until it is rolled back. Without this
-            # rollback the probe returned a misleading DATABASE_UNAVAILABLE
-            # instead of the intended "Alembic version table not found", and the
-            # critical-table check below could never run on the dev/test path.
-            # SQLite does not abort the transaction on a failed statement, which
-            # is why the default create_all() test path hid this for so long.
-            await sess.rollback()
-            env = (settings.environment or "").strip().lower()
-            if engine.dialect.name == "sqlite" or env in ("development", "test", "testing", "dev"):
-                current_rev = EXPECTED_ALEMBIC_HEAD
-            else:
-                return {"status": "not_ready", "reason": "Alembic version table not found"}
+            probe_result = await bounded_execute(text(combined_probe))
+            probe_row = probe_result.first()
+            current_rev = probe_row[0] if probe_row else None
+            schema_probed = True
+        except Exception as probe_error:
+            if isinstance(probe_error, asyncio.TimeoutError):
+                raise
+            await bounded_rollback()
+            try:
+                rev_result = await bounded_execute(
+                    text("SELECT version_num FROM alembic_version LIMIT 1")
+                )
+                rev_row = rev_result.first()
+                current_rev = rev_row[0] if rev_row else None
+            except Exception as revision_error:
+                if isinstance(revision_error, asyncio.TimeoutError):
+                    raise
+                # A failed statement leaves a real PostgreSQL transaction in the
+                # aborted state: every later statement on this session keeps failing
+                # with "current transaction is aborted, commands ignored until end
+                # of transaction block" until it is rolled back. Without this
+                # rollback the probe returned a misleading DATABASE_UNAVAILABLE
+                # instead of the intended "Alembic version table not found", and the
+                # critical-table check below could never run on the dev/test path.
+                # SQLite does not abort the transaction on a failed statement, which
+                # is why the default create_all() test path hid this for so long.
+                await bounded_rollback()
+                if not is_missing_alembic_table(revision_error):
+                    raise
+                env = (settings.environment or "").strip().lower()
+                if dialect_name == "sqlite" or env in ("development", "test", "testing", "dev"):
+                    current_rev = EXPECTED_ALEMBIC_HEAD
+                else:
+                    return {"status": "not_ready", "reason": "Alembic version table not found"}
 
         if current_rev != EXPECTED_ALEMBIC_HEAD:
             return {
@@ -133,8 +199,9 @@ async def check_database_readiness(session: AsyncSession | None = None) -> dict:
                 "reason": f"Alembic migration revision mismatch: current={current_rev}, expected={EXPECTED_ALEMBIC_HEAD}",
             }
 
-        for table in CRITICAL_TABLES:
-            await sess.execute(text(f"SELECT 1 FROM {table} LIMIT 1"))
+        if not schema_probed:
+            for table in CRITICAL_TABLES:
+                await bounded_execute(text(f"SELECT 1 FROM {table} LIMIT 1"))
 
         return {"status": "ready", "revision": current_rev, "reason": None}
 

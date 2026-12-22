@@ -1,13 +1,14 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import type { Client } from "@xmtp/browser-sdk";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock, XCircle } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
-import { AgentGlassBackdrop } from "../components/agents/GlassBackdrop";
 import { Button } from "../components/ui/Button";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { apiFetch, bindXmtpGroup } from "../lib/api";
+import { deriveSetupPassphraseChecklist } from "../lib/domain/quickCommandConnect";
 import {
   createLocalXmtpClient,
   hasEncryptedVault,
@@ -20,7 +21,7 @@ import "./SetupPage.css";
 
 type StepState = "idle" | "running" | "done" | "failed";
 
-export function SetupPage() {
+function SetupPageContent() {
   const { roomId } = useParams();
   const navigate = useNavigate();
 
@@ -41,6 +42,10 @@ export function SetupPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const passphraseCheck = deriveSetupPassphraseChecklist({
+    password,
+    isNewPassphrase: settingPassphrase,
+  });
   const [stages, setStages] = useState<{ label: string; state: StepState }[]>([
     { label: "检查这台设备的口令", state: "idle" },
     { label: "给房间上锁", state: "idle" },
@@ -111,8 +116,7 @@ export function SetupPage() {
         )}
 
         {roomQuery.isError && (
-          <div className="wb-setup-card" role="alert">
-            <AgentGlassBackdrop />
+          <div className="wb-setup-card pd-card" role="alert">
             <h1>无法打开此房间</h1>
             <p>房间不存在或你没有访问权限。</p>
             <div className="wb-setup-actions">
@@ -124,8 +128,7 @@ export function SetupPage() {
         )}
 
         {room && (
-          <section className="wb-setup-card">
-            <AgentGlassBackdrop />
+          <section className="wb-setup-card pd-card">
             <h1>
               <Lock size={20} strokeWidth={1.9} aria-hidden="true" />
               <span>{room.xmtp_group_id ? "房间已准备好" : settingPassphrase ? "给房间上把锁" : "打开这台设备的房间锁"}</span>
@@ -148,8 +151,8 @@ export function SetupPage() {
                 void handleActivate();
               }}>
                 <div className="wb-setup-explainer" id="wb-setup-passphrase-help">
-                  <p>消息都在你自己的设备上加密。</p>
-                  <p>忘记口令无法找回，请记在安全的地方。</p>
+                  <p>聊天只在成员设备上解开，平台看不到内容。</p>
+                  <p>口令不会发给服务器，只在这台设备使用。忘记口令无法找回，请记在安全的地方。</p>
                 </div>
                 <div className="wb-create-drawer__field">
                   <label className="wb-create-drawer__label" htmlFor="wb-setup-passphrase">
@@ -162,12 +165,19 @@ export function SetupPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={settingPassphrase ? "至少 10 个字符" : "输入房间口令"}
-                    aria-describedby="wb-setup-passphrase-help"
+                    aria-describedby="wb-setup-passphrase-help wb-setup-passphrase-status"
                     autoComplete={settingPassphrase ? "new-password" : "current-password"}
                     minLength={settingPassphrase ? 10 : undefined}
                     required
                     disabled={busy}
                   />
+                  <span
+                    id="wb-setup-passphrase-status"
+                    className={`wb-setup-field-hint${passphraseCheck.lengthOk && password ? " wb-setup-field-hint--ok" : ""}`}
+                    role="status"
+                  >
+                    {passphraseCheck.hint}
+                  </span>
                 </div>
 
                 {stages.some((s) => s.state !== "idle") && (
@@ -223,3 +233,9 @@ export function SetupPage() {
     </AppShell>
   );
 }
+
+export function SetupPage() {
+  return <AppQueryProvider><SetupPageContent /></AppQueryProvider>;
+}
+
+export default SetupPage;

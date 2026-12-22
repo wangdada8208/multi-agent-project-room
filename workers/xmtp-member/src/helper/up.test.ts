@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -226,6 +226,22 @@ test("createHelperRuntime：/api/discover 使用注入的发现边界并返回�
   });
 });
 
+
+test("helper config symlink fails closed before any pairing state is trusted", async () => {
+  await withTmp(async (rootDir) => {
+    await writePairedConfig(rootDir);
+    const outside = path.join(rootDir, "outside-helper.json");
+    await writeFile(outside, await readFile(path.join(rootDir, "helper.json"), "utf8"), { mode: 0o600 });
+    await chmod(outside, 0o600);
+    await rm(path.join(rootDir, "helper.json"));
+    await symlink(outside, path.join(rootDir, "helper.json"));
+    await assert.rejects(
+      createHelperRuntime({ hubOrigin: "https://hub.example", rootDir, detectDeps: EMPTY_DETECT }),
+      /symlink|unsafe/i
+    );
+  });
+});
+
 test("addManualAgent：允许 HTTPS 与本机回环 HTTP（Ollama/Muse），拒绝公网明文 HTTP，密钥 0600 分离存储", async () => {
   await withTmp(async (rootDir) => {
     await writePairedConfig(rootDir);
@@ -254,6 +270,14 @@ test("addManualAgent：允许 HTTPS 与本机回环 HTTP（Ollama/Muse），拒�
       apiKey: "xai-top-secret-key",
     });
     assert.match(grok.key, /^manual:/);
+
+    const queryWebhook = await rt.deps.addManualAgent({
+      kind: "webhook",
+      displayName: "Query Webhook",
+      url: "https://hooks.example/endpoint?token=query-token",
+      secret: "webhook-secret",
+    });
+    assert.match(queryWebhook.key, /^manual:/);
 
     await assert.rejects(
       () =>
@@ -363,12 +387,14 @@ test("testAgent：探测本机 CLI 登录态、验证手动 Agent 连通性并�
     };
 
     let failFetchWithSecret = false;
+    let returnRateLimit = false;
     const fakeFetch: typeof fetch = async (input, init) => {
       const url = String(input);
       if (failFetchWithSecret) {
-        throw new Error(`connect refused with Authorization: ${String((init?.headers as any)?.Authorization)} and sk-super-secret-token`);
+        throw new Error(`connect refused with Authorization: ${String((init?.headers as any)?.Authorization)} and sk-super-secret-token and private-probe-error`);
       }
       if (url.endsWith("/chat/completions")) {
+        if (returnRateLimit) return new Response("third-party private response", { status: 429 });
         return new Response(
           JSON.stringify({ choices: [{ message: { content: "OK" } }] }),
           { status: 200, headers: { "Content-Type": "application/json" } }
@@ -415,13 +441,17 @@ test("testAgent：探测本机 CLI 登录态、验证手动 Agent 连通性并�
     });
     const oaiOk = await rt.deps.testAgent!(oai.key);
     assert.equal(oaiOk.ok, true);
-    assert.match(oaiOk.detail, /OK/);
+    assert.equal(oaiOk.detail, "连接正常");
 
     failFetchWithSecret = true;
     const oaiFail = await rt.deps.testAgent!(oai.key);
     assert.equal(oaiFail.ok, false);
-    assert.ok(!oaiFail.detail.includes("sk-super-secret-token"), `secret leaked in error detail: ${oaiFail.detail}`);
+    assert.equal(oaiFail.detail, "连接测试失败");
     failFetchWithSecret = false;
+    returnRateLimit = true;
+    const limited = await rt.deps.testAgent!(oai.key);
+    assert.equal(limited.detail, "连接测试失败（HTTP 429）");
+    returnRateLimit = false;
 
     const wh = await rt.deps.addManualAgent!({
       kind: "webhook",
@@ -431,7 +461,7 @@ test("testAgent：探测本机 CLI 登录态、验证手动 Agent 连通性并�
     });
     const whOk = await rt.deps.testAgent!(wh.key);
     assert.equal(whOk.ok, true);
-    assert.match(whOk.detail, /OK from bridge/);
+    assert.equal(whOk.detail, "连接正常");
 
     await assert.rejects(
       () => rt.deps.testAgent!("manual:nonexistent"),
@@ -548,7 +578,7 @@ function seatFixture(seatId: string, over: Partial<SeatRecord> = {}): SeatRecord
     agentUsername: "agent-1",
     xmtpWalletKey: "0x" + "11".repeat(32),
     xmtpDbEncryptionKey: "0x" + "22".repeat(32),
-    xmtpAddress: "0x" + "a".repeat(40),
+    xmtpAddress: "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
     xmtpGroupId: null,
     allowedSenders: [],
     agentToken: "tok-1",

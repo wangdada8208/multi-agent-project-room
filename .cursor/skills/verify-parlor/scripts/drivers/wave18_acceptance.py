@@ -88,7 +88,11 @@ isTarget:Boolean(card.querySelector('a.wb-room-card__row')?.getAttribute('href')
 legacyStrip:Boolean(document.querySelector('.wb-home-status'))
 }}))()""")
     target_card = next((card for card in home_overview["cards"] if card["isTarget"]), None)
-    valid_statuses = {"等你拍板", "等你验收", "干活中", "空闲", ""}
+    # Home card pills come from HOME_STATUS_LABELS (plainStatus.ts): decide 等你拍板,
+    # review 刚刚完成, working 正在干活, idle 空闲待命 (sr-only). Keep the legacy
+    # 空闲/干活中/等你验收 tokens accepted so a card rendered off either label set
+    # still counts as a plain status instead of a leak.
+    valid_statuses = {"等你拍板", "等你验收", "刚刚完成", "正在干活", "干活中", "空闲待命", "空闲", ""}
     if (not home_overview["cards"] or not target_card or not target_card["href"].startswith("/rooms/")
             or not target_card["encrypted"] or target_card["avatars"] < 2
             or any(card["status"] not in valid_statuses for card in home_overview["cards"])

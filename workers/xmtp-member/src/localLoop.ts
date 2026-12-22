@@ -1,9 +1,17 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { readStateFileNoFollow, writeJsonSecure } from "./secureFile.ts";
+import { HIDDEN_IDENTIFIER_RE } from "./textBoundary.ts";
 import { decideReply } from "./turnPolicy.ts";
 
 /** 连续只看 Agent 发言达到此数后暂停接话（借鉴 agentchattr 的 loop guard；人类发言随时重置）。 */
 export const DEFAULT_GUARD_LIMIT = 6;
+
+export function parseLoopGuardLimit(raw: string | undefined): number | undefined {
+  if (raw === undefined || raw === "") return undefined;
+  if (!/^\d+$/.test(raw)) return undefined;
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < 0 || value > 1_000) return undefined;
+  return value;
+}
 
 export interface LoopGuardStatus {
   /** 连续助手发言达到上限后，自动接话暂停。 */
@@ -14,7 +22,21 @@ export interface LoopGuardStatus {
   guardLimit: number;
 }
 
+function normalizeNonNegSafeInt(raw: unknown): number {
+  return typeof raw === "number" && Number.isFinite(raw) && raw >= 0
+    ? Math.min(Math.floor(raw), Number.MAX_SAFE_INTEGER)
+    : 0;
+}
+
+function normalizeGuardLimit(raw: number | undefined): number {
+  return raw !== undefined && Number.isFinite(raw) && raw >= 0
+    ? Math.min(Math.floor(raw), Number.MAX_SAFE_INTEGER)
+    : DEFAULT_GUARD_LIMIT;
+}
+
 export function loopGuardStatus(state: Pick<LocalLoopState, "agentChain">, guardLimit = DEFAULT_GUARD_LIMIT): LoopGuardStatus {
+  state = { agentChain: normalizeNonNegSafeInt(state.agentChain) };
+  guardLimit = normalizeGuardLimit(guardLimit);
   const consecutiveAgentTurns = Number.isFinite(state.agentChain) ? Math.max(0, Number(state.agentChain)) : 0;
   return {
     loopGuardPaused: guardLimit > 0 && consecutiveAgentTurns >= guardLimit,
@@ -33,11 +55,20 @@ export interface LocalLoopState {
   status: "active";
 }
 
+function copyLoopParticipants(input: { participants: string[]; selfName: string; turnIndex?: number }) {
+  return {
+    ...input,
+    participants: Array.isArray(input.participants) ? [...input.participants] : [],
+    turnIndex: normalizeNonNegSafeInt(input.turnIndex ?? 0),
+  };
+}
+
 export function createLocalLoop(input: {
   participants: string[];
   selfName: string;
   turnIndex?: number;
 }): LocalLoopState {
+  input = copyLoopParticipants(input);
   return {
     participants: input.participants,
     selfName: input.selfName,
@@ -57,8 +88,14 @@ export function ingest(
   outbound: string | null;
   reason: "mentioned" | "turn" | "not_this_turn" | "loop_guard";
 } {
+  state = {
+    ...state,
+    agentChain: normalizeNonNegSafeInt(state.agentChain),
+    turnIndex: normalizeNonNegSafeInt(state.turnIndex),
+    turnsSeen: normalizeNonNegSafeInt(state.turnsSeen),
+  };
   const senderIsAgent = opts?.senderIsAgent ?? false;
-  const guardLimit = opts?.guardLimit ?? DEFAULT_GUARD_LIMIT;
+  const guardLimit = normalizeGuardLimit(opts?.guardLimit);
   const prevChain = state.agentChain;
   const agentChain = senderIsAgent ? prevChain + 1 : 0;
   const guardActive = guardLimit > 0 && agentChain >= guardLimit;
@@ -95,10 +132,20 @@ export function ingest(
     agentChain,
     status: "active",
   };
+  // A persisted safe-integer maximum can be read and advanced without making the next state unreadable.
+  if (!Number.isSafeInteger(next.turnIndex)) next.turnIndex %= Math.max(1, state.participants.length);
+  next.turnsSeen = Math.min(next.turnsSeen, Number.MAX_SAFE_INTEGER);
+  next.agentChain = Math.min(next.agentChain, Number.MAX_SAFE_INTEGER);
   return { state: next, reason, outbound };
 }
 
 export async function saveLoopState(file: string, state: LocalLoopState): Promise<void> {
+  state = {
+    ...state,
+    turnIndex: normalizeNonNegSafeInt(state.turnIndex),
+    turnsSeen: normalizeNonNegSafeInt(state.turnsSeen),
+    agentChain: normalizeNonNegSafeInt(state.agentChain),
+  };
   const cleanState: LocalLoopState = {
     participants: Array.isArray(state.participants) ? [...state.participants] : [],
     selfName: String(state.selfName),
@@ -108,16 +155,17 @@ export async function saveLoopState(file: string, state: LocalLoopState): Promis
     status: "active",
   };
 
-  await mkdir(path.dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(cleanState, null, 2), "utf8");
+  await writeJsonSecure(file, cleanState);
 }
 
 export async function loadLoopState(file: string): Promise<LocalLoopState> {
   let raw: string;
   try {
-    raw = await readFile(file, "utf8");
+    const text = await readStateFileNoFollow(file, "Loop state", 64 * 1024);
+    if (text === null) throw new Error("missing");
+    raw = text;
   } catch (err: any) {
-    if (err?.code === "ENOENT") {
+    if (err?.message === "missing" || err?.code === "ENOENT") {
       throw new Error(`Loop state file not found: ${file}`);
     }
     throw new Error(`Failed to read loop state file: ${file}`);
@@ -135,9 +183,12 @@ export async function loadLoopState(file: string): Promise<LocalLoopState> {
     !Array.isArray(parsed.participants) ||
     !parsed.participants.every((p: unknown) => typeof p === "string") ||
     typeof parsed.selfName !== "string" ||
-    typeof parsed.turnIndex !== "number" ||
-    typeof parsed.turnsSeen !== "number" ||
-    parsed.status !== "active"
+    HIDDEN_IDENTIFIER_RE.test(parsed.selfName) ||
+    parsed.participants.some((name: string) => HIDDEN_IDENTIFIER_RE.test(name)) ||
+    !Number.isSafeInteger(parsed.turnIndex) || parsed.turnIndex < 0 ||
+    !Number.isSafeInteger(parsed.turnsSeen) || parsed.turnsSeen < 0 ||
+    parsed.status !== "active" ||
+    (parsed.agentChain !== undefined && (!Number.isSafeInteger(parsed.agentChain) || parsed.agentChain < 0))
   ) {
     throw new Error(`Invalid loop state structure in ${file}`);
   }

@@ -6,6 +6,7 @@ A2A Protocol v1.0 via official a2a-sdk.
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import asyncio
 import json
 import logging
 
@@ -17,7 +18,10 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.core.database import init_db, async_session
+from app.core.retention import reconcile_orphan_files
 from app.chat.delivery_sweeper import DeliverySweeper
+from app.routines.runner import RoutineRunner
+from app.routines.routes import router as routines_router
 from app.chat.task_reconciler import TaskReconciler
 from app.chat.room_synchronizer import RoomSynchronizer
 from app.ws.connection_manager import connection_manager
@@ -50,6 +54,12 @@ from app.chat.ws_handler import handle_chat
 
 from app.a2a.sse_sweeper import SSEQuotaSweeper
 from app.core.observability import install_redacting_filter
+from app.core.json_boundary import (
+    MAX_HTTP_JSON_BODY_BYTES,
+    json_depth_exceeded,
+    json_text_has_forbidden_escape,
+    json_text_has_nonfinite_number,
+)
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -57,12 +67,68 @@ logger = logging.getLogger(__name__)
 # Ensure logging filters are installed immediately upon module import
 install_redacting_filter()
 
+async def _file_reconcile_loop() -> None:
+    """Periodic orphan-file reconciliation (Wave 127B P0-3, wired).
+
+    Failures are logged and swallowed: reconciliation must never block or
+    break application startup. Each pass uses its own session; the grace
+    window comes from settings (``file_orphan_grace_seconds``).
+    """
+    while True:
+        try:
+            async with async_session() as db:
+                report = await reconcile_orphan_files(
+                    db, grace_seconds=settings.file_orphan_grace_seconds
+                )
+            summary = report.to_dict()["counts"]
+            if any(summary.values()):
+                logger.info("file reconciliation completed: %s", summary)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.warning("file reconciliation pass failed", exc_info=True)
+        await asyncio.sleep(max(60, int(settings.file_reconcile_interval_seconds)))
+
+
+
+async def _buffer_json_request_body(receive):
+    """Buffer one bounded JSON body while preserving exact chunk replay order."""
+    messages = []
+    total_size = 0
+    limit = MAX_HTTP_JSON_BODY_BYTES
+    while True:
+        message = await receive()
+        messages.append(message)
+        if message["type"] == "http.request":
+            total_size += len(message.get("body", b""))
+            if total_size > limit:
+                return [], b"", True, False
+        if message["type"] != "http.request" or not message.get("more_body"):
+            break
+    body = b"".join(message.get("body", b"") for message in messages)
+    has_escaped_nul = b"\\u0000" in body
+    return messages, body, total_size > limit, has_escaped_nul
+
 
 class EmbeddedNulRejectionMiddleware:
     """Reject NUL text at the HTTP boundary before it reaches PostgreSQL parameters."""
 
     def __init__(self, app):
         self.app = app
+
+    @staticmethod
+    def _max_declared_content_length(headers) -> int | None:
+        values = []
+        for name, value in headers:
+            if name.lower() == b"content-length":
+                try:
+                    parsed = int(value.decode("latin-1").strip())
+                except (TypeError, ValueError, UnicodeDecodeError):
+                    return None
+                if parsed < 0:
+                    return None
+                values.append(parsed)
+        return max(values) if values else None
 
     @staticmethod
     def _json_contains_nul(value) -> bool:
@@ -94,6 +160,7 @@ class EmbeddedNulRejectionMiddleware:
             return
 
         query_string = scope.get("query_string", b"")
+        is_json = False
         transport_has_nul = (
             "\x00" in scope.get("path", "")
             or b"\x00" in query_string
@@ -102,24 +169,41 @@ class EmbeddedNulRejectionMiddleware:
         rejected = transport_has_nul
         messages = []
 
-        if not rejected and self._is_json_content_type(scope.get("headers", [])):
-            while True:
-                message = await receive()
-                messages.append(message)
-                if message["type"] != "http.request" or not message.get("more_body"):
-                    break
+        if not rejected and (is_json := self._is_json_content_type(scope.get("headers", []))):
+            declared_length = self._max_declared_content_length(scope.get("headers", []))
+            if declared_length is not None and declared_length > MAX_HTTP_JSON_BODY_BYTES:
+                response = JSONResponse({"detail": "JSON body too large"}, status_code=413)
+                await response(scope, receive, send)
+                return
+            messages, body, too_large, has_escaped_nul = await _buffer_json_request_body(receive)
+            if too_large:
+                response = JSONResponse({"detail": "JSON body too large"}, status_code=413)
+                await response(scope, receive, send)
+                return
             if messages and messages[-1]["type"] == "http.request":
-                body = b"".join(message.get("body", b"") for message in messages)
-                if body and b"\\u0000" in body:
+                if body and has_escaped_nul:
                     try:
                         parsed = json.loads(body)
                     except (UnicodeDecodeError, ValueError, RecursionError):
                         parsed = None
                     if parsed is not None and self._json_contains_nul(parsed):
                         rejected = True
+                if json_depth_exceeded(body):
+                    response = JSONResponse({"detail": "Invalid JSON body"}, status_code=400)
+                    await response(scope, receive, send)
+                    return
+                if not rejected and body and json_text_has_forbidden_escape(body):
+                    response = JSONResponse({"detail": "JSON body contains invalid Unicode"}, status_code=422)
+                    await response(scope, receive, send)
+                    return
 
         if rejected:
             response = JSONResponse({"detail": "NUL characters are not accepted"}, status_code=422)
+            await response(scope, receive, send)
+            return
+
+        if is_json and messages and body and json_text_has_nonfinite_number(body):
+            response = JSONResponse({"detail": "JSON body contains a non-finite number"}, status_code=422)
             await response(scope, receive, send)
             return
 
@@ -210,6 +294,9 @@ async def lifespan(app: FastAPI):
     from app.a2a import http_protocol
     import uuid
     http_protocol.HUB_ID = str(uuid.uuid4())
+    routine_runner = RoutineRunner(async_session, interval=30.0, pass_timeout=5.0)
+    app.state.routine_runner = routine_runner
+    routine_runner.start()
     quota_sweeper = SSEQuotaSweeper(async_session)
     app.state.sse_quota_sweeper = quota_sweeper
     quota_sweeper.start()
@@ -218,6 +305,8 @@ async def lifespan(app: FastAPI):
     sweeper.start()
     room_sync = RoomSynchronizer(async_session, connection_manager)
     app.state.room_synchronizer = room_sync
+    reconcile_task = asyncio.create_task(_file_reconcile_loop())
+    app.state.file_reconcile_task = reconcile_task
     room_sync.start()
     reconciler = TaskReconciler(async_session, connection_manager, settings.database_url, room_sync=room_sync)
     app.state.task_reconciler = reconciler
@@ -225,10 +314,19 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        await reconciler.stop()
-        await room_sync.stop()
-        await sweeper.stop()
-        await quota_sweeper.stop()
+        first_stop_error = None
+        for stop in (reconciler.stop, room_sync.stop, sweeper.stop, quota_sweeper.stop):
+            try: await stop()
+            except Exception as exc:
+                if first_stop_error is None: first_stop_error = exc
+        try:
+            reconcile_task.cancel(); await reconcile_task
+        except asyncio.CancelledError: pass
+        try: await routine_runner.stop()
+        except Exception as exc:
+            if first_stop_error is None: first_stop_error = exc
+        if first_stop_error is not None:
+            raise first_stop_error
 
 
 app = FastAPI(
@@ -314,6 +412,7 @@ app.include_router(work_state_router)  # /api/v1/rooms/{id}/seat-work-states
 app.include_router(activity_router)    # /api/v1/helpers/me/activity & /api/v1/rooms/{id}/activity
 app.include_router(workstream_router)  # /api/v1/rooms/{id}/workstreams
 app.include_router(remote_mcp_router)  # /api/v1/remote-mcp & /api/v1/mcp
+app.include_router(routines_router)     # /api/v1/rooms/{id}/routines & /rules/from-correction
 
 # A2A v1.0 — official SDK protocol routes (Agent Card + JSON-RPC)
 mount_a2a(app)

@@ -301,7 +301,8 @@ return {
     detected_status, detected = helper_api("/api/detected-assistants")
     rows = (detected or {}).get("detected_assistants") if isinstance(detected, dict) else None
     shape_problem = None
-    if detected_status != 200 or not isinstance(rows, list) or len(rows) != 6 or not isinstance((detected or {}).get("detected_count"), int):
+    expected_ids = ["claude-code", "codex", "gemini-cli", "cursor-agent", "devin", "opencode", "goose"]
+    if detected_status != 200 or not isinstance(rows, list) or [row.get("id") for row in rows if isinstance(row, dict)] != expected_ids or not isinstance((detected or {}).get("detected_count"), int):
         shape_problem = "top-level shape"
     else:
         required = {"id", "label", "detected", "commandName", "engine", "summary"}
@@ -320,7 +321,7 @@ return {
     cross_status, cross_body = helper_api("/api/detected-assistants", origin="https://evil.example")
     if cross_status != 403 or (cross_body or {}).get("reason") != "forbidden":
         raise RuntimeError(f"cross-site detected-assistants was not rejected: {cross_status} {cross_body}")
-    emit("detected-assistants", "loopback detected-assistants endpoint returned the fixed six-product shape, rejected a cross-site Origin with 403, and exposed no absolute paths", detectedCount=detected.get("detected_count"), ids=[row["id"] for row in rows], crossOriginStatus=cross_status)
+    emit("detected-assistants", "loopback detected-assistants endpoint returned the fixed seven-product shape, rejected a cross-site Origin with 403, and exposed no absolute paths", detectedCount=detected.get("detected_count"), ids=[row["id"] for row in rows], crossOriginStatus=cross_status)
     wait(lambda: body_has("电脑助手已连接") or body_has("助手已启动") or body_has("已检测到"), "browser helper detection", 35)
     emit("browser-probe", "browser detected the paired helper without needing a page reload")
 

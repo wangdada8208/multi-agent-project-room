@@ -31,11 +31,10 @@ function fakeFetch(
     calls.push(call);
     const out = handler(call, calls.length);
     if (out instanceof Error) throw out;
-    return {
-      ok: out.status >= 200 && out.status < 300,
+    return new Response(JSON.stringify(out.json ?? {}), {
       status: out.status,
-      json: async () => out.json ?? {},
-    };
+      headers: { "content-type": "application/json" },
+    });
   };
   return { calls, impl: impl as unknown as typeof fetch };
 }

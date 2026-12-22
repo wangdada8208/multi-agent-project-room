@@ -10,6 +10,7 @@ import type { SeatView } from "../../hubContracts.generated";
 import type { ApprovalCenterItem, ApprovalDecisionEntry } from "../../hooks/useApprovalCenter";
 import type { ApprovalDecisionAction } from "../../lib/domain/pendingRequests";
 import type { Room } from "../../types/chat";
+import { PROPERTY_RUNS, propertySeed } from "../../__properties__/propertyTestUtils";
 import { CommandPalette } from "./CommandPalette";
 
 const routerProbe = vi.hoisted(() => ({ navigateCalls: 0 }));
@@ -31,6 +32,7 @@ vi.mock("react-router-dom", async () => {
 const fallbackRooms: Room[] = [
   { id: "legacy-room", name: "旧入口房间", description: "只在没有缓存时兜底", created_at: "2026-11-28T00:00:00Z" },
 ];
+const searchCharacters = [..."abcdefgzxyz0123456789房间助手审批等你处理深色快捷键"];
 
 function summaryRoom(id: string, name: string, transport = "xmtp"): HomeSummaryRoom {
   return {
@@ -120,6 +122,16 @@ function LocationProbe() {
   return <output data-testid="location">{location.pathname}{location.search}</output>;
 }
 
+async function readPaletteCss(): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const processLike = (globalThis as { process?: { cwd(): string } }).process;
+  if (!processLike) throw new Error("missing node process");
+  const source: unknown = fs.readFileSync(`${processLike.cwd()}/src/components/layout/CommandPalette.css`, "utf8");
+  if (typeof source !== "string") throw new Error("could not read command palette css");
+  return source;
+}
+
 function setNativeValue(input: HTMLInputElement, value: string) {
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
   input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -133,7 +145,7 @@ describe("CommandPalette", () => {
   let host: HTMLDivElement;
   let root: Root;
   let queryClient: QueryClient;
-  let onCreateRoom: ReturnType<typeof vi.fn<() => void>>;
+  let onCreateRoom: ReturnType<typeof vi.fn<(initialRoomName?: string) => void>>;
   let onShowShortcuts: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let onScheduleApprovalDecisions: ReturnType<typeof vi.fn<(items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => string | null>>;
@@ -143,12 +155,16 @@ describe("CommandPalette", () => {
 
   beforeEach(() => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
+    if (!HTMLElement.prototype.scrollIntoView) {
+      HTMLElement.prototype.scrollIntoView = vi.fn();
+    }
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
       callback(0);
       return 1;
     });
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    onCreateRoom = vi.fn<() => void>();
+    onCreateRoom = vi.fn<(initialRoomName?: string) => void>();
     onShowShortcuts = vi.fn<() => void>();
     onClose = vi.fn<() => void>();
     onScheduleApprovalDecisions = vi.fn<(items: readonly ApprovalCenterItem[], action: ApprovalDecisionAction) => string | null>(() => null);
@@ -255,7 +271,9 @@ describe("CommandPalette", () => {
     renderPalette();
 
     expect(roomOptions().map((node) => node.querySelector(".command-palette__status")?.textContent))
-      .toEqual(["等你拍板", "等你验收", "干活中", "空闲", "空闲"]);
+      .toEqual(["等你拍板", "已完成", "正在处理", "空闲", "空闲"]);
+    expect([...host.querySelectorAll(".command-palette__group-heading > span")].map((node) => node.textContent))
+      .toEqual(["快速切房", "等你处理", "助手总览", "常用操作"]);
     expect(host.querySelector('[role="option"]')).toBe(roomOptions()[0]);
     await type("deng ni yan shou");
     expect(roomOptions().map((node) => node.querySelector("strong")?.textContent)).toEqual(["设计稿"]);
@@ -306,7 +324,7 @@ describe("CommandPalette", () => {
     button.addEventListener("click", rescan);
     button.disabled = true;
     await type("ｑｊｒｙｃｓｄｎｚｓ");
-    expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain("去接入页重扫电脑助手");
+    expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain("重扫电脑助手");
     await act(async () => {
       input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }));
     });
@@ -329,7 +347,68 @@ describe("CommandPalette", () => {
       expect(options.filter((option) => option.getAttribute("aria-selected") === "true"))
         .toHaveLength(options.length ? 1 : 0);
       expect(host.querySelector(".command-palette")?.textContent).not.toMatch(engineeringCopy);
-    }), { numRuns: 100 });
+    }), { seed: propertySeed(93), numRuns: 100 });
+  });
+
+  it("fixed-seed search filtering never widens as the query grows", async () => {
+    renderPalette();
+    const searchText = fc.array(fc.constantFrom(...searchCharacters), { maxLength: 12 }).map((characters) => characters.join(""));
+    await fc.assert(fc.asyncProperty(searchText, searchText, async (prefix, suffix) => {
+      await type(prefix);
+      const before = host.querySelectorAll('[role="option"]').length;
+      await type(`${prefix}${suffix}`);
+      const after = host.querySelectorAll('[role="option"]').length;
+      expect(after).toBeLessThanOrEqual(before);
+    }), { seed: propertySeed(95), numRuns: PROPERTY_RUNS });
+  });
+
+  it("fixed-seed arrow-key sequences cycle safely and empty results stay inert", async () => {
+    const step = fc.constantFrom("ArrowDown", "ArrowUp");
+    renderPalette();
+    const typeAfterReset = async (value: string) => {
+      await act(async () => {
+        setNativeValue(input(), "＃reset");
+        setNativeValue(input(), value);
+        await Promise.resolve();
+      });
+    };
+    const expectSelected = async (expectedRow: HTMLElement) => {
+      await vi.waitFor(() => {
+        expect(expectedRow.getAttribute("aria-selected")).toBe("true");
+        expect(input().getAttribute("aria-activedescendant")).toBe(expectedRow.id);
+      }, { timeout: 250, interval: 5 });
+    };
+    await fc.assert(fc.asyncProperty(
+      fc.array(step, { minLength: 1, maxLength: 8 }),
+      fc.boolean(),
+      async (steps, useEmptyResult) => {
+        onClose.mockClear();
+        await typeAfterReset(useEmptyResult ? "∅∅∅" : "");
+        const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+        if (useEmptyResult) {
+          expect(options()).toHaveLength(0);
+          for (const keyName of steps) {
+            await press(keyName);
+            expect(host.querySelector('[aria-selected="true"]')).toBeNull();
+            expect(input().getAttribute("aria-activedescendant")).toBeNull();
+          }
+          const navigationsBefore = routerProbe.navigateCalls;
+          await press("Enter");
+          expect(routerProbe.navigateCalls).toBe(navigationsBefore);
+          expect(onClose).not.toHaveBeenCalled();
+          return;
+        }
+
+        const rowCount = options().length;
+        expect(rowCount).toBeGreaterThan(1);
+        let expectedIndex = 0;
+        for (const keyName of steps) {
+          await press(keyName);
+          expectedIndex = (expectedIndex + (keyName === "ArrowDown" ? 1 : -1) + rowCount) % rowCount;
+          await expectSelected(options()[expectedIndex]);
+        }
+      },
+    ), { seed: propertySeed(96), numRuns: 40 });
   });
 
   it("keeps canonical pinyin and initials usable with arbitrary casing and syllable separators", async () => {
@@ -337,8 +416,10 @@ describe("CommandPalette", () => {
     const actions = [
       { full: ["dai", "wo", "pai", "ban"], initials: "dwpb", label: "待我拍板" },
       { full: ["qie", "huan", "dao", "shen", "se", "wai", "guan"], initials: "qhdsswg", label: "切换到深色外观" },
-      { full: ["qu", "jie", "ru", "ye", "chong", "sao", "dian", "nao", "zhu", "shou"], initials: "qjrycsdnzs", label: "去接入页重扫电脑助手" },
-      { full: ["cha", "kan", "kuai", "jie", "jian", "shuo", "ming"], initials: "ckkjjsm", label: "查看快捷键说明" },
+      { full: ["qu", "jie", "ru", "ye", "chong", "sao", "dian", "nao", "zhu", "shou"], initials: "qjrycsdnzs", label: "重扫电脑助手" },
+      { full: ["da", "kai", "kuai", "jie", "jian", "shuo", "ming"], initials: "dkkjjsm", label: "打开快捷键说明" },
+      { full: ["she", "zhi"], initials: "sz", label: "打开设置" },
+      { full: ["pei", "dui"], initials: "pd", label: "去电脑助手接入" },
     ];
     await fc.assert(fc.asyncProperty(
       fc.constantFrom(...actions),
@@ -348,9 +429,11 @@ describe("CommandPalette", () => {
       async ({ full, initials, label }, short, uppercase, separator) => {
         const query = (short ? [...initials] : full).join(separator);
         await type(uppercase ? query.toUpperCase() : query);
-        expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain(label);
+        await vi.waitFor(() => {
+          expect(host.querySelector('[aria-selected="true"]')?.textContent).toContain(label);
+        }, { timeout: 250, interval: 5 });
       },
-    ), { numRuns: 60 });
+    ), { seed: propertySeed(94), numRuns: 60 });
   });
 
   it("reads cached home-summary rooms without fetching and enters a room after two keystrokes", async () => {
@@ -384,6 +467,25 @@ describe("CommandPalette", () => {
     expect(fetcher).not.toHaveBeenCalled();
     expect(host.textContent).toContain("旧入口房间");
     expect(host.textContent).not.toContain("/api/v1/rooms");
+  });
+
+  it("keeps the plain common actions visible and reaches home with one Enter", async () => {
+    renderPalette("/rooms/legacy-room");
+
+    for (const label of ["新建房间", "去首页", "去等你处理", "去助手页", "去电脑助手接入", "打开设置", "打开快捷键说明"]) {
+      expect(host.textContent).toContain(label);
+    }
+    expect(host.querySelector(".command-palette")?.textContent).not.toMatch(/\b(?:xmtp|redemption|scope|webhook|token|rpc|api)\b/iu);
+
+    await type("去首页");
+    await press("Enter");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/home");
+  });
+
+  it("keeps the palette surface opaque, bordered, and free of backdrop blur", async () => {
+    const css = await readPaletteCss();
+    expect(css).toMatch(/\.command-palette\.lg-dialog > \.lg-dialog-card\.lg-glass\s*\{[^}]*border:\s*1px solid var\(--border-2\);[^}]*background:\s*var\(--bg-surface\);[^}]*box-shadow:\s*var\(--sh-lift\);[^}]*backdrop-filter:\s*none;/u);
+    expect(css).not.toMatch(/\.command-palette\.lg-dialog > \.lg-dialog-card\.lg-glass\s*\{[^}]*color-mix/u);
   });
 
   it("loads one shared room summary when opened directly from approvals", async () => {
@@ -431,38 +533,8 @@ describe("CommandPalette", () => {
       .find((button) => button.textContent?.includes("正在干活的助手 2 位"));
     expect(working).toBeDefined();
     await act(async () => working?.click());
-    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?focus=assistant&seat=seat-2");
     expect(fetcher).not.toHaveBeenCalled();
-  });
-
-  it("cancels a pending working-assistant focus retry when the palette unmounts", async () => {
-    vi.useFakeTimers();
-    queryClient.setQueryData(["home-summary"], homeSummary({
-      "room-1": {
-        name: "发布冲刺",
-        seats: [seat("seat-1", "room-1", "Muse")],
-        workStates: [{ seatId: "seat-1", workState: "working", updatedAt: "2026-11-30T11:20:00Z" }],
-      },
-    }));
-    renderPalette();
-    const row = document.createElement("div");
-    row.className = "wb-assistant-strip__row wb-assistant-strip__row--working";
-    row.textContent = "Muse 正在干活";
-    document.body.appendChild(row);
-
-    const working = [...host.querySelectorAll("button")]
-      .find((button) => button.textContent?.includes("正在干活的助手 1 位"));
-    expect(working).toBeDefined();
-    await act(async () => working?.click());
-    act(() => root.render(null));
-
-    await act(async () => {
-      vi.advanceTimersByTime(5000);
-      await Promise.resolve();
-    });
-    expect(row.classList.contains("parlor-command-focus")).toBe(false);
-    expect(document.activeElement).not.toBe(row);
-    row.remove();
   });
 
   it("cancels a pending agents rescan retry when the palette unmounts", async () => {
@@ -513,13 +585,13 @@ describe("CommandPalette", () => {
     expect(host.textContent).toContain("待我拍板 1 条");
 
     await type("xjjmfj");
-    expect(host.textContent).toContain("新建加密房间");
+    expect(host.textContent).toContain("新建房间");
 
     await type("zzghdzs");
     expect(host.textContent).toContain("正在干活的助手");
 
-    await type("ckjj");
-    expect(host.textContent).toContain("查看快捷键说明");
+    await type("dkkj");
+    expect(host.textContent).toContain("打开快捷键说明");
   });
 
   it("surfaces pending approvals for 审批 and focuses the matching decision card after Enter", async () => {
@@ -546,7 +618,7 @@ describe("CommandPalette", () => {
     expect(activeOption?.textContent).toContain("林小满想进入");
 
     await press("Enter");
-    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?panel=members");
+    expect(host.querySelector('[data-testid="location"]')?.textContent).toBe("/rooms/room-1?panel=members&focus=approval&redemption=join-1");
     await act(async () => {
       vi.advanceTimersByTime(180);
       await Promise.resolve();
@@ -797,32 +869,235 @@ describe("CommandPalette", () => {
     expect(onScheduleApprovalDecisions).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps the cmdk highlight and the input's active descendant in sync when wrapping", async () => {
+    renderPalette();
+    const list = host.querySelector("#command-palette-list");
+    const options = [...(list?.querySelectorAll('[role="option"]') ?? [])];
+    expect(list?.hasAttribute("cmdk-list")).toBe(true);
+    expect(options.length).toBeGreaterThan(1);
+    const expectActive = (option: Element) => {
+      expect([...list!.querySelectorAll('[aria-selected="true"]')]).toEqual([option]);
+      expect(option.getAttribute("data-selected")).toBe("true");
+      expect(input().getAttribute("aria-activedescendant")).toBe(option.id);
+    };
+    expectActive(options[0]);
+    await press("ArrowUp");
+    expectActive(options.at(-1)!);
+    await press("ArrowDown");
+    expectActive(options[0]);
+    await act(async () => options[1].dispatchEvent(new MouseEvent("pointermove", { bubbles: true })));
+    expectActive(options[1]);
+  });
+
   it("keeps keyboard selection, empty state, create-room, navigation, and shortcut help behavior", async () => {
     renderPalette();
     const selected = () => [...host.querySelectorAll('[role="option"]')]
       .find((option) => option.getAttribute("aria-selected") === "true");
     expect(document.activeElement).toBe(input());
-    expect(host.textContent).toContain("新建加密房间");
+    expect(host.textContent).toContain("新建房间");
     expect(host.textContent).toContain("选择");
     expect(host.textContent).toContain("打开");
     expect(host.textContent).toContain("关闭");
+    expect(host.querySelector(".command-palette__footer")?.textContent).toBe("↑↓ 选择 · Enter 打开 · Esc 关闭");
 
     await press("ArrowDown");
     expect(selected()).toBeDefined();
     await press("ArrowUp");
     expect(selected()).toBeDefined();
 
-    const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建加密房间"));
+    const create = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("新建房间"));
     await act(async () => create?.click());
-    expect(onCreateRoom).toHaveBeenCalledTimes(1);
+    expect(onCreateRoom).not.toHaveBeenCalled();
+    renderPalette("/home", false);
+    await vi.waitFor(() => expect(onCreateRoom).toHaveBeenCalledTimes(1));
 
-    const shortcuts = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("查看快捷键"));
+    renderPalette();
+    const shortcuts = [...host.querySelectorAll("button")].find((button) => button.textContent?.includes("打开快捷键"));
     await act(async () => shortcuts?.click());
-    expect(onShowShortcuts).toHaveBeenCalledTimes(1);
+    expect(onShowShortcuts).not.toHaveBeenCalled();
+    renderPalette("/home", false);
+    await vi.waitFor(() => expect(onShowShortcuts).toHaveBeenCalledTimes(1));
+    renderPalette();
 
     await type("不存在的操作");
     expect(host.textContent).toContain("没有找到匹配操作");
     await press("Escape");
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("shows the local-only privacy note in plain words in the zero state", () => {
+    renderPalette();
+    const note = host.querySelector(".command-palette__privacy");
+    expect(note?.textContent).toContain("只在这台电脑已解锁的消息里查找，平台看不到聊天内容");
+    expect(host.querySelector(".command-palette")?.textContent)
+      .not.toMatch(/xmtp|vault|e2ee|payload/iu);
+  });
+
+  it("shows quiet shortcut capsules at the row end in the zero state", () => {
+    renderPalette();
+    const createRow = [...host.querySelectorAll<HTMLButtonElement>(".command-palette__item--command")]
+      .find((row) => row.textContent?.includes("新建房间"));
+    expect(createRow?.querySelector(".command-palette__shortcut")?.textContent).toBe("N");
+    const roomRow = host.querySelector('.command-palette__item--room .command-palette__shortcut');
+    expect(roomRow?.textContent).toBe("↵");
+    expect(host.querySelector(".command-palette__footer")?.textContent).toContain("Esc");
+  });
+
+  it("puts recently visited rooms first in the zero state with a recent badge", () => {
+    localStorage.setItem("mapr-command-palette-recents", JSON.stringify(["room-c"]));
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-a": { name: "甲房" },
+      "room-b": { name: "乙房" },
+      "room-c": { name: "丙房" },
+    }));
+    renderPalette();
+    expect(roomOptions().map((row) => row.querySelector("strong")?.textContent).slice(0, 3))
+      .toEqual(["丙房", "甲房", "乙房"]);
+    expect(roomOptions()[0].querySelector(".command-palette__recent")?.textContent).toBe("最近");
+    expect(roomOptions()[1].querySelector(".command-palette__recent")).toBeNull();
+  });
+
+  it("ignores stored recents that no longer name an existing room", () => {
+    localStorage.setItem("mapr-command-palette-recents", JSON.stringify(["gone-room", "room-b"]));
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-a": { name: "甲房" },
+      "room-b": { name: "乙房" },
+    }));
+    renderPalette();
+    expect([...host.querySelectorAll(".command-palette__item--room .command-palette__recent")]).toHaveLength(1);
+    expect(roomOptions()[0].querySelector("strong")?.textContent).toBe("乙房");
+  });
+
+  it("records a visited room so the next zero state surfaces it first", async () => {
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-a": { name: "甲房" },
+      "room-b": { name: "乙房" },
+    }));
+    renderPalette();
+    const target = roomOptions().find((row) => row.textContent?.includes("乙房"));
+    await act(async () => target?.click());
+    expect(JSON.parse(localStorage.getItem("mapr-command-palette-recents") ?? "[]")).toEqual(["room-b"]);
+    await act(async () => Promise.resolve());
+    expect(roomOptions()[0].querySelector("strong")?.textContent).toBe("乙房");
+    expect(roomOptions()[0].querySelector(".command-palette__recent")?.textContent).toBe("最近");
+  });
+
+  it("offers clearing the search text from the no-match state and restores every option", async () => {
+    renderPalette();
+    await type("∅∅不存在xyz");
+    expect(roomOptions()).toHaveLength(0);
+    const clear = [...host.querySelectorAll<HTMLButtonElement>(".command-palette__empty-action")]
+      .find((button) => button.textContent?.includes("清空搜索词"));
+    expect(clear).toBeDefined();
+    await act(async () => clear?.click());
+    expect(input().value).toBe("");
+    expect(document.activeElement).toBe(input());
+    expect(host.querySelectorAll('[role="option"]').length).toBeGreaterThan(0);
+  });
+
+  it("creates a room carrying the searched name from the no-match state", async () => {
+    renderPalette();
+    await type("周末计划室");
+    const create = [...host.querySelectorAll<HTMLButtonElement>(".command-palette__empty-action")]
+      .find((button) => button.textContent?.includes("周末计划室"));
+    expect(create?.textContent).toContain("新建房间");
+    await act(async () => create?.click());
+    expect(onClose).toHaveBeenCalled();
+    expect(onCreateRoom).not.toHaveBeenCalled();
+    renderPalette("/home", false);
+    await vi.waitFor(() => expect(onCreateRoom).toHaveBeenCalledTimes(1));
+    expect(onCreateRoom).toHaveBeenCalledWith("周末计划室");
+  });
+
+  it("shows the searched name in the no-match state without leaving a dead end", async () => {
+    renderPalette();
+    await type("不存在的操作zzz");
+    expect(host.querySelector(".command-palette__empty-title")?.textContent).toBe("没有找到匹配操作");
+    expect(host.querySelector(".command-palette__empty")?.textContent).toContain("不存在的操作zzz");
+    expect(host.querySelectorAll(".command-palette__empty-action")).toHaveLength(2);
+  });
+
+  it("jumps to the first and last rows with Home and End", async () => {
+    renderPalette();
+    const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+    const initialCount = options().length;
+    expect(initialCount).toBeGreaterThan(1);
+    await press("End");
+    expect(options()[initialCount - 1].getAttribute("aria-selected")).toBe("true");
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[initialCount - 1].id);
+    await press("Home");
+    expect(options()[0].getAttribute("aria-selected")).toBe("true");
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[0].id);
+  });
+
+  it("keeps the combobox contract wired to the highlighted option", async () => {
+    renderPalette();
+    const field = input();
+    expect(field.getAttribute("role")).toBe("combobox");
+    expect(field.getAttribute("aria-expanded")).toBe("true");
+    expect(field.getAttribute("aria-controls")).toBe("command-palette-list");
+    expect(field.getAttribute("aria-autocomplete")).toBe("list");
+    await press("ArrowDown");
+    const highlighted = host.querySelector('[role="option"][aria-selected="true"]');
+    expect(highlighted).not.toBeNull();
+    expect(field.getAttribute("aria-activedescendant")).toBe(highlighted?.id);
+  });
+
+  it("closes from the visible close button", async () => {
+    renderPalette();
+    const close = host.querySelector<HTMLButtonElement>('button[aria-label="关闭命令面板"]');
+    expect(close).not.toBeNull();
+    await act(async () => close?.click());
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps skeleton rows at the full row height so loading cannot shift layout", async () => {
+    const css = await readPaletteCss();
+    expect(css).toMatch(/\.command-palette__skeleton-row\s*\{[^}]*min-height:\s*40px;/u);
+    expect(css).toMatch(/\.command-palette__skeleton-row \{ min-height: 44px; \}/u);
+    expect(css).toMatch(/\.command-palette__skeleton-row \{ min-height: 52px; \}/u);
+  });
+
+  it("keeps no-match actions at the 40px desktop and 44px small-screen floors", async () => {
+    const css = await readPaletteCss();
+    expect(css).toMatch(/\.command-palette__empty-action \{[^}]*min-height:\s*40px;/u);
+    expect(css).toMatch(/\.command-palette__empty-action \{ min-height: 44px; \}/u);
+  });
+
+  it("groups typed results under the plain room and assistant headings", async () => {
+    queryClient.setQueryData(["home-summary"], homeSummary({
+      "room-1": { name: "发布冲刺", seats: [seat("seat-1", "room-1", "Muse")] },
+    }));
+    renderPalette();
+    await type("发布");
+    const headings = () => [...host.querySelectorAll(".command-palette__group-heading > span")].map((node) => node.textContent);
+    expect(headings()).toContain("快速切房");
+    expect(roomOptions().map((row) => row.querySelector("strong")?.textContent)).toEqual(["发布冲刺"]);
+    await type("助手");
+    expect(headings()).toContain("助手总览");
+  });
+
+  it("renders the same plain zero state under the dark theme", () => {
+    document.documentElement.dataset.theme = "dark";
+    renderPalette();
+    expect(host.querySelector(".command-palette__privacy")?.textContent)
+      .toContain("平台看不到聊天内容");
+    expect(host.querySelectorAll(".command-palette__shortcut").length).toBeGreaterThan(2);
+  });
+
+  it("fixed-seed arbitrary queries always keep exactly one highlight or a productive empty state", async () => {
+    renderPalette();
+    await fc.assert(fc.asyncProperty(
+      fc.string({ unit: "binary", maxLength: 30 }),
+      async (value) => {
+        await type(value);
+        const options = host.querySelectorAll('[role="option"]');
+        if (options.length === 0) {
+          expect(host.querySelectorAll(".command-palette__empty-action").length).toBe(2);
+        } else {
+          expect(host.querySelectorAll('[aria-selected="true"]')).toHaveLength(1);
+        }
+      },
+    ), { seed: propertySeed(18507), numRuns: 40 });
   });
 });

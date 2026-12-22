@@ -2,6 +2,7 @@
 import os from "node:os";
 import * as nodeModule from "node:module";
 import type { AssistantDiscoveryReport } from "./helper/discoverAssistants.ts";
+import { stripUnicodeControlText } from "./textBoundary.ts";
 
 export interface CliIO {
   stdout: (msg: string) => void;
@@ -13,9 +14,10 @@ export type CliOutputMode = "human" | "json";
 export interface JoinDeps {
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
 }
 
-export interface CliDeps {
+interface CliDeps {
   discoverAssistants?: () => Promise<AssistantDiscoveryReport>;
 }
 
@@ -27,6 +29,7 @@ const CLI_HELP = `Parlor mapr 命令行
 命令:
   up                 启动本机助手
   discover / detect  查看这台电脑已安装哪些常见助手
+  agent-mcp          查看或配置个人代理的 Parlor MCP 连接
   join               用邀请链接接入云端助手席位
   bridge             把本机助手桥接进房间
   mcp-approve-send   审批一次工具发送请求
@@ -60,19 +63,37 @@ function splitJsonMode(args: string[], env: NodeJS.ProcessEnv = process.env): { 
   return { args: filtered, mode: jsonFlag || env.MAPR_JSON === "1" ? "json" : "human" };
 }
 
+const SAFE_CLI_REASON_RE = /^[a-z][a-z0-9_]*(?::\d+)?$/;
+
+function safeCliReason(err: unknown): string {
+  const raw = err instanceof Error ? err.message : "";
+  return SAFE_CLI_REASON_RE.test(raw) ? raw : "command_failed";
+}
+
 function writeUsageFailure(command: string, mode: CliOutputMode, io: CliIO): number {
+  const safeCommand = command.replace(/[\x00-\x1F\x7F]/g, "").slice(0, 64);
+  const visibleCommand = stripUnicodeControlText(safeCommand);
   if (mode === "json") {
-    io.stderr(JSON.stringify({ ok: false, reason: "unknown_command", command }));
+    io.stderr(JSON.stringify({ ok: false, reason: "unknown_command", command: visibleCommand }));
     return 1;
   }
-  const prefix = command ? `不认识命令 "${command}"。` : "缺少命令。";
+  const prefix = visibleCommand ? `不认识命令 "${visibleCommand}"。` : "缺少命令。";
   io.stderr(`${prefix}\n\n${CLI_HELP}`);
   return 1;
 }
 
-function parseArgs(args: string[]): { command: string; subCommand?: string; flags: Record<string, string>; positional: string[] } {
-  const flags: Record<string, string> = {};
+function parseArgs(args: string[]): {
+  command: string;
+  subCommand?: string;
+  flags: Record<string, string>;
+  positional: string[];
+  valuelessFlags: string[];
+  duplicateFlags: string[];
+} {
+  const flags: Record<string, string> = Object.create(null);
   const positional: string[] = [];
+  const valuelessFlags: string[] = [];
+  const duplicateFlags: string[] = [];
   let i = 0;
   const command = args[i++] || "";
   let subCommand: string | undefined;
@@ -84,13 +105,21 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
   while (i < args.length) {
     const arg = args[i];
     if (arg.startsWith("--")) {
-      const key = arg.slice(2);
+      const raw = arg.slice(2);
+      const equals = raw.indexOf("=");
+      const key = equals >= 0 ? raw.slice(0, equals) : raw;
+      const inlineValue = equals >= 0 ? raw.slice(equals + 1) : undefined;
       const next = args[i + 1];
-      if (next && !next.startsWith("--")) {
+      if (key !== "cap" && Object.prototype.hasOwnProperty.call(flags, key)) duplicateFlags.push(key);
+      if (inlineValue !== undefined) {
+        flags[key] = key === "cap" && flags.cap ? `${flags.cap},${inlineValue}` : inlineValue;
+        i += 1;
+      } else if (next && !next.startsWith("--")) {
         flags[key] = key === "cap" && flags.cap ? `${flags.cap},${next}` : next;
         i += 2;
       } else {
         flags[key] = "true";
+        valuelessFlags.push(key);
         i += 1;
       }
     } else {
@@ -99,7 +128,60 @@ function parseArgs(args: string[]): { command: string; subCommand?: string; flag
     }
   }
 
-  return { command, subCommand, flags, positional };
+  return { command, subCommand, flags, positional, valuelessFlags, duplicateFlags };
+}
+
+const COMMAND_FLAG_ALLOWLIST: Record<string, ReadonlySet<string>> = {
+  up: new Set(["hub", "pair", "dir", "no-browser", "browser", "cap", "mode"]),
+  discover: new Set(),
+  detect: new Set(),
+  "agent-mcp": new Set(["dir", "home", "agent", "seat"]),
+  join: new Set(["hub", "name", "state-dir", "wait", "poll"]),
+  "mcp-approve-send": new Set(["dir", "seat", "room", "text"]),
+  "identity:create": new Set(["dir"]),
+  start: new Set(["env"]),
+  request: new Set(["port", "to", "scope", "from", "to-date", "purpose"]),
+  consents: new Set(["port"]),
+  approve: new Set(["port", "id"]),
+  deny: new Set(["port", "id"]),
+  task: new Set(["port", "to", "goal", "acceptance"]),
+};
+
+function assertKnownFlags(
+  command: string,
+  subCommand: string | undefined,
+  flags: Record<string, string>,
+  valuelessFlags: string[] = [],
+  duplicateFlags: string[] = []
+): void {
+  const key = command === "identity" && subCommand ? `${command}:${subCommand}` : command;
+  if (!Object.hasOwn(COMMAND_FLAG_ALLOWLIST, key)) return;
+  const allowed = COMMAND_FLAG_ALLOWLIST[key];
+  if (Object.keys(flags).some((flag) => !allowed.has(flag))) throw new Error("unknown_flag");
+  if (duplicateFlags.length > 0) throw new Error("duplicate_flag");
+  const booleanFlags = new Set(["browser", "no-browser"]);
+  if (valuelessFlags.some((flag) => !booleanFlags.has(flag))) throw new Error("missing_flag_value");
+}
+
+function assertPositionalContract(command: string, subCommand: string | undefined, positional: string[]): void {
+  const key = command === "identity" && subCommand ? `${command}:${subCommand}` : command;
+  const maxPositional: Partial<Record<string, number>> = {
+    up: 0,
+    discover: 0,
+    detect: 0,
+    "agent-mcp": 1,
+    join: 1,
+    "mcp-approve-send": 0,
+    "identity:create": 0,
+    start: 0,
+    request: 0,
+    consents: 0,
+    approve: 1,
+    deny: 1,
+    task: 0,
+  };
+  const maximum = Object.hasOwn(maxPositional, key) ? maxPositional[key] : undefined;
+  if (maximum !== undefined && positional.length > maximum) throw new Error("unexpected_positional");
 }
 
 export async function runCli(
@@ -118,11 +200,13 @@ export async function runCli(
     io.stdout(CLI_HELP);
     return 0;
   }
-  const { command, subCommand, flags, positional } = parseArgs(cliArgs);
+  const { command, subCommand, flags, positional, valuelessFlags, duplicateFlags } = parseArgs(cliArgs);
   const port = flags.port || process.env.OWNER_NOTES_PORT || "8787";
 
   try {
     if (!command) return writeUsageFailure("", mode, io);
+    assertKnownFlags(command, subCommand, flags, valuelessFlags, duplicateFlags);
+    assertPositionalContract(command, subCommand, positional);
 
     if (command === "up") {
       // 本机助手是长驻进程：runHelper 直到收到 SIGINT/SIGTERM 才返回。
@@ -145,12 +229,12 @@ export async function runCli(
       discoverAssistants: deps.discoverAssistants,
     });
   } catch (err: any) {
-    const reason = err?.message || "error";
+    const rawReason = err instanceof Error && err.message ? err.message : "error";
     if (command === "join" && mode === "human") {
       const { classifyJoinReason, joinFailureText } = await import("./cliJoin.ts");
-      io.stderr(joinFailureText(classifyJoinReason(reason), reason));
+      io.stderr(joinFailureText(classifyJoinReason(rawReason), safeCliReason(err) === "command_failed" ? "" : rawReason));
     } else {
-      io.stderr(JSON.stringify({ ok: false, reason }));
+      io.stderr(JSON.stringify({ ok: false, reason: safeCliReason(err) }));
     }
     return 1;
   }

@@ -8,7 +8,6 @@ import {
   readAccountCredentials,
   removeCredentialFile,
   resolveCredentialPath,
-  verifyCredentialFile,
 } from "./accounts.ts";
 
 async function setup() {
@@ -100,18 +99,18 @@ test("resolveCredentialPath rejects traversal and non-filename paths", async () 
   );
 });
 
-test("verifyCredentialFile enforces 0600 and refuses symlink escapes", async () => {
+test("credential reads enforce 0600 and refuse symlink escapes", async () => {
   const { dir, credDir, stateDir } = await setup();
   const { mkdir } = await import("node:fs/promises");
   await mkdir(credDir, { recursive: true });
   const credFile = path.join(credDir, "gmail.json");
   await writeFile(credFile, JSON.stringify({ access_token: "t" }));
   await chmod(credFile, 0o600);
-  assert.equal(await verifyCredentialFile(credDir, "gmail.json"), credFile);
+  assert.equal((await readAccountCredentials(credDir, "gmail.json")).access_token, "t");
 
   // 权限过宽 → 拒
   await chmod(credFile, 0o644);
-  await assert.rejects(verifyCredentialFile(credDir, "gmail.json"), /cred_insecure_mode/);
+  await assert.rejects(readAccountCredentials(credDir, "gmail.json"), /cred_insecure_mode/);
   await chmod(credFile, 0o600);
 
   // 目录外真实文件 + 目录内符号链接 → 拒
@@ -120,10 +119,10 @@ test("verifyCredentialFile enforces 0600 and refuses symlink escapes", async () 
   await chmod(outside, 0o600);
   const link = path.join(credDir, "linked.json");
   await symlink(outside, link);
-  await assert.rejects(verifyCredentialFile(credDir, "linked.json"), /cred_symlink_escapes_root/);
+  await assert.rejects(readAccountCredentials(credDir, "linked.json"), /cred_symlink_escapes_root/);
 
   // 缺失文件 → 拒
-  await assert.rejects(verifyCredentialFile(credDir, "missing.json"), /not_file|ENOENT/);
+  await assert.rejects(readAccountCredentials(credDir, "missing.json"), /not_file|ENOENT/);
   void stateDir;
 });
 

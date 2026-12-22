@@ -152,14 +152,14 @@ try:
     wait_log(log, "等待房主审批", 60)
     emit("bridge-pending", "disposable bridge redeemed the invite and stopped at owner approval")
     goto_url(web + "/approvals")
-    wait(lambda: body_has("待审批"), "approvals center title", 25)
+    wait(lambda: body_has("待你拍板"), "approvals center title", 25)
     wait(lambda: body_has("Grok Bot"), "cloud request in approvals center", 25)
     wait(lambda: js("Boolean([...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))"), "desktop approval button", 25)
     approval_facts = js("""(()=>{
 const row=[...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes('Grok Bot'));
 return {text:row?.innerText||'',facts:row?.querySelector('.approval-facts')?.innerText||'',detail:row?.querySelector('.approval-item__details')?.innerText||''};
 })()""")
-    for expected in ("谁要来", "同意后", "拒绝后", "Grok Bot · 云端助手 · 通过邀请链接", "同意后，Grok Bot可以进入这个房间", "拒绝后，这位云端助手不会进入房间"):
+    for expected in ("谁要来", "同意后", "拒绝后", "Grok Bot · 通过邀请链接", "同意后，Grok Bot可以进入这个房间", "拒绝后，这位云端助手不会进入房间"):
         if expected not in approval_facts["facts"]:
             raise RuntimeError("approvals decision desk missing consequence answer " + expected + ": " + json.dumps(approval_facts, ensure_ascii=False))
     if "做决定前看一眼" not in approval_facts["detail"]:
@@ -193,7 +193,7 @@ undoButtons:[...document.querySelectorAll('button')].filter(b=>['撤销','立即
         click_exact_button("立即执行")
     finally:
         phone_viewport(False)
-    wait(lambda: body_has("已同意") or body_has("目前没有需要你处理的审批"), "approval completion", 25)
+    wait(lambda: body_has("已同意") or body_has("现在没有等你处理的事"), "approval completion", 25)
     emit("approval", "owner flushed the approval immediately and the cloud agent decision completed from the cross-room approvals center")
     goto_url(web + "/home")
     wait(lambda: js("document.querySelector('.wb-rooms-head__copy p')?.textContent?.includes('目前没有等你处理的事')===true"), "home zero-attention copy after approval flush", 25)

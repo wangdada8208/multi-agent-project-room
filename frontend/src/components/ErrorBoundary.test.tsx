@@ -44,7 +44,7 @@ describe("ErrorBoundary", () => {
     expect(host.textContent).toContain("重新加载当前页面");
     expect(host.textContent).toContain("回到房间列表");
     expect(host.textContent).toContain("复制脱敏排错摘要");
-    expect(host.querySelector('a[href="/home"]')).not.toBeNull();
+    expect(host.querySelector('a.error-boundary__button[href="/home"]')).not.toBeNull();
     expect(host.textContent).not.toContain("测试渲染错误");
     expect(host.textContent).not.toContain("调用栈");
     expect(host.textContent).not.toContain("组件位置");
@@ -113,5 +113,88 @@ describe("ErrorBoundary", () => {
     act(() => root.render(<ErrorBoundary><p>正常内容</p></ErrorBoundary>));
     expect(host.textContent).toContain("正常内容");
     expect(host.textContent).not.toContain("这个页面刚刚遇到了一点小问题");
+  });
+
+  it("normalizes non-alphanumeric error names to plain Error in the report", async () => {
+    function WeirdError(): never {
+      const err = new Error("hidden");
+      err.name = "Secret=Token!";
+      throw err;
+    }
+    await act(async () => {
+      root.render(<ErrorBoundary><WeirdError /></ErrorBoundary>);
+      await Promise.resolve();
+    });
+    const pre = host.querySelector("pre")?.textContent ?? "";
+    expect(pre).toContain("错误类型：Error");
+    expect(pre).not.toContain("Secret=Token");
+  });
+
+  it("reloads the page when clicking the reload recovery action", async () => {
+    const reload = vi.fn();
+    const originalLocation = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, pathname: "/rooms/r1", reload },
+    });
+    try {
+      await renderBroken();
+      const btn = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("重新加载当前页面"));
+      act(() => btn?.click());
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: originalLocation });
+    }
+  });
+
+  it("never exposes stack traces or engineering jargon in the visible recovery card", async () => {
+    await renderBroken();
+    const cardText = host.querySelector(".error-boundary__card")?.textContent ?? "";
+    expect(cardText).not.toMatch(/at BrokenComponent|stack|XMTP|MCP|WebSocket/iu);
+  });
+
+  it("keeps the diagnostic details collapsed by default and opens on click", async () => {
+    await renderBroken();
+    const details = host.querySelector("details");
+    expect(details?.open).toBe(false);
+    const summary = host.querySelector("summary");
+    expect(summary?.textContent).toBe("查看脱敏排错摘要");
+    act(() => { if (details) details.open = true; });
+    expect(host.querySelector("pre")?.textContent).toContain("短码：P-");
+  });
+
+  it("sets role=alert on main and links heading via aria-labelledby", async () => {
+    await renderBroken();
+    const main = host.querySelector('main[role="alert"]');
+    expect(main).not.toBeNull();
+    const section = host.querySelector("section[aria-labelledby='error-boundary-title']");
+    expect(section).not.toBeNull();
+    expect(host.querySelector("#error-boundary-title")?.textContent).toContain("遇到了一点小问题");
+  });
+
+  it("normalizes empty pathname to root in the sanitized report", async () => {
+    const originalLocation = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, pathname: "" },
+    });
+    try {
+      await renderBroken();
+      expect(host.querySelector("pre")?.textContent).toContain("页面：/");
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: originalLocation });
+    }
+  });
+
+  it("keeps ErrorBoundary.css token-pure with 40px desktop / 44px mobile buttons", async () => {
+    const nodeFsSpecifier = ["node", "fs"].join(":");
+    const fs = await import(nodeFsSpecifier);
+    const css: unknown = fs.readFileSync("src/components/ErrorBoundary.css", "utf8");
+    if (typeof css !== "string") throw new Error("could not read ErrorBoundary.css");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/linear-gradient|radial-gradient/i);
+    expect(css).toMatch(/\.error-boundary__button\s*\{[^}]*min-height:\s*40px/u);
+    expect(css).toMatch(/\.error-boundary__button,\s*\.error-boundary__details summary\s*\{[^}]*min-height:\s*44px/u);
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });

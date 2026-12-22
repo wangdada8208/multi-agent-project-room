@@ -10,7 +10,9 @@ import asyncio
 import json
 import logging
 import math
+import threading
 import time
+import weakref
 from collections import OrderedDict
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -30,6 +32,10 @@ _KEY_PREFIX = "parlor:seat:work_state:"
 _MAX_FALLBACK_KEYS = 10000
 _REDIS_DISABLE_COOLOFF_SECONDS = 60.0
 _REDIS_TIMEOUT_SECONDS = 0.2
+# Ordering values cross JavaScript/TypeScript clients; keep them inside the
+# exactly representable positive integer range instead of accepting unbounded ints.
+MAX_ORDERING_INTEGER = 2**53 - 1
+_MAX_TIMESTAMP_NS = 2**63 - 1
 _STATE_CLOSED = "closed"
 _STATE_OPEN = "open"
 _STATE_HALF_OPEN = "half-open"
@@ -78,9 +84,9 @@ class WorkStateOrdering:
     seq: int
 
     def __post_init__(self) -> None:
-        if type(self.epoch) is not int or self.epoch <= 0:
+        if type(self.epoch) is not int or self.epoch <= 0 or self.epoch > MAX_ORDERING_INTEGER:
             raise ValueError("invalid epoch")
-        if type(self.seq) is not int or self.seq <= 0:
+        if type(self.seq) is not int or self.seq <= 0 or self.seq > MAX_ORDERING_INTEGER:
             raise ValueError("invalid seq")
 
 
@@ -96,7 +102,7 @@ class WorkStateUpdate(BaseModel):
     @field_validator("epoch", "seq", mode="before")
     @classmethod
     def _positive_integer(cls, value: object) -> object:
-        if type(value) is not int or value <= 0:
+        if type(value) is not int or value <= 0 or value > MAX_ORDERING_INTEGER:
             raise ValueError("invalid ordering integer")
         return value
 
@@ -176,8 +182,38 @@ _write_ordering_context: ContextVar[WorkStateOrdering | None] = ContextVar(
 )
 _redis_async_client: Any = None
 _redis_async_loop: Any = None
+_redis_async_client_locks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_clients: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_registry_lock = threading.Lock()
 _redis_state: str = _STATE_CLOSED
 _redis_opened_at = 0.0
+
+
+def _redis_async_lock_for(loop: asyncio.AbstractEventLoop) -> asyncio.Lock:
+    with _redis_async_registry_lock:
+        lock = _redis_async_client_locks.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _redis_async_client_locks[loop] = lock
+        return lock
+
+
+def _redis_async_client_for(loop: asyncio.AbstractEventLoop) -> Any:
+    with _redis_async_registry_lock:
+        return _redis_async_clients.get(loop)
+
+
+def _remember_redis_async_client(loop: asyncio.AbstractEventLoop, client: Any) -> None:
+    global _redis_async_client, _redis_async_loop
+    with _redis_async_registry_lock:
+        _redis_async_clients[loop] = client
+    _redis_async_client = client
+    _redis_async_loop = loop
+
+
+def _clear_redis_async_clients() -> None:
+    with _redis_async_registry_lock:
+        _redis_async_clients.clear()
 
 
 @contextmanager
@@ -198,10 +234,6 @@ def _validate_work_state(work_state: str) -> WorkState:
 
 def _key(room_id: str, seat_id: str) -> str:
     return f"{_KEY_PREFIX}{room_id}:{seat_id}"
-
-
-def _room_prefix(room_id: str) -> str:
-    return f"{_KEY_PREFIX}{room_id}:"
 
 
 def _now_ns() -> int:
@@ -231,7 +263,7 @@ def _parse_stored(raw: object) -> _StoredRecord | None:
             return None
         state = _validate_work_state(data["work_state"])
         updated_at = data["updated_at"]
-        if type(updated_at) is not int or updated_at <= 0:
+        if type(updated_at) is not int or not 0 < updated_at <= _MAX_TIMESTAMP_NS:
             return None
         ordering = None
         if "epoch" in data:
@@ -274,7 +306,7 @@ def _mirror_live(key: str, now_ns: int) -> _StoredRecord | None:
 
 def _remaining_ttl_seconds(record: _StoredRecord, now_ns: int) -> int:
     remaining_ns = record.updated_at + _WORK_STATE_TTL_NS - now_ns
-    return max(1, math.ceil(remaining_ns / 1_000_000_000))
+    return min(WORK_STATE_TTL_SECONDS, max(1, math.ceil(remaining_ns / 1_000_000_000)))
 
 
 def _set_redis_state(state: str, reason: str = "") -> None:
@@ -288,6 +320,7 @@ def _trip_breaker() -> None:
     global _redis_async_client, _redis_async_loop, _redis_opened_at
     _redis_async_client = None
     _redis_async_loop = None
+    _clear_redis_async_clients()
     _redis_opened_at = time.time()
     _set_redis_state(_STATE_OPEN, "(Redis unavailable, using in-process mirror)")
 
@@ -311,40 +344,38 @@ def _breaker_allows_attempt(now: float) -> bool:
 
 
 async def _get_redis_async() -> Any:
-    global _redis_async_client, _redis_async_loop
     if not _breaker_allows_attempt(time.time()):
         return None
     loop = asyncio.get_running_loop()
-    if _redis_async_client is not None and _redis_async_loop is not loop:
-        _redis_async_client = None
-        _redis_async_loop = None
     if _redis_async_client is None:
-        try:
-            import redis.asyncio as redis_asyncio
+        _clear_redis_async_clients()
+    client = _redis_async_client_for(loop)
+    if client is not None:
+        return client
 
-            client = redis_asyncio.Redis.from_url(
-                redis_settings.effective_redis_url(),
-                socket_timeout=_REDIS_TIMEOUT_SECONDS,
-                socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-                decode_responses=True,
-            )
-            await client.ping()
-        except Exception:
-            _trip_breaker()
+    async with _redis_async_lock_for(loop):
+        if not _breaker_allows_attempt(time.time()):
             return None
-        _redis_async_client = client
-        _redis_async_loop = loop
+        if _redis_async_client is None:
+            _clear_redis_async_clients()
+        client = _redis_async_client_for(loop)
+        if client is None:
+            try:
+                import redis.asyncio as redis_asyncio
+
+                client = redis_asyncio.Redis.from_url(
+                    redis_settings.effective_redis_url(),
+                    socket_timeout=_REDIS_TIMEOUT_SECONDS,
+                    socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
+                    decode_responses=True,
+                )
+                await client.ping()
+            except Exception:
+                _trip_breaker()
+                return None
+            _remember_redis_async_client(loop, client)
         _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
-    return _redis_async_client
-
-
-def _decode_key(raw: object) -> str | None:
-    if isinstance(raw, bytes):
-        try:
-            return raw.decode("utf-8")
-        except UnicodeDecodeError:
-            return None
-    return raw if isinstance(raw, str) else None
+        return client
 
 
 _REMOTE_NOT_PROVIDED = object()
@@ -449,6 +480,7 @@ async def set_seat_work_state(
     if ordering is None:
         ordering = _write_ordering_context.get()
     now_ns = _now_ns()
+    if now_ns <= 0: raise ValueError()
     key = _key(room_id, seat_id)
     record = _StoredRecord(state, now_ns, ordering=ordering, dirty=True)
     previous = _mirror_live(key, now_ns)
@@ -510,75 +542,3 @@ async def get_room_seat_work_states(room_id: str, seat_ids: list[str]) -> dict[s
         )
         for seat_id, key in zip(seat_ids, keys)
     }
-
-
-async def get_rooms_work_state_summary(room_ids: list[str]) -> dict[str, int]:
-    """Count non-idle states in the given rooms without reading any payload text."""
-    counts = {"working": 0, "blocked": 0, "needs_review": 0}
-    unique_room_ids = list(dict.fromkeys(room_ids))
-    if not unique_room_ids:
-        return counts
-
-    now_ns = _now_ns()
-    remote_by_key: dict[str, _StoredRecord] = {}
-    remote_authoritative = False
-    client = await _get_redis_async()
-    if client is not None:
-        try:
-            for room_id in unique_room_ids:
-                prefix = _room_prefix(room_id)
-                mirrored_keys = [key for key in list(_fallback.keys()) if key.startswith(prefix)]
-                await _sync_mirrored_keys(client, mirrored_keys, now_ns)
-                async for raw_key in client.scan_iter(match=f"{prefix}*", count=500):
-                    key = _decode_key(raw_key)
-                    if key is None:
-                        continue
-                    parsed = _parse_stored(await client.get(key))
-                    if parsed is not None:
-                        remote_by_key[key] = parsed
-            remote_authoritative = True
-        except Exception:
-            await _trip_breaker_async(client)
-            remote_by_key = {}
-
-    candidate_keys: set[str] = set(remote_by_key)
-    for room_id in unique_room_ids:
-        prefix = _room_prefix(room_id)
-        candidate_keys.update(key for key in list(_fallback.keys()) if key.startswith(prefix))
-
-    for key in candidate_keys:
-        selected = _select_record(
-            key,
-            remote_by_key.get(key),
-            now_ns,
-            remote_authoritative=remote_authoritative,
-        )
-        if selected.work_state in counts:
-            counts[selected.work_state] += 1
-    return counts
-
-
-async def flush_work_states_for_tests() -> None:
-    """Drop only this module's keys, and only in a test/reset-approved Redis."""
-    _fallback.clear()
-    client = await _get_redis_async()
-    if client is None or not redis_settings.can_reset_redis():
-        return
-    keys = []
-    try:
-        async for raw_key in client.scan_iter(match=f"{_KEY_PREFIX}*", count=500):
-            key = _decode_key(raw_key)
-            if key is not None and key.startswith(_KEY_PREFIX):
-                keys.append(key)
-        if keys:
-            await client.delete(*keys)
-    except Exception:
-        await _trip_breaker_async(client)
-
-
-def reset_work_state_circuit_for_tests() -> None:
-    global _redis_async_client, _redis_async_loop, _redis_opened_at, _redis_state
-    _redis_async_client = None
-    _redis_async_loop = None
-    _redis_opened_at = 0.0
-    _redis_state = _STATE_CLOSED

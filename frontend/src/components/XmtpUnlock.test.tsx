@@ -14,11 +14,21 @@ import {
   VAULT_STORAGE_KEY,
 } from "../lib/xmtpLocalIdentity";
 import { openEncryptedDraft } from "../lib/encryptedDrafts";
+import { propertySeed } from "../__properties__/propertyTestUtils";
+import type { XmtpUnlockHandoff } from "../lib/xmtpUnlockSession";
 import { unlockOrCreateInboxKeySinglePass, XmtpUnlock } from "./XmtpUnlock";
 
 const sampleKey = `0x${"ab".repeat(32)}`;
 const goodPassword = "correct horse battery";
 const REAL_ASYNC_TIMEOUT_MS = 15_000;
+
+async function readUnlockCss(path = "./XmtpUnlock.css"): Promise<string> {
+  const nodeFsSpecifier = ["node", "fs"].join(":");
+  const fs = await import(nodeFsSpecifier);
+  const source: unknown = fs.readFileSync(new URL(path, import.meta.url), "utf8");
+  if (typeof source !== "string") throw new Error(`could not read unlock source ${path}`);
+  return source;
+}
 
 async function waitForUnlockAssertion(assertion: () => void) {
   await vi.waitFor(assertion, { timeout: REAL_ASYNC_TIMEOUT_MS, interval: 25 });
@@ -105,8 +115,8 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
         act(() => root.render(null));
         act(() => root.render(<XmtpUnlock onUnlock={onUnlock} />));
 
-        expect(host.textContent).toContain("消息都在你自己的设备上加密。");
-        expect(host.textContent).toContain("忘记口令无法找回，请记在安全的地方。");
+        expect(host.textContent).toContain("输入口令后只在这台设备上解锁，平台看不到聊天内容。");
+        expect(host.textContent).toContain("口令不会发给服务器。忘记口令无法找回，请记在安全的地方。");
         if (revealPassphrase) act(() => buttonByLabel(host, "显示口令").click());
 
         const labels = [...host.querySelectorAll("[aria-label], [title], [placeholder]")]
@@ -115,6 +125,7 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
           .not.toMatch(/XMTP|PBKDF2|salt|vault|cipher|keystore|0x/iu);
       },
     ), {
+      seed: propertySeed(100),
       examples: [["new", false], ["returning", false], ["existing-room", false]],
       numRuns: 12,
     });
@@ -157,8 +168,8 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
   });
 
   it("blocks mismatched creation passwords, explains the local-only passphrase, and toggles visibility", async () => {
-    expect(host.textContent).toContain("消息都在你自己的设备上加密。");
-    expect(host.textContent).toContain("忘记口令无法找回，请记在安全的地方。");
+    expect(host.textContent).toContain("输入口令后只在这台设备上解锁，平台看不到聊天内容。");
+    expect(host.textContent).toContain("口令不会发给服务器。忘记口令无法找回，请记在安全的地方。");
     const password = inputByLabel(host, "设置口令");
     const confirmation = inputByLabel(host, "确认口令");
     expect(password.type).toBe("password");
@@ -178,6 +189,38 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(host.textContent).toContain("两次输入的口令不一致，请重新输入");
     expect(hasEncryptedVault()).toBe(false);
     expect(onUnlock).not.toHaveBeenCalled();
+  });
+
+  it("links mismatch errors to the field and focuses the faulty input (Wave118C)", async () => {
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), `${goodPassword} different`);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+    await flush();
+    const confirmation = inputByLabel(host, "确认口令");
+    expect(confirmation.getAttribute("aria-invalid")).toBe("true");
+    expect(confirmation.getAttribute("aria-describedby")).toContain("xmtp-unlock-confirm-error");
+    expect(document.getElementById("xmtp-unlock-confirm-error")?.textContent).toContain("两次输入的口令不一致，请重新输入");
+    expect(document.activeElement).toBe(confirmation);
+  });
+
+  it("focuses the password field after a wrong-password error (Wave118C)", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    act(() => {
+      root = createRoot(host);
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+    await act(async () => setNativeValue(inputByLabel(host, "加密口令"), "wrong password"));
+    await act(async () => buttonByText(host, "解锁").click());
+    await waitForUnlockAssertion(() => {
+      expect(host.textContent).toContain("口令不对，请检查大小写后重试，或点下方重设这把房间锁");
+    });
+    const password = inputByLabel(host, "加密口令");
+    expect(password.getAttribute("aria-invalid")).toBe("true");
+    expect(password.getAttribute("aria-describedby")).toContain("xmtp-unlock-password-error");
+    expect(document.activeElement).toBe(password);
   });
 
   it("creates an encrypted vault and requires the passphrase again after refresh", async () => {
@@ -252,6 +295,29 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(sessionStorage.getItem(SESSION_UNLOCK_STORAGE_KEY)).toBeNull();
     expect(host.textContent).toContain("给你的私密房间上把锁");
     expect(host.querySelector<HTMLInputElement>('input[aria-label="确认口令"]')).not.toBeNull();
+  });
+
+  it("does not trigger destructive reset from an Enter key used by an IME composition", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    sessionStorage.setItem(SESSION_UNLOCK_STORAGE_KEY, sampleKey);
+    act(() => {
+      root = createRoot(host);
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+
+    await act(async () => buttonByText(host, "忘记口令？重设这把房间锁").click());
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="输入重设确认"]');
+    if (!input) throw new Error("Missing reset confirmation input");
+    await act(async () => setNativeValue(input, "重设"));
+
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    Object.defineProperty(event, "isComposing", { value: true });
+    await act(async () => input.dispatchEvent(event));
+    await flush();
+
+    expect(hasEncryptedVault()).toBe(true);
+    expect(host.textContent).toContain("高危操作：重设这把房间锁？");
   });
   it("bounds a stuck local unlock without starting a competing vault write on retry", async () => {
     vi.useFakeTimers();
@@ -442,6 +508,92 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     expect(handoff.cancel).toHaveBeenCalledTimes(1);
     expect(inputByLabel(host, "设置口令").disabled).toBe(false);
     expect(host.textContent).not.toContain("同步历史消息");
+  });
+
+  it("fixed-seed repeated submissions never start duplicate unlock work", async () => {
+    await fc.assert(fc.asyncProperty(fc.integer({ min: 2, max: 8 }), async (clickCount) => {
+      act(() => root.render(null));
+      localStorage.clear();
+      sessionStorage.clear();
+      lockXmtpIdentity();
+      let finishUnlock!: (key: string) => void;
+      const unlock = vi.fn(() => new Promise<string>((resolve) => {
+        finishUnlock = resolve;
+      }));
+      const unlockCallback = vi.fn<(key: string) => void>();
+      act(() => {
+        root.render(<XmtpUnlock onUnlock={unlockCallback} unlock={unlock} />);
+      });
+      await act(async () => {
+        setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+        setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+      });
+
+      await act(async () => {
+        const submit = buttonByText(host, "保存并进入");
+        for (let index = 0; index < clickCount; index += 1) submit.click();
+        await Promise.resolve();
+      });
+      expect(unlock).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        finishUnlock(sampleKey);
+        await Promise.resolve();
+      });
+      await waitForUnlockAssertion(() => expect(unlockCallback).toHaveBeenCalledTimes(1));
+      expect(unlock).toHaveBeenCalledTimes(1);
+      act(() => root.render(null));
+    }), { seed: propertySeed(97), numRuns: 24 });
+  });
+
+  it("fixed-seed Escape presses cancel an active unlock once and return to the passphrase form", async () => {
+    await fc.assert(fc.asyncProperty(
+      fc.constantFrom("connecting" as const, "syncing" as const),
+      fc.integer({ min: 1, max: 3 }),
+      async (stage, escapeCount) => {
+        act(() => root.render(null));
+        localStorage.clear();
+        sessionStorage.clear();
+        lockXmtpIdentity();
+        const listeners = new Set<(nextStage: "connecting" | "syncing") => void>();
+        const handoff: XmtpUnlockHandoff = {
+          done: new Promise(() => {}),
+          cancel: vi.fn(),
+          subscribeStage: vi.fn((listener: (nextStage: "connecting" | "syncing") => void) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          }),
+        };
+        const unlock = vi.fn(async () => sampleKey);
+        const unlockCallback = vi.fn(() => handoff);
+        act(() => {
+          root.render(<XmtpUnlock onUnlock={unlockCallback} unlock={unlock} />);
+        });
+        await act(async () => {
+          setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+          setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+        });
+        await act(async () => buttonByText(host, "保存并进入").click());
+        await waitForUnlockAssertion(() => expect(unlockCallback).toHaveBeenCalledTimes(1));
+        await act(async () => {
+          listeners.forEach((listener) => listener(stage));
+          await Promise.resolve();
+        });
+        expect(host.querySelector('[aria-current="step"]')).not.toBeNull();
+
+        for (let index = 0; index < escapeCount; index += 1) {
+          await act(async () => {
+            document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+            await Promise.resolve();
+          });
+        }
+        expect(handoff.cancel).toHaveBeenCalledTimes(1);
+        expect(inputByLabel(host, "设置口令").disabled).toBe(false);
+        expect(host.textContent).toContain("已取消。口令仍只留在这台设备");
+        expect(host.querySelector('[aria-current="step"]')).toBeNull();
+        act(() => root.render(null));
+      },
+    ), { seed: propertySeed(98), numRuns: 12 });
   });
 
   it("accepts a reload re-unlock handoff that finishes after ten seconds but inside the session budget", async () => {
@@ -768,13 +920,59 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     window.history.pushState({}, "", "/");
   });
 
-  it("gives the passphrase fields, reveal control, and submit button 44px targets", () => {
-    expect(getComputedStyle(inputByLabel(host, "设置口令")).minHeight).toBe("44px");
-    expect(getComputedStyle(inputByLabel(host, "确认口令")).minHeight).toBe("44px");
-    const eye = getComputedStyle(buttonByLabel(host, "显示口令"));
-    expect(eye.width).toBe("44px");
-    expect(eye.height).toBe("44px");
-    expect(getComputedStyle(buttonByText(host, "保存并进入")).minHeight).toBe("44px");
+  it("reveals the atmosphere as soon as the local lock starts opening", async () => {
+    const unlock = vi.fn(() => new Promise<string>(() => {}));
+    await act(async () => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} unlock={unlock} />);
+      await import("./ui/AtmosphereWallpaper");
+    });
+
+    const wrap = host.querySelector(".unlock-wrap");
+    expect(wrap?.getAttribute("data-unlock-revealed")).toBe("false");
+    expect(wrap?.querySelector(".pd-atmo")?.hasAttribute("data-atmo-phase")).toBe(false);
+
+    await act(async () => {
+      setNativeValue(inputByLabel(host, "设置口令"), goodPassword);
+      setNativeValue(inputByLabel(host, "确认口令"), goodPassword);
+    });
+    await act(async () => buttonByText(host, "保存并进入").click());
+
+    expect(wrap?.getAttribute("data-unlock-revealed")).toBe("true");
+    expect(wrap?.querySelector(".pd-atmo")?.hasAttribute("data-atmo-phase")).toBe(true);
+    expect(host.querySelector('[role="progressbar"]')?.getAttribute("aria-valuenow")).toBe("1");
+    expect(onUnlock).not.toHaveBeenCalled();
+  });
+
+  it("styles the four unlock stages with compact bars and a jade completion state", async () => {
+    const unlockCss = await readUnlockCss();
+    expect(unlockCss).toMatch(/\.unlock-progress li::before\s*\{[^}]*width:\s*14px;[^}]*height:\s*2px;/u);
+    expect(unlockCss).toMatch(/\.unlock-progress__done::before\s*\{[^}]*background:\s*var\(--jade\)/u);
+  });
+
+  it("uses an opaque warm paper card instead of a glass shell", async () => {
+    const unlockCss = await readUnlockCss();
+    const surfacesCss = await readUnlockCss("./ui/surfaces.css");
+    const card = host.querySelector<HTMLElement>(".unlock-card");
+    expect(card?.tagName).toBe("SECTION");
+    expect(card?.classList.contains("unlock-card--paper")).toBe(true);
+    expect(card?.classList.contains("pd-paper-lift")).toBe(true);
+    expect(card?.classList.contains("lg-glass")).toBe(false);
+    expect(card?.getAttribute("aria-labelledby")).toBe("xmtp-unlock-title");
+    expect(unlockCss).toContain(".unlock-card.unlock-card--paper");
+    expect(unlockCss).not.toContain(".unlock-card.unlock-card--glass");
+    expect(surfacesCss).toMatch(/\.pd-paper-lift\s*\{[^}]*border:\s*1px solid var\(--border-2\);[^}]*background:\s*var\(--bg-surface\);[^}]*box-shadow:\s*var\(--sh-lift\);/u);
+    expect(surfacesCss).toMatch(/\.pd-paper-lift\s*\{[^}]*backdrop-filter:\s*none;/u);
+  });
+
+  it("gives the passphrase fields, reveal control, and submit button 44px targets", async () => {
+    const unlockCss = await readUnlockCss();
+    const fieldSelector = ".unlock-card .unlock-field .input";
+    expect(inputByLabel(host, "设置口令").matches(fieldSelector)).toBe(true);
+    expect(inputByLabel(host, "确认口令").matches(fieldSelector)).toBe(true);
+    expect(buttonByLabel(host, "显示口令").matches(".unlock-card .unlock-eye")).toBe(true);
+    expect(buttonByText(host, "保存并进入").matches(".unlock-card .unlock-submit")).toBe(true);
+    expect(unlockCss).toMatch(/\.unlock-card \.unlock-field \.input,\s*\.unlock-card \.unlock-submit\s*\{[^}]*min-height:\s*44px;/u);
+    expect(unlockCss).toMatch(/\.unlock-card \.unlock-eye\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/u);
   });
 
   it("cancels an active handoff when the component unmounts", async () => {
@@ -800,6 +998,109 @@ describe("XmtpUnlock", { timeout: 20_000 }, () => {
     act(() => root.unmount());
     expect(handoff.cancel).toHaveBeenCalledTimes(1);
     root = createRoot(host);
+  });
+
+  it("shows the passphrase strength indicator only while creating a new lock", async () => {
+    expect(host.querySelector(".unlock-strength")).toBeNull();
+    await act(async () => setNativeValue(inputByLabel(host, "设置口令"), "short"));
+    expect(host.querySelector(".unlock-strength")?.classList.contains("unlock-strength--weak")).toBe(true);
+    expect(host.querySelector(".unlock-strength")?.textContent).toContain("长度不足");
+    await act(async () => setNativeValue(inputByLabel(host, "设置口令"), "Quiet Morning Tea 2026!"));
+    expect(host.querySelector(".unlock-strength")?.classList.contains("unlock-strength--strong")).toBe(true);
+    expect(host.querySelector(".unlock-strength")?.textContent).toContain("很强");
+  });
+
+  it("hides the strength meter on the returning unlock screen", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+    await act(async () => setNativeValue(inputByLabel(host, "加密口令"), "short"));
+    expect(host.querySelector(".unlock-strength")).toBeNull();
+    expect(host.textContent).toContain("只在这台设备解开");
+  });
+
+  it("renders the plain-language trust strip without engineering jargon or inline styles", () => {
+    const strip = host.querySelector(".unlock-trust-strip");
+    expect(strip?.textContent).toContain("本地加密解锁");
+    expect(strip?.textContent).toContain("服务器不保存口令");
+    expect(host.querySelector("[style]")).toBeNull();
+    expect(host.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|CLI)\b|0x[0-9a-fA-F]{4,}/i);
+  });
+
+  it("uses pure solid Direction C tokens and zero inline style rules in unlock CSS", async () => {
+    const unlockCss = await readUnlockCss();
+    expect(unlockCss).toContain("background: var(--bg-surface);");
+    expect(unlockCss).toContain("border: 1px solid var(--border-2);");
+    expect(unlockCss).not.toContain("linear-gradient(");
+    expect(unlockCss).not.toContain("radial-gradient(");
+  });
+
+  it("keeps the password reveal button accessible with aria-pressed toggling", async () => {
+    const toggle = buttonByLabel(host, "显示口令");
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => toggle.click());
+    expect(buttonByLabel(host, "隐藏口令").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("gives the passphrase strength bar four CSS segments without inline widths", async () => {
+    await act(async () => setNativeValue(inputByLabel(host, "设置口令"), "abcdefghij"));
+    const segments = host.querySelectorAll(".unlock-strength__bars > span");
+    expect(segments).toHaveLength(4);
+    expect(host.querySelectorAll(".unlock-strength__bars > span.is-on")).toHaveLength(2);
+    expect(host.querySelector(".unlock-strength [style]")).toBeNull();
+  });
+
+  it("styles the unlock submit action as a Direction C capsule with 44px floor and focus ring", async () => {
+    const unlockCss = await readUnlockCss();
+    expect(unlockCss).toContain("border-radius: var(--r-full);");
+    expect(unlockCss).toContain(".unlock-card .unlock-submit:focus-visible");
+    expect(unlockCss).toContain("min-height: 44px;");
+  });
+
+  it("styles the preserved draft cue with calm jade semantic tokens", async () => {
+    const unlockCss = await readUnlockCss();
+    const matches = [...unlockCss.matchAll(/\.unlock-draft-cue\s*\{([^}]*)\}/gu)];
+    const cueBlock = matches.at(-1)?.[1] ?? "";
+    expect(cueBlock).toContain("background: var(--jade-bg);");
+    expect(cueBlock).toContain("border: 1px solid var(--jade-border);");
+    expect(cueBlock).toContain("color: var(--jade);");
+  });
+
+  it("disables submit button transitions under prefers-reduced-motion", async () => {
+    const unlockCss = await readUnlockCss();
+    const reducedIdx = unlockCss.indexOf("@media (prefers-reduced-motion: reduce)");
+    expect(reducedIdx).toBeGreaterThanOrEqual(0);
+    expect(unlockCss.slice(reducedIdx)).toContain(".unlock-card .unlock-submit");
+  });
+
+  it("keeps create-mode title calm and free of engineering jargon", () => {
+    expect(host.querySelector("#xmtp-unlock-title")?.textContent).toBe("给你的私密房间上把锁");
+    expect(host.querySelector("#unlock-passphrase-help")?.textContent).toContain("只在这台设备上解锁");
+    expect(host.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|Webhook|Hub API|scope)\b|0x[0-9a-fA-F]{4,}/i);
+  });
+
+  it("marks password inputs with minLength=10 and new-password autocomplete during creation", () => {
+    const pw = inputByLabel(host, "设置口令");
+    const confirm = inputByLabel(host, "确认口令");
+    expect(pw.getAttribute("minlength")).toBe("10");
+    expect(pw.getAttribute("autocomplete")).toBe("new-password");
+    expect(confirm.getAttribute("minlength")).toBe("10");
+    expect(confirm.getAttribute("autocomplete")).toBe("new-password");
+  });
+
+  it("keeps returning unlock screen focused on single-step unlock with local-only reassurance", async () => {
+    act(() => root.unmount());
+    await storeEncryptedKey(sampleKey, goodPassword, localStorage, 1000);
+    root = createRoot(host);
+    act(() => {
+      root.render(<XmtpUnlock onUnlock={onUnlock} />);
+    });
+    expect(host.querySelector("#xmtp-unlock-title")?.textContent).toBe("输入口令，打开房间锁");
+    expect(host.querySelector(".unlock-submit")?.textContent).toBe("解锁");
+    expect(host.querySelector(".unlock-local-mark")?.textContent).toContain("只在这台设备解开");
   });
 
 });

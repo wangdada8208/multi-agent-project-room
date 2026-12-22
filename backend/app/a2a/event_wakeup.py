@@ -4,6 +4,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import weakref
+
+import anyio
 from contextlib import asynccontextmanager
 
 from sqlalchemy.engine import make_url
@@ -43,10 +45,6 @@ class A2ASSEWakeupBus:
         self._subscribers: dict[str, set[WakeupSubscription]] = {}
         self._lock = asyncio.Lock()
         self._started = False
-
-    @property
-    def listening(self) -> bool:
-        return self._wakeup.listening
 
     async def subscribe(self, room_id: str) -> WakeupSubscription:
         subscription = WakeupSubscription()
@@ -123,19 +121,19 @@ async def task_wakeup_subscription(database_url, room_id):
     if bus is None:
         bus = A2ASSEWakeupBus(url)
         buses[key] = bus
+    if not _is_valid_wakeup_room_id(room_id):
+        yield NullWakeupSubscription()
+        return
     subscription = await bus.subscribe(room_id)
     try:
         yield subscription
     finally:
         try:
-            await bus.unsubscribe(room_id, subscription)
+            with anyio.move_on_after(2.0, shield=True):
+                await bus.unsubscribe(room_id, subscription)
         except Exception:
             logger.warning("A2A SSE wakeup unsubscribe failed")
 
 
-def wakeup_listener_ready() -> bool:
-    try:
-        buses = _buses_for_current_loop()
-    except RuntimeError:
-        return False
-    return any(bus.listening for bus in buses.values())
+def _is_valid_wakeup_room_id(room_id) -> bool:
+    return isinstance(room_id, str) and bool(room_id) and "\0" not in room_id and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in room_id)

@@ -2,14 +2,12 @@
 
 Provides centralized helpers for:
 - Canonical identity normalization (canonical_identity)
-- Slug generation (canonical_slug) matching chat delivery and WS channels
 - Deterministic index-backed casefold candidate expansion (expand_casefold_candidates)
   for sub-millisecond database queries without full table scans.
 """
 
 from __future__ import annotations
 
-import re
 import unicodedata
 
 # Bidirectional mapping between folded substrings and their Unicode alternate spellings.
@@ -72,17 +70,6 @@ def comparison_identity(value: str) -> str:
     return normalize_unicode_casefold(value).translate(_NAME_PUNCTUATION_SUBSTITUTES)
 
 
-def canonical_slug(value: str) -> str:
-    """Return the canonical slug identifier with whitespace collapsed to underscores.
-
-    Matches the slug convention used in chat delivery service and WebSocket channels:
-    re.sub(r"\\s+", "_", value.strip().casefold())
-    """
-    if not isinstance(value, str):
-        return ""
-    return re.sub(r"\s+", "_", normalize_unicode_casefold(value))
-
-
 def expand_casefold_candidates(username: str, max_candidates: int = 64) -> set[str]:
     """Generate bounded candidate representations that map to the same casefold identity.
 
@@ -96,7 +83,7 @@ def expand_casefold_candidates(username: str, max_candidates: int = 64) -> set[s
     """
     if not isinstance(username, str):
         return set()
-    if max_candidates <= 0:
+    if isinstance(max_candidates, bool) or not isinstance(max_candidates, int) or max_candidates <= 0:
         return set()
 
     raw = username

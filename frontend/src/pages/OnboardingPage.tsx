@@ -1,17 +1,26 @@
+import { AppQueryProvider } from "../lib/appQueryClient";
 import "../components/ui/glisseCompat";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Glass } from "glisse";
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Check, Infinity as InfinityIcon, LayoutGrid, Link2 } from "lucide-react";
+import { ArrowRight, Check, LayoutGrid, Link2 } from "lucide-react";
+import { ParlorBadge } from "../components/BrandMark";
 import { Button } from "../components/ui/Button";
 import type { RoomPermissionMember } from "../hubContracts.generated";
 import { fetchRooms } from "../lib/api";
 import { apiJson } from "../lib/apiError";
 import { listRoomSeats } from "../lib/localHelper";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import {
+  ONBOARDING_SCENARIOS,
+  countCompletedSteps,
+  resolveNextOnboardingAction,
+  type OnboardingScenarioKey,
+} from "../lib/domain/onboardingFlow";
 import { useAuthStore } from "../stores/authStore";
 import "../components/rooms/Rooms.css";
+
+const PracticeRoom = lazy(() => import("../components/PracticeRoom").then((m) => ({ default: m.PracticeRoom })));
 
 /** 解析用户粘贴的邀请链接（支持完整 URL 或 /rooms/:id?invite=... 路径），仅放行安全的站内房间路径。 */
 export function parseInviteLinkTarget(raw: string): string | null {
@@ -39,10 +48,14 @@ export function parseInviteLinkTarget(raw: string): string | null {
   const match = pathname.match(/^\/rooms\/([^/?#]+)\/?$/);
   if (!match) return null;
   const roomId = match[1];
-  const params = new URLSearchParams(search);
-  const invite = params.get("invite")?.trim();
-  const basePath = `/rooms/${encodeURIComponent(decodeURIComponent(roomId))}`;
-  return invite ? `${basePath}?invite=${encodeURIComponent(invite)}` : basePath;
+  const invite = new URLSearchParams(search).get("invite")?.trim();
+  try {
+    if (/^\.{1,2}$/.test(decodeURIComponent(roomId))) return null;
+    const basePath = `/rooms/${encodeURIComponent(decodeURIComponent(roomId))}`;
+    return invite ? `${basePath}?invite=${encodeURIComponent(invite)}` : basePath;
+  } catch {
+    return null;
+  }
 }
 
 export interface OnboardingProgress {
@@ -87,6 +100,10 @@ export function markOnboardingDismissed(): void {
     return;
   }
 }
+
+type OnboardingScenario = OnboardingScenarioKey;
+
+const scenarioCopy = ONBOARDING_SCENARIOS;
 
 type RoomPermissionsResponse = {
   members?: Array<Pick<RoomPermissionMember, "user_id" | "user_type">>;
@@ -153,20 +170,30 @@ export function onboardingSteps(progress: Pick<OnboardingProgress, "roomCount" |
 
 function ProgressSteps({ steps }: { steps: OnboardingStep[] }) {
   const currentKey = steps.find((step) => !step.done)?.key;
+  const doneCount = countCompletedSteps(steps);
   return (
-    <ol className="wb-onb-progress" aria-label="新手进度">
-      {steps.map((step) => (
-        <li
-          key={step.key}
-          className={`wb-onb-progress__step${step.done ? " wb-onb-progress__step--done" : ""}${step.key === currentKey ? " wb-onb-progress__step--active" : ""}`}
-          aria-label={`第 ${step.index} 步：${step.label}，${step.done ? "已完成" : "未完成"}`}
-        >
-          <span className="wb-onb-progress__index" aria-hidden="true">
-            {step.done ? <Check size={11} strokeWidth={2.4} /> : step.index}
-          </span>
-          {step.label}
-        </li>
-      ))}
+    <ol
+      className="wb-onb-progress"
+      aria-label={`新手进度（已完成 ${doneCount}/${steps.length}）`}
+      data-progress-done={doneCount}
+      data-progress-total={steps.length}
+    >
+      {steps.map((step) => {
+        const active = step.key === currentKey;
+        return (
+          <li
+            key={step.key}
+            aria-current={active ? "step" : undefined}
+            className={`wb-onb-progress__step${step.done ? " wb-onb-progress__step--done" : ""}${active ? " wb-onb-progress__step--active" : ""}`}
+            aria-label={`第 ${step.index} 步：${step.label}，${step.done ? "已完成" : "未完成"}`}
+          >
+            <span className="wb-onb-progress__index" aria-hidden="true">
+              {step.done ? <Check size={11} strokeWidth={2.4} /> : step.index}
+            </span>
+            {step.label}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -193,8 +220,10 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   const userName = user?.display_name || user?.username || "你";
   const [inviteInput, setInviteInput] = useState("");
   const [inviteError, setInviteError] = useState("");
+  const [scenario, setScenario] = useState<OnboardingScenario>("solo");
+  const inviteInputRef = useRef<HTMLInputElement | null>(null);
   const steps = onboardingSteps(progress);
-  const nextStep = steps.find((step) => !step.done);
+  const nextAction = resolveNextOnboardingAction(progress);
 
   function handleTemplateClick() {
     if (onStartTemplate) {
@@ -209,6 +238,8 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
     const target = parseInviteLinkTarget(inviteInput);
     if (!target) {
       setInviteError("请粘贴有效的房间邀请链接（直接粘贴同事发给你的完整链接）");
+      inviteInputRef.current?.focus();
+      inviteInputRef.current?.select();
       return;
     }
     setInviteError("");
@@ -217,8 +248,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
 
   if (progress.allComplete) {
     return (
-      <section className="wb-onb-next wb-onb-next--done" aria-label="新手进度">
-        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+      <section className="wb-onb-next wb-onb-next--done pd-card" aria-label="新手进度">
         <div className="wb-onb-next__copy">
           <h2>新手设置已完成</h2>
           <p>房间、助手和同事都已经准备好了。</p>
@@ -233,23 +263,16 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   }
 
   if (progress.roomCount > 0) {
-    const nextHref = nextStep?.key === "agent"
-      ? "/agents"
-      : nextStep?.key === "invite" && progress.firstRoomId
-        ? `/rooms/${encodeURIComponent(progress.firstRoomId)}?panel=invite`
-        : "/home";
-    const nextLabel = nextStep?.key === "agent" ? "去接入助手" : nextStep?.key === "invite" ? "去邀请一位同事" : "查看房间";
     return (
-      <section className="wb-onb-next" aria-label="新手进度">
-        <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+      <section className="wb-onb-next pd-card" aria-label="新手进度">
         <div className="wb-onb-next__copy">
           <h2>继续完成新手设置</h2>
           <p>完成后，你就能和助手、同事在同一个房间里协作。</p>
           <ProgressSteps steps={steps} />
         </div>
         <div className="wb-onb-next__actions">
-          <Link to={nextHref} className="ui-button ui-button--primary ui-button--sm">
-            {nextLabel}
+          <Link to={nextAction.href} className="ui-button ui-button--primary ui-button--sm">
+            {nextAction.label}
             <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
           </Link>
           <DismissButton onDismiss={onDismiss} />
@@ -261,15 +284,41 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   const HeadingTag = embedded ? "h2" : "h1";
 
   return (
-    <div className={embedded ? "wb-onb wb-onb--embedded" : "wb-onb"}>
-      <Glass variant="regular" className="wb-glass-bg" aria-hidden="true" />
+    <div
+      className={embedded ? "wb-onb wb-onb--embedded pd-card" : "wb-onb pd-card"}
+      data-onboarding-scenario={scenario}
+    >
       <div className="wb-onb__title-row">
         <div>
-          <HeadingTag>欢迎，{userName}。先做一件事就能开始。</HeadingTag>
-          <p className="wb-onb__lead">先用模板开一个房间。接入助手和邀请同事，可以随后完成。</p>
+          <HeadingTag>欢迎，{userName}。{scenarioCopy[scenario].heading}</HeadingTag>
+          <p className="wb-onb__lead">{scenarioCopy[scenario].lead}</p>
         </div>
         <DismissButton onDismiss={onDismiss} />
       </div>
+
+      <div className="wb-onb-scenarios" role="radiogroup" aria-label="选择使用方式">
+        {([
+          { value: "solo" as const, title: "一个人先开始", detail: "先带自己的多个助手干活" },
+          { value: "team" as const, title: "和同事一起", detail: "随时拉同事进同一间房" },
+        ]).map((option) => (
+          <label key={option.value} className={`wb-onb-scenario${scenario === option.value ? " wb-onb-scenario--on" : ""}`}>
+            <input
+              type="radio"
+              name="onboarding-scenario"
+              value={option.value}
+              checked={scenario === option.value}
+              onChange={() => setScenario(option.value)}
+            />
+            <span>
+              <strong>{option.title}</strong>
+              <small>{option.detail}</small>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="wb-onb-scenario-hint" aria-live="polite">{scenarioCopy[scenario].hint}</p>
+
+      <Suspense fallback={null}><PracticeRoom /></Suspense>
 
       <ProgressSteps steps={steps} />
 
@@ -284,6 +333,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
         <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />
         <span className="wb-onb-invite__label">收到了邀请链接？</span>
         <input
+          ref={inviteInputRef}
           className="wb-onb-invite__input"
           value={inviteInput}
           onChange={(e) => {
@@ -292,13 +342,15 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
           }}
           placeholder="粘贴邀请链接，直接进入对应房间"
           aria-label="粘贴邀请链接"
+          aria-invalid={inviteError ? "true" : undefined}
+          aria-describedby={inviteError ? "onboarding-invite-error" : undefined}
         />
         <Button type="submit" variant="secondary" size="sm" disabled={!inviteInput.trim()}>
           粘贴邀请链接加入
         </Button>
       </form>
       {inviteError && (
-        <p className="wb-onb-invite__error" role="alert">
+        <p className="wb-onb-invite__error" id="onboarding-invite-error" role="alert">
           {inviteError}
         </p>
       )}
@@ -306,15 +358,15 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   );
 }
 
-export function OnboardingPage() {
+function OnboardingPageContent() {
   useDocumentTitle("开始使用 · Parlor");
   const progress = useOnboardingProgress();
   return (
-    <div className="wb-onb-shell">
+    <div className="wb-onb-shell" data-glisse-backdrop="">
       <header className="wb-onb-shell__top">
         <Link to="/home" className="wb-onb-shell__brand">
           <span className="wb-onb-shell__mark" aria-hidden="true">
-            <InfinityIcon size={16} strokeWidth={2} />
+            <ParlorBadge size={26} />
           </span>
           <span>Parlor</span>
         </Link>
@@ -328,3 +380,9 @@ export function OnboardingPage() {
     </div>
   );
 }
+
+export function OnboardingPage() {
+  return <AppQueryProvider><OnboardingPageContent /></AppQueryProvider>;
+}
+
+export default OnboardingPage;

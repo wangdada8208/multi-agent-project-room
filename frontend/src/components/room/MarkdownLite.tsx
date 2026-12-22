@@ -1,7 +1,10 @@
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useId, useMemo, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronUp, Copy } from "lucide-react";
 import type { MentionCandidate } from "../../lib/domain/mentions";
+import { summarizeCodeBlock } from "../../lib/domain/codeBlockSummary";
 import { describeEnvelope } from "../../lib/envelopeView";
+import { useCopyFeedback } from "./useCopyFeedback";
+import { splitTextMatches } from "../../lib/textHighlight";
 
 type InlineNode =
   | { kind: "text"; text: string }
@@ -92,7 +95,7 @@ function readMention(chunk: string, mentionNames: readonly string[]) {
 }
 
 function readAutolink(chunk: string) {
-  const match = /^https?:\/\/[^\s<>"'`\[\]]+/iu.exec(chunk);
+  const match = /^https?:\/\/[^\s<>"'`\[\]，。；：！？、]+/iu.exec(chunk);
   if (!match) return null;
   const raw = match[0];
   const trailingMatch = /^(.*?)([.,;:!?，。；：！？、)\]}'"”’]+)$/u.exec(raw);
@@ -211,23 +214,30 @@ function parseInline(
   return { nodes, next: index, closed: false };
 }
 
-function renderInline(nodes: readonly InlineNode[], mentions: ReadonlyMap<string, MentionCandidate["actor"]>): ReactNode[] {
+function HighlightedInlineText({ text, query }: { text: string; query?: string }) {
+  if (!query?.trim()) return <>{text}</>;
+  return <>{splitTextMatches(text, query).map((part, index) => part.match
+    ? <mark key={index} className="wb-search-mark">{part.text}</mark>
+    : <Fragment key={index}>{part.text}</Fragment>)}</>;
+}
+
+function renderInline(nodes: readonly InlineNode[], mentions: ReadonlyMap<string, MentionCandidate["actor"]>, highlightQuery?: string): ReactNode[] {
   return nodes.map((node, index) => {
     switch (node.kind) {
       case "text":
-        return <Fragment key={index}>{node.text}</Fragment>;
+        return <Fragment key={index}><HighlightedInlineText text={node.text} query={highlightQuery} /></Fragment>;
       case "code":
         return <code key={index} className="wb-inline-code">{node.text}</code>;
       case "mention":
         return <mark key={index} data-actor={mentions.get(node.name)}>@{node.name}</mark>;
       case "strong":
-        return <strong key={index}>{renderInline(node.children, mentions)}</strong>;
+        return <strong key={index}>{renderInline(node.children, mentions, highlightQuery)}</strong>;
       case "em":
-        return <em key={index}>{renderInline(node.children, mentions)}</em>;
+        return <em key={index}>{renderInline(node.children, mentions, highlightQuery)}</em>;
       case "link":
         return (
           <a key={index} href={node.href} target={node.external ? "_blank" : undefined} rel={node.external ? "noopener noreferrer" : undefined}>
-            {renderInline(node.children, mentions)}
+            {renderInline(node.children, mentions, highlightQuery)}
           </a>
         );
       default: {
@@ -449,59 +459,11 @@ function renderBlocks(
 
 const COLLAPSED_CODE_LINE_COUNT = 14;
 
-const LANGUAGE_LABELS: Record<string, string> = {
-  bash: "终端命令",
-  c: "C",
-  cpp: "C++",
-  css: "CSS 样式",
-  diff: "差异对比",
-  go: "Go",
-  html: "HTML 页面",
-  java: "Java",
-  javascript: "JavaScript",
-  js: "JavaScript",
-  json: "JSON 数据",
-  jsx: "React JSX",
-  markdown: "Markdown 文本",
-  md: "Markdown 文本",
-  patch: "差异补丁",
-  py: "Python",
-  python: "Python",
-  rs: "Rust",
-  rust: "Rust",
-  sh: "终端命令",
-  shell: "终端命令",
-  sql: "SQL 查询",
-  ts: "TypeScript",
-  tsx: "React TSX",
-  typescript: "TypeScript",
-  yaml: "YAML 配置",
-  yml: "YAML 配置",
-};
-
-function languageLabel(language: string) {
-  const trimmed = language.trim();
-  if (!trimmed) return "代码";
-  return LANGUAGE_LABELS[trimmed.toLowerCase()] ?? trimmed;
-}
-
 function splitCodeLines(code: string, lineCount: number) {
   if (lineCount === 0) return [];
   if (code.length === 0) return Array.from({ length: lineCount }, () => "");
   const lines = code.split("\n");
   return lines.length === lineCount ? lines : lines.slice(0, lineCount);
-}
-
-function isDiffLikeBlock(language: string, lines: readonly string[]) {
-  const normalized = language.trim().toLowerCase();
-  if (normalized === "diff" || normalized === "patch") return true;
-  const hasHunk = lines.some((line) => line.startsWith("@@"));
-  const hasFilePair = lines.some((line) => line.startsWith("--- ")) && lines.some((line) => line.startsWith("+++ "));
-  const hasGitHeader = lines.some((line) => line.startsWith("diff --git "));
-  const hasChangedLine = lines.some((line) => (
-    (line.startsWith("+") && !line.startsWith("+++")) || (line.startsWith("-") && !line.startsWith("---"))
-  ));
-  return hasChangedLine && (hasHunk || hasFilePair || hasGitHeader);
 }
 
 function diffLineKind(line: string) {
@@ -529,32 +491,17 @@ function DiffCodeLines({ lines }: { lines: readonly string[] }) {
 }
 
 function CodeCopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = () => {
-    try {
-      const writing = navigator.clipboard.writeText(text);
-      window.clearTimeout(timer.current);
-      setCopied(true);
-      timer.current = window.setTimeout(() => setCopied(false), 2000);
-      void writing.catch(() => {
-        window.clearTimeout(timer.current);
-        setCopied(false);
-      });
-    } catch {
-    }
-  };
+  const { feedback, copy } = useCopyFeedback(text, 2000);
+  const copied = feedback === "copied";
 
   return (
     <>
       <button type="button" className={`wb-code-copy${copied ? " wb-code-copy--copied" : ""}`}
-        aria-label={copied ? "已复制代码" : "复制代码"} onClick={copy}>
-        {copied ? <Check size={13} strokeWidth={2.2} aria-hidden="true" /> : <Copy size={13} strokeWidth={1.9} aria-hidden="true" />}
-        <span>{copied ? "已复制 ✓" : "复制代码"}</span>
+        aria-label={copied ? "已复制代码" : feedback === "failed" ? "重试复制代码" : "复制代码"} onClick={() => void copy()}>
+        {copied ? null : <Copy size={13} strokeWidth={1.9} aria-hidden="true" />}
+        <span>{copied ? "已复制 ✓" : feedback === "failed" ? "重试复制" : "复制代码"}</span>
       </button>
-      <span className="sr-only" role="status">{copied ? "代码已复制" : ""}</span>
+      <span className="sr-only" role="status">{copied ? "代码已复制" : feedback === "failed" ? "没能复制，请重试" : ""}</span>
     </>
   );
 }
@@ -562,7 +509,8 @@ function CodeCopyButton({ text }: { text: string }) {
 function CodeBlock({ language, code, lineCount }: { language: string; code: string; lineCount: number }) {
   const [expanded, setExpanded] = useState(false);
   const lines = splitCodeLines(code, lineCount);
-  const diff = isDiffLikeBlock(language, lines);
+  const summary = summarizeCodeBlock(language, code, lineCount);
+  const diff = summary.isDiff;
   const collapsible = lineCount > COLLAPSED_CODE_LINE_COUNT;
   const collapsed = collapsible && !expanded;
   const bodyId = useId();
@@ -570,7 +518,17 @@ function CodeBlock({ language, code, lineCount }: { language: string; code: stri
   return (
     <div className={`wb-code${diff ? " wb-code--diff" : ""}`} data-line-count={lineCount} data-collapsible={collapsible ? "true" : "false"} data-collapsed={collapsed ? "true" : "false"} data-diff={diff ? "true" : "false"}>
       <header>
-        <span className="wb-code__lang">{languageLabel(language)}</span>
+        <span className="wb-code__heading">
+          <span className="wb-code__lang">{summary.headerTitle}</span>
+          {diff ? (
+            <span className="wb-code__diff-stats" aria-label={summary.statsSummary}>
+              {summary.addedLines > 0 && <span className="wb-code__stat wb-code__stat--add">+{summary.addedLines}</span>}
+              {summary.removedLines > 0 && <span className="wb-code__stat wb-code__stat--del">−{summary.removedLines}</span>}
+            </span>
+          ) : (
+            <span className="wb-code__meta">{summary.lineCountLabel}</span>
+          )}
+        </span>
         <span className="wb-code__actions">
           {collapsible && (
             <button type="button" className="wb-code-toggle" aria-expanded={!collapsed} aria-controls={bodyId}
@@ -589,17 +547,20 @@ function CodeBlock({ language, code, lineCount }: { language: string; code: stri
   );
 }
 
-export function MarkdownLite({ text, candidates = [], checklist = false }: {
+export function MarkdownLite({ text, candidates = [], checklist = false, highlightQuery }: {
   text: string;
   candidates?: readonly MentionCandidate[];
   checklist?: boolean;
+  highlightQuery?: string;
 }) {
   const envelope = describeEnvelope(text);
+  const blocks = useMemo(() => (envelope ? [] : parseBlocks(text.split(/\r?\n/u))), [envelope, text]);
   if (envelope) return <p>{envelope}</p>;
 
   const mentions = new Map(candidates.map(({ name, actor }) => [name, actor]));
   const mentionNames = [...mentions.keys()].filter(Boolean).sort((left, right) => right.length - left.length);
-  const format = (value: string) => renderInline(parseInline(value, mentionNames).nodes, mentions);
-  const blocks = parseBlocks(text.split(/\r?\n/u));
-  return <div className="wb-markdown">{renderBlocks(blocks, format, checklist)}</div>;
+  const format = (value: string) => renderInline(parseInline(value, mentionNames).nodes, mentions, highlightQuery);
+  return <div className="wb-markdown" data-safe-links="whitelist">{renderBlocks(blocks, format, checklist)}</div>;
 }
+
+export { CodeBlock, safeLinkUrl };

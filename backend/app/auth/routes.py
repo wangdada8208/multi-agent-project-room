@@ -9,8 +9,8 @@ import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials
-from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -39,7 +39,7 @@ from app.core.security import (
     revoke_session,
     verify_password,
 )
-from app.core.text import normalize_visible_name
+from app.core.text import char_has_visible_ink, has_invisible_identity_chars, normalize_visible_name
 from app.models.oauth_account import UserOAuthAccount
 from app.models.user import User
 from .rate_limit import check_rate_limit, clear_attempts
@@ -58,6 +58,16 @@ _SAFE_USERNAME_CHAR_RE = re.compile(r"[^a-z0-9_.-]+")
 
 
 def _validate_storable_username(value: str) -> str:
+    canonical = normalize_unicode_casefold(value)
+    if has_invisible_identity_chars(value) or has_invisible_identity_chars(canonical):
+        raise ValueError("username must not contain invisible characters")
+    if not any(ch.isalnum() for ch in value):
+        raise ValueError("username must contain at least one letter or digit")
+    if not any(ch.isalnum() and char_has_visible_ink(ch) for ch in canonical):
+        # Punctuation-only names ("...", "---", "___") all fold to the same
+        # comparison key, so the first junk account would block the whole
+        # equivalence class while identifying nobody.
+        raise ValueError("username must contain at least one letter or digit")
     for key in (normalize_unicode_casefold(value), comparison_identity(value)):
         if len(key) > _NAME_KEY_MAX_LENGTH:
             raise ValueError(
@@ -65,6 +75,24 @@ def _validate_storable_username(value: str) -> str:
                 f"{_NAME_KEY_MAX_LENGTH} characters; please choose a shorter name"
             )
     return value
+
+
+def _reject_nul_or_surrogate(value: str, *, field_name: str) -> str:
+    if any(unicodedata.category(ch) in ("Cc", "Cs") for ch in value):
+        raise ValueError(f"{field_name} contains invalid characters")
+    return value
+
+
+def _has_pending_oauth_mutation(db: AsyncSession, user_id: str, provider: str) -> bool:
+    for collection in (db.new, db.dirty, db.deleted):
+        for obj in collection:
+            if (
+                isinstance(obj, UserOAuthAccount)
+                and obj.user_id == user_id
+                and obj.provider == provider
+            ):
+                return True
+    return False
 
 
 class RegisterRequest(BaseModel):
@@ -86,10 +114,41 @@ class RegisterRequest(BaseModel):
             raise ValueError("显示名不能为空白或不可见字符")
         return cleaned
 
+    @field_validator("password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
+
 
 class LoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=254)
     password: str = Field(max_length=128)
+
+    @field_validator("username")
+    @classmethod
+    def _reject_bad_username_chars(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("username must not be blank")
+        _reject_nul_or_surrogate(stripped, field_name="username")
+        return stripped
+
+    @field_validator("password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
+
+
+class ChangePasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("current_password", "new_password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
 
 
 class EmailSendCodeRequest(BaseModel):
@@ -111,6 +170,11 @@ class EmailRegisterRequest(BaseModel):
             return None
         return _validate_storable_username(value)
 
+    @field_validator("password")
+    @classmethod
+    def _reject_bad_password_chars(cls, value: str) -> str:
+        return _reject_nul_or_surrogate(value, field_name="password")
+
 
 class EmailLoginRequest(BaseModel):
     email: str = Field(min_length=5, max_length=254)
@@ -121,15 +185,35 @@ class GoogleLoginRequest(BaseModel):
     credential: str = Field(min_length=10, max_length=8192)
 
 
-def _auth_response(user: User) -> dict:
+def _auth_response(user: User, *, access_token: str | None = None) -> dict:
     return {
         "user": user.to_dict(include_email=True),
-        "access_token": create_access_token(user.id, user.user_type),
+        "access_token": access_token or create_access_token(user.id, user.user_type),
         "token_type": "bearer",
     }
 
 
 _dummy_hash: str | None = None
+
+
+def _user_already_locked_in_tx(db: AsyncSession, user: User) -> bool:
+    if db.get_bind().dialect.name != "postgresql":
+        return False
+    locked = db.info.get("mapr_user_cred_locks")
+    tx = db.sync_session.get_transaction()
+    return bool(locked is not None and tx is not None and locked.get(user.id) is tx)
+
+
+async def _lock_user_credential_row(db: AsyncSession, user: User) -> User:
+    if _user_already_locked_in_tx(db, user):
+        return user
+    result = await db.execute(
+        select(User)
+        .where(User.id == user.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    return result.scalar_one()
 
 
 def _timing_dummy_hash() -> str:
@@ -139,28 +223,73 @@ def _timing_dummy_hash() -> str:
     return _dummy_hash
 
 
-async def _find_user_by_email(db: AsyncSession, normalized_email: str) -> User | None:
-    result = await db.execute(
-        select(User).where(User.normalized_email == normalized_email).limit(1)
+async def _find_user_by_email(
+    db: AsyncSession, normalized_email: str, *, for_update: bool = True
+) -> User | None:
+    has_google = exists(
+        select(UserOAuthAccount.id).where(
+            UserOAuthAccount.user_id == User.id,
+            UserOAuthAccount.provider == "google",
+        )
     )
-    return result.scalar_one_or_none()
+    stmt = (
+        select(User).where(User.normalized_email == normalized_email).limit(1)
+        .add_columns(has_google.label("has_google_binding"))
+    )
+    postgresql = db.get_bind().dialect.name == "postgresql"
+    if for_update and postgresql:
+        stmt = stmt.with_for_update(of=User).execution_options(populate_existing=True)
+    row = (await db.execute(stmt)).first()
+    if row is None:
+        return None
+    user, has_google_binding = row
+    if for_update and postgresql:
+        tx = db.sync_session.get_transaction()
+        if tx is not None:
+            db.info.setdefault("mapr_user_cred_locks", {})[user.id] = tx
+            db.info.setdefault("mapr_user_google_bindings", {})[user.id] = (
+                bool(has_google_binding),
+                tx,
+            )
+    return user
 
 
 async def _find_oauth_account(
     db: AsyncSession, *, provider: str, provider_subject: str
 ) -> UserOAuthAccount | None:
     result = await db.execute(
-        select(UserOAuthAccount)
+        select(UserOAuthAccount, User)
+        .outerjoin(User, User.id == UserOAuthAccount.user_id)
         .where(
             UserOAuthAccount.provider == provider,
             UserOAuthAccount.provider_subject == provider_subject,
         )
         .limit(1)
+        .execution_options(populate_existing=True)
     )
-    return result.scalar_one_or_none()
+    row = result.first()
+    if row is None:
+        return None
+    oauth_link, _linked_user = row
+    if _linked_user is not None:
+        # Keep a strong ref while oauth_link is live so Session.identity_map's
+        # weakref does not drop the joined User before the caller's db.get().
+        oauth_link._linked_user = _linked_user
+    return oauth_link
 
 
 async def _has_provider_binding(db: AsyncSession, *, user_id: str, provider: str) -> bool:
+    if provider == "google" and db.get_bind().dialect.name == "postgresql":
+        bindings = db.info.get("mapr_user_google_bindings")
+        cached = bindings.pop(user_id, None) if bindings is not None else None
+        tx = db.sync_session.get_transaction()
+        if (
+            cached is not None
+            and cached[1] is tx
+            and tx is not None
+            and not _has_pending_oauth_mutation(db, user_id, provider)
+        ):
+            return cached[0]
     result = await db.execute(
         select(UserOAuthAccount.id)
         .where(
@@ -241,7 +370,6 @@ async def register(request: Request, payload: RegisterRequest, db: AsyncSession 
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail="Username already exists") from None
-    await db.refresh(user)
 
     # The registration attempt was already reserved above; a success does not
     # erase it, so bulk account creation stays rate limited.
@@ -259,7 +387,7 @@ async def send_email_code(
     if not email_is_configured(settings):
         raise HTTPException(status_code=503, detail="邮件服务尚未配置")
 
-    existing = await _find_user_by_email(db, normalized_email)
+    existing = await _find_user_by_email(db, normalized_email, for_update=False)
     if payload.purpose == "register":
         if existing is not None:
             raise HTTPException(status_code=409, detail="该邮箱已注册，请直接登录")
@@ -331,7 +459,6 @@ async def register_with_email(
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail="邮箱或用户名已被占用") from None
-    await db.refresh(user)
     return _auth_response(user)
 
 
@@ -360,8 +487,24 @@ async def login_with_email_code(
     if user.email_verified_at is None:
         user.email_verified_at = now
     await db.commit()
-    await db.refresh(user)
     return _auth_response(user)
+
+
+async def _find_and_lock_username_user(db: AsyncSession, username: str) -> User | None:
+    lock_on_lookup = db.get_bind().dialect.name == "postgresql"
+    prev = db.info.get("mapr_lock_username_matches")
+    if lock_on_lookup:
+        db.info["mapr_lock_username_matches"] = True
+    try:
+        matches = await find_username_matches(db, username)
+    finally:
+        if lock_on_lookup:
+            if prev is None:
+                db.info.pop("mapr_lock_username_matches", None)
+            else:
+                db.info["mapr_lock_username_matches"] = prev
+    user = matches[0] if len(matches) == 1 else None
+    return user
 
 
 @router.post("/login")
@@ -377,8 +520,10 @@ async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depe
         # Reserving the attempt here makes the check atomic with the count, so a
         # burst of concurrent guesses can no longer race past the threshold.
         reservation = await check_rate_limit(request, "login", identifier=rate_identifier)
-        matches = await find_username_matches(db, payload.username)
-        user = matches[0] if len(matches) == 1 else None
+        user = await _find_and_lock_username_user(db, payload.username)
+
+    if user is not None:
+        user = await _lock_user_credential_row(db, user)
 
     # Verify against a constant hash even when the user is unknown or passwordless
     # (e.g. Google-only) so response timing never leaks account existence.
@@ -397,10 +542,10 @@ async def login(request: Request, payload: LoginRequest, db: AsyncSession = Depe
     if reservation is not None:
         await reservation.release()
     await clear_attempts(request, "login", identifier=rate_identifier)
+    access_token = create_access_token(user.id, user.user_type)
     user.last_seen_at = datetime.now(timezone.utc)
     await db.commit()
-    await db.refresh(user)
-    return _auth_response(user)
+    return _auth_response(user, access_token=access_token)
 
 
 @router.post("/google")
@@ -430,7 +575,6 @@ async def login_with_google(
             user.avatar_url = identity.picture
         user.last_seen_at = now
         await db.commit()
-        await db.refresh(user)
         if reservation is not None:
             await reservation.release()
         return _auth_response(user)
@@ -465,7 +609,6 @@ async def login_with_google(
         except IntegrityError:
             await db.rollback()
             raise HTTPException(status_code=409, detail="Google 账号绑定冲突，请重试") from None
-        await db.refresh(existing_user)
         if reservation is not None:
             await reservation.release()
         return _auth_response(existing_user)
@@ -484,21 +627,39 @@ async def login_with_google(
         last_seen_at=now,
     )
     db.add(user)
-    await db.flush()
-    db.add(
-        UserOAuthAccount(
-            user_id=user.id,
-            provider="google",
-            provider_subject=identity.sub,
-            provider_email=identity.email,
-        )
-    )
     try:
+        await db.flush()
+        db.add(
+            UserOAuthAccount(
+                user_id=user.id,
+                provider="google",
+                provider_subject=identity.sub,
+                provider_email=identity.email,
+            )
+        )
         await db.commit()
     except IntegrityError:
         await db.rollback()
+        winner_link = await _find_oauth_account(
+            db, provider="google", provider_subject=identity.sub
+        )
+        winner_user = await db.get(User, winner_link.user_id) if winner_link is not None else None
+        if winner_user is not None and winner_user.user_type == "human":
+            if not getattr(winner_user, "is_active", True):
+                raise HTTPException(status_code=401, detail="Inactive account") from None
+            if not winner_user.avatar_url and identity.picture:
+                winner_user.avatar_url = identity.picture
+            winner_user.last_seen_at = now
+            try:
+                await db.commit()
+            except IntegrityError:
+                await db.rollback()
+                raise HTTPException(status_code=409, detail="Google 账号绑定冲突，请重试") from None
+            await db.refresh(winner_user)
+            if reservation is not None:
+                await reservation.release()
+            return _auth_response(winner_user)
         raise HTTPException(status_code=409, detail="账号创建并发冲突，请重试") from None
-    await db.refresh(user)
     if reservation is not None:
         await reservation.release()
     return _auth_response(user)
@@ -508,6 +669,39 @@ def _bearer_payload(credentials: HTTPAuthorizationCredentials | None) -> dict:
     if credentials is None:
         raise HTTPException(status_code=401, detail="Authentication required")
     return decode_access_token(credentials.credentials)
+
+
+@router.post("/change-password")
+async def change_password(
+    request: Request,
+    payload: ChangePasswordRequest,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Change a human password and revoke every other browser session."""
+    token_payload = _bearer_payload(credentials)
+    sid = token_payload.get("sid")
+    if current_user.user_type != "human" or token_payload.get("typ") != "human" or not sid:
+        raise HTTPException(status_code=400, detail="只有用户登录会话才能修改密码")
+    reservation = await check_rate_limit(request, "password_change", identifier=current_user.id)
+    current_user = await _lock_user_credential_row(db, current_user)
+    if not current_user.is_active:
+        raise HTTPException(status_code=401, detail="Inactive account")
+    if not current_user.password_hash or not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(status_code=401, detail="当前密码不正确")
+    if not revoke_other_sessions(current_user.id, str(sid)):
+        raise HTTPException(status_code=503, detail="会话吊销服务暂时不可用")
+
+    current_user.password_hash = hash_password(payload.new_password)
+    await db.commit()
+
+    if not revoke_other_sessions(current_user.id, str(sid)):
+        raise HTTPException(status_code=503, detail="会话吊销服务暂时不可用")
+    if reservation is not None:
+        await reservation.release()
+    await clear_attempts(request, "password_change", identifier=current_user.id)
+    return {"changed": True, "revoked_other_sessions": True}
 
 
 @router.post("/logout")

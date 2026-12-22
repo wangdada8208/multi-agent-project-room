@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ClipboardCheck, Undo2 } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, ClipboardCheck, Copy, Undo2 } from "lucide-react";
 import {
   buildChecklistItemFromAttachment,
+  buildCodeChangeTour,
   summarizeCodePatch,
   summarizeCodePatchInPlainLanguage,
   type AttachmentChecklistDraft,
@@ -43,9 +44,9 @@ interface CodeChangeReviewProps {
 
 type ReviewFeedback =
   | { kind: "idle" }
-  | { kind: "busy"; action: "add" | "request" }
-  | { kind: "success"; action: "add" | "request"; message: string; openChecklist?: () => void }
-  | { kind: "failure"; action: "add" | "request"; message: string };
+  | { kind: "busy"; action: "add" | "request" | "copy" }
+  | { kind: "success"; action: "add" | "request" | "copy"; message: string; openChecklist?: () => void }
+  | { kind: "failure"; action: "add" | "request" | "copy"; message: string };
 
 interface ComparisonRow {
   key: string;
@@ -137,6 +138,7 @@ export function CodeChangeReview({
   checklistSuccessLabel = "已加入核对清单。",
   requestSuccessLabel = "已记下打回意见。",
 }: CodeChangeReviewProps) {
+  const reviewId = useId();
   const [feedback, setFeedback] = useState<ReviewFeedback>({ kind: "idle" });
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -148,6 +150,7 @@ export function CodeChangeReview({
 
   const summary = useMemo(() => summarizeCodePatch(files), [files]);
   const plainSummary = useMemo(() => summarizeCodePatchInPlainLanguage(files), [files]);
+  const tour = useMemo(() => buildCodeChangeTour(files), [files]);
   const checklistDraft = useMemo(() => buildChecklistItemFromAttachment({
     fileName,
     mimeType: "text/plain",
@@ -193,12 +196,12 @@ export function CodeChangeReview({
 
   const busy = feedback.kind === "busy";
   const showTruncationNotice = truncated || summary.truncated;
+  const canCopy = patchText.trim().length > 0;
 
   return (
     <article className="code-change-review" aria-label={`代码变更前后对照：${fileName}`}>
       <header className="code-change-review__header">
         <div className="code-change-review__intro">
-          <span className="code-change-review__eyebrow"><CheckCircle2 size={14} aria-hidden /> 代码变更</span>
           <h3>{fileName}</h3>
           <p>{plainSummary}</p>
         </div>
@@ -207,13 +210,13 @@ export function CodeChangeReview({
             <dt>改动文件</dt>
             <dd>{summary.fileCount}</dd>
           </div>
-          <div>
+          <div className="code-change-review__added">
             <dt>新增行</dt>
-            <dd>{summary.addedCount}</dd>
+            <dd>+{summary.addedCount}</dd>
           </div>
-          <div>
+          <div className="code-change-review__removed">
             <dt>删除行</dt>
-            <dd>{summary.deletedCount}</dd>
+            <dd>−{summary.deletedCount}</dd>
           </div>
         </dl>
       </header>
@@ -222,23 +225,57 @@ export function CodeChangeReview({
         <p className="code-change-review__notice" role="note">内容较多，只显示前一部分。请先核对能看见的改动。</p>
       )}
 
+      {tour.length > 0 && (
+        <section className="code-change-review__tour" aria-labelledby={`${reviewId}-tour`}>
+          <h4 id={`${reviewId}-tour`}>先按顺序看这几块</h4>
+          <ol className="code-change-review__tour-list">
+            {tour.map((item, itemIndex) => (
+              <li key={`${item.anchorId}-${item.displayPath}`}>
+                <details className="code-change-review__tour-item">
+                  <summary>
+                    <span>{itemIndex + 1}. {item.displayPath}</span>
+                    <span className="code-change-review__tour-kind">{item.kindLabel}</span>
+                    <ChevronDown size={16} aria-hidden />
+                  </summary>
+                  <p className="code-change-review__tour-reason">{item.reason}</p>
+                  <p className="code-change-review__tour-detail">{item.detail}</p>
+                  <a href={`#${reviewId}-${item.anchorId}`} onClick={(event) => {
+                    event.preventDefault();
+                    const file = document.getElementById(event.currentTarget.hash.slice(1));
+                    if (file instanceof HTMLDetailsElement) {
+                      file.open = true;
+                      file.scrollIntoView?.({ block: "start" });
+                      file.querySelector("summary")?.focus({ preventScroll: true });
+                    }
+                  }}>看这块的前后对照</a>
+                </details>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <div className="code-change-review__files">
         {files.length === 0 && (
           <p className="code-change-review__empty">没有识别出可以逐行对照的代码变更。</p>
         )}
         {files.map((file, fileIndex) => (
-          <section className="code-change-review__file" key={`${file.displayPath}-${fileIndex}`}>
-            <header className="code-change-review__file-header">
-              <div>
+          <details className="code-change-review__file" open={fileIndex === 0} id={`${reviewId}-code-change-file-${fileIndex}`} key={`${file.displayPath}-${fileIndex}`}>
+            <summary className="code-change-review__file-header">
+              <span className="code-change-review__file-name">
                 <span className={`code-change-review__file-kind code-change-review__file-kind--${file.kind}`}>{fileKindLabel(file.kind)}</span>
-                <h4>{file.displayPath}</h4>
-              </div>
-              <p>新增 {file.addedCount} 行 · 删除 {file.deletedCount} 行</p>
-            </header>
+                <strong>{file.displayPath}</strong>
+              </span>
+              <span className="code-change-review__file-stats" aria-label={`新增 ${file.addedCount} 行，删除 ${file.deletedCount} 行`}>
+                <span className="code-change-review__added">+{file.addedCount}</span>{" "}
+                <span className="code-change-review__removed">−{file.deletedCount}</span>
+              </span>
+              <ChevronDown size={16} aria-hidden />
+            </summary>
             {file.isBinary ? (
               <p className="code-change-review__empty">这种文件不能逐行对照，请确认来源后再打开。</p>
             ) : file.hunks.length === 0 ? (
-              <p className="code-change-review__empty">没有可显示的行级改动。</p>
+              <p className="code-change-review__empty">没有可逐行对照的内容。</p>
             ) : (
               file.hunks.map((hunk, hunkIndex) => {
                 const rows = comparisonRowsForHunk(hunk, hunkIndex);
@@ -248,7 +285,7 @@ export function CodeChangeReview({
                       <span>改动位置 {hunkIndex + 1}</span>
                       {hunk.section && <span>{decodePreviewEntities(hunk.section)}</span>}
                     </div>
-                    <div className="code-change-review__scroll" tabIndex={0} aria-label={`${file.displayPath} 的前后对照，可横向滚动`}>
+                    <div className="code-change-review__scroll" aria-label={`${file.displayPath} 的前后对照`}>
                       <table>
                         <thead>
                           <tr>
@@ -277,12 +314,13 @@ export function CodeChangeReview({
                 );
               })
             )}
-          </section>
+          </details>
         ))}
       </div>
 
-      {(onAddToChecklist || onRequestChanges) && (
+      {(onAddToChecklist || onRequestChanges || canCopy) && (
         <footer className="code-change-review__actions">
+          {canCopy && <CopyPatchButton patchText={patchText} disabled={busy} onFeedback={setFeedback} />}
           {onRequestChanges && (
             <Button
               variant="secondary"
@@ -316,5 +354,55 @@ export function CodeChangeReview({
         </footer>
       )}
     </article>
+  );
+}
+
+function CopyPatchButton({ patchText, disabled, onFeedback }: {
+  patchText: string;
+  disabled: boolean;
+  onFeedback: (feedback: ReviewFeedback) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    if (disabled || !patchText.trim()) return;
+    if (!navigator.clipboard?.writeText) {
+      onFeedback({ kind: "failure", action: "copy", message: "当前浏览器无法复制，请手动选择内容。" });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(patchText);
+      if (!mountedRef.current) return;
+      setCopied(true);
+      onFeedback({ kind: "success", action: "copy", message: "已复制改动内容。" });
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) setCopied(false);
+      }, 2000);
+    } catch {
+      if (mountedRef.current) {
+        onFeedback({ kind: "failure", action: "copy", message: "复制失败，请手动选择内容。" });
+      }
+    }
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      icon={copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+      disabled={disabled}
+      onClick={() => void handleCopy()}
+    >
+      {copied ? "已复制" : "复制改动"}
+    </Button>
   );
 }

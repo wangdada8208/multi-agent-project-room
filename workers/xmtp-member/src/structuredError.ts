@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 /** 对浏览器与本机页面开放的封闭错误码。新增错误必须先进这个枚举。 */
-export const STRUCTURED_ERROR_CODES = [
+const STRUCTURED_ERROR_CODES = [
   "seat_record_missing",
   "agent_unavailable",
   "engine_config_invalid",
@@ -46,13 +46,24 @@ export function structuredErrorInfo(
   errorCode: StructuredErrorCode,
   options: { exitCode?: number | null; occurredAt?: Date; requestId?: string } = {}
 ): StructuredErrorInfo {
+  assertKnownErrorCode(errorCode);
   return {
     errorCode,
-    exitCode: options.exitCode ?? null,
-    occurredAt: (options.occurredAt ?? new Date()).toISOString(),
+    exitCode: typeof options.exitCode === "number" && Number.isSafeInteger(options.exitCode) ? options.exitCode : null,
+    occurredAt: safeOccurredIso(options.occurredAt),
     requestId: options.requestId ?? randomUUID(),
     message: SAFE_MESSAGES[errorCode],
   };
+}
+
+function safeOccurredIso(value: Date | undefined): string {
+  return (value instanceof Date && Number.isFinite(value.getTime()) ? value : new Date()).toISOString();
+}
+
+function assertKnownErrorCode(code: unknown): asserts code is StructuredErrorCode {
+  if (typeof code !== "string" || !Object.hasOwn(SAFE_MESSAGES, code)) {
+    throw new Error("unknown_structured_error_code");
+  }
 }
 
 export class StructuredOperationError extends Error {

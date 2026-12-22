@@ -9,21 +9,13 @@ Protocol routes:
 """
 from __future__ import annotations
 
-import logging
-import uuid
-from datetime import datetime, timedelta, timezone
+import json
+from typing import Literal
 
 import pydantic
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
-from a2a.server.agent_execution.agent_executor import AgentExecutor
-from a2a.server.agent_execution.context import RequestContext
-from a2a.server.context import ServerCallContext
-from a2a.server.events.event_queue import EventQueue
 from a2a.server.routes.agent_card_routes import create_agent_card_routes
-from a2a.server.tasks.task_store import TaskStore
-from a2a.types import Task, TaskState
-from a2a.types.a2a_pb2 import ListTasksRequest, ListTasksResponse
 
 from app.a2a.agent_card import build_hub_card
 from app.a2a.dialogue_common import (
@@ -31,57 +23,87 @@ from app.a2a.dialogue_common import (
     DIALOGUE_METHODS,
     RUNNING_LOOPS,
     DialogueError,
-    _dialogue_peer,
-    _normalize_participants,
     _now,
-    _require_dialogue_room_role,
-    _save_room_message,
-    _schedule_dialogue_cleanup,
-    _serialize_dialogue,
-    logger,
-    rpc_method,
 )
 from app.a2a.dialogue_loop import _run_dialogue_loop, _send_to_agent, rpc_dialogues_run
 from app.a2a.dialogue_rpc import (
-    rpc_agent_list,
-    rpc_agent_register,
     rpc_dialogues_create,
     rpc_dialogues_end,
     rpc_dialogues_send,
-    rpc_dialogues_start,
     rpc_dialogues_status,
 )
 from app.a2a import task_manager as tm
 from app.a2a.discovery import AgentDiscovery
-from app.a2a.models import A2ATask
 from app.a2a.task_service import TaskService
 from app.a2a.room_executor import RoomAgentExecutor
 from app.a2a.task_store import _STATUS_TO_TASK_STATE, _TASK_STATE_TO_STATUS, TaskServiceTaskStore
 from app.config import get_settings
 from app.chat import service as chat_service
-from app.chat.models import Message as ChatMessage
 from app.core.database import async_session
+from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape, json_text_has_nonfinite_number
 from app.core.security import get_current_user
 from app.models.user import User
 from app.ws.connection_manager import connection_manager
 
 settings = get_settings()
 router = APIRouter(prefix="/a2a", tags=["a2a-dialogue"])
+def _validate_rpc_method(v: str) -> str:
+    if "\0" in v or any(0xD800 <= ord(c) <= 0xDFFF for c in v) or v != v.strip():
+        raise ValueError("Invalid JSON-RPC method")
+    if any(ord(c) < 32 or ord(c) == 127 for c in v):
+        raise ValueError("Invalid JSON-RPC method")
+    return v
+
+
+def _reject_bool_rpc_id(v):
+    if isinstance(v, bool):
+        raise ValueError("Invalid JSON-RPC id")
+    if isinstance(v, float):
+        raise ValueError("Invalid JSON-RPC id")
+    if isinstance(v, str) and ("\0" in v or any(0xD800 <= ord(c) <= 0xDFFF for c in v)):
+        raise ValueError("Invalid JSON-RPC id")
+    return v
 
 
 class DialogueRequest(pydantic.BaseModel):
-    jsonrpc: str = "2.0"
-    method: str
+    model_config = pydantic.ConfigDict(extra="forbid")
+    jsonrpc: Literal["2.0"] = "2.0"
+    method: str = pydantic.Field(min_length=1, max_length=128)
     params: dict = {}
     id: str | int | None = None
+    _m = pydantic.field_validator("method")(_validate_rpc_method)
+    _i = pydantic.field_validator("id", mode="before")(_reject_bool_rpc_id)
+
+
+DIALOGUE_RPC_MAX_BYTES = 65536
+DIALOGUE_RPC_MAX_JSON_DEPTH = 32
 
 
 @router.post("/dialogue-rpc")
-async def handle_dialogue_jsonrpc(request: DialogueRequest, current_user: User = Depends(get_current_user)):
-    """Dialogue-specific and agent-discovery JSON-RPC methods."""
+async def handle_dialogue_jsonrpc(raw_request: Request, current_user: User = Depends(get_current_user)):
+    chunks = bytearray()
+    async for chunk in raw_request.stream():
+        chunks.extend(chunk)
+        if len(chunks) > DIALOGUE_RPC_MAX_BYTES:
+            raise HTTPException(status_code=413, detail="Request too large")
+    if json_text_has_nonfinite_number(bytes(chunks)):
+        raise HTTPException(status_code=422, detail="JSON body contains a non-finite number")
+    if json_depth_exceeded(bytes(chunks), DIALOGUE_RPC_MAX_JSON_DEPTH):
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+    if json_text_has_forbidden_escape(bytes(chunks)):
+        raise HTTPException(status_code=422, detail="JSON body contains invalid Unicode")
+    try:
+        payload = json.loads(bytes(chunks)) if chunks else {}
+    except (ValueError, UnicodeDecodeError, RecursionError):
+        raise HTTPException(status_code=400, detail="Invalid JSON body") from None
+    try:
+        request = DialogueRequest.model_validate(payload)
+    except pydantic.ValidationError:
+        raise HTTPException(status_code=422, detail="Invalid JSON-RPC request") from None
+
     handler = DIALOGUE_METHODS.get(request.method)
     if not handler:
-        raise HTTPException(status_code=404, detail=f"Method not found: {request.method}")
+        raise HTTPException(status_code=404, detail="Method not found")
     try:
         import inspect
         sig = inspect.signature(handler)

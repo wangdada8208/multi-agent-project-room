@@ -4,7 +4,7 @@ import { mkdtemp } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { ConsentQueue } from "./consentQueue.ts";
-import { decodeEnvelope, encodeEnvelope, type TaskEnvelope, type ResultEnvelope, type VerdictEnvelope } from "./envelope.ts";
+import { decodeEnvelope, type TaskEnvelope, type ResultEnvelope, type VerdictEnvelope } from "./envelope.ts";
 import { handleEnvelope, type HandleEnvelopeDeps } from "./handleEnvelope.ts";
 import type { LedgerEntry } from "./ledger.ts";
 import { normalizePolicy } from "./policy.ts";
@@ -117,7 +117,7 @@ test("executor executes task and replies with result when task.run is allowed", 
       allow: { [COORDINATOR]: ["task.run"] },
     }),
     queue: s.queue,
-    completeModel: async (prompt) => {
+    completeModel: async (_prompt) => {
       modelCalls += 1;
       return JSON.stringify({
         summary: "推荐西湖、莫干山、千岛湖",

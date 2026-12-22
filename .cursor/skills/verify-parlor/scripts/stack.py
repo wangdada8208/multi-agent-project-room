@@ -217,7 +217,7 @@ export { React, createRoot, ErrorBoundary, Composer }
 import { build } from 'esbuild'
 const [outfile, entry] = process.argv.slice(1)
 await build({ stdin: { contents: entry, loader: 'tsx', resolveDir: process.cwd() },
-  bundle: true, format: 'esm', platform: 'browser', outfile, logLevel: 'silent',
+  bundle: true, format: 'esm', platform: 'browser', outfile, logLevel: 'silent', loader: { '.woff2': 'file' },
   define: {
     'import.meta.env.MODE': '"production"',
     'import.meta.env.VITE_API_BASE_URL': '""',

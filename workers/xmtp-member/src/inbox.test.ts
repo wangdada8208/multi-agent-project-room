@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { appendInboxOnce, readInbox, type InboxEntry } from "./inbox.ts";
@@ -36,4 +36,21 @@ test("concurrent distinct grants are all retained", async () => {
   const all = await readInbox(file);
   assert.equal(all.length, entries.length);
   assert.deepEqual(new Set(all.map((entry) => entry.grant_id)), new Set(entries.map((entry) => entry.grant_id)));
+});
+
+test("structurally corrupt inbox JSON fails closed and is never overwritten", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "inbox-corrupt-shape-"));
+  const file = path.join(dir, "inbox.json");
+  const original = JSON.stringify({ unexpected: "valid-json-but-not-an-inbox" }) + "\n";
+  await writeFile(file, original, "utf8");
+  const entry: InboxEntry = {
+    received_at: "2026-10-01T08:00:00.000Z",
+    from: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    request_id: "req-corrupt",
+    grant_id: "g-corrupt",
+    payload: { scope: "calendar.free_busy", date_from: "2026-10-05", date_to: "2026-10-09", busy: [] },
+  };
+  await assert.rejects(readInbox(file), /corrupt/i);
+  await assert.rejects(appendInboxOnce(file, entry), /corrupt/i);
+  assert.equal(await readFile(file, "utf8"), original);
 });

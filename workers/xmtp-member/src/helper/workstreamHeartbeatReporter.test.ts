@@ -274,3 +274,22 @@ test("workstreamHeartbeatReporter：stop 中止在飞请求，关停不会被慢
   await pending;
   assert.equal(aborted, true);
 });
+
+test("status-only heartbeat responses are cancelled so keep-alive resources are released", async () => {
+  let cancelled = 0;
+  const response = {
+    ok: true,
+    status: 204,
+    body: { cancel: async () => { cancelled += 1; } },
+  } as unknown as Response;
+  const fetchImpl = (async () => response) as typeof fetch;
+  const reporter = createWorkstreamHeartbeatReporter({
+    credentials: () => ({ hubOrigin: "https://hub.example", helperToken: "tok" }),
+    fetchImpl,
+    debounceMs: 0,
+    retryBaseMs: 1,
+  });
+  reporter.report(TARGET, event("assistant_started"));
+  await reporter.flush();
+  assert.equal(cancelled, 1);
+});

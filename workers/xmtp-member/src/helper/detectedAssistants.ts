@@ -12,7 +12,7 @@ import type { DetectedAssistant, DetectedAssistantEngine } from "./types.ts";
  * 它刻意不同于 knownAgents.ts 的登录态/版本探测：这里只看可执行文件是否存在，
  * 不执行任何外部命令，不读取任何登录文件，也不把路径暴露给调用方。
  */
-export interface AssistantCatalogEntry {
+interface AssistantCatalogEntry {
   id: string;
   label: string;
   commandCandidates: readonly string[];
@@ -56,6 +56,12 @@ export const ASSISTANT_CATALOG: readonly AssistantCatalogEntry[] = [
     commandCandidates: ["opencode"],
     engine: "cli-agent",
   },
+  {
+    id: "goose",
+    label: "Goose",
+    commandCandidates: ["goose"],
+    engine: "cli-agent",
+  },
 ];
 
 /**
@@ -71,23 +77,32 @@ export interface AssistantDetectDeps {
   pathExts?: readonly string[];
 }
 
-function joinForPlatform(platform: NodeJS.Platform, ...parts: string[]): string {
+export function joinForPlatform(platform: NodeJS.Platform, ...parts: string[]): string {
   return platform === "win32" ? path.win32.join(...parts) : path.posix.join(...parts);
 }
 
 function normalizeDirKey(dir: string, platform: NodeJS.Platform): string {
   if (platform === "win32") {
+    dir = path.win32.normalize(dir);
     return dir.replace(/[\\/]+/g, "\\").replace(/\\+$/g, "").toLowerCase();
   }
-  return dir.replace(/\/+$/g, "") || "/";
+  return path.posix.normalize(dir).replace(/\/+$/g, "") || "/";
 }
 
-function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platform): string[] {
+export const MAX_ASSISTANT_SEARCH_DIRS = 256;
+const MAX_WINDOWS_PATH_EXTS = 32;
+const WINDOWS_PATH_EXT_RE = /^\.[A-Za-z0-9]{1,16}$/;
+
+export function dedupeSearchDirs(dirs: readonly string[], platform: NodeJS.Platform): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of dirs) {
+    if (out.length >= MAX_ASSISTANT_SEARCH_DIRS) break;
     const dir = String(raw ?? "").trim();
     if (!dir) continue;
+    if (hasPathControlChars(dir)) continue;
+    const absolute = platform === "win32" ? path.win32.isAbsolute(dir) : path.posix.isAbsolute(dir);
+    if (!absolute) continue;
     const key = normalizeDirKey(dir, platform);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -142,6 +157,7 @@ export function assistantSearchDirs(
 
 /** 默认文件判断：只检查文件存在与 POSIX 可执行位，绝不运行该文件。 */
 export async function isExecutableFile(filePath: string, platform: NodeJS.Platform = process.platform): Promise<boolean> {
+  if (!safeExecPath(filePath)) return false;
   try {
     const st = await stat(filePath);
     if (!st.isFile()) return false;
@@ -163,10 +179,23 @@ export function defaultAssistantDetectDeps(): AssistantDetectDeps {
   };
 }
 
-function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
+function windowsPathExtensions(pathExts: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of pathExts) {
+    if (out.length >= MAX_WINDOWS_PATH_EXTS) break;
+    const ext = raw.trim().toLowerCase();
+    if (!WINDOWS_PATH_EXT_RE.test(ext) || seen.has(ext)) continue;
+    seen.add(ext);
+    out.push(ext);
+  }
+  return out;
+}
+
+export function executableNames(command: string, platform: NodeJS.Platform, pathExts: readonly string[] | undefined): string[] {
   if (platform !== "win32") return [command];
-  const exts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"])
-    .map((ext) => ext.toLowerCase());
+  const rawExts = (pathExts && pathExts.length > 0 ? pathExts : [".exe", ".cmd", ".bat", ".com"]).map((ext) => ext.toLowerCase());
+  const exts = windowsPathExtensions(rawExts);
   return [command, ...exts.map((ext) => `${command}${ext}`)];
 }
 
@@ -229,4 +258,14 @@ export function formatDetectedAssistantsForCli(results: readonly DetectedAssista
   const labels = results.filter((item) => item.detected).map((item) => item.label);
   if (labels.length === 0) return "未在这台电脑发现常见的电脑端助手";
   return `已在这台电脑发现 ${labels.length} 个助手：${labels.join("、")}`;
+}
+
+const PATH_CONTROL_CHARS_RE = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
+
+function hasPathControlChars(value: string): boolean {
+  return PATH_CONTROL_CHARS_RE.test(value);
+}
+
+function safeExecPath(p: unknown): p is string {
+  return typeof p === "string" && p.length > 0 && !hasPathControlChars(p);
 }

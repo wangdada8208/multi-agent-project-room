@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { lazy, Suspense, useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Link2, Lock } from "lucide-react";
-import { ParlorMark } from "../components/BrandMark";
+import { ParlorBadge } from "../components/BrandMark";
 import {
   fetchAuthProviders,
   login,
@@ -12,8 +12,15 @@ import {
   sendEmailCode,
 } from "../lib/api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { countFilledOtpSlots, formatOtpProgressHint } from "../lib/domain/onboardingFlow";
+import "../components/ui/glisseCompat";
+import { fieldErrorId, fieldErrorProps } from "../components/ui/formErrors";
 import { useAuthStore } from "../stores/authStore";
 import "./LoginPage.css";
+
+const AtmosphereWallpaper = lazy(() => import("../components/ui/AtmosphereWallpaper").then(
+  ({ AtmosphereWallpaper }) => ({ default: AtmosphereWallpaper }),
+));
 
 declare global {
   interface Window {
@@ -46,6 +53,12 @@ const GIS_LOAD_TIMEOUT_MS = 8000;
 const OTP_LENGTH = 6;
 const AUTH_MODES = ["login", "register"] as const;
 type AuthMode = (typeof AUTH_MODES)[number];
+
+const AUTH_INTRO_FACTS = [
+  { title: "接入电脑助手", body: "复制一段安装指令，把这台电脑接进来。" },
+  { title: "等你处理", body: "需要人决定的事会集中出现。" },
+  { title: "加密房间", body: "房间内容只给成员看。" },
+] as const;
 
 function emptyOtpSlots() {
   return Array.from({ length: OTP_LENGTH }, () => "");
@@ -112,10 +125,14 @@ function OtpCodeInput({
   value,
   onChange,
   disabled,
+  inputId,
+  error,
 }: {
   value: string[];
   onChange: (next: string[]) => void;
   disabled?: boolean;
+  inputId: string;
+  error?: string;
 }) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
   const [composition, setComposition] = useState<{ index: number; text: string }>();
@@ -139,7 +156,7 @@ function OtpCodeInput({
   }
 
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === "Backspace" && !value[index] && index > 0) {
       event.preventDefault();
       updateAt(index - 1, "");
@@ -168,11 +185,13 @@ function OtpCodeInput({
             refs.current[index] = el;
           }}
           className="wb-otp-cell"
+          data-filled={digit ? "true" : undefined}
           inputMode="numeric"
           autoComplete={index === 0 ? "one-time-code" : "off"}
           maxLength={OTP_LENGTH}
           aria-label={`验证码第 ${index + 1} 位`}
           value={composition?.index === index ? composition.text : digit}
+          {...errorProps(inputId, error)}
           disabled={disabled}
           onFocus={(e) => e.currentTarget.select()}
           onCompositionStart={(e) => setComposition({ index, text: e.currentTarget.value })}
@@ -200,20 +219,8 @@ type AuthFieldErrors = Partial<Record<AuthField, string>>;
 
 const AUTH_USERNAME_RE = /^[\w.-]{3,64}$/;
 
-function friendlyAuthError(error: unknown, fallback: string): string {
-  const raw = error instanceof Error ? error.message : "";
-  if (!raw.trim()) return fallback;
-  if (/invalid username or password|账号或密码错误/iu.test(raw)) return "账号或密码错误，请检查后重试";
-  if (/inactive account/iu.test(raw)) return "该账号已被停用，请换用其他账号";
-  if (/username already exists|该用户名已被注册/iu.test(raw)) return "这个用户名已被注册，请换一个";
-  if (/failed to fetch|networkerror|load failed|timeout|timed out/iu.test(raw)) return "网络连接异常，请稍后重试";
-  if (/password/iu.test(raw) && /8|at least/iu.test(raw)) return "密码至少需要 8 位字符";
-  if (/[\u4e00-\u9fff]/u.test(raw) && !/\b(?:xmtp|hub|scope|traceback|exception)\b/iu.test(raw)) return raw;
-  return fallback;
-}
-
-function fieldErrorId(inputId: string): string {
-  return `${inputId}-error`;
+function errorProps(inputId: string, message?: string) {
+  return fieldErrorProps(inputId, message);
 }
 
 function AuthFieldError({ inputId, message }: { inputId: string; message?: string }) {
@@ -225,11 +232,16 @@ function AuthFieldError({ inputId, message }: { inputId: string; message?: strin
   );
 }
 
-function errorProps(inputId: string, message?: string) {
-  return {
-    "aria-invalid": message ? true : undefined,
-    "aria-describedby": message ? fieldErrorId(inputId) : undefined,
-  };
+function friendlyAuthError(error: unknown, fallback: string): string {
+  const raw = error instanceof Error ? error.message : "";
+  if (!raw.trim()) return fallback;
+  if (/invalid username or password|账号或密码错误/iu.test(raw)) return "账号或密码错误，请检查后重试";
+  if (/inactive account/iu.test(raw)) return "该账号已被停用，请换用其他账号";
+  if (/username already exists|该用户名已被注册/iu.test(raw)) return "这个用户名已被注册，请换一个";
+  if (/failed to fetch|networkerror|load failed|timeout|timed out/iu.test(raw)) return "网络连接异常，请稍后重试";
+  if (/password/iu.test(raw) && /8|at least/iu.test(raw)) return "密码至少需要 8 位字符";
+  if (/[\u4e00-\u9fff]/u.test(raw) && !/\b(?:xmtp|hub|scope|traceback|exception)\b/iu.test(raw)) return raw;
+  return fallback;
 }
 
 function AuthTextField({
@@ -322,7 +334,8 @@ function PasswordInput({
 export function LoginPage() {
   useDocumentTitle("登录 · Parlor");
   const [searchParams] = useSearchParams();
-  const initialMode = searchParams.get("mode") === "register" ? "register" : "login";
+  const location = useLocation();
+  const initialMode = location.pathname === "/register" || searchParams.get("mode") === "register" ? "register" : "login";
   const nextPath = resolveSafeNext(searchParams.get("next"));
 
   const [mode, setMode] = useState<AuthMode>(initialMode);
@@ -473,7 +486,7 @@ export function LoginPage() {
     setFieldErrors({});
   }
 
-  function validateForm(): boolean {
+  function validateForm(): AuthField | null {
     const nextErrors: AuthFieldErrors = {};
     const trimmedEmail = email.trim();
     const trimmedIdentifier = identifier.trim();
@@ -500,21 +513,54 @@ export function LoginPage() {
     }
 
     setFieldErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    const order: AuthField[] = ["identifier", "email", "code", "password"];
+    return order.find((field) => Boolean(nextErrors[field])) ?? null;
+  }
+
+  function authFieldSelector(field: AuthField): string | null {
+    if (field === "identifier") {
+      if (mode === "register" && registerMethod === "username") return "#auth-username";
+      if (mode === "login" && loginMethod === "password") return "#auth-identifier";
+      return null;
+    }
+    if (field === "email") return mode === "register" ? "#auth-reg-email" : "#auth-email";
+    if (field === "code") return ".wb-otp-cell";
+    if (field === "password") {
+      if (mode === "register" && registerMethod === "username") return "#auth-user-password";
+      if (mode === "register") return "#auth-reg-password";
+      if (loginMethod === "password") return "#auth-password";
+    }
+    return null;
+  }
+
+  function focusInvalidField(field: AuthField) {
+    window.setTimeout(() => {
+      const selector = authFieldSelector(field);
+      const input = selector ? document.querySelector<HTMLElement>(selector) : null;
+      input?.focus();
+    }, 0);
   }
 
   function applyAuthError(err: unknown, fallback: string) {
     const message = friendlyAuthError(err, fallback);
     if (message.includes("账号或密码错误")) {
       setFieldErrors({ password: message });
+      focusInvalidField("password");
       return;
     }
     if (message.includes("用户名已被注册") || message.includes("用户名格式")) {
       setFieldErrors({ identifier: message });
+      focusInvalidField("identifier");
+      return;
+    }
+    if (message.includes("邮箱")) {
+      setFieldErrors({ email: message });
+      focusInvalidField("email");
       return;
     }
     if (message.includes("密码")) {
       setFieldErrors({ password: message });
+      focusInvalidField("password");
       return;
     }
     setError(message);
@@ -532,6 +578,7 @@ export function LoginPage() {
     if (!trimmedEmail || !trimmedEmail.includes("@")) {
       setError("");
       setFieldErrors((current) => ({ ...current, email: "请先输入有效的邮箱地址" }));
+      focusInvalidField("email");
       return;
     }
     setError("");
@@ -555,7 +602,11 @@ export function LoginPage() {
     if (submitting) return;
     setError("");
     setNotice("");
-    if (!validateForm()) return;
+    const invalidField = validateForm();
+    if (invalidField) {
+      focusInvalidField(invalidField);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -591,7 +642,7 @@ export function LoginPage() {
       setSession(payload.user, payload.access_token);
       navigate(nextPath, { replace: true });
     } catch (err) {
-      applyAuthError(err, "认证失败，请重试");
+      applyAuthError(err, mode === "login" ? "登录没有成功，请检查信息后重试" : "注册没有成功，请检查信息后重试");
     } finally {
       setSubmitting(false);
     }
@@ -634,7 +685,12 @@ export function LoginPage() {
               : "获取验证码"}
         </button>
       </div>
-      <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} />
+      <OtpCodeInput value={code} onChange={updateCode} disabled={submitting} inputId={inputId} error={fieldErrors.code} />
+      {countFilledOtpSlots(code) > 0 && !fieldErrors.code && (
+        <p className="wb-auth-otp-hint" aria-live="polite">
+          {formatOtpProgressHint(code)}
+        </p>
+      )}
       <AuthFieldError inputId={inputId} message={fieldErrors.code} />
     </div>
   );
@@ -681,7 +737,7 @@ export function LoginPage() {
       <header className="wb-auth__top">
         <Link to="/" className="wb-auth__brand">
           <span className="wb-auth__mark" aria-hidden="true">
-            <ParlorMark size={18} strokeWidth={1.85} />
+            <ParlorBadge size={24} />
           </span>
           <span className="wb-auth__wordmark">Parlor</span>
         </Link>
@@ -691,197 +747,222 @@ export function LoginPage() {
         </Link>
       </header>
 
-      <main className="wb-auth__center">
-        <section className="wb-auth-card" aria-label={mode === "login" ? "登录" : "注册"}>
-          <div className="wb-auth-card__content">
-          <h1>{mode === "login" ? "登录 Parlor" : "创建账户"}</h1>
-          <p className="wb-auth-card__sub">
-            {mode === "login" ? (
-              <>输入已有账号即可进入；首次使用请先切到<span className="wb-nowrap">「注册」</span>。</>
-            ) : (
-              "端到端加密 · 一个人或多个团队都能用"
-            )}
-          </p>
+      <main className="wb-auth__center" data-glisse-backdrop="">
+        <Suspense fallback={null}>
+          <AtmosphereWallpaper mode="auth" seed="parlor-auth" />
+        </Suspense>
+        <div className="wb-auth__stage">
+          <section className="wb-auth-intro" aria-labelledby="wb-auth-intro-title">
+            <p className="wb-auth-intro__eyebrow">多助手房间</p>
+            <h1 id="wb-auth-intro-title">把人和电脑助手接回同一个房间。</h1>
+            <p className="wb-auth-intro__lead">登录后，可以让电脑助手进房帮忙。</p>
+            <ul className="wb-auth-intro__facts" aria-label="登录后可用">
+              {AUTH_INTRO_FACTS.map((fact) => (
+                <li key={fact.title}>
+                  <strong>{fact.title}</strong>
+                  <span>{fact.body}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="wb-auth-card" role="region" aria-label={mode === "login" ? "登录" : "注册"}>
+            <div className="wb-auth-card__content">
+              <h2>{mode === "login" ? "登录 Parlor" : "创建账户"}</h2>
+              <p className="wb-auth-card__sub">
+                {mode === "login" ? (
+                  <>输入已有账号即可进入；首次使用请先注册。</>
+                ) : (
+                  "端到端加密 · 一个人或多个团队都能用"
+                )}
+              </p>
 
-          <div className="wb-auth-mode" role="radiogroup" aria-label="登录或注册">
-            {AUTH_MODES.map((option) => (
-              <label key={option}>
-                <input
-                  type="radio"
-                  name="auth-mode"
-                  checked={mode === option}
-                  onChange={() => switchMode(option, false)}
-                />
-                <span>{option === "login" ? "登录" : "注册"}</span>
-              </label>
-            ))}
-          </div>
+              <div className="wb-auth-mode" role="radiogroup" aria-label="登录或注册">
+                {AUTH_MODES.map((option) => (
+                  <label key={option}>
+                    <input
+                      type="radio"
+                      name="auth-mode"
+                      checked={mode === option}
+                      onChange={() => switchMode(option, false)}
+                    />
+                    <span>{option === "login" ? "登录" : "注册"}</span>
+                  </label>
+                ))}
+              </div>
 
-          {hasInviteTarget && (
-            <span className="wb-auth-card__next-pill">
-              <Link2 size={12} strokeWidth={2} aria-hidden="true" />
-              登录后将自动回到邀请房间
-            </span>
-          )}
+              {hasInviteTarget && (
+                <span className="wb-auth-card__next-pill">
+                  <Link2 size={12} strokeWidth={2} aria-hidden="true" />
+                  登录后将自动回到邀请房间
+                </span>
+              )}
 
-          {showGoogleSection && (
-            <>
-              <div className="wb-auth-google">
-                {googleReady ? (
-                  <div className="wb-auth-google__slot" ref={googleButtonRef} />
+              {showGoogleSection && (
+                <>
+                  <div className="wb-auth-google">
+                    {googleReady ? (
+                      <div className="wb-auth-google__slot" ref={googleButtonRef} />
+                    ) : (
+                      <button
+                        type="button"
+                        className="wb-auth-google__fallback"
+                        disabled
+                      >
+                        使用 Google 继续
+                      </button>
+                    )}
+                  </div>
+                  <div className="wb-auth-or">或使用邮箱</div>
+                </>
+              )}
+
+              <form
+                key={`${mode}:${mode === "login" ? loginMethod : registerMethod}`}
+                className={showGoogleSection ? "wb-auth-form wb-auth-form--after-or" : "wb-auth-form"}
+                onSubmit={handleSubmit}
+              >
+                {mode === "login" && loginMethod === "email_code" && (
+                  <>
+                    {renderEmailField("auth-email")}
+
+                    {renderOtpCodeSection("auth-code", "验证码", true)}
+                  </>
+                )}
+
+                {mode === "login" && loginMethod === "password" && (
+                  <>
+                    <AuthTextField
+                      id="auth-identifier"
+                      label="邮箱或用户名"
+                      value={identifier}
+                      onChange={updateIdentifier}
+                      placeholder="输入邮箱或用户名"
+                      autoComplete="username"
+                      autoFocus={focusFirstField}
+                      error={fieldErrors.identifier}
+                    />
+
+                    <PasswordInput
+                      id="auth-password"
+                      label="密码"
+                      value={password}
+                      onChange={updatePassword}
+                      placeholder="输入密码"
+                      autoComplete="current-password"
+                      error={fieldErrors.password}
+                    />
+                  </>
+                )}
+
+                {mode === "register" && registerMethod === "email" && (
+                  <>
+                    {renderEmailField("auth-reg-email")}
+
+                    {renderOtpCodeSection("auth-reg-code", "邮箱验证码")}
+
+                    {renderDisplayNameField("auth-display-name")}
+
+                    {renderNewPasswordField("auth-reg-password")}
+                  </>
+                )}
+
+                {mode === "register" && registerMethod === "username" && (
+                  <>
+                    <AuthTextField
+                      id="auth-username"
+                      label="用户名"
+                      value={identifier}
+                      onChange={updateIdentifier}
+                      placeholder="输入用户名"
+                      autoComplete="username"
+                      autoFocus={focusFirstField}
+                      error={fieldErrors.identifier}
+                    />
+
+                    {renderDisplayNameField("auth-user-display-name")}
+
+                    {renderNewPasswordField("auth-user-password")}
+                  </>
+                )}
+
+                {notice && (
+                  <div className="wb-auth-notice" role="status">
+                    {notice}
+                  </div>
+                )}
+
+                {error && (
+                  <div className="wb-auth-error" role="alert">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="ui-button ui-button--primary ui-button--lg wb-auth-submit"
+                  aria-busy={submitting}
+                  disabled={submitting}
+                >
+                  {submitting && <span className="ui-spinner" aria-hidden="true" />}
+                  {submitting
+                    ? mode === "login" ? "正在登录…" : "正在创建账户…"
+                    : mode === "login" ? "登录" : "创建账户并继续"}
+                </button>
+              </form>
+
+              <div className="wb-auth-links">
+                {mode === "login" ? (
+                  <button
+                    type="button"
+                    className="wb-auth-link-btn"
+                    onClick={() => {
+                      setFocusFirstField(true);
+                      setLoginMethod((m) => (m === "email_code" ? "password" : "email_code"));
+                      resetMessages();
+                    }}
+                  >
+                    {loginMethod === "email_code" ? "改用密码登录" : "改用邮箱验证码登录"}
+                  </button>
                 ) : (
                   <button
                     type="button"
-                    className="wb-auth-google__fallback"
-                    disabled
+                    className="wb-auth-link-btn"
+                    onClick={() => {
+                      setFocusFirstField(true);
+                      setRegisterMethod((m) => (m === "email" ? "username" : "email"));
+                      resetMessages();
+                    }}
                   >
-                    使用 Google 继续
+                    {registerMethod === "email" ? "改用用户名注册" : "改用邮箱验证码注册"}
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  className="wb-auth-link-btn"
+                  onClick={() => {
+                    switchMode(mode === "login" ? "register" : "login", true);
+                  }}
+                >
+                  {mode === "login" ? "注册账号" : "已有账号？去登录"}
+                </button>
               </div>
-              <div className="wb-auth-or">或使用邮箱</div>
-            </>
-          )}
 
-          <form
-            key={`${mode}:${mode === "login" ? loginMethod : registerMethod}`}
-            className={showGoogleSection ? "wb-auth-form wb-auth-form--after-or" : "wb-auth-form"}
-            onSubmit={handleSubmit}
-          >
-            {mode === "login" && loginMethod === "email_code" && (
-              <>
-                {renderEmailField("auth-email")}
-
-                {renderOtpCodeSection("auth-code", "验证码", true)}
-              </>
-            )}
-
-            {mode === "login" && loginMethod === "password" && (
-              <>
-                <AuthTextField
-                  id="auth-identifier"
-                  label="邮箱或用户名"
-                  value={identifier}
-                  onChange={updateIdentifier}
-                  placeholder="输入邮箱或用户名"
-                  autoComplete="username"
-                  autoFocus={focusFirstField}
-                  error={fieldErrors.identifier}
-                />
-
-                <PasswordInput
-                  id="auth-password"
-                  label="密码"
-                  value={password}
-                  onChange={updatePassword}
-                  placeholder="输入密码"
-                  autoComplete="current-password"
-                  error={fieldErrors.password}
-                />
-              </>
-            )}
-
-            {mode === "register" && registerMethod === "email" && (
-              <>
-                {renderEmailField("auth-reg-email")}
-
-                {renderOtpCodeSection("auth-reg-code", "邮箱验证码")}
-
-                {renderDisplayNameField("auth-display-name")}
-
-                {renderNewPasswordField("auth-reg-password")}
-              </>
-            )}
-
-            {mode === "register" && registerMethod === "username" && (
-              <>
-                <AuthTextField
-                  id="auth-username"
-                  label="用户名"
-                  value={identifier}
-                  onChange={updateIdentifier}
-                  placeholder="输入用户名"
-                  autoComplete="username"
-                  autoFocus={focusFirstField}
-                  error={fieldErrors.identifier}
-                />
-
-                {renderDisplayNameField("auth-user-display-name")}
-
-                {renderNewPasswordField("auth-user-password")}
-              </>
-            )}
-
-            {notice && (
-              <div className="wb-auth-notice" role="status">
-                {notice}
+              <div className="wb-auth-trust" role="note" aria-label="隐私与加密说明">
+                <span className="wb-auth-trust__dot" aria-hidden="true" />
+                <Lock size={12} strokeWidth={2} aria-hidden="true" />
+                <span>端到端加密 · 密钥仅存于你的设备</span>
               </div>
-            )}
 
-            {error && (
-              <div className="wb-auth-error" role="alert">
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="ui-button ui-button--primary ui-button--lg wb-auth-submit"
-              aria-busy={submitting}
-              disabled={submitting}
-            >
-              {submitting && <span className="ui-spinner" aria-hidden="true" />}
-              {submitting
-                ? mode === "login" ? "正在登录…" : "正在创建账户…"
-                : mode === "login" ? "登录" : "创建账户并继续"}
-            </button>
-          </form>
-
-          <div className="wb-auth-links">
-            {mode === "login" ? (
-              <button
-                type="button"
-                className="wb-auth-link-btn"
-                onClick={() => {
-                  setFocusFirstField(true);
-                  setLoginMethod((m) => (m === "email_code" ? "password" : "email_code"));
-                  resetMessages();
-                }}
-              >
-                {loginMethod === "email_code" ? "改用密码登录" : "改用邮箱验证码登录"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="wb-auth-link-btn"
-                onClick={() => {
-                  setFocusFirstField(true);
-                  setRegisterMethod((m) => (m === "email" ? "username" : "email"));
-                  resetMessages();
-                }}
-              >
-                {registerMethod === "email" ? "改用用户名注册" : "改用邮箱验证码注册"}
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="wb-auth-link-btn"
-              onClick={() => {
-                switchMode(mode === "login" ? "register" : "login", true);
-              }}
-            >
-              {mode === "login" ? "注册账号" : "已有账号？去登录"}
-            </button>
-          </div>
-
-          <p className="wb-auth-foot">
-            <Lock size={12} strokeWidth={2} aria-hidden="true" />
-            <span>收到邀请链接？登录后会自动跳回对应房间。</span>
-          </p>
-          </div>
-        </section>
+              <p className="wb-auth-foot">
+                <span>收到邀请链接？登录后会自动跳回对应房间。</span>
+              </p>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   );
 }
+
+export default LoginPage;

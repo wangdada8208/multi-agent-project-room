@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -49,6 +49,7 @@ test("saved loop state restores counters and omits message text", async () => {
   const raw = await readFile(file, "utf8");
   assert.equal(raw.includes(secret), false);
   assert.equal(raw.includes("content"), false);
+  assert.equal((await stat(file)).mode & 0o777, 0o600, "loop state must not be readable by other local users");
 
   const restored = await loadLoopState(file);
   assert.deepEqual(restored, state);

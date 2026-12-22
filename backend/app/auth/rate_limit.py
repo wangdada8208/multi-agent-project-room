@@ -4,8 +4,8 @@ Redis-backed sliding-window limiter with an atomic check-and-reserve Lua
 script, a bounded in-process fallback, and a circuit breaker that degrades to
 that fallback when Redis is unavailable.
 
-The public helpers (:func:`check_rate_limit`, :func:`record_attempt`,
-:func:`clear_attempts`) are plain functions that return an awaitable when --
+The public helpers (:func:`check_rate_limit` and :func:`clear_attempts`)
+are plain functions that return an awaitable when --
 and only when -- their caller awaits them.  FastAPI route handlers therefore
 get non-blocking ``redis.asyncio`` I/O, while existing synchronous unit tests
 keep calling the same helpers unchanged.
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 import threading
 import time
 import weakref
@@ -37,7 +38,6 @@ from app.auth.rate_limit_fallback import (
     _sync_fallback_to_redis_sync,
     _live_pending_clear,
     _live_pending_releases,
-    _mark_fallback_dirty,
     _mark_fallback_dirty_locked,
     _rate_limit_keys,
     _record_pending_clear,
@@ -82,10 +82,7 @@ from app.auth.rate_limit_adapters import (
     _check_rate_limit_sync,
     _clear_attempts_async,
     _clear_attempts_sync,
-    _flush_redis_state,
     _get_redis_sync,
-    _record_attempt_async,
-    _record_attempt_sync,
 )
 from app.config import get_settings
 
@@ -179,17 +176,38 @@ _redis_async_client: Any = None
 _redis_async_loop: Any = None
 _redis_sync_client_lock = threading.Lock()
 _redis_async_client_locks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_clients: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_registry_lock = threading.Lock()
 _redis_state: str = _STATE_CLOSED
 _redis_opened_at: float = 0.0
 _production_proxy_warning_emitted = False
 
 
 def _redis_async_lock_for(loop: asyncio.AbstractEventLoop) -> asyncio.Lock:
-    lock = _redis_async_client_locks.get(loop)
-    if lock is None:
-        lock = asyncio.Lock()
-        _redis_async_client_locks[loop] = lock
-    return lock
+    with _redis_async_registry_lock:
+        lock = _redis_async_client_locks.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _redis_async_client_locks[loop] = lock
+        return lock
+
+
+def _redis_async_client_for(loop: asyncio.AbstractEventLoop) -> Any:
+    with _redis_async_registry_lock:
+        return _redis_async_clients.get(loop)
+
+
+def _remember_redis_async_client(loop: asyncio.AbstractEventLoop, client: Any) -> None:
+    global _redis_async_client, _redis_async_loop
+    with _redis_async_registry_lock:
+        _redis_async_clients[loop] = client
+    _redis_async_client = client
+    _redis_async_loop = loop
+
+
+def _clear_redis_async_clients() -> None:
+    with _redis_async_registry_lock:
+        _redis_async_clients.clear()
 
 
 def _set_redis_state(state: str, reason: str = "") -> None:
@@ -205,6 +223,7 @@ def _trip_breaker() -> None:
     _redis_sync_client = None
     _redis_async_client = None
     _redis_async_loop = None
+    _clear_redis_async_clients()
     _redis_opened_at = time.time()
     _set_redis_state(_STATE_OPEN, "(Redis unavailable, using in-process fallback)")
 
@@ -219,8 +238,16 @@ async def _trip_breaker_async(client: Any) -> None:
     _trip_breaker()
 
 
+def _fin(now: float) -> bool:
+    return math.isfinite(now)
+
+
+def _need_fin(now: float) -> None:
+    if not _fin(now): raise HTTPException(503)
+
+
 def _breaker_allows_attempt(now: float) -> bool:
-    """False while the breaker is open; flips to half-open once cooled down."""
+    if not _fin(now): return False
     if _redis_state == _STATE_OPEN:
         if now - _redis_opened_at < _REDIS_DISABLE_COOLOFF_SECONDS:
             return False
@@ -229,25 +256,22 @@ def _breaker_allows_attempt(now: float) -> bool:
 
 
 async def _get_redis_async() -> Any:
-    global _redis_async_client, _redis_async_loop
     if not _breaker_allows_attempt(time.time()):
         return None
     loop = asyncio.get_running_loop()
-    if _redis_async_client is not None and _redis_async_loop is not loop:
-        # Connection pools are bound to the loop that created them.  A fresh
-        # loop (each test may run in its own) must get a fresh client.
-        _redis_async_client = None
-        _redis_async_loop = None
-    if _redis_async_client is not None:
-        return _redis_async_client
+    if _redis_async_client is None:
+        _clear_redis_async_clients()
+    client = _redis_async_client_for(loop)
+    if client is not None:
+        return client
 
     async with _redis_async_lock_for(loop):
         if not _breaker_allows_attempt(time.time()):
             return None
-        if _redis_async_client is not None and _redis_async_loop is not loop:
-            _redis_async_client = None
-            _redis_async_loop = None
         if _redis_async_client is None:
+            _clear_redis_async_clients()
+        client = _redis_async_client_for(loop)
+        if client is None:
             try:
                 import redis.asyncio as redis_asyncio
 
@@ -261,10 +285,9 @@ async def _get_redis_async() -> Any:
             except Exception:
                 _trip_breaker()
                 return None
-            _redis_async_client = client
-            _redis_async_loop = loop
+            _remember_redis_async_client(loop, client)
             _set_redis_state(_STATE_CLOSED, "(Redis reachable)")
-        return _redis_async_client
+        return client
 
 
 # ---------------------------------------------------------------------------
@@ -295,6 +318,7 @@ def _inflight_reservation(keys: list[str]):
 
 
 def _fallback_prepare_window_locked(keys: list[str], now: float) -> None:
+    _need_fin(now)
     for key in keys:
         if now < _blocked_until.get(key, 0.0):
             raise HTTPException(status_code=429, detail="尝试次数太多，请稍后再试。")
@@ -345,12 +369,6 @@ async def _sync_fallback_to_redis_async(client: Any, keys: list[str]) -> None:
     _drop_fallback_dirty_if_current(dirty_versions)
 
 
-def _mirror_redis_reservation(keys: list[str], now: float, member: str) -> None:
-    # The in-process mirror is always updated, even when Redis served the write,
-    # so the fallback stays coherent if Redis disappears mid-window.
-    _fallback_record(keys, now, member)
-
-
 # ---------------------------------------------------------------------------
 # check_rate_limit
 # ---------------------------------------------------------------------------
@@ -380,6 +398,7 @@ async def _check_rate_limit_async(
                     member,
                 )
                 _raise_for_result(result)
+                # The in-process mirror is always updated, even when Redis served the write.
                 _fallback_record(keys, now, member)
                 return _Reservation(keys, now, member, True)
         except HTTPException:
@@ -412,18 +431,6 @@ def check_rate_limit(
     if _caller_is_awaiting():
         return _check_rate_limit_async(request, endpoint, identifier)
     return _check_rate_limit_sync(request, endpoint, identifier)
-
-
-# ---------------------------------------------------------------------------
-# record_attempt
-# ---------------------------------------------------------------------------
-
-
-def record_attempt(request: Request, endpoint: str, identifier: str | None = None) -> Any:
-    """Count one attempt and lock the key out once the threshold is reached."""
-    if _caller_is_awaiting():
-        return _record_attempt_async(request, endpoint, identifier)
-    return _record_attempt_sync(request, endpoint, identifier)
 
 
 # ---------------------------------------------------------------------------

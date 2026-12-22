@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { LoaderCircle, Paperclip, RefreshCw, X } from "lucide-react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { FileCode2, FileText, Image as ImageIcon, LoaderCircle, Lock, Paperclip, RefreshCw, Slash, UserRound, Users, X } from "lucide-react";
 import { PaperIcon } from "../ui/PaperIcon";
 import "../ui/glisseCompat";
 import type { SenderType } from "../../types/chat";
@@ -16,9 +16,20 @@ import {
   type ComposerIntent,
   type RecipientRef,
 } from "../../lib/domain/composerCommands";
+import {
+  COMPOSER_CAPSULE_LABELS,
+  computeComposerCapsuleState,
+  describeComposerAttachment,
+  describeComposerDraft,
+  describeRecipientPill,
+  formatComposerHint,
+  planSlashQuickTrigger,
+  summarizePendingAttachments,
+} from "../../lib/domain/composerCapsules";
 import { filterComposerMenuActions, type ComposerMenuAction } from "./composerMenuActions";
-import { MentionPicker, mentionOptionId, recipientRefFromMentionCandidate } from "./MentionPicker";
+import { MentionPicker, groupMentionCandidates, mentionOptionId, recipientRefFromMentionCandidate, type MentionWorkStateMap } from "./MentionPicker";
 import { ComposerCommandMenu, composerCommandOptionId } from "./ComposerCommandMenu";
+import { composerMenuKey, moveComposerOption } from "./composerMenuKeys";
 import { ComposerAttachmentDock, type PreparedEncryptedAttachment } from "./ComposerAttachmentDock";
 import { EncryptedAttachmentPreview } from "./EncryptedAttachmentPreview";
 import { addItemToActiveRoomChecklist, useRoomChecklist } from "../../hooks/room/useRoomChecklist";
@@ -29,7 +40,6 @@ import { serializeEncryptedAttachmentMessage, XmtpAttachmentMessageError } from 
 import { ROOM_COMPOSER_WRITE_EVENT } from "./roomComposerWrite";
 import { focusRoomChecklistItem, openRoomChecklist } from "./roomChecklistFocus";
 import "./Composer.css";
-import "../../styles-workspace.css";
 
 export interface ReplyTargetInfo {
   id: string;
@@ -38,7 +48,12 @@ export interface ReplyTargetInfo {
   excerpt: string;
 }
 
+export interface ComposerShortcuts {
+  open: (menu: "slash" | "mention") => boolean;
+}
+
 interface ChatInputProps {
+  ref?: Ref<ComposerShortcuts>;
   disabled: boolean;
   onlineAgents: string[];
   pausedAgents?: readonly string[];
@@ -49,6 +64,7 @@ interface ChatInputProps {
   replyTarget?: ReplyTargetInfo | null;
   onCancelReply?: () => void;
   candidates?: readonly MentionCandidate[];
+  seatWorkStates?: MentionWorkStateMap;
   prefill?: { text: string };
   encrypted?: boolean;
   onRequestFocus?: () => void;
@@ -116,6 +132,7 @@ function removeTextRange(text: string, start: number, end: number): string {
 }
 
 export function Composer({
+  ref,
   disabled,
   onlineAgents,
   pausedAgents = [],
@@ -126,6 +143,7 @@ export function Composer({
   replyTarget,
   onCancelReply,
   candidates,
+  seatWorkStates,
   prefill,
   encrypted,
   onRequestFocus,
@@ -155,6 +173,8 @@ export function Composer({
   const offlineSinceRef = useRef<number | null>(navigator.onLine ? null : Date.now());
   const [attachmentPreviewOpen, setAttachmentPreviewOpen] = useState(false);
   const [attachmentSendError, setAttachmentSendError] = useState<string | null>(null);
+  const [composing, setComposing] = useState(false);
+  const [menuDismissedAt, setMenuDismissedAt] = useState<{ text: string; cursor: number } | null>(null);
   const roomKey = roomId ?? "";
   const activeRoomKey = useRef(roomKey);
   const finishSend = (key: string) => {
@@ -181,6 +201,8 @@ export function Composer({
     setPendingAttachment(null);
     setAttachmentPreviewOpen(false);
     setAttachmentSendError(null);
+    setComposing(false);
+    setMenuDismissedAt(null);
     setRecovery(navigator.onLine ? { kind: "none" } : { kind: "offline" });
   }
 
@@ -189,13 +211,16 @@ export function Composer({
     ...onlineAgents.map((name): MentionCandidate => ({ id: name, name, actor: "local", disabled: false })),
     ...pausedAgents.map((name): MentionCandidate => ({ id: name, name, actor: "local", disabled: true })),
   ];
-  const mention = dismissed ? null : parseMentionQuery(text, cursor);
+  const mentionSuppressed = dismissed || (menuDismissedAt !== null && menuDismissedAt.text === text && menuDismissedAt.cursor === cursor);
+  const mention = mentionSuppressed ? null : parseMentionQuery(text, cursor);
   const matches = mention ? filterMentionCandidates(pickerItems, mention.query) : [];
-  const selectable = matches.filter((item) => !item.disabled);
+  const mentionGroups = groupMentionCandidates(matches);
+  const selectable = mentionGroups.flatMap((group) => group.items.filter((item) => !item.disabled));
   const active = selectable[activeIndex % (selectable.length || 1)];
-  const hasPicker = matches.length > 0 && !disabled;
+  const hasPicker = Boolean(mention && !disabled);
 
-  const actionQuery = commandDismissed ? null : parseComposerActionQuery(text, cursor);
+  const commandSuppressed = commandDismissed || (menuDismissedAt !== null && menuDismissedAt.text === text && menuDismissedAt.cursor === cursor);
+  const actionQuery = commandSuppressed ? null : parseComposerActionQuery(text, cursor);
   const commandMatches = actionQuery ? filterComposerMenuActions(actionQuery.query, intent) : [];
   const activeCommand = commandMatches[commandActiveIndex % (commandMatches.length || 1)];
   const hasCommandMenu = Boolean(actionQuery && commandMatches.length > 0 && !disabled);
@@ -335,9 +360,11 @@ export function Composer({
     setDismissed(false);
     setCommandActiveIndex(0);
     setCommandDismissed(false);
+    setMenuDismissedAt(null);
   };
 
   const syncInputElement = (element: HTMLTextAreaElement) => {
+    window.dispatchEvent(new CustomEvent("parlor:composer-typing"));
     updateText(element.value, element.selectionStart ?? element.value.length);
   };
 
@@ -374,6 +401,8 @@ export function Composer({
     if (parseMentionQuery(text, selection)) {
       setInputState((previous) => ({ ...previous, cursor: selection }));
       setDismissed(false);
+      setActiveIndex(0);
+      setMenuDismissedAt(null);
       focusAt(selection);
       return;
     }
@@ -568,12 +597,60 @@ export function Composer({
       .finally(() => finishSend(sendRoomKey));
   };
 
+  const openActions = () => {
+    const selection = inputRef.current?.selectionStart ?? text.length;
+    const plan = planSlashQuickTrigger(text, selection);
+    if (plan.kind === "focus-existing") {
+      setInputState((previous) => ({ ...previous, cursor: plan.nextCursor }));
+      setCommandDismissed(false);
+      setCommandActiveIndex(0);
+      setMenuDismissedAt(null);
+      focusAt(plan.nextCursor);
+      return;
+    }
+    updateText(plan.nextText, plan.nextCursor);
+    focusAt(plan.nextCursor);
+  };
+
   const closeRecovery = () => {
     if (saveDraft(inputRef.current?.value ?? text)) setRecovery({ kind: "none" });
   };
 
+  useImperativeHandle(ref, () => ({
+    open(menu) {
+      const input = inputRef.current;
+      if (!input || input.disabled || composing) return false;
+      if (menu === "mention") openMentions();
+      else if (!input.value) {
+        updateText("/", 1);
+        focusAt(1);
+      } else {
+        input.focus({ preventScroll: true });
+      }
+      return true;
+    },
+  }));
+
+  const draftSummary = describeComposerDraft({ text, hasAttachment: Boolean(pendingAttachment) });
   const canSend = Boolean(text.trim() || pendingAttachment);
   const sendState = sending ? "sending" : canSend ? "ready" : "empty";
+  const capsuleState = computeComposerCapsuleState({
+    disabled,
+    hasMentionMenu: hasPicker,
+    hasCommandMenu,
+    intent,
+  });
+  const hintCopy = formatComposerHint(intent);
+  const pendingAttachmentView = pendingAttachment
+    ? describeComposerAttachment({
+        fileName: pendingAttachment.fileName,
+        byteSize: pendingAttachment.byteSize,
+        mimeType: pendingAttachment.mimeType,
+      })
+    : null;
+  const attachmentSummary = pendingAttachment
+    ? summarizePendingAttachments([{ byteSize: pendingAttachment.byteSize }])
+    : null;
   const controls = [
     hasCommandMenu ? commandMenuId : "",
     hasPicker ? pickerId : "",
@@ -587,48 +664,80 @@ export function Composer({
   const exactStandaloneCommand = exactCommand && isStandaloneComposerCommand(text, exactCommand);
   const recoveryCopy = recovery.kind === "none" ? null : COMPOSER_RECOVERY_COPY[recovery.kind];
 
+  const AttachmentIcon = pendingAttachmentView?.kind === "image"
+    ? ImageIcon
+    : pendingAttachmentView?.kind === "code"
+      ? FileCode2
+      : pendingAttachmentView?.kind === "document"
+        ? FileText
+        : Paperclip;
+
   return (
     <div className="wb-composer-wrap">
-      {(recipients.length > 0 || replyTarget || pendingAttachment) && (
-        <div className="composer-pills" aria-label="这条消息的上下文">
-          {pendingAttachment && (
-            <span className="composer-pill composer-attachment-pill">
+      {pendingAttachment && pendingAttachmentView && attachmentSummary && (
+        <section className="composer-attachment-strip" aria-label={COMPOSER_CAPSULE_LABELS.attachmentTitle}>
+          <div className="composer-attachment-strip__head">
+            <span className="composer-attachment-strip__lock">
+              <Lock size={12} strokeWidth={2.2} aria-hidden="true" />
+              <span>{pendingAttachmentView.privacyNote}</span>
+            </span>
+            <span className="composer-attachment-strip__count">{attachmentSummary.label}</span>
+          </div>
+          <div className="composer-attachment-strip__list">
+            <span className="composer-pill composer-attachment-pill" data-kind={pendingAttachmentView.kind}>
               <button
                 type="button"
                 className="composer-attachment-pill__open"
                 onClick={() => setAttachmentPreviewOpen(true)}
-                aria-label={`查看加密附件 ${pendingAttachment.fileName}`}
+                aria-label={pendingAttachmentView.openAriaLabel}
               >
-                <Paperclip size={13} strokeWidth={2} aria-hidden />
+                <span className={`composer-attachment-pill__icon composer-attachment-pill__icon--${pendingAttachmentView.kind}`} aria-hidden="true">
+                  <AttachmentIcon size={15} strokeWidth={1.9} />
+                </span>
                 <span className="composer-attachment-pill__copy">
-                  <strong>{pendingAttachment.fileName}</strong>
-                  <small>已在这台设备加密 · 点击查看</small>
+                  <strong>{pendingAttachmentView.displayName}</strong>
+                  <small>{pendingAttachmentView.kindLabel} · {pendingAttachmentView.sizeLabel} · {pendingAttachmentView.statusLabel}</small>
                 </span>
               </button>
               <button
                 type="button"
                 className="composer-attachment-pill__remove"
                 onClick={removePendingAttachment}
-                aria-label={`移除附件 ${pendingAttachment.fileName}`}
+                aria-label={pendingAttachmentView.removeAriaLabel}
               >
-                <X size={12} strokeWidth={2} aria-hidden />
+                <X size={13} strokeWidth={2} aria-hidden="true" />
               </button>
             </span>
-          )}
-          {recipients.map((recipient) => (
-            <span className="composer-pill" key={recipient.key}>
-              <span className="composer-pill__label">给 {recipient.label}</span>
-              <button
-                type="button"
-                className="composer-pill__remove"
-                onClick={() => removeRecipient(recipient.key)}
-                aria-label={`不再发给 ${recipient.label}`}
-                disabled={disabled}
+          </div>
+        </section>
+      )}
+      {(recipients.length > 0 || replyTarget) && (
+        <div className="composer-pills" aria-label="这条消息的上下文">
+          {recipients.map((recipient) => {
+            const pill = describeRecipientPill(recipient);
+            const RecipientIcon = pill.isAllShortcut ? Users : UserRound;
+            return (
+              <span
+                className={`composer-pill composer-pill--recipient composer-pill--${pill.isAllShortcut ? "all" : pill.kind}`}
+                key={pill.key}
               >
-                <X size={12} strokeWidth={2} />
-              </button>
-            </span>
-          ))}
+                <span className="composer-pill__icon" aria-hidden="true">
+                  <RecipientIcon size={12} strokeWidth={2} />
+                </span>
+                <span className="composer-pill__label">{pill.displayText}</span>
+                {!pill.isAllShortcut && <span className="composer-pill__kind" aria-hidden="true">{pill.kindLabel}</span>}
+                <button
+                  type="button"
+                  className="composer-pill__remove"
+                  onClick={() => removeRecipient(recipient.key)}
+                  aria-label={pill.removeAriaLabel}
+                  disabled={disabled}
+                >
+                  <X size={13} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </span>
+            );
+          })}
           {replyTarget && (
             <div className="chat-input__reply-banner composer-pill composer-pill--reply">
               <span className="chat-input__reply-text composer-pill__label">
@@ -636,12 +745,12 @@ export function Composer({
               </span>
               <button
                 type="button"
-                className="icon-btn chat-input__reply-cancel composer-pill__remove"
+                className="icon-btn composer-pill__remove"
                 onClick={onCancelReply}
                 title="取消回复"
                 aria-label="取消回复"
               >
-                <X size={13} strokeWidth={2} />
+                <X size={13} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -649,7 +758,6 @@ export function Composer({
       )}
       {attachmentSendError && (
         <div className="chat-input__send-error" role="alert">
-          <span className="chat-input__send-error-dot" />
           <span className="chat-input__send-error-text">{attachmentSendError}</span>
         </div>
       )}
@@ -721,12 +829,14 @@ export function Composer({
         {hasCommandMenu && (
           <ComposerCommandMenu id={commandMenuId} items={commandMatches} activeId={activeCommand?.id} onChoose={chooseCommand} />
         )}
-        {hasPicker && <MentionPicker id={pickerId} items={matches} activeId={active?.id} onChoose={choose} />}
+        {hasPicker && <MentionPicker id={pickerId} groups={mentionGroups} activeId={active?.id} onChoose={choose} seatWorkStates={seatWorkStates} />}
         <textarea
           ref={inputRef}
           className="wb-composer__input"
           aria-label="输入消息"
+          aria-autocomplete="list"
           aria-controls={controls}
+          aria-haspopup="listbox"
           aria-activedescendant={activeDescendant}
           aria-keyshortcuts="Alt+M"
           rows={1}
@@ -734,7 +844,9 @@ export function Composer({
           onInput={(event) => syncInputElement(event.currentTarget)}
           onChange={(event) => syncInputElement(event.currentTarget)}
           onPaste={scheduleInputSync}
+          onCompositionStart={() => setComposing(true)}
           onCompositionEnd={(event) => {
+            setComposing(false);
             syncInputElement(event.currentTarget);
             scheduleInputSync();
           }}
@@ -743,53 +855,51 @@ export function Composer({
             setInputState((previous) => previous.cursor === selection ? previous : { ...previous, cursor: selection });
           }}
           onBlur={() => {
+            setComposing(false);
             setDismissed(true);
             setCommandDismissed(true);
           }}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.defaultPrevented || composing || e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (e.code === "KeyM" && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
               e.preventDefault();
               setIntent((current) => current === "chat" ? "handoff" : "chat");
               return;
             }
-            if (hasCommandMenu && e.key === "Escape") {
-              e.preventDefault();
-              setCommandDismissed(true);
-              return;
-            }
-            if (hasCommandMenu && commandMatches.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-              e.preventDefault();
-              const direction = e.key === "ArrowDown" ? 1 : -1;
-              setCommandActiveIndex((commandActiveIndex + direction + commandMatches.length) % commandMatches.length);
-              return;
-            }
-            if (hasCommandMenu && e.key === "Enter" && exactStandaloneCommand) {
-              e.preventDefault();
-              setCommandDismissed(true);
-              submit();
-              return;
-            }
-            if (hasCommandMenu && !e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
-              if (activeCommand) { e.preventDefault(); chooseCommand(activeCommand); }
-              else if (e.key === "Enter") e.preventDefault();
-              return;
-            }
-            if (hasPicker && e.key === "Escape") {
-              e.preventDefault();
-              setDismissed(true);
-              return;
-            }
-            if (hasPicker && selectable.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-              e.preventDefault();
-              const direction = e.key === "ArrowDown" ? 1 : -1;
-              setActiveIndex((activeIndex + direction + selectable.length) % selectable.length);
-              return;
-            }
-            if (hasPicker && !e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
-              if (active) { e.preventDefault(); choose(active); }
-              else if (e.key === "Enter") e.preventDefault();
-              return;
+            if (hasCommandMenu || hasPicker) {
+              const action = composerMenuKey(e);
+              if (!action && e.key === "Enter") return;
+              if (action === "dismiss") {
+                e.preventDefault();
+                if (hasPicker && e.key === "Escape") setDismissed(true);
+                setMenuDismissedAt({ text: e.currentTarget.value, cursor: e.currentTarget.selectionStart });
+                return;
+              }
+              if (action === "next" || action === "previous") {
+                if (hasCommandMenu) {
+                  e.preventDefault();
+                  const direction = action === "next" ? 1 : -1;
+                  setCommandActiveIndex((commandActiveIndex + direction + commandMatches.length) % commandMatches.length);
+                  return;
+                }
+                if (selectable.length > 0) {
+                  e.preventDefault();
+                  setActiveIndex((index) => moveComposerOption(index, selectable.length, action));
+                  return;
+                }
+              }
+              if (action === "confirm" && hasCommandMenu && exactStandaloneCommand) {
+                e.preventDefault();
+                setCommandDismissed(true);
+                submit();
+                return;
+              }
+              if ((action === "confirm" || action === "complete") && (activeCommand || active)) {
+                e.preventDefault();
+                if (activeCommand) chooseCommand(activeCommand);
+                else if (active) choose(active);
+                return;
+              }
             }
             if (
               e.key === "Backspace"
@@ -815,20 +925,46 @@ export function Composer({
         />
         <div className="wb-composer__bar">
           <ComposerAttachmentDock key={roomKey || "roomless"} disabled={disabled || !encrypted} onReady={attachmentReady} triggerRef={attachmentTriggerRef} />
-          <button type="button" className="wb-mention-trigger" aria-label="提及成员" onClick={openMentions} disabled={disabled}><PaperIcon name="at" /></button>
-          <div className="composer-intent" role="group" aria-label="选择发送方式" title="Alt+M 切换聊天与交办"
+          <button
+            type="button"
+            className={`wb-mention-trigger wb-composer-capsule${capsuleState.mentionActive ? " wb-composer-capsule--active" : ""}`}
+            aria-label={COMPOSER_CAPSULE_LABELS.mentionAria}
+            aria-expanded={capsuleState.mentionActive}
+            aria-controls={hasPicker ? pickerId : undefined}
+            data-active={capsuleState.mentionActive ? "true" : undefined}
+            onClick={openMentions}
+            disabled={disabled}
+          >
+            <PaperIcon name="at" size={14} />
+            <span className="wb-composer-capsule__label">{COMPOSER_CAPSULE_LABELS.mention}</span>
+          </button>
+          <button
+            type="button"
+            className={`wb-action-trigger wb-composer-capsule${capsuleState.actionsActive ? " wb-composer-capsule--active" : ""}`}
+            aria-label={COMPOSER_CAPSULE_LABELS.actionsAria}
+            aria-expanded={capsuleState.actionsActive}
+            aria-controls={hasCommandMenu ? commandMenuId : undefined}
+            data-active={capsuleState.actionsActive ? "true" : undefined}
+            onClick={openActions}
+            disabled={disabled}
+          >
+            <Slash size={13} strokeWidth={2.2} aria-hidden="true" />
+            <span className="wb-composer-capsule__label">{COMPOSER_CAPSULE_LABELS.actions}</span>
+          </button>
+          <div className="wb-composer__bar-break" aria-hidden="true" />
+          <div className="composer-intent" role="radiogroup" aria-label="选择发送方式" title="Alt+M 切换聊天与交办"
             onKeyDown={(event) => {
-              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
               event.preventDefault();
-              const next = event.key === "ArrowLeft" ? "chat" : "handoff";
+              const next: ComposerIntent = event.key === "Home" || event.key === "ArrowLeft" ? "chat" : "handoff";
               setIntent(next);
               event.currentTarget.querySelector<HTMLButtonElement>(`[data-intent="${next}"]`)?.focus();
             }}>
-            <button type="button" data-intent="chat" aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>聊天</button>
-            <button type="button" data-intent="handoff" aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>交办</button>
+            <button type="button" role="radio" data-intent="chat" aria-checked={intent === "chat"} aria-pressed={intent === "chat"} onClick={() => setIntent("chat")} disabled={disabled}>{COMPOSER_CAPSULE_LABELS.chat}</button>
+            <button type="button" role="radio" data-intent="handoff" aria-checked={intent === "handoff"} aria-pressed={intent === "handoff"} onClick={() => setIntent("handoff")} disabled={disabled}>{COMPOSER_CAPSULE_LABELS.handoff}</button>
           </div>
           <span className="composer-sr-only" role="status" aria-live="polite">当前是{intent === "chat" ? "聊天" : "交办"}方式</span>
-          <span className="wb-composer__hint" title="Shift + Enter 换行"><kbd>Enter</kbd> 发送</span>
+          <span className="composer-mode-note">{intent === "handoff" ? "交给助手做" : "只聊天"}</span>
           <button
             type="button"
             className={`wb-send wb-send--${sendState}${intent === "handoff" ? " wb-send--handoff" : ""}`}
@@ -842,9 +978,17 @@ export function Composer({
               ? <LoaderCircle size={15} strokeWidth={2.2} className="wb-send__spinner wb-spin" />
               : intent === "handoff"
                 ? <span className="wb-send__label">交办</span>
-                : <PaperIcon name="up" size={16} />}
+                : <><PaperIcon name="up" size={14} /><span className="wb-send__label">发送</span></>}
           </button>
         </div>
+      </div>
+      <div className="wb-composer__meta">
+        <span className={`wb-composer__draft-stat${draftSummary.isLong ? " wb-composer__draft-stat--long" : ""}`}>
+          {draftSummary.metaLabel ?? ""}
+        </span>
+        <span className="wb-composer__hint" title={hintCopy.secondary}>
+          <kbd className="pd-kbd">/</kbd> 快捷动作 · <kbd className="pd-kbd">@</kbd> 喊助手 · <kbd className="pd-kbd">Enter</kbd> {intent === "handoff" ? "交办" : "发送"} · <kbd className="pd-kbd">Shift+Enter</kbd> 换行
+        </span>
       </div>
       {draftSaveFailed && <p className="composer-draft-status" role="status">草稿未能保存，离开房间前请保留这段文字。</p>}
       {draftConflict && <p className="composer-draft-status" role="status">已恢复多个标签页中的草稿，请检查后再发送。</p>}

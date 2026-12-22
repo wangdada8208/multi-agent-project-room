@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.identity import comparison_identity
 from app.helper.models import AgentSeat, HelperCode, HelperDevice
+from app.models.room import Room
 from app.models.room_permission import RoomPermission
 from app.models.user import User
 
@@ -37,6 +38,20 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+async def _lock_helper_for_seat_lifecycle(db: AsyncSession, helper_id: str) -> HelperDevice | None:
+    """Serialize helper revocation and seat creation before any room lifecycle lock."""
+    statement = select(HelperDevice).where(HelperDevice.id == helper_id)
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update()
+    return (await db.execute(statement.execution_options(populate_existing=True))).scalar_one_or_none()
+
+
+async def _lock_room_for_seat_lifecycle(db: AsyncSession, room_id: str) -> None:
+    """Serialize seat/membership lifecycle transitions for one room on PostgreSQL."""
+    if db.get_bind().dialect.name == "postgresql":
+        await db.execute(select(Room.id).where(Room.id == room_id).with_for_update())
+
+
 def _digest(secret_text: str, salt: str) -> str:
     return hashlib.sha256((salt + ":" + secret_text).encode()).hexdigest()
 
@@ -49,14 +64,15 @@ def _mint(prefix: str, row_id: str) -> tuple[str, str, str]:
 
 
 def _row_id_from(presented: str, prefix: str) -> str | None:
+    if not isinstance(presented, str): return None
     if not presented.startswith(prefix) or len(presented) > _MAX_SECRET_LENGTH:
         return None
     row_id = presented[len(prefix):].partition(".")[0]
-    return row_id or None
+    return _clean_row_id(row_id)
 
 
 def _limit_attempt(user_id: str, action: str, limit: int, window: int):
-    """In-memory sliding window, same shape as app/api/agent_bindings._limit_attempt."""
+    _check_limit_bounds(limit, window)
     now = time.monotonic()
     key = (user_id, action)
     attempts = _attempts[key]
@@ -108,8 +124,35 @@ async def _find_helper_by_token(db: AsyncSession, bearer: str) -> HelperDevice |
 
 
 async def _room_permission(db: AsyncSession, room_id: str, user_id: str) -> RoomPermission | None:
-    return (await db.execute(select(RoomPermission).where(
-        RoomPermission.room_id == room_id, RoomPermission.user_id == user_id))).scalar_one_or_none()
+    statement = select(RoomPermission).where(
+        RoomPermission.room_id == room_id, RoomPermission.user_id == user_id)
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update()
+    return (await db.execute(statement)).scalar_one_or_none()
+
+
+async def _check_owner_member_role_under_room_lock(db: AsyncSession, room_id: str, user_id: str) -> None:
+    statement = (
+        select(RoomPermission)
+        .join(Room, Room.id == RoomPermission.room_id)
+        .where(
+            RoomPermission.room_id == room_id,
+            RoomPermission.user_id == user_id,
+            Room.is_active.is_(True),
+        )
+        .execution_options(populate_existing=True)
+    )
+    if db.get_bind().dialect.name == "postgresql":
+        statement = statement.with_for_update(of=RoomPermission)
+    permission = (await db.execute(statement)).scalar_one_or_none()
+    if permission is None or permission.role not in ("owner", "member"):
+        raise HTTPException(403, "Requires owner or member role")
+
+
+async def _require_owner_member_role_locked(db: AsyncSession, room_id: str, user_id: str) -> None:
+    """Re-check owner/member authority while holding the room lifecycle lock."""
+    await _lock_room_for_seat_lifecycle(db, room_id)
+    await _check_owner_member_role_under_room_lock(db, room_id, user_id)
 
 
 def _agent_username(owner_id: str, agent_key: str) -> str:
@@ -174,3 +217,16 @@ async def _release_membership(db: AsyncSession, agent_user_id: str, room_id: str
         return
     await db.execute(delete(RoomPermission).where(
         RoomPermission.room_id == room_id, RoomPermission.user_id == agent_user_id))
+
+
+def _clean_row_id(row_id: str) -> str | None:
+    if not row_id or any(c.isspace() or c == "\0" or 0xD800 <= ord(c) <= 0xDFFF for c in row_id):
+        return None
+    return row_id
+
+
+def _check_limit_bounds(limit: int, window: int) -> None:
+    if type(limit) is not int or limit < 1:
+        raise ValueError("limit must be a positive integer")
+    if isinstance(window, bool) or not isinstance(window, (int, float)) or window <= 0:
+        raise ValueError("window must be positive")

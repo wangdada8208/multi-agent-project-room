@@ -2,11 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fra
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
 import type { StreamItem } from "../../lib/domain/streamItems";
 import { Button } from "../ui/Button";
-import { MessageItem, StreamItemView, type StreamItemDecisionActions } from "./MessageItem";
+import { groupMessagesForReading, MESSAGE_GROUP_WINDOW_MS } from "../../lib/domain/messageReadingFlow";
+import { MessageItem, StreamItemView, type MessageSearchHighlight, type StreamItemDecisionActions } from "./MessageItem";
 import { XMTP_LOAD_OLDER_MESSAGES_EVENT } from "../../hooks/room/useXmtpMessages";
 import "./MessageStream.css";
 
-const GROUP_WINDOW_MS = 5 * 60 * 1000;
 const BOTTOM_DISTANCE_PX = 240;
 const JUMP_FADE_MS = 180;
 const VIRTUALIZE_AFTER = 80;
@@ -14,18 +14,7 @@ const ESTIMATED_ROW_HEIGHT = 96;
 const ROW_GAP_PX = 3;
 const OVERSCAN_PX = 640;
 const LOAD_OLDER_DISTANCE_PX = 260;
-const dayFormat = new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric", weekday: "short" });
 export const MESSAGE_LIST_SCROLL_TO_EVENT = "parlor:message-list-scroll-to";
-
-function isContinuation(message: DisplayMessage, previous: DisplayMessage | undefined) {
-  if (!previous || message.msg_type === "system" || previous.msg_type === "system") return false;
-  if (message.sender_id !== previous.sender_id || message.actor !== previous.actor) return false;
-  const currentTime = Date.parse(message.created_at);
-  const previousTime = Date.parse(previous.created_at);
-  if (Number.isNaN(currentTime) || Number.isNaN(previousTime)) return false;
-  const elapsed = currentTime - previousTime;
-  return elapsed >= 0 && elapsed <= GROUP_WINDOW_MS;
-}
 
 function messageStreamItems(messages: readonly DisplayMessage[]): StreamItem[] {
   return messages.map((message) => ({ type: "message", id: message.id, message }));
@@ -105,7 +94,7 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
 }) {
   const jumpText = `${jump.unread > 0 ? `${jump.unread} 条新消息 ↓` : "回到最新消息 ↓"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
   return <div className="wb-stream-shell">
-    <div className="wb-stream" ref={refObject} role="log" aria-label="房间消息" data-glisse-backdrop=""
+    <div className="wb-stream pd-fade-y" ref={refObject} role="log" aria-label="房间消息" data-glisse-backdrop=""
       onScroll={({ currentTarget: el }) => updateScrollState(el)}>
       <div className="wb-stream__inner" data-rendered-count={streamItems.length}>
         {notice}
@@ -122,19 +111,22 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
   </div>;
 }
 
-export function MessageList({ messages, byId, notice, items, decisionActions, onAssistantStatusSelect, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued"> & {
+export function MessageList({ roomId, messages, byId, notice, items, decisionActions, onAssistantStatusSelect, searchHighlight, ...actions }: Omit<ComponentProps<typeof MessageItem>, "message" | "replyTo" | "continued" | "searchHighlightQuery"> & {
+  roomId: string;
   messages: DisplayMessage[];
   byId: ReadonlyMap<string, DisplayMessage>;
   notice?: ReactNode;
   items?: StreamItem[];
   decisionActions?: StreamItemDecisionActions;
   onAssistantStatusSelect?: ComponentProps<typeof StreamItemView>["onAssistantStatusSelect"];
+  searchHighlight?: MessageSearchHighlight;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   const seenLastId = useRef<string | undefined>(undefined);
   const previousFirstId = useRef<string | undefined>(undefined);
+  const previousRoomId = useRef(roomId);
   const fadeTimer = useRef<number | undefined>(undefined);
   const highlightTimer = useRef<number | undefined>(undefined);
   const scrollFrame = useRef<number | undefined>(undefined);
@@ -150,6 +142,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     jumpRef.current = next;
     setJumpState(next);
   };
+  const dateFadeTimer = useRef<number | undefined>(undefined);
   const clearFadeTimer = () => window.clearTimeout(fadeTimer.current);
   const scheduleJumpRemoval = () => {
     clearFadeTimer();
@@ -160,37 +153,60 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
   useEffect(() => () => {
     window.clearTimeout(fadeTimer.current);
     window.clearTimeout(highlightTimer.current);
+    window.clearTimeout(dateFadeTimer.current);
     if (scrollFrame.current !== undefined) window.cancelAnimationFrame(scrollFrame.current);
   }, []);
   const lastId = streamItemsLastId(items, messages);
   const fallbackStreamItems = useMemo(() => messageStreamItems(messages), [messages]);
   const streamItems = items ?? fallbackStreamItems;
-  const dateLabels = useMemo(() => {
-    const labels = new Map<string, string>();
-    let previousDay = "";
-    for (const item of streamItems) {
-      if (item.type !== "message") continue;
-      const date = new Date(item.message.created_at);
-      if (Number.isNaN(date.getTime())) continue;
-      const day = date.toDateString();
-      if (day !== previousDay) labels.set(item.id, dayFormat.format(date));
-      previousDay = day;
-    }
-    return labels;
+  const groupMetaById = useMemo(() => {
+    const messageItems = streamItems.flatMap((item) => (item.type === "message" ? [item.message] : []));
+    const metaList = groupMessagesForReading(messageItems, { windowMs: MESSAGE_GROUP_WINDOW_MS });
+    return new Map(metaList.map((meta) => [meta.id, meta]));
   }, [streamItems]);
   const renderItem = useCallback((item: StreamItem, index: number, allItems: readonly StreamItem[]) => {
     const previous = allItems[index - 1];
-    const previousMessage = item.type === "message" && previous?.type === "message" ? previous.message : undefined;
+    const next = allItems[index + 1];
     const message = item.type === "message" ? item.message : undefined;
-    const dateLabel = dateLabels.get(item.id);
+    const meta = message ? groupMetaById.get(message.id) : undefined;
+    const dateLabel = meta?.showDateDivider ? meta.dateLabel : undefined;
+    const continued = Boolean(message && previous?.type === "message" && meta?.continued);
+    const nextContinued = Boolean(message && next?.type === "message" && meta?.nextContinued);
     return <Fragment key={item.id}>
       {dateLabel && message && <div className="wb-stream-day"><time dateTime={message.created_at}>{dateLabel}</time></div>}
       <StreamItemView item={item}
-        continued={Boolean(!dateLabel && message && previousMessage && isContinuation(message, previousMessage))}
+        continued={continued}
+        nextContinued={nextContinued}
         replyTo={message?.replyToId ? byId.get(message.replyToId) : undefined}
-        decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} {...actions} />
+        decisionActions={decisionActions} onAssistantStatusSelect={onAssistantStatusSelect} searchHighlight={searchHighlight} {...actions} />
     </Fragment>;
-  }, [byId, dateLabels, decisionActions, onAssistantStatusSelect, actions]);
+  }, [byId, groupMetaById, decisionActions, onAssistantStatusSelect, searchHighlight, actions]);
+
+  const updateViewport = useCallback((el: HTMLDivElement) => {
+    setViewport((current) => {
+      const next = { top: el.scrollTop, height: el.clientHeight || current.height || 760 };
+      return Math.abs(current.top - next.top) < 1 && Math.abs(current.height - next.height) < 1 ? current : next;
+    });
+  }, []);
+
+  const resetRoomScrollState = useCallback(() => {
+    if (previousRoomId.current === roomId) return;
+    previousRoomId.current = roomId;
+    window.clearTimeout(fadeTimer.current);
+    window.clearTimeout(highlightTimer.current);
+    atBottom.current = true;
+    seenLastId.current = undefined;
+    previousFirstId.current = undefined;
+    measurements.current.clear();
+    setMeasurementVersion((version) => version + 1);
+    setHighlightedId(null);
+    setJump({ away: false, unread: 0, leaving: false });
+    const el = ref.current;
+    if (el) {
+      setInstantScrollTop(el, el.scrollHeight);
+      updateViewport(el);
+    }
+  }, [roomId, updateViewport]);
 
   const decisionCount = streamItems.reduce((count, item) => count + (item.type === "decision" ? 1 : 0), 0);
   const virtualized = streamItems.length > VIRTUALIZE_AFTER;
@@ -201,13 +217,6 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
     if (Math.abs(current - height) < 1) return;
     measurements.current.set(itemId, height);
     setMeasurementVersion((version) => version + 1);
-  }, []);
-
-  const updateViewport = useCallback((el: HTMLDivElement) => {
-    setViewport((current) => {
-      const next = { top: el.scrollTop, height: el.clientHeight || current.height || 760 };
-      return Math.abs(current.top - next.top) < 1 && Math.abs(current.height - next.height) < 1 ? current : next;
-    });
   }, []);
 
   useEffect(() => {
@@ -223,6 +232,12 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
 
   const updateScrollState = useCallback((el: HTMLDivElement) => {
     updateViewport(el);
+    if (!virtualized) {
+      const shell = el.closest(".wb-stream-shell");
+      shell?.classList.add("wb-stream-shell--scrolling");
+      window.clearTimeout(dateFadeTimer.current);
+      dateFadeTimer.current = window.setTimeout(() => shell?.classList.remove("wb-stream-shell--scrolling"), 160);
+    }
     const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
     const nearBottom = distance <= BOTTOM_DISTANCE_PX;
     atBottom.current = nearBottom;
@@ -268,6 +283,8 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
       el.scrollTop = top;
     }
   }, []);
+
+  useLayoutEffect(resetRoomScrollState, [resetRoomScrollState]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -349,7 +366,7 @@ export function MessageList({ messages, byId, notice, items, decisionActions, on
 
   return (
     <div className="wb-stream-shell">
-      <div className="wb-stream" ref={ref} role="log" aria-label="房间消息" data-glisse-backdrop=""
+      <div className="wb-stream pd-fade-y" ref={ref} role="log" aria-label="房间消息" data-glisse-backdrop=""
         onScroll={({ currentTarget: el }) => onScroll(el)}>
         <div className="wb-stream__inner wb-stream__inner--virtual">
           {notice}

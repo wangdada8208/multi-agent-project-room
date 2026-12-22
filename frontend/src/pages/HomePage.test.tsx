@@ -235,8 +235,8 @@ describe("Q07 homepage onboarding visibility", () => {
     await renderHome();
     await flushQueries();
 
-    expect(container.textContent).toContain("新建端到端加密房间");
-    expect(container.textContent).toContain("接入电脑端或云端助手");
+    expect(container.textContent).toContain("开一间加密房间");
+    expect(container.textContent).toContain("请助手进房间");
     expect(container.querySelector(".agent-prompt-setup")).toBeNull();
   });
 
@@ -245,9 +245,9 @@ describe("Q07 homepage onboarding visibility", () => {
     await renderHome();
     await flushQueries();
 
-    expect(container.textContent).toContain("继续完成新手设置 · 两步开始");
-    expect(container.textContent).toContain("新建端到端加密房间");
-    expect(container.textContent).toContain("接入电脑端或云端助手");
+    expect(container.textContent).toContain("房间开好了，下一步接助手");
+    expect(container.textContent).toContain("开一间加密房间");
+    expect(container.textContent).toContain("请助手进房间");
     expect(container.querySelector("details.wb-onb-collapsible")).toBeNull();
   });
 
@@ -409,7 +409,7 @@ it("summarizes what needs attention beside the room creation action", async () =
 
   expect(container.querySelector(".wb-rooms-head p")?.textContent).toContain("等你处理");
   expect(container.querySelector(".wb-rooms-head h1")?.textContent).toMatch(/(?:上|下)午好|晚上好/u);
-  expect(container.querySelector(".wb-rooms-head button")?.textContent).toBe("新建房间");
+  expect(container.querySelector(".wb-rooms-head button.wb-home-ask")?.textContent).toContain("新建房间");
   expect(container.querySelector('.app-rail__nav a[href="/approvals"]')).not.toBeNull();
   expect(container.querySelector('.app-rail__nav a[href="/agents"]')).not.toBeNull();
 });
@@ -430,6 +430,11 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
         { seatId: "seat-review", workState: "needs_review", updatedAt: "2026-11-28T12:10:00Z" },
         { seatId: "seat-working", workState: "working", updatedAt: "2026-11-28T12:20:00Z" },
       ];
+      summary.activity_summary = {
+        room_id: room.id,
+        count: 1,
+        items: [{ id: "activity-1", source: "task_event", actor_kind: "agent", actor_id: "agent-1", kind: "task_completed", status: "completed", title: "整理好的方案", created_at: "2026-11-28T12:30:00Z" }],
+      };
     });
     await renderHome();
     await flushQueries();
@@ -440,7 +445,15 @@ describe("Wave 31B attention queue and outcome-first rooms", () => {
     expect(queue?.textContent).toContain("等你拍板");
     expect(queue?.textContent).toContain("等你验收");
     expect(queue?.textContent).toContain("Codex 交来了 1 项成果，等你验收 第一个房间");
-    expect(queue?.textContent).not.toContain("Gemini");
+    const pulse = container.querySelector(".wb-attention-pulse");
+    expect(pulse?.textContent).toContain("Gemini");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--waiting")?.textContent).toContain("等你拍板");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("正在处理");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--working")?.textContent).toContain("Gemini");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("近期房间动态");
+    expect(pulse?.querySelector(".wb-attention-triage__lane--done")?.textContent).toContain("整理好的方案");
+    expect(pulse?.querySelectorAll(".pd-card")).toHaveLength(3);
+    for (const item of queue?.querySelectorAll(".wb-attention__item") ?? []) expect(item.textContent).not.toContain("Gemini");
     const triggers = queue?.querySelectorAll<HTMLButtonElement>(".wb-attention__expand");
     expect(triggers).toHaveLength(3);
     for (const [index, action] of ["进房看", "看看", "去验收"].entries()) {
@@ -760,7 +773,7 @@ describe("Wave 35C home keyboard triage", () => {
 
     expect(document.body.dataset.testLocation).toBe("/home");
     await pressKey("Enter");
-    expect(document.body.dataset.testLocation).toBe("/rooms/room-1?panel=members");
+    expect(document.body.dataset.testLocation).toBe("/rooms/room-1?panel=members&focus=approval&redemption=redemption-1");
   });
 
   it("ignores triage keys while composing text or while a dialog is open", async () => {
@@ -1041,6 +1054,7 @@ describe("Wave 44B home keyboard room navigation", () => {
     expect(document.body.dataset.testLocation).toBe("/home");
     await pressKey("j");
     expect(keyboardActiveRoomId()).toBe("room-1");
+    expect(document.activeElement).toBe(container.querySelector('[data-room-card-shell="room-1"] .wb-room-card__row'));
     expect(document.body.dataset.testLocation).toBe("/home");
     await pressKey("j");
     expect(keyboardActiveRoomId()).toBe("room-2");
@@ -1059,14 +1073,43 @@ describe("Wave 44B home keyboard room navigation", () => {
     if (!input) throw new Error("missing room search input");
     input.focus();
 
+    await act(async () => setInputValue(input, "jk"));
     await pressKey("j", input);
+    await pressKey("k", input);
+    await pressKey("Enter", input);
     await pressKey("n", input);
     await pressKey("/", input);
 
     expect(keyboardActiveRoomId()).toBeNull();
+    expect(input.value).toBe("jk");
     expect(document.activeElement).toBe(input);
     expect(container.querySelector(".wb-create-drawer [open], .wb-create-drawer[open]")).toBeNull();
     expect(document.body.dataset.testLocation).toBe("/home");
+  });
+
+  it("moves relative to the focused room even when a request is waiting, then opens it", async () => {
+    mockHome([room, secondRoom], (summary, input) => {
+      if (input.id !== room.id) return;
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption()];
+    });
+    await renderHome();
+    await flushQueries();
+
+    const firstLink = container.querySelector<HTMLAnchorElement>('[data-room-card-shell="room-1"] .wb-room-card__row');
+    const secondLink = container.querySelector<HTMLAnchorElement>('[data-room-card-shell="room-2"] .wb-room-card__row');
+    if (!firstLink || !secondLink) throw new Error("missing room links");
+    firstLink.focus();
+    await pressKey("j", firstLink, { isComposing: true });
+    expect(document.activeElement).toBe(firstLink);
+    await pressKey("j", firstLink);
+    expect(document.activeElement).toBe(secondLink);
+    await pressKey("k", secondLink);
+    expect(document.activeElement).toBe(firstLink);
+    await pressKey("j", firstLink);
+    expect(document.activeElement).toBe(secondLink);
+    await act(async () => secondLink.click());
+    expect(document.body.dataset.testLocation).toBe("/rooms/room-2");
   });
 });
 
@@ -1374,8 +1417,7 @@ describe("Wave 63C bounded legacy home", () => {
     await renderHome();
     await flushQueries(8);
 
-    expect(container.textContent).toContain("兼容模式");
-    expect(container.textContent).toContain("详情请求已限制为最多 8 个房间");
+    expect(container.querySelector(".wb-home-legacy-notice")?.textContent).toBe("这里只显示部分房间动态。打开房间即可查看详情。");
     expect(vi.mocked(listRoomSeats)).toHaveBeenCalledTimes(8);
     expect(vi.mocked(fetchHubActivity)).toHaveBeenCalledTimes(8);
     const permissionRoomIds = new Set(fetcher.mock.calls.map(([input]) => String(input))
@@ -1407,13 +1449,14 @@ function wave29bContrast(foreground: string, background: string): number {
 }
 
 describe("Wave 29B home touch and contrast contracts", () => {
-  it("keeps shared controls at 40px by default and 44px on mobile", async () => {
+  it("keeps shared controls at 40px by default and 44px through the tablet touch boundary", async () => {
     const primitives = await wave29bCssSource("../styles/primitives.css");
+    const legacy = await wave29bCssSource("../components/layout/AppShell.css");
     expect(primitives).toContain(".ui-button--sm { min-height: 40px;");
-    expect(primitives).toContain(".input { min-height: 40px;");
-    expect(primitives).toContain("@media (max-width: 640px)");
+    expect(legacy).toContain(".input { min-height: 40px;");
+    expect(primitives).toContain("@media (max-width: 1023px)");
     expect(primitives).toContain(".ui-button, .ui-button--sm, .ui-button--lg { min-height: 44px; }");
-    expect(primitives).toContain(".input { min-height: 44px;");
+    expect(legacy).toContain(".input { min-height: 44px;");
   });
 
   it("keeps inactive onboarding numbers at least 5:1 and pins the mobile create footer", async () => {
@@ -1425,5 +1468,237 @@ describe("Wave 29B home touch and contrast contracts", () => {
     expect(rooms).toContain("height: calc(100dvh - max(24px, var(--safe-top)) - var(--kb));");
     expect(rooms).toContain("position: sticky;");
     expect(rooms).toContain(".wb-onb-invite__input,");
+  });
+});
+
+describe("Wave 191C outcome-oriented home triage and filters", () => {
+  it("renders the four Direction C filter tabs with live counts", async () => {
+    const rDecide: Room = { ...room, id: "r-decide", name: "拍板房间" };
+    const rWorking: Room = { ...room, id: "r-working", name: "干活房间" };
+    const rReview: Room = { ...room, id: "r-review", name: "验收房间" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "安静房间" };
+    mockHome([rDecide, rWorking, rReview, rIdle], (summary, input) => {
+      if (input.id === rDecide.id) {
+        summary.pending_redemption_count = 1;
+        summary.pending_redemptions = [pendingRedemption({ id: "red-1" })];
+      }
+      if (input.id === rWorking.id) {
+        summary.seats = [seat({ seat_id: "seat-w", room_id: rWorking.id, group_status: "added" })];
+        summary.work_state_summary = { working: 1, blocked: 0, needs_review: 0 };
+        summary.workStates = [{
+          seatId: "seat-w",
+          workState: "working",
+          updatedAt: "2026-12-19T10:00:00Z",
+        }];
+      }
+      if (input.id === rReview.id) {
+        summary.seats = [seat({ seat_id: "seat-r", room_id: rReview.id, group_status: "added" })];
+        summary.work_state_summary = { working: 0, blocked: 0, needs_review: 1 };
+        summary.workStates = [{
+          seatId: "seat-r",
+          workState: "needs_review",
+          updatedAt: "2026-12-19T10:05:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const tabs = [...container.querySelectorAll(".wb-rooms-toolbar .lg-tab")].map((el) => el.textContent?.trim());
+    expect(tabs).toEqual(["全部", "等你处理 2", "助手干活中 1", "刚完成 1"]);
+  });
+
+  it("groups mixed rooms into 需要你处理, 正在干活, and 全部房间 buckets", async () => {
+    const rDecide: Room = { ...room, id: "r-decide", name: "需要拍板" };
+    const rWorking: Room = { ...room, id: "r-working", name: "助手施工" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "日常讨论" };
+    mockHome([rDecide, rWorking, rIdle], (summary, input) => {
+      if (input.id === rDecide.id) {
+        summary.pending_redemption_count = 1;
+        summary.pending_redemptions = [pendingRedemption({ id: "red-2" })];
+      }
+      if (input.id === rWorking.id) {
+        summary.seats = [seat({ seat_id: "seat-w2", room_id: rWorking.id, group_status: "added" })];
+        summary.workStates = [{
+          seatId: "seat-w2",
+          workState: "working",
+          updatedAt: "2026-12-19T10:00:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const groups = [...container.querySelectorAll(".wb-rooms-group__head h3")].map((el) => el.textContent?.trim());
+    expect(groups).toEqual(["需要你处理", "正在干活", "全部房间"]);
+  });
+
+  it("filters rooms down to 助手干活中 and shows a single flat grid", async () => {
+    const rWorking: Room = { ...room, id: "r-working", name: "正在研发" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "备用房间" };
+    mockHome([rWorking, rIdle], (summary, input) => {
+      if (input.id === rWorking.id) {
+        summary.seats = [seat({ seat_id: "seat-w3", room_id: rWorking.id, group_status: "added" })];
+        summary.workStates = [{
+          seatId: "seat-w3",
+          workState: "working",
+          updatedAt: "2026-12-19T10:00:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const workingTab = [...container.querySelectorAll<HTMLButtonElement>(".wb-rooms-toolbar .lg-tab")]
+      .find((el) => el.textContent?.includes("助手干活中"));
+    expect(workingTab).toBeDefined();
+    await act(async () => workingTab?.click());
+
+    expect(container.querySelectorAll(".wb-rooms-group").length).toBe(0);
+    const titles = [...container.querySelectorAll(".wb-room-card__title")].map((el) => el.textContent?.trim());
+    expect(titles).toEqual(["正在研发"]);
+  });
+
+  it("filters rooms down to 刚完成 when selected", async () => {
+    const rReview: Room = { ...room, id: "r-review", name: "待验收房间" };
+    const rIdle: Room = { ...room, id: "r-idle", name: "安静房间" };
+    mockHome([rReview, rIdle], (summary, input) => {
+      if (input.id === rReview.id) {
+        summary.seats = [seat({ seat_id: "seat-r2", room_id: rReview.id, group_status: "added" })];
+        summary.workStates = [{
+          seatId: "seat-r2",
+          workState: "needs_review",
+          updatedAt: "2026-12-19T10:05:00Z",
+        }];
+      }
+    });
+    await renderHome();
+
+    const reviewTab = [...container.querySelectorAll<HTMLButtonElement>(".wb-rooms-toolbar .lg-tab")]
+      .find((el) => el.textContent?.includes("刚完成"));
+    await act(async () => reviewTab?.click());
+
+    const titles = [...container.querySelectorAll(".wb-room-card__title")].map((el) => el.textContent?.trim());
+    expect(titles).toEqual(["待验收房间"]);
+  });
+
+  it("shows a plain-language empty state with clear-filter recovery when no room matches a status filter", async () => {
+    mockHome([{ ...room, id: "r-idle", name: "闲置房间" }]);
+    await renderHome();
+
+    const pendingTab = [...container.querySelectorAll<HTMLButtonElement>(".wb-rooms-toolbar .lg-tab")]
+      .find((el) => el.textContent?.includes("等你处理"));
+    await act(async () => pendingTab?.click());
+
+    expect(container.querySelector(".pd-empty__title")?.textContent).toBe("暂时没有等你处理的房间");
+    const clearBtn = [...container.querySelectorAll<HTMLButtonElement>(".pd-empty__action button")]
+      .find((el) => el.textContent?.includes("清空筛选"));
+    expect(clearBtn).toBeDefined();
+    await act(async () => clearBtn?.click());
+    expect(container.querySelectorAll(".wb-room-card").length).toBe(1);
+  });
+
+  it("deduplicates repeated approval redemptions so zero duplicate approval cards render", async () => {
+    const rDup: Room = { ...room, id: "r-dup", name: "审批去重" };
+    mockHome([rDup], (summary) => {
+      summary.pending_redemption_count = 2;
+      summary.pending_redemptions = [
+        pendingRedemption({ id: "same-red" }),
+        pendingRedemption({ id: "same-red" }),
+      ];
+    });
+    await renderHome();
+
+    const approvalItems = container.querySelectorAll(".wb-attention__item--approval");
+    expect(approvalItems.length).toBe(1);
+    expect(container.querySelector(".wb-rooms-head p")?.textContent).toBe("有 1 件事等你处理。");
+  });
+
+  it("renders semantic kind chip tone inside attention rows", async () => {
+    const rDecide: Room = { ...room, id: "r-decide", name: "审批房间" };
+    mockHome([rDecide], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption({ id: "red-chip" })];
+    });
+    await renderHome();
+
+    const chip = container.querySelector(".wb-attention__kind-chip");
+    expect(chip?.getAttribute("data-tone")).toBe("attention");
+    expect(chip?.textContent).toBe("等你拍板");
+  });
+
+  it("shows a calm working summary headline when no items wait on the user but an assistant is active", async () => {
+    const rWorking: Room = { ...room, id: "r-working", name: "运行中房间" };
+    mockHome([rWorking], (summary) => {
+      summary.seats = [seat({ seat_id: "seat-run", room_id: rWorking.id, group_status: "added" })];
+      summary.workStates = [{
+        seatId: "seat-run",
+        workState: "working",
+        updatedAt: "2026-12-19T10:00:00Z",
+      }];
+    });
+    await renderHome();
+
+    expect(container.querySelector(".wb-rooms-head p")?.textContent).toBe("1 个房间里有助手正在干活，目前不用你操心。");
+  });
+
+  it("keeps HomePage CSS free of hardcoded hex colors and uses Direction C tokens", async () => {
+    const nodeFs = await import(["node", "fs"].join(":"));
+    const css: string = nodeFs.readFileSync("src/pages/HomePage.css", "utf8");
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}/iu);
+    expect(css).toContain("var(--attn-border)");
+    expect(css).toContain("var(--jade-border)");
+    expect(css).toContain("border-top: 1px solid var(--border-1);");
+  });
+
+  it("places mobile room actions cleanly below the room row at <= 767px to prevent overlap", async () => {
+    const nodeFs = await import(["node", "fs"].join(":"));
+    const css: string = nodeFs.readFileSync("src/pages/HomePage.css", "utf8");
+    const mobileStart = css.indexOf("@media (max-width: 767px)");
+    expect(mobileStart).toBeGreaterThanOrEqual(0);
+    const mobileSlice = css.slice(mobileStart);
+    expect(mobileSlice).toContain(".wb-room-card__main");
+    expect(mobileSlice).toContain("grid-template-columns: minmax(0, 1fr);");
+    expect(mobileSlice).toContain(".wb-room-card__actions");
+  });
+
+  it("keeps room cards displaying encryption lock labels cleanly without engineering jargon", async () => {
+    const rEncrypted: Room = { ...room, id: "r-enc", name: "隐私协作室", xmtp_group_id: "group-1" };
+    mockHome([rEncrypted]);
+    await renderHome();
+    expect(container.querySelector(".wb-room-card__lock")?.getAttribute("aria-label")).toBe("已端到端加密");
+    expect(container.textContent).not.toMatch(/\b(?:XMTP|vault|MCP|Webhook|Hub API)\b/i);
+  });
+
+  it("renders decide room card with attention status modifier and amber border contract", async () => {
+    const rDecide: Room = { ...room, id: "r-dec-mod", name: "待拍板房间" };
+    mockHome([rDecide], (summary) => {
+      summary.pending_redemption_count = 1;
+      summary.pending_redemptions = [pendingRedemption({ id: "red-mod" })];
+    });
+    await renderHome();
+    const card = container.querySelector(".wb-room-card");
+    expect(card?.classList.contains("wb-room-card--decide")).toBe(true);
+    expect(card?.getAttribute("data-room-status")).toBe("decide");
+  });
+
+  it("renders calm working room modifier without leaking attention tone", async () => {
+    const rWork: Room = { ...room, id: "r-work-mod", name: "干活房间" };
+    mockHome([rWork], (summary) => {
+      summary.seats = [seat({ seat_id: "seat-w", room_id: rWork.id, group_status: "added" })];
+      summary.workStates = [{
+        seatId: "seat-w",
+        workState: "working",
+        updatedAt: "2026-12-19T10:00:00Z",
+      }];
+    });
+    await renderHome();
+    const card = container.querySelector(".wb-room-card");
+    expect(card?.classList.contains("wb-room-card--working")).toBe(true);
+    expect(card?.classList.contains("wb-room-card--decide")).toBe(false);
+  });
+
+  it("exposes keyboard focus ring rule on the home create-room button and room rows", async () => {
+    const nodeFs = await import(["node", "fs"].join(":"));
+    const css: string = nodeFs.readFileSync("src/pages/HomePage.css", "utf8");
+    expect(css).toContain(".wb-home-ask:focus-visible");
+    expect(css).toContain(".wb-room-card__row:focus-visible");
   });
 });

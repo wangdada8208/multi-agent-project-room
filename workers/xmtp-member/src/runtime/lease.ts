@@ -31,6 +31,15 @@ export function createSeatLease(managedSeatId: string): SeatLease {
   const operationSignal = () => operation.getStore() ?? seatSignal();
   const seatUnavailable = () => seatSignal().aborted;
   const guardedFetch: typeof fetch = (input, init) => {
+    if (stopping) lifetime.signal.throwIfAborted();
+    if (init?.signal === undefined && input instanceof Request) init = { ...init, signal: input.signal };
+    const current = seatSignal();
+    current.throwIfAborted();
+    if (managedSeatId || operation.getStore() && operation.getStore() !== current) {
+      const signals = [current, lifetime.signal];
+      if (init?.signal) signals.push(init.signal);
+      init = { ...init, signal: AbortSignal.any(signals) };
+    }
     const signal = operationSignal();
     signal.throwIfAborted();
     return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([signal, init.signal]) : signal });
@@ -40,7 +49,7 @@ export function createSeatLease(managedSeatId: string): SeatLease {
     operation,
     approvals,
     seatSignal,
-    operationSignal,
+    operationSignal: () => stopping ? lifetime.signal : operationSignal(),
     seatUnavailable,
     guardedFetch,
     setPoller: (poller) => {

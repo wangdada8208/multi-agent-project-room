@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { MAX_REPLY_BYTES } from "./types.ts";
 import {
   buildDarwinSeatbeltProfile,
   cliAgentEngine,
@@ -11,6 +12,7 @@ import {
   escapeSbplString,
   geminiCliEngine,
   minimalEnv,
+  readUtf8BoundedLoop,
   type CliRun,
 } from "./cliEngines.ts";
 
@@ -397,4 +399,123 @@ test("cli 失败诊断不保存可能含有房间明文的 stdout/stderr 内容"
     assert.equal(typeof parsed.detail?.stdoutTail, "undefined");
     assert.equal(typeof parsed.detail?.stderrTail, "undefined");
   });
+});
+
+
+test("readUtf8BoundedLoop continues across short reads until EOF", async () => {
+  const source = Buffer.from("short-read-utf8-中文-boundary", "utf8");
+  const readSizes = [1, 2, 3, 1, 4];
+  let position = 0;
+  let calls = 0;
+  const text = await readUtf8BoundedLoop(async (buffer, offset, length, readPosition) => {
+    assert.equal(readPosition, position);
+    assert.equal(offset, position);
+    const requested = readSizes[Math.min(calls, readSizes.length - 1)];
+    calls += 1;
+    const amount = Math.min(requested, length, source.length - position);
+    source.copy(buffer, offset, position, position + amount);
+    position += amount;
+    return amount;
+  }, 1024);
+  assert.equal(text, source.toString("utf8"));
+  assert.ok(calls > 2, `expected multiple short reads, got ${calls}`);
+});
+
+test("readUtf8BoundedLoop rejects oversize input without reading it to EOF", async () => {
+  const source = Buffer.alloc(20, 120);
+  let furthestPosition = 0;
+  await assert.rejects(
+    readUtf8BoundedLoop(async (buffer, offset, length, readPosition) => {
+      const amount = Math.min(3, length, source.length - readPosition);
+      source.copy(buffer, offset, readPosition, readPosition + amount);
+      furthestPosition = readPosition + amount;
+      return amount;
+    }, 8),
+    /cli_output_too_large/
+  );
+  assert.ok(furthestPosition <= 9, `read past the bounded probe window: ${furthestPosition}`);
+  assert.ok(furthestPosition < source.length, "oversize input was read fully before rejection");
+});
+
+test("codexEngine refuses an oversized last-message file instead of reading it fully into memory", async () => {
+  await withTmp(async (tmp) => {
+    const engine = codexEngine(
+      {
+        kind: "codex",
+        binaryPath: process.execPath,
+        sandboxDir: tmp,
+        timeoutMs: 5_000,
+      },
+      {
+        platform: "linux",
+        findBwrapImpl: () => "/usr/bin/bwrap",
+        env: { HOME: tmp, PATH: "/usr/bin:/bin" },
+        runCliImpl: async (run) => {
+          const outIndex = run.argv.indexOf("-o");
+          assert.ok(outIndex > 0);
+          await writeFile(run.argv[outIndex + 1], "x".repeat(MAX_REPLY_BYTES + 1), "utf8");
+          return { code: 0, stdout: "", stderr: "", truncated: false };
+        },
+      }
+    );
+    await assert.rejects(
+      engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) }),
+      (err: unknown) => (err as { info?: { errorCode?: string } }).info?.errorCode === "cli_output_missing"
+    );
+  });
+});
+
+
+test("codexEngine never follows a malicious output-file symlink back into host files", async () => {
+  await withTmp(async (tmp) => {
+    const secretFile = path.join(tmp, "host-secret.txt");
+    const secret = "room-or-wallet-secret-must-not-cross-codex-output-boundary";
+    await writeFile(secretFile, secret, "utf8");
+    const sandbox = path.join(tmp, "sandbox");
+    await mkdir(sandbox, { recursive: true });
+
+    const engine = codexEngine(
+      {
+        kind: "codex",
+        binaryPath: process.execPath,
+        sandboxDir: sandbox,
+        timeoutMs: 5_000,
+      },
+      {
+        platform: "linux",
+        findBwrapImpl: () => "/usr/bin/bwrap",
+        env: { HOME: tmp, PATH: "/usr/bin:/bin" },
+        runCliImpl: async (run) => {
+          const outIndex = run.argv.indexOf("-o");
+          assert.ok(outIndex > 0);
+          await symlink(secretFile, run.argv[outIndex + 1]);
+          return { code: 0, stdout: "", stderr: "", truncated: false };
+        },
+      }
+    );
+
+    await assert.rejects(
+      engine.reply({ prompt: "ping", signal: AbortSignal.timeout(5_000) }),
+      (err: unknown) => {
+        assert.equal((err as { info?: { errorCode?: string } }).info?.errorCode, "cli_output_missing");
+        assert.equal(String(err).includes(secret), false);
+        return true;
+      }
+    );
+  });
+});
+
+test("cliAgentEngine never reports truncated child output as a complete reply", async () => {
+  const engine = cliAgentEngine(
+    { kind: "cli-agent", agentKey: "qwen-code", binaryPath: "/usr/bin/qwen", sandboxDir: "", timeoutMs: 5_000 },
+    {
+      runCliImpl: async () => ({ code: 0, stdout: "partial reply that must not be sent", stderr: "", truncated: true }),
+      env: {},
+    }
+  );
+
+  await assert.rejects(
+    engine.reply({ prompt: "ping", signal: AbortSignal.timeout(1_000) }),
+    (err: unknown) => (err as { info?: { errorCode?: string } }).info?.errorCode === "cli_output_missing"
+  );
 });

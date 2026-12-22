@@ -4,15 +4,28 @@ import { mkdtemp } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import {
-  buildConnectAuthorizeUrl,
-  parseConnectRequestFromUrl,
-  type ConnectRequest,
-} from "./connectSdk.ts";
 import { ConsentQueue } from "./consentQueue.ts";
 import { verifyGrant } from "./grant.ts";
 import type { LedgerEntry } from "./ledger.ts";
 import { createOwnerConsoleServer } from "./ownerConsole.ts";
+
+type ConnectTestRequest = {
+  app_id: string;
+  scope: string;
+  purpose: string;
+  redirect_uri?: string;
+  constraints?: unknown;
+};
+
+function connectAuthorizeUrl(baseUrl: string, req: ConnectTestRequest): string {
+  const url = new URL(`${baseUrl}/connect/authorize`);
+  url.searchParams.set("app_id", req.app_id);
+  url.searchParams.set("scope", req.scope);
+  url.searchParams.set("purpose", req.purpose);
+  if (req.redirect_uri) url.searchParams.set("redirect_uri", req.redirect_uri);
+  if (req.constraints) url.searchParams.set("constraints", JSON.stringify(req.constraints));
+  return url.toString();
+}
 
 const OWNER_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 const OWNER = "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266";
@@ -75,7 +88,7 @@ test("End-to-End: third-party flight app requests calendar via Connect with Parl
 
   try {
     // 1. 第三方应用构造授权请求
-    const req: ConnectRequest = {
+    const req: ConnectTestRequest = {
       app_id: "flight-booking-app",
       scope: "calendar.free_busy",
       purpose: "查询空闲时间以预订商务机票",
@@ -83,10 +96,7 @@ test("End-to-End: third-party flight app requests calendar via Connect with Parl
       constraints: { date_from: "2026-10-05", date_to: "2026-10-09" },
     };
 
-    const authUrl = buildConnectAuthorizeUrl(baseUrl, req);
-    const parsed = parseConnectRequestFromUrl(authUrl);
-    assert.equal(parsed.ok, true);
-    if (!parsed.ok) return;
+    const authUrl = connectAuthorizeUrl(baseUrl, req);
 
     // 2. 模拟主人打开授权页面
     const pageRes = await fetch(authUrl);
@@ -99,7 +109,7 @@ test("End-to-End: third-party flight app requests calendar via Connect with Parl
     const approveRes = await fetch(`${baseUrl}/api/connect/approve`, {
       method: "POST",
       headers: { "X-MAPR-Owner": "1", "Content-Type": "application/json" },
-      body: JSON.stringify(parsed.request),
+      body: JSON.stringify(req),
     });
     assert.equal(approveRes.status, 200);
     const approveData = await approveRes.json();
@@ -146,15 +156,13 @@ test("End-to-End: third-party expense app requests email.receipt, receives sanit
 
   try {
     // 1. 申请火车票收据
-    const req: ConnectRequest = {
+    const req: ConnectTestRequest = {
       app_id: "expense-report-app",
       scope: "email.receipt",
       purpose: "自动报销火车票",
       redirect_uri: "https://expense.example.com/callback",
       constraints: { query: "from:12306", date_from: "2026-10-01", date_to: "2026-10-10" },
     };
-
-    const authUrl = buildConnectAuthorizeUrl(baseUrl, req);
 
     // 2. 主人授权成功
     const approveRes = await fetch(`${baseUrl}/api/connect/approve`, {

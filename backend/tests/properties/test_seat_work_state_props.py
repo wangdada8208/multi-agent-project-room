@@ -12,6 +12,7 @@ import json
 import uuid
 
 import pytest
+from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests
 from hypothesis import given, settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 from pydantic import ValidationError
@@ -198,11 +199,11 @@ class SeatWorkStateMachine(RuleBasedStateMachine):
         work_state._get_redis_async = get_fake
         work_state._now_ns = lambda: self.now_ns
         work_state._fallback.clear()
-        work_state.reset_work_state_circuit_for_tests()
+        reset_work_state_circuit_for_tests()
 
     def teardown(self):
         work_state._fallback.clear()
-        work_state.reset_work_state_circuit_for_tests()
+        reset_work_state_circuit_for_tests()
         work_state._get_redis_async = self._original_get
         work_state._now_ns = self._original_now
         self.runner.close()
@@ -273,7 +274,7 @@ async def test_clean_mirror_never_resurrects_authoritative_remote_delete(
 
         monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
         work_state._fallback.clear()
-        work_state.reset_work_state_circuit_for_tests()
+        reset_work_state_circuit_for_tests()
         key = work_state._key("room-clean-pbt", "seat-clean-pbt")
 
         await work_state.set_seat_work_state("room-clean-pbt", "seat-clean-pbt", final_state)
@@ -292,7 +293,7 @@ async def test_clean_mirror_never_resurrects_authoritative_remote_delete(
         assert key not in fake.data
 
         work_state._fallback.clear()
-        work_state.reset_work_state_circuit_for_tests()
+        reset_work_state_circuit_for_tests()
 
 
 @pytest.mark.asyncio
@@ -308,7 +309,7 @@ async def test_dirty_memory_write_is_synced_once_and_then_becomes_clean(state):
 
         monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
         work_state._fallback.clear()
-        work_state.reset_work_state_circuit_for_tests()
+        reset_work_state_circuit_for_tests()
         key = work_state._key("room-dirty-pbt", "seat-dirty-pbt")
 
         await work_state.set_seat_work_state("room-dirty-pbt", "seat-dirty-pbt", state)
@@ -324,7 +325,7 @@ async def test_dirty_memory_write_is_synced_once_and_then_becomes_clean(state):
         assert key not in fake.data
 
         work_state._fallback.clear()
-        work_state.reset_work_state_circuit_for_tests()
+        reset_work_state_circuit_for_tests()
 
 
 @pytest.mark.asyncio
@@ -340,10 +341,10 @@ async def test_out_of_order_ordered_writes_converge_to_the_maximum_seq(data):
     key = work_state._key(room_id, seat_id)
 
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
     client = await work_state._get_redis_async()
     assert client is not None, "ordered writeback proof requires the real test Redis"
-    await work_state.flush_work_states_for_tests()
+    await flush_work_states_for_tests()
     try:
         for index in [*order, repeated_stale_seq - 1]:
             work_state._fallback.clear()
@@ -362,6 +363,6 @@ async def test_out_of_order_ordered_writes_converge_to_the_maximum_seq(data):
         assert stored is not None
         assert stored.ordering == WorkStateOrdering(epoch=epoch, seq=len(states))
     finally:
-        await work_state.flush_work_states_for_tests()
+        await flush_work_states_for_tests()
         work_state._fallback.clear()
-        work_state.reset_work_state_circuit_for_tests()
+        reset_work_state_circuit_for_tests()

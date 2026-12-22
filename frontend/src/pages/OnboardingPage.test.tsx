@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import fc from "fast-check";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { OnboardingView, type OnboardingProgress } from "./OnboardingPage";
+import { PROPERTY_RUNS, propertySeed, unicodeText } from "../__properties__/propertyTestUtils";
+import { OnboardingView, parseInviteLinkTarget, type OnboardingProgress } from "./OnboardingPage";
 
 function progress(overrides: Partial<OnboardingProgress> = {}): OnboardingProgress {
   return {
@@ -98,6 +100,50 @@ describe("Q06 empty onboarding", () => {
     expect(container.textContent).not.toContain("请粘贴有效的房间邀请链接");
     expect(localStorage.getItem("mapr-onboarded")).toBeNull();
   });
+
+  it("makes the solo and team mental models switchable in plain language", async () => {
+    await renderOnboarding();
+
+    expect(container.querySelector('[role="radiogroup"][aria-label="选择使用方式"]')).not.toBeNull();
+    expect(container.textContent).toContain("一个人也可以先带一队助手开始");
+    expect(container.textContent).toContain("适合自己先整理事情");
+    expect(container.textContent).not.toContain("XMTP");
+    expect(container.textContent).not.toContain("智能助手");
+
+    const team = container.querySelector<HTMLInputElement>('input[name="onboarding-scenario"][value="team"]');
+    if (!team) throw new Error("missing team scenario radio");
+    await act(async () => team.click());
+
+    expect(team.checked).toBe(true);
+    expect(container.textContent).toContain("和同事从一个房间开始");
+    expect(container.textContent).toContain("适合一开始就要协作");
+  });
+
+  it("restores focus to the invite input when the pasted link is invalid", async () => {
+    await renderOnboarding();
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="粘贴邀请链接"]');
+    if (!input) throw new Error("missing invite input");
+    await act(async () => {
+      setInputValue(input, "not-an-invite");
+    });
+    await act(async () => buttonByText("粘贴邀请链接加入").click());
+
+    expect(container.textContent).toContain("请粘贴有效的房间邀请链接");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe("onboarding-invite-error");
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("fixed-seed arbitrary invite text never throws or leaves the room path", () => {
+    fc.assert(fc.property(unicodeText(0, 160), (raw) => {
+      const target = parseInviteLinkTarget(raw);
+      if (!target) return;
+      expect(target.startsWith("/rooms/")).toBe(true);
+      expect(target).not.toContain("//");
+      expect(target).not.toMatch(/[\u0000-\u0020]/u);
+      expect(target).not.toMatch(/^\/rooms\/(?:\.|\.\.)(?:[/?#]|$)/u);
+    }), { seed: propertySeed(99), numRuns: PROPERTY_RUNS });
+  });
 });
 
 describe("Q07 real onboarding progress", () => {
@@ -128,5 +174,67 @@ describe("Q07 real onboarding progress", () => {
     await act(async () => buttonByText("我知道了，收起引导").click());
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem("mapr-onboarded")).toBeNull();
+  });
+
+  it("reports accurate completed step counts in the progress list aria-label", async () => {
+    await renderOnboarding({
+      progress: progress({ roomCount: 1, hasAgentSeat: true, firstRoomId: "room-2" }),
+    });
+    expect(container.querySelector(".wb-onb-progress")?.getAttribute("aria-label")).toBe("新手进度（已完成 2/3）");
+  });
+
+  it("renders the finished state with return link and dismiss action when all steps complete", async () => {
+    const onDismiss = vi.fn();
+    await renderOnboarding({
+      progress: progress({
+        roomCount: 1,
+        hasAgentSeat: true,
+        hasInvitedMember: true,
+        allComplete: true,
+        firstRoomId: "room-1",
+      }),
+      onDismiss,
+    });
+    expect(container.textContent).toContain("新手设置已完成");
+    expect(container.querySelector('a[href="/home"]')?.textContent).toContain("返回房间");
+    expect(container.querySelector(".wb-onb-progress")?.getAttribute("aria-label")).toBe("新手进度（已完成 3/3）");
+    await act(async () => buttonByText("我知道了，收起引导").click());
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to /home when room and agent exist without a firstRoomId", async () => {
+    await renderOnboarding({
+      progress: progress({ roomCount: 1, hasAgentSeat: true, firstRoomId: null }),
+    });
+    expect(container.querySelector('a[href="/home"]')?.textContent).toContain("查看房间");
+  });
+
+  it("clears the invite error message immediately after editing the input", async () => {
+    await renderOnboarding();
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="粘贴邀请链接"]');
+    if (!input) throw new Error("missing invite input");
+    await act(async () => setInputValue(input, "invalid"));
+    await act(async () => buttonByText("粘贴邀请链接加入").click());
+    expect(container.querySelector("#onboarding-invite-error")).not.toBeNull();
+
+    await act(async () => setInputValue(input, "https://hub.example/rooms/ok"));
+    expect(container.querySelector("#onboarding-invite-error")).toBeNull();
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+  });
+
+  it("keeps the invite submit button disabled when input is blank or whitespace", async () => {
+    await renderOnboarding();
+    const submit = buttonByText("粘贴邀请链接加入");
+    expect(submit.disabled).toBe(true);
+    const input = container.querySelector<HTMLInputElement>('input[aria-label="粘贴邀请链接"]');
+    if (!input) throw new Error("missing invite input");
+    await act(async () => setInputValue(input, "   "));
+    expect(submit.disabled).toBe(true);
+  });
+
+  it("omits the dismiss button when no onDismiss handler is supplied", async () => {
+    await renderOnboarding();
+    const dismiss = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("收起引导"));
+    expect(dismiss).toBeUndefined();
   });
 });

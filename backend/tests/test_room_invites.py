@@ -170,8 +170,16 @@ async def test_redeem_invite_expired_410(client, auth_headers):
 
 
 @pytest.mark.asyncio
-async def test_redeem_nonexistent_invite_404(client):
-    resp = await redeem_signed(client, "nonexistent-token-xyz", new_wallet())
+async def test_nonexistent_invite_cannot_mint_redeem_nonce(client):
+    wallet = new_wallet()
+    resp = await client.post(
+        "/api/v1/invites/nonce",
+        json={
+            "action": "invite-redeem",
+            "resource": "nonexistent-token-xyz",
+            "address": wallet.address,
+        },
+    )
     assert resp.status_code == 404
 
 

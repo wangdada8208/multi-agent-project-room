@@ -1,5 +1,5 @@
 import type { HubSeatView } from "./localHelper";
-import { trustTierOf, type TrustTier } from "./seatIdentity";
+import type { TrustTier } from "./seatIdentity";
 import { isEthAddress } from "./xmtpGroup";
 
 export interface XmtpMemberLike {
@@ -63,7 +63,7 @@ export function resolveXmtpSender(input: {
       return {
         senderName: matchedSeat.agent_display_name,
         senderType: "agent",
-        trustTier: matchedSeat.trust_tier ?? trustTierOf(matchedSeat.kind),
+        trustTier: matchedSeat.trust_tier ?? (matchedSeat.kind === "claude-code" || matchedSeat.kind === "codex" || matchedSeat.kind === "gemini-cli" || matchedSeat.kind === "cli-agent" ? "local-cli" : matchedSeat.kind === "webhook" ? "custom-webhook" : "cloud-api"),
         address,
       };
     }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
@@ -131,7 +131,14 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
     if (route.endsWith("/invites/nonce")) {
       const body = JSON.parse(String(init?.body));
       const nonce = `nonce-${messages.size + 1}`;
-      const message = `${body.action}:${body.resource}:${body.address}:${nonce}`;
+      const message = [
+        "MAPR-XP1",
+        `action: ${body.action}`,
+        `resource: ${body.resource}`,
+        `address: ${body.address}`,
+        `nonce: ${nonce}`,
+        "expires_at: 2099-01-01T00:00:00Z",
+      ].join("\n");
       messages.set(nonce, message);
       return Response.json({ nonce, message });
     }
@@ -158,7 +165,7 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
     if (route.endsWith("/agent-seats/s1")) {
       if (seatState === "unknown") return Response.json({}, { status: 503 });
       if (seatState === "removed") return Response.json({}, { status: 403 });
-      return Response.json({ seat_id: "s1", group_status: "added", paused_at: seatState === "paused" ? "paused" : null });
+      return Response.json({ seat_id: "s1", group_status: "added", paused_at: seatState === "paused" ? "2026-11-20T00:00:00Z" : null });
     }
     if (route.endsWith("/rooms/r1")) {
       roomAuth.push(headers.get("Authorization"));
@@ -184,7 +191,7 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
   assert.equal(new Set(proofInputs.map((item) => item.nonce)).size, 3);
   for (const proof of proofInputs) {
     assert.ok(await verifyMessage({ ...proof, message: messages.get(proof.nonce) ?? "" }));
-    assert.match(messages.get(proof.nonce) ?? "", /^invite-agent-register:invite-token:0x[0-9a-f]{40}:nonce-/);
+    assert.match(messages.get(proof.nonce) ?? "", /^MAPR-XP1\naction: invite-agent-register\nresource: invite-token\naddress: 0x[0-9a-f]{40}\nnonce: nonce-\d+\nexpires_at: 2099-01-01T00:00:00Z$/);
   }
   assert.equal(roomAuth[0], "Bearer mock-renewed-token");
   await until(async () => JSON.parse(await readFile(seatFile, "utf8")).agent_token === "mock-renewed-token");
@@ -206,6 +213,9 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
   assert.match(event.text, /^<<<parlor-untrusted\n/);
   assert.equal(JSON.parse(event.text.split("\n")[1]).text, "active inbound");
   assert.deepEqual(f.sent, [event.text]);
+  const terminalLine = f.log.find((line) => line.startsWith("<<< "));
+  assert.ok(terminalLine?.includes("active inbound"));
+  assert.doesNotMatch(terminalLine ?? "", /[\p{Cc}\p{Cf}]/u);
   assert.deepEqual(wakes[0].body, {
     event: "mapr.message", name: "Grokbot", room_group_id: "group-1",
     inbound_file: inboundFile, outbox_dir: outboxDir, ...event,
@@ -253,9 +263,19 @@ test("签名入席、等待审批和群绑定、席位续约及暂停/恢复/移
 test("群尚未绑定时，移除席位会阻止连接 XMTP", async (t) => {
   const f = await fixture(t);
   let roomReads = 0;
-  const fetchImpl: typeof fetch = async (input) => {
+  const fetchImpl: typeof fetch = async (input, init) => {
     const route = new URL(String(input)).pathname;
-    if (route.endsWith("/nonce")) return Response.json({ nonce: "nonce", message: "test registration" });
+    if (route.endsWith("/nonce")) {
+        const body = JSON.parse(String(init?.body));
+        return Response.json({ nonce: "nonce", message: [
+          "MAPR-XP1",
+          `action: ${body.action}`,
+          `resource: ${body.resource}`,
+          `address: ${body.address}`,
+          "nonce: nonce",
+          "expires_at: 2099-01-01T00:00:00Z",
+        ].join("\n") });
+      }
     if (route.endsWith("/agent-register")) {
       return Response.json({ status: "consumed", room_id: "r1", seat_id: "s1", agent_token: "mock-token" });
     }
@@ -300,7 +320,17 @@ test("待审批达到 --wait 后停止轮询", { timeout: 4000 }, async (t) => {
   const f = await fixture(t);
   let polls = 0;
   const fetchImpl: typeof fetch = async (input, init) => {
-    if (String(input).endsWith("/nonce")) return Response.json({ nonce: "nonce", message: "test registration" });
+    if (String(input).endsWith("/nonce")) {
+        const body = JSON.parse(String(init?.body));
+        return Response.json({ nonce: "nonce", message: [
+          "MAPR-XP1",
+          `action: ${body.action}`,
+          `resource: ${body.resource}`,
+          `address: ${body.address}`,
+          "nonce: nonce",
+          "expires_at: 2099-01-01T00:00:00Z",
+        ].join("\n") });
+      }
     if (init?.method === "GET") polls++;
     return Response.json({ status: "pending" });
   };
@@ -311,8 +341,8 @@ test("待审批达到 --wait 后停止轮询", { timeout: 4000 }, async (t) => {
 
 test("加密附件控制帧只转发人类附带文本，密钥和密文不进入桥接边界", async (t) => {
   const f = await fixture(t);
-  const key = `key-${randomUUID()}`;
-  const ciphertext = `ciphertext-${randomUUID()}`;
+  const key = randomBytes(32).toString("base64url");
+  const ciphertext = randomBytes(4 * 1024).toString("base64url");
   const inboundFile = path.join(f.stateDir, "mailbox", "inbound.jsonl");
   const wakes: Record<string, unknown>[] = [];
   const fetchImpl: typeof fetch = async (_input, init) => {
@@ -323,7 +353,14 @@ test("加密附件控制帧只转发人类附带文本，密钥和密文不进�
   await until(() => f.log.some((line) => line.includes("开始收发")));
   const frame = `MAPRA1|${JSON.stringify({
     v: 1, kind: "encrypted-attachment", text: "请处理附件",
-    attachment: { key, encryptedMetadata: { ciphertext } },
+    attachment: {
+      id: "bridge-attachment", fileName: "receipt.pdf", mimeType: "application/pdf", byteSize: 128,
+      envelope: {
+        version: 1, ciphertextSizeBucket: 4 * 1024, ciphertextSha256: createHash("sha256").update(Buffer.from(ciphertext, "base64url")).digest("hex"),
+        encryptedMetadata: { iv: randomBytes(12).toString("base64url"), ciphertext },
+      },
+      key,
+    },
   })}`;
   await f.emit(frame);
   await until(() => wakes.length === 1);
@@ -332,6 +369,42 @@ test("加密附件控制帧只转发人类附带文本，密钥和密文不进�
   assert.equal(boundary.includes(key), false);
   assert.equal(boundary.includes(ciphertext), false);
   assert.equal(boundary.includes("请处理附件"), true);
+  process.emit("SIGTERM");
+  await run;
+});
+
+test("超限发件箱文件不进入 XMTP，并被隔离而不是堵住后续发送", async (t) => {
+  const f = await fixture(t);
+  const outboxDir = path.join(f.stateDir, "mailbox", "outbox");
+  const run = f.launch(["--group", "group-1"]);
+  await until(() => f.log.some((line) => line.includes("开始收发")));
+  const oversized = "x".repeat(64 * 1024 + 1);
+  await writeFile(path.join(outboxDir, "oversized.txt"), oversized);
+  await writeFile(path.join(outboxDir, "later.txt"), "later safe reply");
+  await until(async () => f.sent.includes("later safe reply") && (await readdir(outboxDir)).some((name) => name.endsWith(".rejected")));
+  assert.equal(f.sent.some((text) => text.length > 60_000), false);
+  const names = await readdir(outboxDir);
+  assert.equal(names.includes("oversized.txt"), false);
+  assert.equal(names.some((name) => name.startsWith("oversized.txt.") && name.endsWith(".rejected")), true);
+  assert.ok(f.log.some((line) => line.includes("发件箱消息超限")));
+  process.emit("SIGTERM");
+  await run;
+});
+
+test("a delivered outbox file is archived without retransmission after the archive directory returns", async (t) => {
+  const f = await fixture(t);
+  const mailbox = path.join(f.stateDir, "mailbox");
+  const sentDir = path.join(mailbox, "sent");
+  const unavailable = path.join(mailbox, "sent-unavailable");
+  const outbox = path.join(mailbox, "outbox");
+  const run = f.launch(["--group", "group-1"], { outboxRetryBaseDelayMs: 2, outboxRetryRandom: () => 0 });
+  await until(() => f.log.some((line) => line.includes("开始收发")));
+  await rename(sentDir, unavailable);
+  await writeFile(path.join(outbox, "reply.txt"), "sample reply");
+  await until(() => f.log.some((line) => line.includes("发送发件箱消息失败")));
+  await rename(unavailable, sentDir);
+  await until(async () => (await readdir(sentDir)).some((name) => name.endsWith("-reply.txt")));
+  assert.deepEqual(f.sent, ["sample reply"]);
   process.emit("SIGTERM");
   await run;
 });

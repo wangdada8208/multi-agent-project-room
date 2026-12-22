@@ -9,25 +9,30 @@
  * 时追加到末尾；stdin 时写进子进程 stdin）。
  * 每个 CLI 的参数均以该机真实 --help 或官方文档核对过，见各条注释。
  */
-export interface CliAgentSpec {
+type LoginMarkerPlatform = NodeJS.Platform | "posix";
+export type LoginMarker = string | { path: string; minBytes?: number; platforms?: readonly LoginMarkerPlatform[] };
+
+interface CliAgentSpec {
   /** LocalAgent.key（探测项稳定键，也是 Magpie 去重与引擎查表的键）。 */
   key: string;
   displayName: string;
   binaries: readonly string[];
   versionArgs: readonly string[];
   /** 相对家目录的路径；任一存在即视为 likely-ready（只看存在性，不读内容）。 */
-  loginMarkers: readonly (string | { path: string; minBytes?: number })[];
+  loginMarkers: readonly LoginMarker[];
   /** 一次性问答的参数前缀。 */
   argvPrefix: readonly string[];
   /** prompt 追加到 argv 末尾，还是写进 stdin。 */
   promptVia: "argv" | "stdin";
   /** 可选模型参数（"-m"/"--model"）；不写表示该 Agent 不支持按次选模型。 */
   modelFlag?: string;
-  /** 额外透传给子进程的环境变量名（加在 PROVIDER_ENV_KEYS 与 minimalEnv 之上）。 */
+  /** 这个 Agent 支持的服务商密钥白名单；只有模型路由型 Agent 才列多项。 */
+  providerEnvKeys?: readonly string[];
+  /** 额外透传给子进程的环境变量名（加在该 Agent 自己的 providerEnvKeys 与 minimalEnv 之上）。 */
   envKeys?: readonly string[];
 }
 
-/** 模型服务商密钥的通用白名单：这些 Agent 都是模型路由，主人用 env 配 key 时应透传。 */
+/** 模型服务商密钥目录；规格表按 Agent 能力选子集，绝不整组透传给单服务商 Agent。 */
 export const PROVIDER_ENV_KEYS: readonly string[] = [
   "ANTHROPIC_API_KEY",
   "OPENAI_API_KEY",
@@ -55,6 +60,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["run"],
     promptVia: "argv",
     modelFlag: "-m",
+    providerEnvKeys: PROVIDER_ENV_KEYS,
     envKeys: ["OPENCODE_CONFIG", "OPENCODE_MODEL", "OPENCODE_PERMISSION"],
   },
   {
@@ -68,6 +74,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["-p"],
     promptVia: "argv",
     modelFlag: "-m",
+    providerEnvKeys: ["OPENAI_API_KEY", "OPENAI_BASE_URL", "DASHSCOPE_API_KEY"],
     envKeys: ["QWEN_CODE_AUTH_TYPE", "OPENAI_MODEL"],
   },
   {
@@ -97,6 +104,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["run"],
     promptVia: "argv",
     modelFlag: "-m",
+    providerEnvKeys: PROVIDER_ENV_KEYS,
     envKeys: ["CRUSH_DISABLE_METRICS"],
   },
   {
@@ -121,13 +129,13 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     // 官方文档：登录凭证是 credentials.toml；只看存在性，不读内容。
     // POSIX 缺省在 XDG data home（即 ~/.local/share/devin），Windows 在 roaming appdata。
     loginMarkers: [
-      { path: ".local/share/devin/credentials.toml", minBytes: 8 },
-      { path: "AppData/Roaming/devin/credentials.toml", minBytes: 8 },
+      { path: ".local/share/devin/credentials.toml", minBytes: 8, platforms: ["posix"] },
+      { path: "AppData/Roaming/devin/credentials.toml", minBytes: 8, platforms: ["win32"] },
     ],
     argvPrefix: ["--print"],
     promptVia: "argv",
     modelFlag: "--model",
-    envKeys: ["DEVIN_API_KEY", "DEVIN_MODEL", "DEVIN_PERMISSION_MODE", "WINDSURF_API_KEY"],
+    envKeys: ["DEVIN_API_KEY", "DEVIN_MODEL", "DEVIN_PERMISSION_MODE"],
   },
   {
     // droid exec "msg"（-o text、-m model）
@@ -163,6 +171,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     loginMarkers: [".dsh"],
     argvPrefix: ["headless"],
     promptVia: "argv",
+    providerEnvKeys: ["DEEPSEEK_API_KEY"],
     envKeys: ["DSH_HOME"],
   },
   {
@@ -175,6 +184,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["--yes", "--no-git", "--message"],
     promptVia: "argv",
     modelFlag: "--model",
+    providerEnvKeys: PROVIDER_ENV_KEYS,
   },
   {
     // goose run -t "msg"（Block Goose 的一次性文本任务）
@@ -185,6 +195,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     loginMarkers: [{ path: ".config/goose/config.yaml", minBytes: 8 }],
     argvPrefix: ["run", "-t"],
     promptVia: "argv",
+    providerEnvKeys: PROVIDER_ENV_KEYS,
     envKeys: ["GOOSE_PROVIDER", "GOOSE_MODEL"],
   },
   {
@@ -200,6 +211,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["-p"],
     promptVia: "argv",
     modelFlag: "--model",
+    providerEnvKeys: ["DASHSCOPE_API_KEY"],
     envKeys: ["QODER_API_KEY"],
   },
   {
@@ -212,6 +224,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["run"],
     promptVia: "argv",
     modelFlag: "-m",
+    providerEnvKeys: PROVIDER_ENV_KEYS,
   },
   {
     // mcode exec "msg"（MiniMax Code；一次性任务子命令，TUI 是默认入口）
@@ -236,6 +249,7 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
     argvPrefix: ["run"],
     promptVia: "argv",
     modelFlag: "-m",
+    providerEnvKeys: PROVIDER_ENV_KEYS,
   },
   {
     // kimi -p "msg"（Kimi Code CLI；旧的 kimi-cli 已被官方标记弃用）
@@ -272,6 +286,18 @@ export const CLI_AGENT_SPECS: readonly CliAgentSpec[] = [
   },
 ];
 
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const item of Object.values(value as Record<string, unknown>)) deepFreeze(item);
+  }
+  return value;
+}
+
+deepFreeze(PROVIDER_ENV_KEYS);
+deepFreeze(CLI_AGENT_SPECS);
+
 export function cliAgentSpec(key: string): CliAgentSpec | undefined {
+  if (typeof key !== "string" || key.length === 0 || key.length > 64 || /[\x00-\x1F\x7F]/.test(key)) return undefined;
   return CLI_AGENT_SPECS.find((s) => s.key === key);
 }

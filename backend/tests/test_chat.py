@@ -42,9 +42,9 @@ async def test_create_and_list_rooms(client: AsyncClient, auth_headers: dict[str
 
 @pytest.mark.asyncio
 async def test_room_not_found(client: AsyncClient, auth_headers: dict[str, str]):
-    """Getting a non-existent room returns 404."""
+    """Getting a non-existent room uses the uniform no-access boundary."""
     resp = await client.get("/api/v1/rooms/non-existent", headers=auth_headers)
-    assert resp.status_code == 404
+    assert resp.status_code == 403
 
 
 @pytest.mark.asyncio
@@ -98,7 +98,7 @@ async def test_message_types(db: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_message_retention_read_filters_without_physical_delete(db: AsyncSession):
-    """Reads hide expired rows while the explicit janitor owns physical deletion."""
+    """Reads hide expired rows without issuing retention writes on the read path."""
     user = User(id=str(uuid.uuid4()), username="retention", display_name="Retention")
     room = Room(name="Retention", transport="hub")
     db.add(user)
@@ -127,18 +127,12 @@ async def test_message_retention_read_filters_without_physical_delete(db: AsyncS
     messages = await list_messages(db=db, room_id=room.id)
     assert [message.content for message in messages] == ["fresh"]
 
-    # The read path is retention-filtered but write-free: the expired row is
-    # still physically present until the explicit cleanup/janitor pass runs.
+    # The read path is retention-filtered but write-free: both rows remain
+    # physically present, and only the fresh row is exposed.
     result = await db.execute(select(Message).where(Message.id == old_msg.id))
     assert result.scalars().first() is not None
-
-    from app.chat.service import cleanup_expired_messages
-    assert await cleanup_expired_messages() == 1
-    result = await db.execute(select(Message).where(Message.id == old_msg.id))
-    assert result.scalars().first() is None
     result = await db.execute(select(Message).where(Message.id == fresh_msg.id))
     assert result.scalars().first() is not None
-    assert await cleanup_expired_messages() == 0
 
 
 @pytest.mark.asyncio
@@ -172,73 +166,6 @@ async def test_message_history_returns_latest_page_oldest_first(db: AsyncSession
         "message-3",
         "message-4",
     ]
-
-
-@pytest.mark.asyncio
-async def test_message_retention_with_task_and_reply_references(db: AsyncSession):
-    """Cleanup safely nullifies A2ATask and reply foreign keys before deleting expired messages."""
-    from app.a2a.models import A2ATask
-    from app.chat.service import cleanup_expired_messages
-
-    user = User(id=str(uuid.uuid4()), username="safe_clean", display_name="SafeClean")
-    room = Room(name="SafeCleanRoom", transport="hub")
-    db.add_all([user, room])
-    await db.commit()
-
-    expired_parent = Message(
-        room_id=room.id,
-        sender_id=user.id,
-        sender_type="human",
-        content="expired-parent",
-        msg_type="text",
-        created_at=datetime.now(timezone.utc) - timedelta(days=20),
-    )
-    db.add(expired_parent)
-    await db.commit()
-
-    # Create task referencing expired message
-    task = A2ATask(
-        source_agent="hub",
-        target_agent="Codex",
-        query="test query",
-        status="completed",
-        room_id=room.id,
-        source_message_id=expired_parent.id,
-    )
-    # Create reply message referencing expired parent
-    reply = Message(
-        room_id=room.id,
-        sender_id=user.id,
-        sender_type="human",
-        content="child-reply",
-        msg_type="text",
-        parent_id=expired_parent.id,
-        created_at=datetime.now(timezone.utc) - timedelta(days=1),
-    )
-    db.add_all([task, reply])
-    await db.commit()
-
-    pending = User(id=str(uuid.uuid4()), username="pending", display_name="Pending")
-    db.add(pending)
-
-    deleted_count = await cleanup_expired_messages()
-    assert deleted_count >= 1
-    async with sessions() as other:
-        assert await other.get(User, pending.id) is None
-    assert pending in db.new
-
-    # Verify expired parent is deleted
-    parent_check = await db.execute(select(Message).where(Message.id == expired_parent.id))
-    assert parent_check.scalar_one_or_none() is None
-
-    # Verify task.source_message_id was nullified
-    await db.refresh(task)
-    assert task.source_message_id is None
-
-    # Verify reply.parent_id was nullified and reply is kept
-    await db.refresh(reply)
-    assert reply.parent_id is None
-    assert reply.content == "child-reply"
 
 
 @pytest.mark.asyncio

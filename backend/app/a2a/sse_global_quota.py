@@ -2,7 +2,7 @@
 
 Approved design / f60 handoff (2026-10-11):
 * LEASE_METADATA is independent of Base; f60 is the explicit PG migration.
-  Only local SQLite init_db creates it for development. POSTGRES_DDL defines
+  Only local SQLite init_db creates it for development. The migration defines
   the exact table/index specification; this module never auto-migrates PG.
 * One fixed transaction advisory lock serializes all quota mutations across
   Hubs on the SAME PostgreSQL DB. READ COMMITTED and real transactions are
@@ -50,10 +50,8 @@ from collections.abc import Callable
 
 from sqlalchemy import (Column, DateTime, Index, MetaData, String, Table,
                         case, delete, func, insert, select, text, update)
-from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.schema import CreateIndex, CreateTable
 
 from app.core.observability import metrics
 
@@ -75,11 +73,6 @@ LEASE_TABLE = Table(
 )
 Index("ix_sse_stream_leases_expires_at", LEASE_TABLE.c.expires_at)
 Index("ix_sse_stream_leases_user_expiry", LEASE_TABLE.c.user_id, LEASE_TABLE.c.expires_at)
-POSTGRES_DDL = (
-    str(CreateTable(LEASE_TABLE).compile(dialect=postgresql.dialect())),
-    *(str(CreateIndex(index).compile(dialect=postgresql.dialect()))
-      for index in sorted(LEASE_TABLE.indexes, key=lambda index: index.name)),
-)
 _ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]{0,127}\Z", re.ASCII)
 
 
@@ -129,12 +122,19 @@ class SSEGlobalQuota:
     """Policy instance; configured TTL must be the same on every PG Hub."""
     def __init__(self, *, lease_seconds=LEASE_SECONDS, renew_seconds=RENEW_SECONDS,
                  db_timeout=3.0, sqlite_clock: Callable[[], datetime] | None = None):
+        if any(
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            for value in (lease_seconds, renew_seconds, db_timeout)
+        ):
+            raise ValueError("Invalid quota timing")
         if any(not math.isfinite(value) or value <= 0 for value in
                (lease_seconds, renew_seconds, db_timeout)) or renew_seconds >= lease_seconds or lease_seconds > 86400 or db_timeout > 30:
             raise ValueError("Invalid quota timing")
         self.lease_seconds = lease_seconds
         self.renew_seconds = renew_seconds  # Integration scheduler's recommended interval.
         self.db_timeout = db_timeout
+        if sqlite_clock is not None and not callable(sqlite_clock):
+            raise ValueError("Invalid quota clock")
         self._sqlite_clock = sqlite_clock or (lambda: datetime.now(timezone.utc))
 
     @asynccontextmanager
@@ -233,7 +233,6 @@ class SSEGlobalQuota:
             result = await db.execute(delete(LEASE_TABLE).where(LEASE_TABLE.c.lease_id.in_(expired)))
             changed = result.rowcount
         return changed
-
 
 _default = SSEGlobalQuota()
 

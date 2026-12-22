@@ -80,6 +80,30 @@ function renderFormRoomOptions() {
   syncAddButtonLabel();
 }
 
+async function refreshPairingGuide() {
+  const el = $("pair-discovery");
+  if (!el) return;
+  try {
+    const results = await Promise.allSettled([j("GET", "/api/agent-integrations"), j("GET", "/api/agents")]);
+    const names = [];
+    for (const result of results) {
+      if (result.status !== "fulfilled" || !Array.isArray(result.value)) continue;
+      for (const row of result.value) {
+        const name = typeof row.displayName === "string" ? row.displayName.trim() : "";
+        if (!name || names.includes(name)) continue;
+        const detected = row.detected !== false;
+        if (detected) names.push(name);
+      }
+    }
+    const shown = names.slice(0, 8);
+    el.textContent = shown.length
+      ? "这台电脑已发现：" + shown.join("、") + (names.length > shown.length ? " 等。" : "。配对后即可选择下一步。")
+      : "暂未发现可自动接入的 Agent。完成配对后仍可手动添加云端或本机接口。";
+  } catch (e) {
+    el.textContent = "暂时无法读取自动发现结果；这不影响配对。";
+  }
+}
+
 async function refreshStatus() {
   const hello = await j("GET", "/api/hello");
   paired = !!hello.paired;
@@ -121,7 +145,8 @@ async function refreshRooms() {
 }
 
 async function refreshAgents() {
-  agentsCache = await j("GET", "/api/agents");
+  const data = await j("GET", "/api/agents");
+  agentsCache = Array.isArray(data) ? data : [];
   const el = $("agents");
   el.replaceChildren();
   if (agentsCache.length === 0) {
@@ -268,18 +293,196 @@ async function refreshAgents() {
   }
 }
 
+async function refreshAgentIntegrations() {
+  const el = $("agent-integrations");
+  if (!el) return;
+  let rows = [];
+  try {
+    const data = await j("GET", "/api/agent-integrations");
+    rows = Array.isArray(data) ? data : [];
+  } catch (e) {
+    el.className = "empty-state";
+    el.textContent = "连接状态读取失败：" + e.message;
+    return;
+  }
+  el.replaceChildren();
+  if (rows.length === 0) {
+    el.className = "empty-state";
+    el.textContent = "没有发现可管理的个人 Agent。";
+    return;
+  }
+  el.className = "";
+  const runningSeats = seatsCache.filter((s) => s.status === "running" || s.status === "starting");
+  for (const row of rows) {
+    const item = document.createElement("div");
+    item.className = "agent-item";
+    const main = document.createElement("div");
+    main.className = "agent-main";
+    const meta = document.createElement("div");
+    meta.className = "agent-meta";
+    const name = document.createElement("span");
+    name.className = "agent-name";
+    name.textContent = row.displayName;
+    meta.append(name);
+    const state = document.createElement("span");
+    state.className = "badge " + (row.integrationState === "configured" ? "badge-ok" : row.integrationState === "copy-only" ? "badge-info" : "badge-warn");
+    state.textContent = row.integrationState === "configured" ? "已连接" : row.integrationState === "configured-but-probe-failed" ? "已配置待复核" : row.integrationState === "copy-only" ? "仅支持复制" : "未连接";
+    meta.append(state);
+    const detail = document.createElement("span");
+    detail.className = "agent-ver";
+    detail.textContent = (row.detected ? "已发现" : "未发现") + " · " + row.configFormat;
+    meta.append(detail);
+    main.append(meta);
+    const actions = document.createElement("div");
+    actions.className = "agent-actions";
+    const result = document.createElement("div");
+    result.className = "probe-result";
+    result.style.display = "none";
+    if (Array.isArray(row.supportedActions) && row.supportedActions.includes("install-mcp")) {
+      const sel = document.createElement("select");
+      if (runningSeats.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "暂无运行中的席位";
+        sel.append(opt);
+        sel.disabled = true;
+      } else {
+        for (const seat of runningSeats) {
+          const opt = document.createElement("option");
+          opt.value = seat.seatId;
+          opt.textContent = seat.roomName + " · " + seat.seatId;
+          sel.append(opt);
+        }
+      }
+      actions.append(sel);
+      const installBtn = document.createElement("button");
+      installBtn.type = "button";
+      installBtn.className = "btn btn-primary";
+      installBtn.textContent = "连接这个席位";
+      installBtn.disabled = runningSeats.length === 0;
+      installBtn.onclick = async () => {
+        if (!sel.value) return;
+        installBtn.disabled = true;
+        result.style.display = "block";
+        result.textContent = "正在写入本机配置…";
+        try {
+          const res = await j("POST", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/install-mcp", { seatId: sel.value, method: "auto", confirm: true });
+          result.className = "probe-result " + (res.probeState === "failed" ? "probe-err" : "probe-ok");
+          result.textContent = res.detail;
+          await refreshAgentIntegrations();
+        } catch (e) {
+          result.className = "probe-result probe-err";
+          result.textContent = "连接失败：" + e.message;
+        } finally {
+          installBtn.disabled = runningSeats.length === 0;
+        }
+      };
+      actions.append(installBtn);
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "btn";
+      removeBtn.textContent = "移除连接";
+      removeBtn.disabled = runningSeats.length === 0;
+      removeBtn.onclick = async () => {
+        if (!sel.value) return;
+        removeBtn.disabled = true;
+        result.style.display = "block";
+        result.textContent = "正在移除本席位的配置块…";
+        try {
+          const res = await j("POST", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/remove-mcp", { seatId: sel.value, method: "auto", confirm: true });
+          result.className = "probe-result probe-ok";
+          result.textContent = res.detail;
+          await refreshAgentIntegrations();
+        } catch (e) {
+          result.className = "probe-result probe-err";
+          result.textContent = "移除失败：" + e.message;
+        } finally {
+          removeBtn.disabled = runningSeats.length === 0;
+        }
+      };
+      actions.append(removeBtn);
+    } else {
+      const note = document.createElement("span");
+      note.className = "agent-ver";
+      note.textContent = "这个产品还没有稳定的自动配置文件，请按其官方界面手动粘贴连接信息。";
+      actions.append(note);
+    }
+    let integrationSnippetBox = null;
+    if (Array.isArray(row.supportedActions) && row.supportedActions.includes("copy-config")) {
+      const snippetBox = document.createElement("div");
+      integrationSnippetBox = snippetBox;
+      snippetBox.className = "probe-result";
+      snippetBox.style.display = "none";
+      snippetBox.style.whiteSpace = "pre-wrap";
+      snippetBox.style.textAlign = "left";
+      let snippetData = null;
+      const loadSnippet = async () => {
+        if (!snippetData) snippetData = await j("GET", "/api/agent-integrations/" + encodeURIComponent(row.key) + "/snippet");
+        return snippetData;
+      };
+      const viewBtn = document.createElement("button");
+      viewBtn.type = "button";
+      viewBtn.className = "btn";
+      viewBtn.textContent = "查看配置片段";
+      viewBtn.onclick = async () => {
+        viewBtn.disabled = true;
+        snippetBox.style.display = "block";
+        snippetBox.className = "probe-result";
+        snippetBox.textContent = "正在读取配置片段…";
+        try {
+          const data = await loadSnippet();
+          snippetBox.className = "probe-result probe-ok";
+          snippetBox.textContent = data.instructions + "\\n\\n" + data.snippet;
+        } catch (e) {
+          snippetBox.className = "probe-result probe-err";
+          snippetBox.textContent = "读取配置片段失败：" + e.message;
+        } finally {
+          viewBtn.disabled = false;
+        }
+      };
+      actions.append(viewBtn);
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn";
+      copyBtn.textContent = "复制配置片段";
+      copyBtn.onclick = async () => {
+        copyBtn.disabled = true;
+        try {
+          const data = await loadSnippet();
+          await navigator.clipboard.writeText(data.snippet);
+          copyBtn.textContent = "已复制片段";
+          setTimeout(() => { copyBtn.textContent = "复制配置片段"; }, 1800);
+        } catch (e) {
+          snippetBox.style.display = "block";
+          snippetBox.className = "probe-result probe-err";
+          snippetBox.textContent = "复制配置片段失败：" + e.message;
+        } finally {
+          copyBtn.disabled = false;
+        }
+      };
+      actions.append(copyBtn);
+    }
+    main.append(actions);
+    item.append(main);
+    item.append(result);
+    if (integrationSnippetBox) item.append(integrationSnippetBox);
+    el.append(item);
+  }
+}
+
 async function refreshSeats() {
   const list = await j("GET", "/api/seats");
+  seatsCache = Array.isArray(list) ? list : [];
   const el = $("seats");
   el.replaceChildren();
-  if (list.length === 0) {
+  if (seatsCache.length === 0) {
     el.className = "empty-state";
     el.textContent = "暂无运行中的席位。";
     return;
   }
   el.className = "";
   const safeOrigin = safeHttpOrigin(hubOrigin);
-  for (const s of list) {
+  for (const s of seatsCache) {
     const row = document.createElement("div");
     row.className = "seat-row";
 

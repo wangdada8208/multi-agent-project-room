@@ -50,22 +50,35 @@ async function expectBoundedValidJsonl(file: string, maxLines: number, maxBytes:
   }
 }
 
+
+async function appendValidOrOversizeRejected(file: string, value: unknown, options: { maxLines: number; maxBytes: number }): Promise<boolean> {
+  try {
+    await appendJsonLineBounded(file, value, options);
+    return true;
+  } catch (error) {
+    assert.match((error as Error).message, /bounded_jsonl_record_too_large/);
+    return false;
+  }
+}
+
 test("property: randomized concurrent bounded JSONL appends recover from byte-half truncation", async () => {
   await fc.assert(
     fc.asyncProperty(jsonlCaseArb, async (input) => {
       await withTmp("mapr-pbt-jsonl-", async (dir) => {
         const file = path.join(dir, "events.jsonl");
         const options = { maxLines: input.maxLines, maxBytes: input.maxBytes };
+        await appendJsonLineBounded(file, { event: "seed" }, options);
 
         for (const [operationIndex, operation] of input.operations.entries()) {
           if (operation.type === "append-batch") {
-            await Promise.all(operation.values.map((value) => appendJsonLineBounded(file, value, options)));
+            await Promise.all(operation.values.map((value) => appendValidOrOversizeRejected(file, value, options)));
           } else {
             const size = await fileSize(file);
             if (size !== null && size > 1) {
               await truncate(file, Math.max(1, Math.floor(size / 2)));
             }
-            await appendJsonLineBounded(file, operation.repair, options);
+            const repaired = await appendValidOrOversizeRejected(file, operation.repair, options);
+            if (!repaired) await appendJsonLineBounded(file, { event: "repair" }, options);
           }
           await expectBoundedValidJsonl(file, input.maxLines, input.maxBytes, `after operation ${operationIndex} ${operation.type}`);
         }

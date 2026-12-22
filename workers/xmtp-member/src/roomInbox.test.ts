@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -155,7 +155,11 @@ test("time retention prunes expired bodies at startup and rewrites a clean ciphe
   inbox = await RoomInbox.open(file, options);
   assert.deepEqual(inbox.summary().map((item) => item.id), ["recent"]);
   assert.deepEqual(await readdir(`${file}.segments`), [], "startup pruning compacts the encrypted snapshot");
-  await assert.rejects(inbox.read({ cursor: 0, peek: true }), /invalid_cursor/);
+  // wave132d P1-3：已裁剪段的迟到 read 幂等返回空页（cursor=acknowledged=0），不再抛 invalid_cursor。
+  const stale = await inbox.read({ cursor: 0, peek: true });
+  assert.deepEqual(stale.messages, []);
+  assert.equal(stale.cursor, 0);
+  assert.equal(stale.acknowledged, 0);
   const out = await inbox.read({ cursor: 1, peek: true });
   assert.deepEqual(out.messages.map((item) => item.id), ["recent"]);
   const disk = await diskText(dir);
@@ -211,5 +215,18 @@ test("append segments compact atomically, replay is idempotent, and retention is
   assert.equal(await inbox.claim("m-7", message("m-7")), false, "recent duplicate stays fenced after replay");
   const first = await inbox.read({ cursor: 4, peek: true });
   assert.deepEqual(first.messages.map((item) => item.id), ["m-4", "m-5", "m-6", "m-7"]);
-  await assert.rejects(inbox.read({ cursor: 0, peek: true }), /invalid_cursor/);
+  // wave132d P1-3：保留窗外游标的迟到 peek 幂等为空页，不再抛 invalid_cursor。
+  const stale = await inbox.read({ cursor: 0, peek: true });
+  assert.deepEqual(stale.messages, []);
+  assert.equal(stale.cursor, stale.acknowledged);
+});
+
+test("a symlinked inbox encryption key fails closed instead of being trusted", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "parlor-inbox-key-symlink-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "inbox.json");
+  const outside = path.join(dir, "outside-key");
+  await writeFile(outside, `${Buffer.alloc(32, 7).toString("base64")}\n`, { mode: 0o600 });
+  await symlink(outside, `${file}.key`);
+  await assert.rejects(RoomInbox.open(file), /symlink|insecure/i);
 });

@@ -6,14 +6,32 @@ import logging
 
 from sqlalchemy import select
 
+from app.agent.service import agent_card_account_is_live
 from app.core.database import async_session
+from app.core.json_boundary import json_tree_has_nonfinite_number as _raw_nonfinite_json
 from app.models.agent_card import AgentCardRecord
+from app.permissions.service import _is_storable_id
 from app.a2a.url_policy import (
     validate_agent_card_url,
     safe_probe_agent_url,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _nonfinite_json(value: object) -> bool:
+    try:
+        return _raw_nonfinite_json(value)
+    except RecursionError:
+        return True
+
+
+def _card_skills(card_data) -> list:
+    """Return the storable skills list from a probed card, or empty."""
+    skills = card_data.get("skills", []) if isinstance(card_data, dict) else []
+    if isinstance(skills, list) and any(map(_nonfinite_json, skills)):
+        return []
+    return skills if isinstance(skills, list) else []
 
 
 class AgentDiscovery:
@@ -25,6 +43,8 @@ class AgentDiscovery:
         *, agent_user_id: str | None = None
     ) -> dict:
         """Register or update an agent. Upserts by agent_name + card_url."""
+        if not _is_storable_id(agent_name):
+            raise ValueError("Invalid agent name")
         # Verify and pin the agent card URL against SSRF policy before outbound request
         validated = validate_agent_card_url(card_url)
 
@@ -39,13 +59,16 @@ class AgentDiscovery:
             except Exception:
                 pass
 
-        skills = card_data.get("skills", []) if card_data else []
+        # A hostile/buggy agent card may answer 200 with a JSON array or
+        # scalar; only an object card can carry skills, and only a list
+        # shape is storable in the JSON column.
+        skills = _card_skills(card_data)
 
         async with async_session() as db:
             if agent_user_id is not None:
                 from app.models.user import User
                 from app.agent.service import authorize_agent_registration
-                actor = await db.get(User, agent_user_id, populate_existing=True)
+                actor = await db.get(User, agent_user_id, populate_existing=True) if _is_storable_id(agent_user_id) else None
                 await authorize_agent_registration(db, actor, agent_name)
             # Check for existing record with same name + url
             stmt = select(AgentCardRecord).where(
@@ -94,24 +117,62 @@ class AgentDiscovery:
                     last_seen_at=datetime.now(timezone.utc),
                 )
                 db.add(record)
+                await db.flush()
                 status = "registered"
 
+            record_id = record.id
             await db.commit()
-            await db.refresh(record)
 
         return {
-            "id": record.id,
+            "id": record_id,
             "agent_name": agent_name,
             "card_url": card_url,
             "status": status,
         }
 
     @staticmethod
+    async def find_by_name(agent_name: str) -> dict | None:
+        """Most recently seen active agent with this exact name, or None.
+
+        Task submission only needs the one routed target; fetching and
+        deduplicating every active registration per submit is wasted rows.
+        Selection matches list_available's dedupe winner for the name.
+        """
+        if not _is_storable_id(agent_name):
+            return None
+        async with async_session() as db:
+            stmt = (
+                select(AgentCardRecord)
+                .where(
+                    AgentCardRecord.is_active == True,
+                    agent_card_account_is_live(),
+                    AgentCardRecord.agent_name == agent_name,
+                )
+                .order_by(AgentCardRecord.last_seen_at.desc())
+                .limit(1)
+            )
+            record = (await db.execute(stmt)).scalars().first()
+        if record is None:
+            return None
+        return {
+            "id": record.id,
+            "name": record.agent_name,
+            "url": record.agent_card_url,
+            "capabilities": record.capabilities if record.capabilities else [],
+            "last_seen": (
+                record.last_seen_at.isoformat() if record.last_seen_at else None
+            ),
+        }
+
+    @staticmethod
     async def list_available(capability: str | None = None) -> list[dict]:
         """List active agents, optionally filtered by capability."""
+        if capability is not None and not _is_storable_id(capability):
+            return []
         async with async_session() as db:
             stmt = select(AgentCardRecord).where(
-                AgentCardRecord.is_active == True
+                AgentCardRecord.is_active == True,
+                agent_card_account_is_live(),
             ).order_by(AgentCardRecord.agent_name, AgentCardRecord.last_seen_at.desc())
             if capability:
                 stmt = stmt.where(
@@ -140,45 +201,3 @@ class AgentDiscovery:
             }
             for r in records
         ]
-
-    @staticmethod
-    async def health_check() -> dict:
-        """Check all registered agents. Marks unreachable ones as offline."""
-        async with async_session() as db:
-            result = await db.execute(
-                select(AgentCardRecord).where(AgentCardRecord.is_active == True)
-            )
-            records = result.scalars().all()
-            online = 0
-            offline = 0
-
-            for record in records:
-                # Re-validate every URL prior to outbound request
-                try:
-                    validated = validate_agent_card_url(record.agent_card_url)
-                except Exception:
-                    # Disallowed or invalid legacy URL: safely mark offline without probing
-                    record.is_active = False
-                    offline += 1
-                    continue
-
-                alive = False
-                for probe_path in ("/health", "/.well-known/agent-card.json"):
-                    try:
-                        resp = await safe_probe_agent_url(validated, probe_path, timeout=3.0)
-                        if resp.status_code == 200:
-                            alive = True
-                            break
-                    except Exception:
-                        continue
-
-                if alive:
-                    record.last_seen_at = datetime.now(timezone.utc)
-                    online += 1
-                else:
-                    record.is_active = False
-                    offline += 1
-
-            await db.commit()
-
-        return {"total": len(records), "online": online, "offline": offline}

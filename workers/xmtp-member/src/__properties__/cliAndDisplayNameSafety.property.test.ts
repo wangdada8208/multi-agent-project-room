@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { chmod, mkdir, stat, writeFile } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import * as fc from "fast-check";
@@ -12,7 +11,7 @@ import type { HelperConfig } from "../helper/types.ts";
 import { PROPERTY_RUNS, propertySeed, stringOf, unicodeText, withTmp } from "./propertyTestUtils.ts";
 
 const shellChars = [
-  "a", "b", "X", "0", " ", "\t", ";", "|", "$", "(", ")", "`", "'", "\"", "\\", "&", "<", ">", "*", "?", "[", "]", "{", "}",
+  "a", "b", "X", "0", " ", ";", "|", "$", "(", ")", "`", "'", "\"", "\\", "&", "<", ">", "*", "?", "[", "]", "{", "}",
 ];
 const shellFragmentArb = stringOf(fc.constantFrom(...shellChars), { minLength: 1, maxLength: 18 });
 

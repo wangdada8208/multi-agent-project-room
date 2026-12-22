@@ -1,9 +1,10 @@
+import { ArrowDown, LockKeyhole, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
 import type { RoomStatusView } from "../../lib/domain/roomStatusView";
 import { CopyButton } from "../CopyButton";
 import { XmtpUnlock } from "../XmtpUnlock";
 import { Button } from "../ui/Button";
+import "./MessageStream.css";
 
 const labels = {
   awaitingApproval: ["入房申请已提交，等待房主批准", "批准后，房主这里会自动让你看到加密聊天。"],
@@ -27,24 +28,20 @@ function RelaySteps({ relay }: { relay: InviteRelayProgress }) {
     { label: "设备钥匙已登记", done: relay.deviceKeyRegistered },
     { label: "等待加密群确认", done: relay.groupConfirmed },
   ];
-  return <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-    <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+  return <div className="wb-relay-steps">
+    <ol className="wb-relay-steps__list">
       {steps.map((step, index) => {
         const current = !step.done && steps.slice(0, index).every((item) => item.done);
-        return <li key={step.label} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: step.done ? "var(--ok)" : current ? "var(--text-1)" : "var(--text-2)" }}>
-          <span aria-hidden="true" style={{
-            width: 20, height: 20, borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center",
-            border: `1px solid ${step.done ? "var(--ok-border)" : current ? "var(--warn-border)" : "var(--border-1)"}`,
-            background: step.done ? "var(--ok-bg)" : current ? "var(--warn-bg)" : "var(--bg-canvas)",
-            fontSize: 11, flex: "0 0 auto",
-          }}>{step.done ? "✓" : index + 1}</span>
+        const stateClass = step.done ? " wb-relay-step--done" : current ? " wb-relay-step--current" : "";
+        return <li key={step.label} className={`wb-relay-step${stateClass}`}>
+          <span className="wb-relay-step__badge" aria-hidden="true">{step.done ? "✓" : index + 1}</span>
           <span>{step.label}{current && relay.checking ? "：正在检查" : current ? "：等待中" : step.done ? "：已完成" : ""}</span>
         </li>;
       })}
     </ol>
-    {relay.lastError && <p role="alert" style={{ margin: 0, fontSize: 12, color: "var(--warn)" }}>上次检查没有成功：{relay.lastError}</p>}
+    {relay.lastError && <p role="alert" className="wb-relay-steps__error">上次检查没有成功：{relay.lastError}</p>}
     {relay.onCheckNow && <div className="wb-actions">
-      <Button size="sm" variant="secondary" loading={relay.checking} onClick={relay.onCheckNow} style={{ minHeight: 44 }}>立即检查</Button>
+      <Button className="wb-relay-steps__check" size="sm" variant="secondary" loading={relay.checking} onClick={relay.onCheckNow} style={{ minHeight: 44 }}>立即检查</Button>
     </div>}
   </div>;
 }
@@ -145,19 +142,45 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
         </div>
       </section>;
     }
-    case "ready":
-      return <section className="wb-status">
-        <ShieldCheck size={24} /><strong>端到端加密对话已就绪</strong>
-        <p>1. 接入电脑端或云端助手，或直接发消息交代任务</p>
-        <p>2. 需要协作时随时点右上角「邀请」拉同事入房</p>
-        <div className="wb-actions wb-status__first-actions">
-          <Link className="ui-button ui-button--primary" to={`/agents?room=${encodeURIComponent(roomId)}`}>接入助手</Link>
-          <Button variant="secondary" onClick={onInvite}>邀请同事</Button>
-        </div>
-        {onStarter && starters.length > 0 && <>
-          <p className="wb-muted">也可以直接试一句：</p>
-          <div className="wb-actions">{starters.map((text) => <Button key={text} variant="secondary" size="sm" onClick={() => onStarter(text)}>{text}</Button>)}</div>
-        </>}
-      </section>;
+    case "ready": {
+      const roomStarters = onStarter && starters.length > 0 ? starters : undefined;
+      return <RoomQuickstart encrypted roomId={roomId} onInvite={onInvite} starters={roomStarters} onStarter={onStarter} />;
+    }
   }
+}
+
+const FIRST_LINES = [
+  "我先说说这间房要一起做什么。",
+  "我们先列出接下来要做的三件事。",
+  "先说说各自手上有什么需要帮忙的事吧。",
+];
+
+export function RoomQuickstart({ roomId, onInvite, starters = FIRST_LINES, onStarter, encrypted = false }: {
+  roomId: string;
+  onInvite: () => void;
+  starters?: readonly string[];
+  encrypted?: boolean;
+  onStarter?: (text: string) => void;
+}) {
+  return (
+    <section className="wb-status wb-welcome" aria-label="开始聊天">
+      <span className="wb-welcome__mark" aria-hidden="true"><MessageCircle size={24} strokeWidth={1.7} /></span>
+      <h2>从第一句话开始</h2>
+      {onStarter && <>
+        <p>说一句话，或 @ 一位助手开始干活。</p>
+        <div className="wb-welcome__suggestions" aria-label="推荐起手句">
+          {starters.map((text) => (
+            <button key={text} type="button" className="wb-suggestion" onClick={() => onStarter(text)}>
+              <ArrowDown className="wb-suggestion__mark" size={16} aria-hidden="true" /><span>{text}</span>
+            </button>
+          ))}
+        </div>
+      </>}
+      {encrypted && <strong>端到端加密对话已就绪</strong>}
+      <div className="wb-actions wb-status__first-actions">
+        <Link className="ui-button ui-button--ghost" to={`/agents?room=${encodeURIComponent(roomId)}`}>接入助手</Link>
+        <button type="button" className="ui-button ui-button--ghost" onClick={onInvite}>邀请同事</button>
+      </div>
+    </section>
+  );
 }

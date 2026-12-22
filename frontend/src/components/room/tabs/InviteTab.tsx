@@ -45,7 +45,7 @@ export function InviteTab({ permissions }: { permissions: PermissionsPanelProps 
     </section>
     <section className="wb-panel-card">
       <h3><Cloud size={16} />快速接入云端助手</h3>
-      {AGENT_PRESETS.filter((preset) => preset.mode === "cloud-agent").map((preset) => <div key={preset.id} className="wb-quick-agent">
+      {AGENT_PRESETS.filter((preset) => preset.mode === "cloud-agent").map((preset) => <div key={preset.id} className="wb-quick-agent pd-row">
         <div><strong>{preset.title}</strong><small>手机可用</small></div>
         {isOwner ? <Button variant="secondary" size="sm" onClick={() => setCloud(cloud?.id === preset.id ? null : preset)}>
           {cloud?.id === preset.id ? "收起" : "接入"}

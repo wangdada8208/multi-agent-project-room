@@ -1,6 +1,7 @@
 """In-process fallback accounting and Redis writeback helpers."""
 from __future__ import annotations
 
+import math
 import uuid
 from typing import Any
 
@@ -28,7 +29,7 @@ from app.auth.rate_limit_state import (
 
 def _rate_limit_keys(endpoint: str, ip: str, identifier: str | None) -> list[str]:
     keys = [f"{endpoint}:ip:{ip}"]
-    if identifier:
+    if isinstance(identifier, str) and identifier.strip():
         keys.append(f"{endpoint}:acc:{identifier.strip().casefold()}")
     return keys
 
@@ -54,17 +55,30 @@ def _unique_member(now: float) -> str:
 
 
 def _raise_for_result(result: Any) -> None:
+    if type(result) is not int:
+        raise ValueError("Unexpected rate-limit admission result")
+    if result == 0:
+        return
     if result == 1:
         raise HTTPException(status_code=429, detail="尝试次数太多，请稍后再试。")
     if result == 2:
         raise HTTPException(status_code=429, detail="失败次数太多，已锁定 10 分钟。请稍后再试。")
+    raise ValueError("Unexpected rate-limit admission result")
 
 
 def _entry_timestamp(entry: object) -> float:
+    if isinstance(entry, bool):
+        return 0.0
     if isinstance(entry, (int, float)):
-        return float(entry)
+        value = float(entry)
+        if value < 0.0:
+            return 0.0
+        return value if math.isfinite(value) else 0.0
     try:
-        return float(str(entry).split(":", 1)[0])
+        value = float(str(entry).split(":", 1)[0])
+        if value < 0.0:
+            return 0.0
+        return value if math.isfinite(value) else 0.0
     except (TypeError, ValueError):
         return 0.0
 
@@ -73,11 +87,6 @@ def _mark_fallback_dirty_locked(keys: list[str]) -> None:
     version = _clock().monotonic_ns()
     for key in keys:
         _fallback_dirty_versions[key] = version
-
-
-def _mark_fallback_dirty(keys: list[str]) -> None:
-    with _fallback_state_lock:
-        _mark_fallback_dirty_locked(keys)
 
 
 def _touch_fallback_dirty_locked(keys: list[str]) -> None:

@@ -320,13 +320,13 @@ return {
     switch_tab(owner_tab)
     activate_tab(owner_tab)
     goto_url(web + "/approvals")
-    wait(lambda: body_has("待审批"), "owner approvals center", 25)
+    wait(lambda: body_has("待你拍板"), "owner approvals center", 25)
     member_display = json.dumps("Wave6B Member")
     member_username = json.dumps("@" + member_user)
     wait(lambda: js("Boolean([...document.querySelectorAll('.approval-item')].find(row=>row.innerText.includes(%s)&&row.innerText.includes(%s)))" % (member_display, member_username)), "member identity in approvals center", 30)
     identity_rows = js("""(()=>[...document.querySelectorAll('.approval-item')].map(row=>({text:row.innerText,approve:Boolean([...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='同意'))})))()""")
     identity_row = next((row for row in identity_rows if "Wave6B Member" in row["text"] and "@" + member_user in row["text"]), None)
-    expected_identity = "Wave6B Member · 协作者 · 通过邀请链接"
+    expected_identity = "Wave6B Member · 通过邀请链接"
     if not identity_row or not identity_row["approve"] or expected_identity not in identity_row["text"] or "谁要来" not in identity_row["text"] or "同意后" not in identity_row["text"] or "拒绝后" not in identity_row["text"]:
         raise RuntimeError("owner approvals center did not show the applicant real identity and three-answer decision facts: " + json.dumps(identity_rows, ensure_ascii=False))
     shot("05-approvals-identity.png")
@@ -655,17 +655,17 @@ return {
  attention:Boolean(document.querySelector('.wb-attention')),
  attentionText:document.querySelector('.wb-attention')?.innerText||'',
  railPills:[...document.querySelectorAll('.app-rail__status-pill')].map(x=>x.textContent.trim()),
- cardPills:[...document.querySelectorAll('.wb-room-status-pill')].map(x=>x.textContent.trim()),
+ cardPills:[...document.querySelectorAll('.wb-room-card__status')].map(x=>x.textContent.trim()),
  homeSummary:rows.filter(r=>r.path==='/api/v1/home-summary').length,
  roomsList:rows.filter(r=>r.path==='/api/v1/rooms').length,
  fanout
 }})()""")
-    if calm_state["attention"] or any(text != "空闲" for text in calm_state["railPills"] + calm_state["cardPills"]):
+    if calm_state["attention"] or not calm_state["railPills"] or any(text != "空闲待命" for text in calm_state["railPills"]) or any(text not in ("空闲待命", "空闲") for text in calm_state["cardPills"]):
         raise RuntimeError("calm home did not settle into the Wave53A idle four-state pills: " + json.dumps(calm_state, ensure_ascii=False))
     if calm_state["homeSummary"] != 1 or calm_state["roomsList"] != 0 or calm_state["fanout"] != 0:
         raise RuntimeError("calm /home fanout invariant failed: " + json.dumps(calm_state, ensure_ascii=False))
     shot("05-home-calm-idle-pills.png")
-    emit("wave31b-home-calm", "once approval and work states were resolved the attention queue disappeared and every left-rail/room-card pill settled to 空闲 while /home still used exactly one home-summary request", counts={key: calm_state[key] for key in ("homeSummary", "roomsList", "fanout")})
+    emit("wave31b-home-calm", "once approval and work states were resolved the attention queue disappeared and every left-rail/room-card pill settled to 空闲待命 while /home still used exactly one home-summary request", counts={key: calm_state[key] for key in ("homeSummary", "roomsList", "fanout")})
     (proof / "05-team-results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
 finally:
     for ctx in contexts:

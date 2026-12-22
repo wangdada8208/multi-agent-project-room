@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
+from conftest import flush_work_states_for_tests, reset_work_state_circuit_for_tests
 from hypothesis import HealthCheck, given, settings, strategies as st
 from sqlalchemy import Engine, event, insert
 
@@ -76,10 +77,10 @@ def fake_work_state_backend(monkeypatch):
 
     monkeypatch.setattr(work_state, "_get_redis_async", get_fake)
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
     yield fake
     work_state._fallback.clear()
-    work_state.reset_work_state_circuit_for_tests()
+    reset_work_state_circuit_for_tests()
 
 
 

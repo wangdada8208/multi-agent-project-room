@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { EventEmitter, once } from "node:events";
 import os from "node:os";
 import path from "node:path";
@@ -25,7 +25,7 @@ async function withTmp(fn: (dir: string) => Promise<void>): Promise<void> {
   try {
     await fn(dir);
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true, maxRetries: 6, retryDelay: 50 });
   }
 }
 
@@ -72,6 +72,27 @@ test("SeatStore: 文件或目录权限不对时拒绝读取（S5）", async () =
     await chmod(file, 0o600);
     await chmod(path.join(root, "seats", "s-1"), 0o755);
     await assert.rejects(() => store.get("s-1"), /permissions too open/);
+  });
+});
+
+
+test("SeatStore: symlinked seat directories and seat.json files fail closed", async () => {
+  await withTmp(async (root) => {
+    const store = createSeatStore(root);
+    const outside = path.join(root, "outside");
+    await mkdir(outside, { recursive: true, mode: 0o700 });
+    await chmod(outside, 0o700);
+    const rec = seatRecord("s-1");
+    await writeFile(path.join(outside, "seat.json"), JSON.stringify(rec), { mode: 0o600 });
+    await chmod(path.join(outside, "seat.json"), 0o600);
+    await mkdir(path.join(root, "seats"), { recursive: true });
+    await symlink(outside, path.join(root, "seats", "s-1"));
+    await assert.rejects(() => store.get("s-1"), /symlink|insecure/i);
+
+    await rm(path.join(root, "seats", "s-1"), { force: true, maxRetries: 6, retryDelay: 50 });
+    await mkdir(path.join(root, "seats", "s-1"), { recursive: true });
+    await symlink(path.join(outside, "seat.json"), path.join(root, "seats", "s-1", "seat.json"));
+    await assert.rejects(() => store.get("s-1"), /symlink|insecure/i);
   });
 });
 
@@ -360,17 +381,21 @@ test("SeatSupervisor.stopAll 杀掉全部席位进程", { timeout: 10_000 }, asy
     await store.save(seatRecord("s-2", { roomId: "room-2", consolePort: SEAT_PORT_BASE + 1 }));
     const recorder = workStateRecorder();
     const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
-    await sup.start("s-1");
-    await sup.start("s-2");
-    await recorder.waitForCount("working", 2);
-    const pids = await Promise.all(["s-1", "s-2"].map(async (id) =>
-      Number(await readFile(path.join(root, "seats", id, "xmtp", "dev", "pid"), "utf8"))));
-    await sup.stopAll();
-    for (const pid of pids) {
-      assert.throws(() => process.kill(pid, 0), /ESRCH/);
+    try {
+      await sup.start("s-1");
+      await sup.start("s-2");
+      await recorder.waitForCount("working", 2);
+      const pids = await Promise.all(["s-1", "s-2"].map(async (id) =>
+        Number(await readFile(path.join(root, "seats", id, "xmtp", "dev", "pid"), "utf8"))));
+      await sup.stopAll();
+      for (const pid of pids) {
+        assert.throws(() => process.kill(pid, 0), /ESRCH/);
+      }
+      const views = await sup.views();
+      assert.deepEqual(views.map((v) => v.status).sort(), ["stopped", "stopped"]);
+    } finally {
+      await sup.stopAll();
     }
-    const views = await sup.views();
-    assert.deepEqual(views.map((v) => v.status).sort(), ["stopped", "stopped"]);
   });
 });
 
@@ -424,16 +449,20 @@ test("SeatSupervisor work-state：成员 IPC 只把四态枚举交给父进程�
       workStateReporter: recorder.reporter,
       workstreamHeartbeatReporter: workstream.reporter,
     }));
-    await sup.start("s-ipc");
-    await recorder.waitForCount("needs_review");
-    assert.deepEqual(recorder.events, [{ roomId: "room-1", seatId: "s-ipc", state: "needs_review" }]);
-    assert.deepEqual(workstream.events, [{ roomId: "room-1", seatId: "s-ipc", kind: "assistant_finished" }]);
-    assert.equal(JSON.stringify(workstream.events).includes("房间明文"), false);
+    try {
+      await sup.start("s-ipc");
+      await recorder.waitForCount("needs_review");
+      assert.deepEqual(recorder.events, [{ roomId: "room-1", seatId: "s-ipc", state: "needs_review" }]);
+      assert.deepEqual(workstream.events, [{ roomId: "room-1", seatId: "s-ipc", kind: "assistant_finished" }]);
+      assert.equal(JSON.stringify(workstream.events).includes("房间明文"), false);
 
-    await sup.stop("s-ipc");
-    await recorder.waitForCount("idle");
-    assert.equal(recorder.events.at(-1)?.state, "idle");
-    assert.equal(workstream.events.at(-1)?.kind, "idle");
+      await sup.stop("s-ipc");
+      await recorder.waitForCount("idle");
+      assert.equal(recorder.events.at(-1)?.state, "idle");
+      assert.equal(workstream.events.at(-1)?.kind, "idle");
+    } finally {
+      await sup.stopAll();
+    }
   });
 });
 
@@ -445,10 +474,13 @@ test("SeatSupervisor work-state：席位进程异常退出报告 blocked", { tim
     await store.save(seatRecord("s-crash"));
     const recorder = workStateRecorder();
     const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
-    await sup.start("s-crash");
-    await recorder.waitForCount("blocked");
-    assert.equal(recorder.events[0].state, "blocked");
-    await sup.stopAll();
+    try {
+      await sup.start("s-crash");
+      await recorder.waitForCount("blocked");
+      assert.equal(recorder.events[0].state, "blocked");
+    } finally {
+      await sup.stopAll();
+    }
   });
 });
 
@@ -466,11 +498,15 @@ test("SeatSupervisor work-state：成员进程 exit 0 是明确停机，报告 i
     await store.save(seatRecord("s-clean"));
     const recorder = workStateRecorder();
     const sup = createSeatSupervisor(fakeDeps(root, member, { workStateReporter: recorder.reporter }));
-    await sup.start("s-clean");
-    await recorder.waitForCount("idle");
-    const hits = (await readFile(path.join(root, "seats", "s-clean", "xmtp", "dev", "hits.log"), "utf8")).trim().split("\n");
-    assert.equal(hits.length, 1);
-    assert.equal((await sup.views()).find((view) => view.seatId === "s-clean")?.status, "stopped");
+    try {
+      await sup.start("s-clean");
+      await recorder.waitForCount("idle");
+      const hits = (await readFile(path.join(root, "seats", "s-clean", "xmtp", "dev", "hits.log"), "utf8")).trim().split("\n");
+      assert.equal(hits.length, 1);
+      assert.equal((await sup.views()).find((view) => view.seatId === "s-clean")?.status, "stopped");
+    } finally {
+      await sup.stopAll();
+    }
   });
 });
 
@@ -505,16 +541,20 @@ test("SeatSupervisor work-state：崩溃重启稳定后补报 idle，清除陈�
       restartDelayMs: () => 10,
       markRunningMs: 20,
     }));
-    await sup.start("s-recover");
-    await recorder.waitForCount("blocked");
-    const scheduled = once(spawned, "scheduled");
-    t.mock.timers.tick(10);
-    await scheduled;
-    t.mock.timers.tick(20);
-    clock.mock.restore();
-    await recorder.waitForCount("idle");
-    assert.deepEqual(recorder.events.map((event) => event.state), ["blocked", "idle"]);
-    await sup.stopAll();
+    try {
+      await sup.start("s-recover");
+      await recorder.waitForCount("blocked");
+      const scheduled = once(spawned, "scheduled");
+      t.mock.timers.tick(10);
+      await scheduled;
+      t.mock.timers.tick(20);
+      clock.mock.restore();
+      await recorder.waitForCount("idle");
+      assert.deepEqual(recorder.events.map((event) => event.state), ["blocked", "idle"]);
+    } finally {
+      clock.mock.restore();
+      await sup.stopAll();
+    }
   });
 });
 
@@ -540,14 +580,18 @@ test("SeatSupervisor.stop 取消仍在准备的异步 spawn，关停后不得再
       },
     });
     const sup = createSeatSupervisor(deps);
-    const entered = once(engine, "entered");
-    const starting = sup.start("s-late");
-    await entered;
-    await sup.stop("s-late");
-    engine.emit("resume");
-    await starting;
-    assert.equal((await sup.views())[0].status, "stopped");
-    await assert.rejects(readFile(path.join(root, "seats", "s-late", "xmtp", "dev", "pid"), "utf8"), /ENOENT/);
+    try {
+      const entered = once(engine, "entered");
+      const starting = sup.start("s-late");
+      await entered;
+      await sup.stop("s-late");
+      engine.emit("resume");
+      await starting;
+      assert.equal((await sup.views())[0].status, "stopped");
+      await assert.rejects(readFile(path.join(root, "seats", "s-late", "xmtp", "dev", "pid"), "utf8"), /ENOENT/);
+    } finally {
+      await sup.stopAll();
+    }
   });
 });
 
@@ -563,13 +607,15 @@ test("SeatSupervisor zero-plaintext boundary: member stdout/stderr is not forwar
     let forwarded = "";
     process.stdout.write = ((chunk: unknown) => { forwarded += String(chunk); return true; }) as typeof process.stdout.write;
     process.stderr.write = ((chunk: unknown) => { forwarded += String(chunk); return true; }) as typeof process.stderr.write;
+    let sup: ReturnType<typeof createSeatSupervisor> | undefined;
     try {
-      const sup = createSeatSupervisor(fakeDeps(root, member));
+      sup = createSeatSupervisor(fakeDeps(root, member));
       await sup.start("s-noisy");
       await new Promise((resolve) => setTimeout(resolve, 100));
       await sup.stop("s-noisy");
       assert.equal(forwarded.includes(sentinel), false);
     } finally {
+      await sup?.stopAll();
       process.stdout.write = originalStdout;
       process.stderr.write = originalStderr;
     }

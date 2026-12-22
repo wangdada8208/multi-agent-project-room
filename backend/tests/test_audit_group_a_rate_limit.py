@@ -35,9 +35,9 @@ from app.auth.rate_limit import (
     _unique_member,
     check_rate_limit,
     clear_attempts,
-    record_attempt,
 )
 from app.config import get_settings
+from conftest import flush_rate_limit_redis_state
 
 
 # ---------------------------------------------------------------------------
@@ -73,11 +73,11 @@ def reset_limiter():
     rate_limit._redis_async_loop = None
     rate_limit._attempts.clear()
     rate_limit._blocked_until.clear()
-    rate_limit._flush_redis_state()
+    flush_rate_limit_redis_state()
     yield
     rate_limit._attempts.clear()
     rate_limit._blocked_until.clear()
-    rate_limit._flush_redis_state()
+    flush_rate_limit_redis_state()
 
 
 # ===========================================================================
@@ -680,7 +680,7 @@ def test_sync_callers_do_not_leak_coroutines():
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
         check_rate_limit(request, "login", identifier="sync-caller")
-        record_attempt(request, "login", identifier="sync-caller")
+        check_rate_limit(request, "login", identifier="sync-caller")
         clear_attempts(request, "login", identifier="sync-caller")
 
 

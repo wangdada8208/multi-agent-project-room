@@ -151,8 +151,8 @@ async def test_member_management_errors_are_plain_chinese(client: AsyncClient, a
 @pytest.mark.asyncio
 async def test_room_and_invite_not_found_errors_are_plain_chinese(client: AsyncClient, auth_headers: dict[str, str]):
     room = await client.get("/api/v1/rooms/not-a-room", headers=auth_headers)
-    assert room.status_code == 404
-    assert room.json()["detail"] == "房间不存在或已关闭"
+    assert room.status_code == 403
+    assert room.json()["detail"] == "你还没有这个房间的访问权限"
 
     invite = await client.get("/api/v1/invites/not-a-token")
     assert invite.status_code == 404

@@ -15,15 +15,18 @@ import json
 import re
 import time
 import uuid
+from dataclasses import dataclass
 import anyio
 from contextlib import asynccontextmanager
 from google.protobuf.json_format import MessageToDict, ParseDict, ParseError
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 from starlette.routing import Route
-from sse_starlette.sse import EventSourceResponse
-from sqlalchemy import false, func, select
+from sse_starlette.sse import EventSourceResponse, SendTimeoutError
+from sqlalchemy import and_, false, func, or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 from functools import wraps
 from a2a.auth.user import User as SDKUser
 from a2a.server.context import ServerCallContext
@@ -37,7 +40,11 @@ from a2a.utils.errors import (A2AError, InvalidParamsError, InvalidRequestError,
 from a2a.utils.errors import JSON_RPC_ERROR_CODE_MAP
 from a2a.server.jsonrpc_models import JSONRPCError
 from a2a.server.request_handlers.response_helpers import build_error_response
-from a2a.utils.error_handlers import build_rest_error_payload
+from a2a.utils import error_handlers as a2a_error_handlers
+from app.core.json_boundary import json_depth_exceeded, json_text_has_forbidden_escape, json_text_has_nonfinite_number
+from app.core.pagination import is_canonical_integer_text
+from app.permissions.service import get_room_access
+from app.core.text import message_text_is_clean
 from app.core.security import decode_access_token, validate_session_claims
 from app.models.user import User
 from app.models.room import Room
@@ -50,20 +57,60 @@ from app.a2a.event_wakeup import session_database_url, task_wakeup_subscription
 
 quota_policy = SSEGlobalQuota()
 logger = logging.getLogger(__name__)
+
+_upstream_build_rest_error_payload = a2a_error_handlers.build_rest_error_payload
+_HTTP_ERROR_STATUSES = {
+    400: 'INVALID_ARGUMENT',
+    401: 'UNAUTHENTICATED',
+    403: 'PERMISSION_DENIED',
+    404: 'NOT_FOUND',
+    409: 'ABORTED',
+    413: 'RESOURCE_EXHAUSTED',
+    429: 'RESOURCE_EXHAUSTED',
+    503: 'UNAVAILABLE',
+}
+
+
+if getattr(_upstream_build_rest_error_payload, '_mapr_http_exception_boundary', False):
+    build_rest_error_payload = _upstream_build_rest_error_payload
+else:
+    _upstream_payload_builder = _upstream_build_rest_error_payload
+
+    def build_rest_error_payload(error):
+        # The installed a2a-sdk REST decorator has no HTTPException hook. Keep the
+        # application-specific status boundary instead of collapsing it to 500.
+        if isinstance(error, HTTPException):
+            message = error.detail if isinstance(error.detail, str) else 'Request failed'
+            return {'error': {
+                'code': error.status_code,
+                'status': _HTTP_ERROR_STATUSES.get(error.status_code, 'UNKNOWN'),
+                'message': message,
+            }}
+        return _upstream_payload_builder(error)
+
+    build_rest_error_payload._mapr_upstream = _upstream_payload_builder
+    build_rest_error_payload._mapr_http_exception_boundary = True
+    a2a_error_handlers.build_rest_error_payload = build_rest_error_payload
+
 HUB_ID = str(uuid.uuid4())
 
 PAGE_SIZE = 100
 # Idempotency keys are stored and compared verbatim; never truncated. The
 # allowed alphabet keeps them safe as log/SQL values and portable across clients.
 IDEMPOTENCY_KEY_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
+
+
+def _idempotency_key_is_exact(value: object) -> bool:
+    return isinstance(value, str) and IDEMPOTENCY_KEY_RE.fullmatch(value) is not None
+
+
 STREAM_SECONDS = 60.0
 POLL_SECONDS = 0.25
 IDLE_MAX_SECONDS = 2.0
 HEARTBEAT_SECONDS = 10.0
-MAX_STREAMS = 64
-MAX_USER_STREAMS = 4
 BLOCKING_SECONDS = 60.0
 SSE_DB_SECONDS = 3.0
+SSE_DB_CLOSE_SECONDS = 1.0
 INTERRUPTED_STATUSES = ('input_required',)
 # ListTasks pages over the *permission-filtered* stream, so a raw SQL window can
 # never be emitted verbatim. Rows are scanned in bounded batches until the page
@@ -158,6 +205,9 @@ def decode_http_token(token):
 
 
 async def authenticate(request, db):
+    principal = getattr(getattr(request, 'state', None), 'principal', None)
+    if isinstance(principal, User):
+        return principal
     header = request.headers.get('authorization', '')
     if not header.startswith('Bearer '):
         raise HTTPException(401, 'Authentication required')
@@ -201,36 +251,88 @@ async def stream_access(request, db, task_id):
 
 
 async def room_role(db, room_id, user):
-    room = await db.get(Room, room_id) if room_id else None
-    perm = (await db.execute(select(RoomPermission).where(
-        RoomPermission.room_id == room_id, RoomPermission.user_id == user.id))).scalar_one_or_none()
+    room, perm = await get_room_access(room_id, user, db)
     if not room or not room.is_active or not perm or perm.role not in ('owner', 'member', 'viewer'):
         raise HTTPException(403, 'Access denied')
     return room, perm.role
 
 
 async def check_task(db, task_id, user, cancel=False):
-    task = await db.get(A2ATask, task_id)
-    if not task:
-        # Do not distinguish unknown IDs from inaccessible IDs.
-        raise HTTPException(403, 'Access denied')
-    room, role = await room_role(db, task.room_id, user)
+    if not cancel and user.user_type == 'agent':
+        # ListTasks primes this session-scoped snapshot only after its batched
+        # SQL authorization and target-collision reads; every other caller
+        # continues through the full fresh validation below.
+        batch = db.info.get('a2a.agent-list-validation')
+        if batch is not None:
+            if batch.get('user_id') != user.id:
+                raise HTTPException(403, 'Access denied')
+            entry = batch.get('visible', {}).get(task_id)
+            if entry is None:
+                raise HTTPException(403, 'Access denied')
+            return entry
+
+    if cancel:
+        task = await db.get(A2ATask, task_id)
+        if not task:
+            raise HTTPException(403, 'Access denied')
+        if db.get_bind().dialect.name == 'postgresql':
+            await db.execute(select(Room.id).where(Room.id == task.room_id).with_for_update())
+        room = await db.get(Room, task.room_id, populate_existing=True)
+        permission = (await db.execute(select(RoomPermission).where(
+            RoomPermission.room_id == task.room_id,
+            RoomPermission.user_id == user.id,
+        ).execution_options(populate_existing=True))).scalar_one_or_none()
+        if not room or not room.is_active or not permission or permission.role not in ('owner', 'member', 'viewer'):
+            raise HTTPException(403, 'Access denied')
+        role = permission.role
+    else:
+        # Authorize task, room, and caller role in one round trip for the
+        # ordinary read path. Cancellation keeps its serialized room lock in
+        # the branch above instead of weakening that critical section.
+        stmt = (
+            select(A2ATask, Room, RoomPermission)
+            .select_from(A2ATask)
+            .join(Room, Room.id == A2ATask.room_id)
+            .outerjoin(
+                RoomPermission,
+                and_(
+                    RoomPermission.room_id == A2ATask.room_id,
+                    RoomPermission.user_id == user.id,
+                ),
+            )
+            .where(A2ATask.id == task_id)
+            .execution_options(populate_existing=True)
+        )
+        row = (await db.execute(stmt)).first()
+        if row is None:
+            # Do not distinguish unknown IDs from inaccessible IDs.
+            raise HTTPException(403, 'Access denied')
+        task, room, permission = row
+        if not room.is_active or not permission or permission.role not in ('owner', 'member', 'viewer'):
+            raise HTTPException(403, 'Access denied')
+        role = permission.role
+
     if user.user_type == 'agent':
         from app.chat.delivery_service import slug
         target_slug = slug(task.target_agent) if task.target_agent else ""
         target_clean = task.target_agent.strip().lower() if task.target_agent else ""
-        stmt = select(User).where(
+        sponsor = aliased(User)
+        stmt = select(User, sponsor).select_from(User).outerjoin(
+            sponsor, sponsor.id == user.owner_user_id,
+        ).where(
             (User.id == task.target_agent)
             | (func.lower(User.username) == target_clean)
             | (func.lower(func.replace(User.username, " ", "_")) == target_slug)
             | (User.id == user.id)
         )
-        targets = (await db.execute(stmt)).scalars().all()
+        # Keep the sponsor row in the identity map through the owner check.
+        target_rows = (await db.execute(stmt.execution_options(populate_existing=True))).all()
+        targets = [candidate for candidate, _sponsor in target_rows]
         matches = [u for u in targets if task.target_agent == u.id or (task.target_agent and slug(task.target_agent) == slug(u.username))]
         if len(matches) != 1 or matches[0].id != user.id or not user.owner_user_id or role == 'viewer':
             raise HTTPException(403, 'Access denied')
         owner = await db.get(User, user.owner_user_id)
-        if not owner or owner.user_type != 'human':
+        if not owner or owner.user_type != 'human' or not owner.is_active:
             raise HTTPException(403, 'Access denied')
         _, owner_role = await room_role(db, room.id, owner)
         if owner_role == 'viewer':
@@ -244,12 +346,75 @@ async def check_task(db, task_id, user, cancel=False):
             raise HTTPException(403, 'Access denied')
     return task, room
 
+@dataclass(frozen=True)
+class _RoomTransportSnapshot:
+    transport: str
 
-async def check_send(db, params, user):
+
+def _agent_identity_match(target_agent: str | None, user: User) -> bool:
+    if not target_agent:
+        return False
+    from app.chat.delivery_service import slug
+    return target_agent == user.id or slug(target_agent) == slug(user.username)
+
+
+async def _target_collision_candidates(db: AsyncSession, targets: set[str]) -> list[User]:
+    """Fetch the same broad candidate set `check_task` used, but once per page batch."""
+    if not targets:
+        return []
+    from app.chat.delivery_service import slug
+    ordered = sorted(targets)
+    cleaned = {target.strip().lower() for target in ordered}
+    slugged = {slug(target) for target in ordered}
+    stmt = select(User).where(or_(
+        User.id.in_(ordered),
+        func.lower(User.username).in_(cleaned),
+        func.lower(func.replace(User.username, " ", "_")).in_(slugged),
+    ))
+    return list((await db.execute(stmt)).scalars().all())
+
+
+def _target_visible_to_agent(target_agent: str | None, user: User, candidates: list[User]) -> bool:
+    if not _agent_identity_match(target_agent, user):
+        return False
+    from app.chat.delivery_service import slug
+    users_by_id = {user.id: user}
+    for candidate in candidates:
+        users_by_id[candidate.id] = candidate
+    matches = [
+        candidate for candidate in users_by_id.values()
+        if target_agent == candidate.id or (target_agent and slug(target_agent) == slug(candidate.username))
+    ]
+    return len(matches) == 1 and matches[0].id == user.id
+
+
+async def _serialized_room(db, room_id):
+    if not room_id:
+        return None
+    statement = select(Room).where(Room.id == room_id).with_for_update()
+    return (await db.execute(statement.execution_options(populate_existing=True))).scalar_one_or_none()
+
+
+async def _serialized_room_role(db, room, room_id, user):
+    permission = (await db.execute(select(RoomPermission).where(
+        RoomPermission.room_id == room_id,
+        RoomPermission.user_id == user.id,
+    ).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
+    if not room or not room.is_active or not permission or permission.role not in ('owner', 'member', 'viewer'):
+        raise HTTPException(403, 'Access denied')
+    return permission.role
+
+
+async def check_send(db, params, user, *, for_write=False):
     msg = params.message
     metadata = MessageToDict(msg.metadata)
     room_id = metadata.get('roomId') or metadata.get('room_id')
-    room, role = await room_role(db, room_id, user)
+    serialize = for_write and db.get_bind().dialect.name == 'postgresql'
+    if serialize:
+        room = await _serialized_room(db, room_id)
+        role = await _serialized_room_role(db, room, room_id, user)
+    else:
+        room, role = await room_role(db, room_id, user)
     if user.user_type != 'human' or role not in ('owner', 'member'):
         raise HTTPException(403, 'Access denied')
     if msg.task_id:
@@ -270,10 +435,14 @@ async def check_send(db, params, user):
     if not target or target.user_type != 'agent' or not target.owner_user_id:
         raise HTTPException(403, 'Access denied')
     owner = await db.get(User, target.owner_user_id)
-    if not owner or owner.user_type != 'human':
+    if not owner or owner.user_type != 'human' or not target.is_active or not owner.is_active:
         raise HTTPException(403, 'Access denied')
-    _, target_role = await room_role(db, room.id, target)
-    _, owner_role = await room_role(db, room.id, owner)
+    if serialize:
+        target_role = await _serialized_room_role(db, room, room.id, target)
+        owner_role = await _serialized_room_role(db, room, room.id, owner)
+    else:
+        _, target_role = await room_role(db, room.id, target)
+        _, owner_role = await room_role(db, room.id, owner)
     if target_role == 'viewer' or owner_role == 'viewer':
         raise HTTPException(403, 'Access denied')
     return room, target
@@ -294,7 +463,7 @@ class SQLRequestHandler(DefaultRequestHandler):
     async def on_message_send(self, params, context):
         async with sessions() as db:
             user = await authenticate(context.state['request'], db)
-            room, target = await check_send(db, params, user)
+            room, target = await check_send(db, params, user, for_write=True)
             # Snapshot every scalar we need before any flush/rollback: an async
             # rollback expires attached ORM instances, and later attribute reads
             # would raise MissingGreenlet outside the greenlet context.
@@ -306,8 +475,11 @@ class SQLRequestHandler(DefaultRequestHandler):
             from app.chat.delivery_service import create_delivery, offer, slug
             target_slug = slug(target_username)
             text = sanitize_payload('\n'.join(p.text for p in params.message.parts))
+            if not message_text_is_clean(text):
+                raise HTTPException(400, 'Invalid message')
             metadata = getattr(params.message, 'metadata', None) or {}
             client_msg_id = None
+            invalid_client_msg_id = False
             try:
                 if hasattr(metadata, 'DESCRIPTOR'):
                     from google.protobuf.json_format import MessageToDict
@@ -316,21 +488,30 @@ class SQLRequestHandler(DefaultRequestHandler):
                     meta_dict = metadata
                 else:
                     meta_dict = dict(metadata)
-                raw_meta = meta_dict.get('client_message_id') or meta_dict.get('clientMessageId')
-                if raw_meta and str(raw_meta).strip():
-                    client_msg_id = str(raw_meta).strip()
+                if 'client_message_id' in meta_dict or 'clientMessageId' in meta_dict:
+                    raw_meta = meta_dict['client_message_id'] if 'client_message_id' in meta_dict else meta_dict['clientMessageId']
+                    if type(raw_meta) is not str or not raw_meta:
+                        invalid_client_msg_id = True
+                    else:
+                        client_msg_id = raw_meta
             except Exception:
                 pass
+            if invalid_client_msg_id:
+                raise HTTPException(400, 'Invalid idempotency key format')
 
             if not client_msg_id:
                 std_msg_id = getattr(params.message, 'message_id', None) or getattr(params.message, 'messageId', None)
                 if not std_msg_id and isinstance(params.message, dict):
                     std_msg_id = params.message.get('message_id') or params.message.get('messageId')
-                if std_msg_id and str(std_msg_id).strip():
+                if std_msg_id:
                     client_msg_id = str(std_msg_id).strip()
+                    if not client_msg_id or client_msg_id != str(std_msg_id):
+                        raise HTTPException(400, 'Invalid idempotency key format')
 
             if client_msg_id and not IDEMPOTENCY_KEY_RE.match(client_msg_id):
                 # Never silently truncate or normalize: reject and let the client fix it.
+                raise HTTPException(400, 'Invalid idempotency key format')
+            if client_msg_id and not _idempotency_key_is_exact(client_msg_id):
                 raise HTTPException(400, 'Invalid idempotency key format')
 
             is_new_task = True
@@ -421,6 +602,8 @@ class SQLRequestHandler(DefaultRequestHandler):
                             is_new_task = False
                             break
                         try:
+                            user = await authenticate(context.state['request'], db)
+                            await check_send(db, params, user, for_write=True)
                             task, _ = await TaskService.create_task(db,
                                 query=text,
                                 source_agent=user_id, target_agent=target_username, room_id=room_id, source_message_id=existing_msg.id,
@@ -472,13 +655,18 @@ class SQLRequestHandler(DefaultRequestHandler):
 
     @storage_boundary
     async def on_get_task(self, params, context):
-        async with sessions() as db:
-            user = await authenticate(context.state['request'], db)
-            task, room = await check_task(db, params.id, user)
-            result = self.task_store._to_sdk_task(task)
-            if room.transport == 'xmtp' or task.status == 'failed':
-                result.ClearField('artifacts')
-            return result
+        request = context.state['request']
+        prevalidated = getattr(getattr(request, 'state', None), 'prevalidated_get_task', None)
+        if prevalidated is not None and prevalidated[0] == params.id:
+            _task_id, task, room = prevalidated
+        else:
+            async with sessions() as db:
+                user = await authenticate(context.state['request'], db)
+                task, room = await check_task(db, params.id, user)
+        result = self.task_store._to_sdk_task(task)
+        if room.transport == 'xmtp' or task.status == 'failed':
+            result.ClearField('artifacts')
+        return result
 
     @storage_boundary
     async def on_cancel_task(self, params, context):
@@ -504,7 +692,7 @@ class SQLRequestHandler(DefaultRequestHandler):
             # Filter by active room and role in SQL before pagination bounds so
             # the offset/limit window never drifts when rows are filtered out.
             stmt = (
-                select(A2ATask)
+                select(A2ATask, Room.transport)
                 .join(Room, Room.id == A2ATask.room_id)
                 .join(RoomPermission, RoomPermission.room_id == A2ATask.room_id)
                 .where(
@@ -514,18 +702,24 @@ class SQLRequestHandler(DefaultRequestHandler):
                 )
             )
             if user.user_type == 'agent':
-                # `check_task` is the authoritative filter: it requires the
-                # requesting agent to be the task target (resolved by normalized
-                # slug, and only when that match is unique) and the room owner to
-                # be a non-viewer. Only the owner condition narrows faithfully in
-                # SQL; the target match stays with `check_task` below, because
-                # narrowing it by id/username here silently hid tasks whose target
-                # was stored as a slug or a display name.
+                # The SQL prefilter carries every room/owner invariant that used
+                # to be re-read row by row. Target uniqueness is still evaluated
+                # in Python because legacy spellings use normalized slugs rather
+                # than one exact database representation.
                 stmt = stmt.where(RoomPermission.role.in_(('owner', 'member')))
                 if user.owner_user_id:
-                    from sqlalchemy.orm import aliased
                     OwnerPermission = aliased(RoomPermission)
-                    stmt = stmt.join(OwnerPermission, (OwnerPermission.room_id == A2ATask.room_id) & (OwnerPermission.user_id == user.owner_user_id)).where(OwnerPermission.role.in_(('owner', 'member')))
+                    OwnerUser = aliased(User)
+                    stmt = (
+                        stmt
+                        .join(OwnerPermission, (OwnerPermission.room_id == A2ATask.room_id) & (OwnerPermission.user_id == user.owner_user_id))
+                        .join(OwnerUser, OwnerUser.id == OwnerPermission.user_id)
+                        .where(
+                            OwnerPermission.role.in_(('owner', 'member')),
+                            OwnerUser.user_type == 'human',
+                            OwnerUser.is_active.is_(True),
+                        )
+                    )
                 else:
                     stmt = stmt.where(false())
             if params.context_id:
@@ -534,8 +728,10 @@ class SQLRequestHandler(DefaultRequestHandler):
                 from app.a2a.server import _TASK_STATE_TO_STATUS
                 stmt = stmt.where(A2ATask.status == _TASK_STATE_TO_STATUS.get(params.status, 'invalid'))
             try:
+                if not is_canonical_integer_text(params.page_token or '0'):
+                    raise ValueError
                 offset = int(params.page_token or '0')
-                if offset < 0:
+                if offset < 0 or offset > 2**63 - 1:
                     raise ValueError
             except ValueError:
                 raise InvalidParamsError('Invalid page token') from None
@@ -555,24 +751,46 @@ class SQLRequestHandler(DefaultRequestHandler):
             scanned = 0
             next_offset = None
             while scanned < LIST_TASKS_SCAN_LIMIT and next_offset is None:
-                batch = (await db.execute(ordered.offset(cursor).limit(LIST_TASKS_SCAN_BATCH))).scalars().all()
+                batch = (await db.execute(ordered.offset(cursor).limit(LIST_TASKS_SCAN_BATCH))).all()
                 if not batch:
                     break
-                for row in batch:
+                if user.user_type == 'agent':
+                    target_spellings = {
+                        row.target_agent for row, _room_transport in batch
+                        if row.target_agent and _agent_identity_match(row.target_agent, user)
+                    }
+                    agent_candidates = await _target_collision_candidates(db, target_spellings)
+                    db.info['a2a.agent-list-validation'] = {
+                        'user_id': user.id,
+                        'visible': {
+                            row.id: (row, _RoomTransportSnapshot(room_transport))
+                            for row, room_transport in batch
+                            if _target_visible_to_agent(row.target_agent, user, agent_candidates)
+                        },
+                    }
+                for row, room_transport in batch:
                     start = cursor
                     cursor += 1
                     scanned += 1
-                    try:
-                        _, room = await check_task(db, row.id, user)
-                    except HTTPException:
-                        continue
+                    if user.user_type == 'agent':
+                        try:
+                            _, room = await check_task(db, row.id, user)
+                        except HTTPException:
+                            continue
+                        room_transport = room.transport
+                    # For humans the active-room role join above is exactly the
+                    # authorization check, so each visible row must not pay two
+                    # redundant room/permission reads.
                     if len(response.tasks) == size:
                         next_offset = start
                         break
                     task = self.task_store._to_sdk_task(row)
-                    if not params.include_artifacts or room.transport == 'xmtp' or row.status == 'failed':
+                    if not params.include_artifacts or room_transport == 'xmtp' or row.status == 'failed':
                         task.ClearField('artifacts')
                     response.tasks.append(task)
+                if len(batch) < LIST_TASKS_SCAN_BATCH:
+                    break
+            db.info.pop('a2a.agent-list-validation', None)
             if next_offset is not None:
                 response.next_page_token = str(next_offset)
             elif scanned >= LIST_TASKS_SCAN_LIMIT:
@@ -590,11 +808,25 @@ async def sse_session():
     # polling. asyncio.timeout supplies a single edge cancellation on timeout,
     # allowing SQLAlchemy's normal rollback/close to finish before it propagates.
     with anyio.CancelScope(shield=True):
-        async with sessions() as db:
-            # Session exit must be outside the read deadline: timing out during
-            # close could leave SQLAlchemy's shielded cleanup task unfinished.
-            async with asyncio.timeout(SSE_DB_SECONDS):
-                yield db
+        session = sessions()
+        if isinstance(session, AsyncSession):
+            try:
+                async with asyncio.timeout(SSE_DB_SECONDS):
+                    yield session
+            finally:
+                # AsyncSession.__aexit__ deliberately shields close from every
+                # cancellation, including a hard local deadline. Await close
+                # directly so timeout cancellation reaches SQLAlchemy's own
+                # invalidating pool cleanup instead of waiting forever.
+                async with asyncio.timeout(SSE_DB_CLOSE_SECONDS):
+                    await session.close()
+        else:
+            async with asyncio.timeout(SSE_DB_SECONDS + SSE_DB_CLOSE_SECONDS):
+                async with session as db:
+                    # Session exit must be outside the read deadline, but still inside
+                    # the hard close budget so a stuck connection cannot pin cleanup forever.
+                    async with asyncio.timeout(SSE_DB_SECONDS):
+                        yield db
 
 
 async def compensate_bind_failure(task_id: str) -> None:
@@ -740,7 +972,13 @@ class QuotaEventSourceResponse(EventSourceResponse):
         async def fenced_send(frame):
             if self.lease is not None and time.monotonic() >= self.valid_until:
                 raise QuotaUnavailable()
-            await send(frame)
+            if self.send_timeout is None:
+                await send(frame)
+                return
+            with anyio.move_on_after(self.send_timeout) as cancel_scope:
+                await send(frame)
+            if cancel_scope.cancel_called:
+                raise SendTimeoutError()
 
         async def heartbeat(group):
             while True:
@@ -798,11 +1036,15 @@ def guarded(endpoint, handler, operation, rpc=False):
                         raise HTTPException(413, 'Request too large')
                 raw = bytes(chunks)
                 request._body = raw
-                if len(raw) > 65536:
-                    raise HTTPException(413, 'Request too large')
+                if json_text_has_nonfinite_number(raw):
+                    raise HTTPException(422, 'JSON body contains a non-finite number')
+                if json_depth_exceeded(raw):
+                    raise HTTPException(400, 'Invalid JSON body')
+                if json_text_has_forbidden_escape(raw):
+                    raise HTTPException(422, 'JSON body contains invalid Unicode')
                 try:
                     body = json.loads(raw) if raw else {}
-                except (ValueError, UnicodeDecodeError):
+                except (ValueError, UnicodeDecodeError, RecursionError):
                     raise JSONParseError() from None
                 if not isinstance(body, dict):
                     raise InvalidRequestError()
@@ -845,7 +1087,9 @@ def guarded(endpoint, handler, operation, rpc=False):
                         schema = {'GetTask':pb.GetTaskRequest, 'CancelTask':pb.CancelTaskRequest,
                                   'SubscribeToTask':pb.SubscribeToTaskRequest}[method]
                         ParseDict(params_dict, schema())
-                    task, _ = await check_task(db, task_id, user, cancel=method=='CancelTask')
+                    task, room = await check_task(db, task_id, user, cancel=method=='CancelTask')
+                    if method == 'GetTask':
+                        request.state.prevalidated_get_task = (task_id, task, room)
                     if method == 'SubscribeToTask' and task.status in TERMINAL_STATUSES:
                         if 'last-event-id' not in request.headers and 'after_seq' not in request.query_params:
                             raise UnsupportedOperationError('Terminal subscription requires a replay cursor')
@@ -853,8 +1097,11 @@ def guarded(endpoint, handler, operation, rpc=False):
                     ParseDict(params_dict, pb.ListTasksRequest())
             streaming = method in ('SendStreamingMessage','SubscribeToTask')
             if streaming:
-                after = int(request.headers.get('last-event-id') or request.query_params.get('after_seq', '0'))
-                if after < 0:
+                raw_after = request.headers.get('last-event-id') or request.query_params.get('after_seq', '0')
+                if not is_canonical_integer_text(raw_after):
+                    raise HTTPException(400, 'Invalid event cursor')
+                after = int(raw_after)
+                if not 0 <= after <= 2**31 - 1:
                     raise HTTPException(400, 'Invalid event cursor')
                 started = time.monotonic()
                 reservation = str(uuid.uuid4()) if method == 'SendStreamingMessage' else task_id

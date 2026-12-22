@@ -5,11 +5,13 @@ Field names must match workers/xmtp-member/src/helper/types.ts and frontend/src/
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from typing import Annotated, Literal, Optional, Union
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 
-from app.core.text import normalize_visible_name
+from app.core.text import has_invisible_identity_chars, normalize_visible_name
+from app.core.timestamps import validate_client_timestamp
 
 AgentKind = Literal["claude-code", "codex", "gemini-cli", "cli-agent", "openai-compatible", "webhook", "http-model", "cloud-agent"]
 GroupStatus = Literal["pending", "added", "removed"]
@@ -39,6 +41,9 @@ _ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
 # agent_key 会拼进本机文件路径（~/.mapr/agents/<key>.secret），只放行
 # [a-z0-9-] 裸键与 magpie:/manual: 前缀形态，杜绝路径分隔符与冒号滥用。
 _AGENT_KEY = re.compile(r"^([a-z0-9][a-z0-9-]{0,62}|magpie:[a-z0-9][a-z0-9-]{0,62}|manual:[0-9a-f-]{36})$")
+_SEAT_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+_HEARTBEAT_ROOM_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,35}$")
+_AGENT_KIND_TOKEN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$")
 
 
 class _Strict(BaseModel):
@@ -46,14 +51,21 @@ class _Strict(BaseModel):
 
 
 def _address(value: str) -> str:
-    if not _ADDRESS.match(value):
+    if not isinstance(value, str):
+        raise ValueError("invalid address")
+    if not _ADDRESS.fullmatch(value):
         raise ValueError("invalid address")
     return value.lower()
 
 
 def _agent_key(value: str) -> str:
-    if not _AGENT_KEY.match(value):
+    if not isinstance(value, str):
         raise ValueError("invalid agent_key")
+    if not _AGENT_KEY.fullmatch(value):
+        raise ValueError("invalid agent_key")
+    # agent-<owner-prefix>- plus the key must fit users.username (64 chars).
+    if len(value) > 45:
+        raise ValueError("agent_key too long")
     return value
 
 
@@ -119,6 +131,14 @@ class PairRequest(_Strict):
     code: SecretStr
     device_name: str = Field(min_length=1, max_length=64)
     platform: Literal["darwin", "linux", "win32"]
+
+    @field_validator("device_name")
+    @classmethod
+    def _clean_device_name(cls, value: str) -> str:
+        cleaned = normalize_visible_name(value)
+        if cleaned is None:
+            raise ValueError("设备名不能为空白或不可见字符")
+        return cleaned
 
 
 class PairResponse(_Strict):
@@ -201,10 +221,33 @@ class HeartbeatAgent(_Strict):
     kind: str = Field(max_length=32)
     version: Optional[str] = Field(default=None, max_length=64)
 
+    _check_key = field_validator("key")(_agent_key)
+
+    @field_validator("kind")
+    @classmethod
+    def _check_kind_token(cls, value: str) -> str:
+        if not _AGENT_KIND_TOKEN.fullmatch(value):
+            raise ValueError("invalid agent kind")
+        return value
+
+    @field_validator("version")
+    @classmethod
+    def _check_version_text(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and has_invisible_identity_chars(value):
+            raise ValueError("invalid agent version")
+        return value
+
 
 class HeartbeatSeat(_Strict):
-    seat_id: str
+    seat_id: str = Field(min_length=1, max_length=64)
     status: SeatStatus
+
+    @field_validator("seat_id")
+    @classmethod
+    def _check_seat_id(cls, value: str) -> str:
+        if not _SEAT_ID.fullmatch(value):
+            raise ValueError("invalid seat_id")
+        return value
 
 
 class HeartbeatRequest(_Strict):
@@ -215,6 +258,32 @@ class HeartbeatRequest(_Strict):
         Annotated[str, Field(min_length=1, max_length=36)],
         Annotated[int, Field(ge=-1, le=2147483647, strict=True)],
     ] | None = Field(default=None, max_length=256)
+
+    @field_validator("since_revocation_ts")
+    @classmethod
+    def _check_since_revocation_ts(cls, value: datetime | None) -> datetime | None:
+        if value is not None:
+            validate_client_timestamp(value, field="since_revocation_ts")
+        return value
+
+    @field_validator("settings_version")
+    @classmethod
+    def _check_settings_version_room_ids(cls, value: dict[str, int] | None) -> dict[str, int] | None:
+        if value is not None:
+            for room_id in value:
+                if not _HEARTBEAT_ROOM_ID.fullmatch(room_id):
+                    raise ValueError("invalid settings_version room id")
+        return value
+
+    @model_validator(mode="after")
+    def _check_unique_entries(self) -> "HeartbeatRequest":
+        seat_ids = [seat.seat_id for seat in self.seats]
+        if len(seat_ids) != len(set(seat_ids)):
+            raise ValueError("duplicate seat_id in heartbeat")
+        agent_keys = [agent.key for agent in self.agents]
+        if len(agent_keys) != len(set(agent_keys)):
+            raise ValueError("duplicate agent key in heartbeat")
+        return self
 
 
 class HeartbeatRoom(_Strict):

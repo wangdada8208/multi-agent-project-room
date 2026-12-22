@@ -59,14 +59,16 @@ async def test_messages_authz_negative_and_positive(client: AsyncClient, db: Asy
     resp_b = await client.get(f"/api/v1/rooms/{room_id}/messages", headers=headers_b)
     assert resp_b.status_code == 403, f"Expected 403 for non-member, got {resp_b.status_code}"
 
-    # 2. Negative test: Accessing non-existent room must return 404 and NOT auto-create room
+    # 2. Missing rooms use the same 403 no-access boundary as foreign rooms
+    # and must never be auto-created.
     fake_room_id = str(uuid.uuid4())
-    resp_404 = await client.get(f"/api/v1/rooms/{fake_room_id}/messages", headers=headers_a)
-    assert resp_404.status_code == 404, f"Expected 404 for non-existent room, got {resp_404.status_code}"
+    resp_missing = await client.get(f"/api/v1/rooms/{fake_room_id}/messages", headers=headers_a)
+    assert resp_missing.status_code == 403, f"Expected 403 for non-existent room, got {resp_missing.status_code}"
+    assert resp_missing.json() == resp_b.json()
 
-    # Verify fake_room_id was not created in DB
+    # Verify fake_room_id was not created in DB; the room detail boundary is uniform too.
     room_check = await client.get(f"/api/v1/rooms/{fake_room_id}", headers=headers_a)
-    assert room_check.status_code == 404
+    assert room_check.status_code == 403
 
     # 3. Positive test: Owner Alice can list messages
     resp_a = await client.get(f"/api/v1/rooms/{room_id}/messages", headers=headers_a)
@@ -121,10 +123,11 @@ async def test_search_messages_authz_negative_and_positive(client: AsyncClient, 
     resp_b = await client.get(f"/api/v1/rooms/{room_id}/messages/search?q=Secret", headers=headers_b)
     assert resp_b.status_code == 403, f"Expected 403 for non-member, got {resp_b.status_code}"
 
-    # 2. Negative test: Searching in non-existent room returns 404
+    # 2. Negative test: searching a non-existent room uses the same no-access
+    # response as a foreign room, so search cannot probe room existence.
     fake_room_id = str(uuid.uuid4())
-    resp_404 = await client.get(f"/api/v1/rooms/{fake_room_id}/messages/search?q=Secret", headers=headers_a)
-    assert resp_404.status_code == 404, f"Expected 404 for non-existent room, got {resp_404.status_code}"
+    resp_missing = await client.get(f"/api/v1/rooms/{fake_room_id}/messages/search?q=Secret", headers=headers_a)
+    assert resp_missing.status_code == 403, f"Expected 403 for non-existent room, got {resp_missing.status_code}"
 
     # 3. Positive test: Owner Alice can search messages
     resp_a = await client.get(f"/api/v1/rooms/{room_id}/messages/search?q=Secret", headers=headers_a)
@@ -179,15 +182,17 @@ async def test_tasks_authz_negative_and_positive(client: AsyncClient, db: AsyncS
     resp_b_get = await client.get(f"/api/v1/tasks/{task_id}", headers=headers_b)
     assert resp_b_get.status_code == 403, f"Expected 403 for non-member getting task, got {resp_b_get.status_code}"
 
-    # 3. Negative test: Non-existent room tasks list returns 404
+    # 3. Negative test: non-existent room tasks use the same no-access
+    # response as a foreign room, so task listing cannot probe room existence.
     fake_room_id = str(uuid.uuid4())
-    resp_404_list = await client.get(f"/api/v1/rooms/{fake_room_id}/tasks", headers=headers_a)
-    assert resp_404_list.status_code == 404
+    resp_missing_list = await client.get(f"/api/v1/rooms/{fake_room_id}/tasks", headers=headers_a)
+    assert resp_missing_list.status_code == 403
 
-    # 4. Negative test: Non-existent task returns 404
+    # 4. Negative test: a missing task uses the same no-access response as a
+    # foreign task, so task detail cannot probe task existence.
     fake_task_id = str(uuid.uuid4())
-    resp_404_task = await client.get(f"/api/v1/tasks/{fake_task_id}", headers=headers_a)
-    assert resp_404_task.status_code == 404
+    resp_missing_task = await client.get(f"/api/v1/tasks/{fake_task_id}", headers=headers_a)
+    assert resp_missing_task.status_code == 403
 
     # 5. Negative test: Task without room_id is rejected by default (403)
     orphan_task = await tm.submit_task(

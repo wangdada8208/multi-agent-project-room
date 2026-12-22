@@ -112,6 +112,32 @@ test("a confirmed credential invalidation stops polling and waits for cleanup", 
   assert.equal(checks, 2);
 });
 
+test("startCloudSeatPolling waits for token persistence before committing the rotated credential", async () => {
+  let releasePersistence!: () => void;
+  const persisted = new Promise<void>((resolve) => { releasePersistence = resolve; });
+  const states: string[] = [];
+  const fetchImpl = fakeFetch(async (url) => {
+    if (url.endsWith("/token")) return jsonRes(200, { agent_token: "tok-2" });
+    return jsonRes(200, { seat_id: SEAT, group_status: "added", paused_at: null, removed_at: null });
+  });
+  const poller = startCloudSeatPolling({
+    hubOrigin: "https://hub.example",
+    seatId: SEAT,
+    agentToken: TOKEN,
+    renewToken: true,
+    fetchImpl,
+    onToken: async () => { await persisted; },
+    onState: (state) => { states.push(state); },
+  });
+  const firstCheck = poller.checkNow();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(states.includes("online"), false, "lease must not go online before token persistence finishes");
+  releasePersistence();
+  await firstCheck;
+  assert.equal(states.includes("online"), true);
+  poller.stop();
+});
+
 test("startCloudSeatPolling: removed 时触发 onRemoved 且自动停止", async () => {
   let removed = 0;
   let polls = 0;
@@ -150,7 +176,7 @@ test("startCloudSeatPolling: paused 边沿触发 onPaused，续约成功触发 o
     renewToken: true,
     intervalMs: 5,
     fetchImpl,
-    onToken: (t) => events.push(`token:${t}`),
+    onToken: (t) => { events.push(`token:${t}`); },
     onPaused: (p) => events.push(`paused:${p}`),
   });
   await new Promise((r) => setTimeout(r, 30));
@@ -159,4 +185,17 @@ test("startCloudSeatPolling: paused 边沿触发 onPaused，续约成功触发 o
   poller.stop();
   assert.ok(events.includes("token:tok-2"), events.join(","));
   assert.ok(events.includes("paused:true"), events.join(","));
+});
+
+test("checkCloudSeat: 超过 1 MiB 的席位响应按未知处理，不把超大 body 读入内存", async () => {
+  const padding = "x".repeat(1024 * 1024);
+  const fetchImpl = fakeFetch(async () => jsonRes(200, {
+    seat_id: SEAT,
+    group_status: "added",
+    paused_at: null,
+    removed_at: null,
+    padding,
+  }));
+  const res = await checkCloudSeat({ hubOrigin: "https://hub.example", seatId: SEAT, agentToken: TOKEN, fetchImpl });
+  assert.equal(res.state, "unknown");
 });

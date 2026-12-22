@@ -1,7 +1,7 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import { normalizeScope } from "./canonical.ts";
-import { writeJsonSecure } from "./secureFile.ts";
+import { isAddress } from "./envelope.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
+import { readStateFileNoFollow as readStateFileNoFollowWithLimit, writeJsonSecure } from "./secureFile.ts";
 
 /**
  * 出站请求登记：本机向别人 worker 发出的每个请求都落盘（0600 原子写）。
@@ -28,19 +28,42 @@ export interface OutgoingRequestRecord {
 }
 
 const MAX_ENTRIES = 1000;
+const MAX_REGISTRY_BYTES = 1024 * 1024;
+const MAX_REQUEST_ID_CHARS = 64;
+const MAX_SCOPE_CHARS = 64;
+const MAX_HASH_CHARS = 128;
+const MAX_GRANT_ID_CHARS = 128;
+
+function readStateFileNoFollow(file: string, label: string): Promise<string | null> {
+  return readStateFileNoFollowWithLimit(file, label, MAX_REGISTRY_BYTES);
+}
+
+function boundedText(value: unknown, maxChars: number): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= maxChars && !hasUnicodeControlText(value);
+}
+
+function validTimestamp(value: unknown): value is string {
+  return strictIsoTimestampMs(value) !== null;
+}
 
 function normalize(raw: any): OutgoingRequestRecord | null {
   if (!raw || typeof raw !== "object") return null;
-  if (typeof raw.request_id !== "string" || typeof raw.to !== "string") return null;
+  if (!isPlainOutgoingRecord(raw)) return null;
+  if (!boundedText(raw.request_id, MAX_REQUEST_ID_CHARS) || typeof raw.to !== "string") return null;
   if (raw.kind !== "data" && raw.kind !== "action" && raw.kind !== "task") return null;
   if (typeof raw.scope !== "string") return null;
-  if (typeof raw.created_at !== "string" || !Number.isFinite(Date.parse(raw.created_at))) return null;
-  if (typeof raw.expires_at !== "string" || !Number.isFinite(Date.parse(raw.expires_at))) return null;
+  const to = raw.to.toLowerCase();
+  const scope = normalizeScope(raw.scope);
+  if (!isAddress(to) || !boundedText(scope, MAX_SCOPE_CHARS)) return null;
+  if (!validTimestamp(raw.created_at) || !validTimestamp(raw.expires_at)) return null;
+  if (raw.params_hash !== undefined && !boundedText(raw.params_hash, MAX_HASH_CHARS)) return null;
+  if (raw.responded_at !== undefined && !validTimestamp(raw.responded_at)) return null;
+  if (raw.response_grant_id !== undefined && !boundedText(raw.response_grant_id, MAX_GRANT_ID_CHARS)) return null;
   return {
     request_id: raw.request_id,
-    to: raw.to.toLowerCase(),
+    to,
     kind: raw.kind,
-    scope: normalizeScope(raw.scope),
+    scope,
     params_hash: typeof raw.params_hash === "string" ? raw.params_hash : undefined,
     created_at: raw.created_at,
     expires_at: raw.expires_at,
@@ -53,34 +76,54 @@ export class OutgoingRequests {
   private items: OutgoingRequestRecord[] = [];
   private readonly responseClaims = new Set<string>();
   private readonly file: string;
+  private operations: Promise<void> = Promise.resolve();
 
   constructor(file: string) {
     this.file = file;
   }
 
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this.operations.then(operation);
+    this.operations = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
+
   async load(): Promise<void> {
-    if (!existsSync(this.file)) return;
-    let raw: any;
-    try {
-      raw = JSON.parse(await readFile(this.file, "utf8"));
-    } catch {
-      throw new Error("Outgoing request registry is corrupt; refusing to load");
-    }
-    if (!Array.isArray(raw)) throw new Error("Outgoing request registry is corrupt; refusing to load");
-    const items = raw.flatMap((i) => {
-      const n = normalize(i);
-      return n ? [n] : [];
+    return this.enqueue(async () => {
+      const text = await readStateFileNoFollow(this.file, "Outgoing request registry");
+      if (text === null) return;
+      let raw: any;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new Error("Outgoing request registry is corrupt; refusing to load");
+      }
+      if (!Array.isArray(raw)) throw new Error("Outgoing request registry is corrupt; refusing to load");
+      const items = raw.flatMap((i) => {
+        const n = normalize(i);
+        return n ? [n] : [];
+      });
+      if (items.length !== raw.length) throw new Error("Outgoing request registry is corrupt; refusing to load");
+      if (items.length > MAX_ENTRIES) throw new Error("Outgoing request registry is corrupt; refusing to load");
+      if (new Set(items.map((item) => item.request_id)).size !== items.length) {
+        throw new Error("Outgoing request registry is corrupt; refusing to load");
+      }
+      this.items = items;
     });
-    if (items.length !== raw.length) throw new Error("Outgoing request registry is corrupt; refusing to load");
-    this.items = items;
   }
 
   get(requestId: string): OutgoingRequestRecord | null {
-    return this.items.find((i) => i.request_id === requestId) ?? null;
+    const found = this.items.find((i) => i.request_id === requestId);
+    return found ? { ...found } : null;
   }
 
   /** 过期请求不再接受任何响应。 */
   isExpired(req: OutgoingRequestRecord, now: Date): boolean {
+    if (!Number.isFinite(now.getTime())) return true;
+    if (!Number.isFinite(Date.parse(req.expires_at))) return true;
     return Date.parse(req.expires_at) <= now.getTime();
   }
 
@@ -90,15 +133,21 @@ export class OutgoingRequests {
       scope: string;
     }
   ): Promise<boolean> {
-    if (this.get(input.request_id)) return false;
-    if (!this.makeRoom()) return false;
-    this.items.push({
-      ...input,
-      to: input.to.toLowerCase(),
-      scope: normalizeScope(input.scope),
+    return this.enqueue(async () => {
+      const normalized = normalize(input);
+      if (!normalized) throw new Error("invalid_outgoing_request");
+      if (this.get(normalized.request_id)) return false;
+      const previous = this.items.slice();
+      if (!this.makeRoom()) return false;
+      this.items.push(normalized);
+      try {
+        await this.save();
+        return true;
+      } catch (error) {
+        this.items = previous;
+        throw error;
+      }
     });
-    await this.save();
-    return true;
   }
 
   /** 仅在内存认领处理权；崩溃后由 inbox 去重与重投完成恢复，不产生持久化半状态。 */
@@ -117,21 +166,31 @@ export class OutgoingRequests {
    * 首个终态响应（disclosure/action_result/denial）落标记。
    * 返回 false = 已经响应过——重复响应幂等丢弃，不报错也不覆盖。
    */
-  async markResponded(requestId: string, responseGrantId: string | null, now: Date): Promise<boolean> {
-    const found = this.items.find((i) => i.request_id === requestId);
-    if (!found || found.responded_at) return false;
-    const previousRespondedAt = found.responded_at;
-    const previousGrantId = found.response_grant_id;
-    found.responded_at = now.toISOString();
-    if (responseGrantId) found.response_grant_id = responseGrantId;
-    try {
-      await this.save();
-      return true;
-    } catch (error) {
-      found.responded_at = previousRespondedAt;
-      found.response_grant_id = previousGrantId;
-      throw error;
+  private assertMarkRespondedArgs(responseGrantId: string | null, now: Date): void {
+    if (!Number.isFinite(now.getTime())) throw new Error("invalid_outgoing_response_time");
+    if (responseGrantId !== null && !boundedText(responseGrantId, MAX_GRANT_ID_CHARS)) {
+      throw new Error("invalid_outgoing_response_grant_id");
     }
+  }
+
+  async markResponded(requestId: string, responseGrantId: string | null, now: Date): Promise<boolean> {
+    return this.enqueue(async () => {
+      this.assertMarkRespondedArgs(responseGrantId, now);
+      const found = this.items.find((i) => i.request_id === requestId);
+      if (!found || found.responded_at) return false;
+      const previousRespondedAt = found.responded_at;
+      const previousGrantId = found.response_grant_id;
+      found.responded_at = now.toISOString();
+      if (responseGrantId) found.response_grant_id = responseGrantId;
+      try {
+        await this.save();
+        return true;
+      } catch (error) {
+        found.responded_at = previousRespondedAt;
+        found.response_grant_id = previousGrantId;
+        throw error;
+      }
+    });
   }
 
   private makeRoom(): boolean {
@@ -146,4 +205,10 @@ export class OutgoingRequests {
   private async save(): Promise<void> {
     await writeJsonSecure(this.file, this.items);
   }
+}
+
+function isPlainOutgoingRecord(raw: unknown): boolean {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
+  const proto = Object.getPrototypeOf(raw);
+  return proto === Object.prototype || proto === null;
 }

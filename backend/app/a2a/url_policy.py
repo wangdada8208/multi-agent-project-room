@@ -19,13 +19,18 @@ and health checking:
 """
 
 from dataclasses import dataclass
+import asyncio
 import ipaddress
 import logging
+import math
 import os
 import socket
+import unicodedata
 from urllib.parse import urlsplit
 
 import httpx
+
+from app.core.text import has_invisible_metadata_chars
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +44,12 @@ CLOUD_METADATA_HOSTNAMES = {
     "fd00:ec2::254",
 }
 
+MAX_AGENT_RESPONSE_BYTES = 1024 * 1024
+MAX_AGENT_REQUEST_TOTAL_SECONDS = 65.0
+NAT64_WELL_KNOWN_PREFIX = ipaddress.IPv6Network("64:ff9b::/96")
+NAT64_LOCAL_USE_PREFIX = ipaddress.IPv6Network("64:ff9b:1::/48")
+IPV4_COMPATIBLE_IPV6_PREFIX = ipaddress.IPv6Network("::/96")
+
 FORBIDDEN_HOST_SUFFIXES = (
     ".local",
     ".internal",
@@ -47,6 +58,8 @@ FORBIDDEN_HOST_SUFFIXES = (
     ".home",
     ".arpa",
 )
+
+SITE_LOCAL_IPV6_NETWORK = ipaddress.IPv6Network("fec0::/10")
 
 
 class SSRFValidationError(ValueError):
@@ -59,11 +72,11 @@ class ValidatedTarget:
     """Safe pre-validated target endpoint."""
     scheme: str
     original_host: str
+    canonical_host: str
     port: int
     pinned_ip: str
     is_ipv6: bool
     base_path: str
-    is_allowlisted_local: bool = False
 
 
 def is_disallowed_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple[bool, str]:
@@ -73,6 +86,9 @@ def is_disallowed_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple
         disallowed, reason = is_disallowed_ip(ip.ipv4_mapped)
         if disallowed:
             return True, f"ipv4_mapped: {reason}"
+
+    if isinstance(ip, ipaddress.IPv6Address) and ip in SITE_LOCAL_IPV6_NETWORK:
+        return True, "site-local IPv6 network"
 
     if ip.is_loopback:
         return True, "loopback address"
@@ -88,6 +104,23 @@ def is_disallowed_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> tuple
         return True, "unspecified address"
     if not ip.is_global:
         return True, "non-global address"
+
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip in NAT64_LOCAL_USE_PREFIX:
+            return True, "local-use NAT64 IPv6 network"
+        if ip in NAT64_WELL_KNOWN_PREFIX:
+            embedded = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+            disallowed, reason = is_disallowed_ip(embedded)
+            if disallowed:
+                return True, f"nat64_embedded: {reason}"
+        if ip in IPV4_COMPATIBLE_IPV6_PREFIX and ip not in (
+            ipaddress.IPv6Address("::"),
+            ipaddress.IPv6Address("::1"),
+        ):
+            embedded = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+            disallowed, reason = is_disallowed_ip(embedded)
+            if disallowed:
+                return True, f"ipv4_compatible: {reason}"
 
     # Explicit cloud metadata checks
     str_ip = str(ip)
@@ -128,14 +161,28 @@ def check_local_allowlist(
         try:
             if "://" in entry:
                 parsed_entry = urlsplit(entry)
+                if parsed_entry.username is not None or parsed_entry.password is not None:
+                    continue
                 e_scheme = parsed_entry.scheme.lower()
+                if e_scheme not in ("http", "https"):
+                    continue
                 e_host = parsed_entry.hostname.lower() if parsed_entry.hostname else ""
-                e_port = parsed_entry.port or (443 if e_scheme == "https" else 80)
+                e_port = parsed_entry.port
+                if e_port is None:
+                    e_port = 443 if e_scheme == "https" else 80
+                elif not (1 <= e_port <= 65535):
+                    continue
             else:
                 e_scheme = scheme.lower()
-                parts = entry.split(":")
-                e_host = parts[0].strip("[]").lower()
-                e_port = int(parts[1]) if len(parts) > 1 else 80
+                parsed_entry = urlsplit(f"{e_scheme}://{entry}")
+                if parsed_entry.username is not None or parsed_entry.password is not None:
+                    continue
+                e_host = parsed_entry.hostname.lower() if parsed_entry.hostname else ""
+                e_port = parsed_entry.port
+                if e_port is None:
+                    e_port = 80
+                elif not (1 <= e_port <= 65535):
+                    continue
         except Exception:
             continue
 
@@ -187,6 +234,14 @@ def _parse_obfuscated_ipv4(host: str) -> ipaddress.IPv4Address | None:
     return None
 
 
+def _hostname_policy_form(host: str) -> str:
+    """Return the ASCII DNS policy form without altering the caller-visible host."""
+    try:
+        return host.encode("idna").decode("ascii").lower().rstrip(".")
+    except UnicodeError:
+        raise SSRFValidationError("Invalid host in card URL") from None
+
+
 def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     """Validate an Agent Card URL against the SSRF safety policy.
 
@@ -197,9 +252,30 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if not isinstance(card_url, str):
         raise SSRFValidationError("Card URL must be a string")
 
+    # A URL is a machine boundary, not display text: never trim or otherwise
+    # canonicalize attacker-controlled padding into a different endpoint.
+    if card_url != card_url.strip():
+        raise SSRFValidationError("Card URL contains whitespace or control characters")
+    # The rejection above makes this strip an exact no-op rather than silent
+    # canonicalization; the policy below still operates on the stripped form.
     card_url = card_url.strip()
     if not card_url:
         raise SSRFValidationError("Card URL cannot be empty")
+    if len(card_url) > 2048:
+        raise SSRFValidationError("Card URL exceeds maximum length")
+
+    # Reject embedded whitespace/control characters: urlsplit silently
+    # strips tabs/newlines (mutating the host/path a downstream client would
+    # see) and a raw space later makes httpx raise InvalidURL instead of the
+    # policy error. Percent-encoded forms remain accepted. Invisible Unicode
+    # modifiers are rejected as raw text as well: Python's legacy IDNA codec
+    # drops several of them, which would make two visually identical hostnames
+    # resolve to the same ASCII name.
+    if any(
+        ch.isspace() or unicodedata.category(ch) in {"Cc", "Cf", "Zl", "Zp"}
+        for ch in card_url
+    ) or has_invisible_metadata_chars(card_url):
+        raise SSRFValidationError("Card URL contains whitespace or control characters")
 
     # Reject non-http(s) schemes immediately
     if not (card_url.startswith("http://") or card_url.startswith("https://")):
@@ -218,16 +294,24 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
         raise SSRFValidationError("Userinfo (username/password) is not allowed in card URL")
 
+    # Reject backslashes in authority: WHATWG parsers rewrite '\' to '/', which
+    # can turn an apparently benign host into a different target downstream.
+    if "\\" in parsed.netloc:
+        raise SSRFValidationError("Invalid host in card URL")
+
     raw_host = parsed.hostname
     if not raw_host:
         raise SSRFValidationError("Invalid or missing host in card URL")
 
     # Strip IPv6 brackets
     host = raw_host.strip("[]").strip()
-    if not host or len(host) > 253:
+    if not host or len(host) > 253 or "\\" in host:
         raise SSRFValidationError("Invalid host in card URL")
 
-    port = parsed.port
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise SSRFValidationError("Invalid port in card URL") from exc
     if port is None:
         port = 443 if scheme == "https" else 80
     elif not (1 <= port <= 65535):
@@ -237,8 +321,12 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     if parsed.query:
         base_path = f"{base_path}?{parsed.query}"
 
+    policy_host = _hostname_policy_form(host)
+    if not policy_host:
+        raise SSRFValidationError("Invalid host in card URL")
+
     # Check for direct cloud metadata hostnames
-    if host.lower() in CLOUD_METADATA_HOSTNAMES:
+    if policy_host in CLOUD_METADATA_HOSTNAMES:
         raise SSRFValidationError("Access to cloud metadata hostnames is forbidden")
 
     # Check if host is an IP literal or obfuscated IP
@@ -250,8 +338,8 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
         parsed_ip = ipaddress.IPv6Address(host)
         is_ipv6 = True
     except ValueError:
-        # Try IPv4 / obfuscated IPv4
-        parsed_ip = _parse_obfuscated_ipv4(host)
+        # Try IPv4 / obfuscated IPv4 (check trailing-dot stripped form too)
+        parsed_ip = _parse_obfuscated_ipv4(host) or _parse_obfuscated_ipv4(policy_host)
 
     if parsed_ip is not None:
         # Host is an IP literal
@@ -259,11 +347,11 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
             return ValidatedTarget(
                 scheme=scheme,
                 original_host=host,
+                canonical_host=str(parsed_ip),
                 port=port,
                 pinned_ip=str(parsed_ip),
                 is_ipv6=is_ipv6,
                 base_path=base_path,
-                is_allowlisted_local=True,
             )
 
         disallowed, reason = is_disallowed_ip(parsed_ip)
@@ -273,35 +361,38 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
         return ValidatedTarget(
             scheme=scheme,
             original_host=host,
+            canonical_host=str(parsed_ip),
             port=port,
             pinned_ip=str(parsed_ip),
             is_ipv6=is_ipv6,
             base_path=base_path,
-            is_allowlisted_local=False,
         )
 
     # Host is a hostname (domain name)
     # Check for localhost / loopback domains
-    if host.lower() in ("localhost", "localhost.localdomain") or host.lower().endswith(".localhost"):
+    if policy_host in ("localhost", "localhost.localdomain") or policy_host.endswith(".localhost"):
         if check_local_allowlist(scheme, host, port):
             return ValidatedTarget(
                 scheme=scheme,
                 original_host=host,
+                canonical_host=policy_host,
                 port=port,
                 pinned_ip="127.0.0.1",
                 is_ipv6=False,
                 base_path=base_path,
-                is_allowlisted_local=True,
-            )
+                )
         raise SSRFValidationError(f"Access to local host {host} is forbidden")
 
     # Check forbidden internal suffixes
-    if any(host.lower().endswith(suffix) for suffix in FORBIDDEN_HOST_SUFFIXES):
+    if any(policy_host.endswith(suffix) for suffix in FORBIDDEN_HOST_SUFFIXES):
         raise SSRFValidationError(f"Access to internal domain suffix is forbidden: {host}")
 
     # DNS Resolution — validate all resolved IP addresses fail-closed
     try:
-        addrinfo = socket.getaddrinfo(host, port, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM)
+        if host == policy_host:
+            addrinfo = socket.getaddrinfo(host, port, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM)
+        else:
+            addrinfo = socket.getaddrinfo(policy_host, port, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM)
     except socket.gaierror as exc:
         raise SSRFValidationError(f"DNS resolution failed for {host}") from exc
     except Exception as exc:
@@ -334,11 +425,11 @@ def validate_agent_card_url(card_url: str) -> ValidatedTarget:
     return ValidatedTarget(
         scheme=scheme,
         original_host=host,
+        canonical_host=policy_host,
         port=port,
         pinned_ip=str(chosen_ip),
         is_ipv6=isinstance(chosen_ip, ipaddress.IPv6Address),
         base_path=base_path,
-        is_allowlisted_local=False,
     )
 
 
@@ -366,6 +457,23 @@ def create_pinned_transport(
     return None
 
 
+def _egress_headers(headers: dict[str, str] | None) -> dict[str, str]:
+    """Caller headers with transport-controlled compression and Host stripped."""
+    return {
+        key: value
+        for key, value in (headers or {}).items()
+        if key.lower() not in {"host", "accept-encoding"}
+    }
+
+
+def _response_uses_compression(headers: httpx.Headers) -> bool:
+    """True when the peer ignored the identity-only egress contract."""
+    encodings: list[str] = []
+    for value in headers.get_list("content-encoding"):
+        encodings.extend(token.strip().lower() for token in value.split(","))
+    return any(token and token != "identity" for token in encodings)
+
+
 def build_pinned_request(
     target: ValidatedTarget,
     probe_path: str = "",
@@ -374,8 +482,10 @@ def build_pinned_request(
     if probe_path:
         if not probe_path.startswith("/"):
             probe_path = "/" + probe_path
-        base = target.base_path.rstrip("/")
-        full_path = f"{base}{probe_path}" if base else probe_path
+        base_path_only, sep, base_query = target.base_path.partition("?")
+        base = base_path_only.rstrip("/")
+        joined_path = f"{base}{probe_path}" if base else probe_path
+        full_path = f"{joined_path}?{base_query}" if sep else joined_path
     else:
         full_path = target.base_path if target.base_path else "/"
 
@@ -386,20 +496,87 @@ def build_pinned_request(
         target.scheme == "https" and target.port == 443
     )
     # Host header brackets are strictly for IPv6 address literals, never for DNS hostnames
-    is_ipv6_host = _is_ipv6_literal(target.original_host)
+    is_ipv6_host = _is_ipv6_literal(target.canonical_host)
     host_for_header = (
-        f"[{target.original_host.strip('[]')}]"
+        f"[{target.canonical_host.strip('[]')}]"
         if is_ipv6_host
-        else target.original_host
+        else target.canonical_host
     )
     host_header = host_for_header if is_default_port else f"{host_for_header}:{target.port}"
 
     headers = {"Host": host_header}
+    headers["Accept-Encoding"] = "identity"
     extensions: dict[str, str] = {}
     if target.scheme == "https":
-        extensions["sni_hostname"] = target.original_host
+        extensions["sni_hostname"] = target.original_host if target.original_host == target.canonical_host else target.canonical_host
 
     return pinned_url, headers, extensions
+
+
+async def _read_bounded_response(response: httpx.Response) -> httpx.Response:
+    """Materialize a response only after enforcing its byte ceiling."""
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in response.aiter_bytes():
+        size += len(chunk)
+        if size > MAX_AGENT_RESPONSE_BYTES:
+            raise SSRFValidationError("Agent response body exceeded safety limit")
+        chunks.append(chunk)
+    body = b"".join(chunks)
+    headers = httpx.Headers(response.headers)
+    for name in ("content-length", "content-encoding", "transfer-encoding"):
+        headers.pop(name, None)
+    return httpx.Response(
+        response.status_code,
+        headers=headers,
+        content=body,
+        request=response.request,
+        extensions=response.extensions,
+        history=list(response.history),
+        default_encoding=response.default_encoding,
+    )
+
+
+async def _bounded_materialized_request(
+    client: httpx.AsyncClient,
+    method: str,
+    url: str,
+    *,
+    headers: dict[str, str],
+    json_body: dict | list | None,
+    extensions: dict[str, str],
+    total_timeout: float,
+) -> httpx.Response:
+    """Stream internally, but return a bounded already-materialized response.
+
+    The response context closes the socket on cancellation, errors, redirects,
+    and oversized bodies; callers receive no live stream they can hold open.
+    """
+    try:
+        async with asyncio.timeout(total_timeout):
+            async with client.stream(
+                method,
+                url,
+                headers=headers,
+                json=json_body,
+                extensions=extensions,
+            ) as response:
+                if 300 <= response.status_code < 400:
+                    raise SSRFValidationError("Agent redirect responses are not trusted")
+                if _response_uses_compression(response.headers):
+                    raise SSRFValidationError("Agent response compression is not accepted")
+                return await _read_bounded_response(response)
+    except TimeoutError:
+        raise SSRFValidationError("Agent response exceeded total time budget") from None
+
+
+def _validated_timeout(value: float, upper: float) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise SSRFValidationError("Invalid request timeout")
+    number = float(value)
+    if not math.isfinite(number):
+        raise SSRFValidationError("Invalid request timeout")
+    return min(max(number, 0.1), upper)
 
 
 async def safe_probe_agent_url(
@@ -419,7 +596,8 @@ async def safe_probe_agent_url(
     transport = create_pinned_transport(
         target.pinned_ip, target.port, target.original_host, target.scheme
     )
-    timeout_val = min(max(timeout, 0.1), 5.0)
+    timeout_val = _validated_timeout(timeout, 5.0)
+    total_timeout = min(MAX_AGENT_REQUEST_TOTAL_SECONDS, timeout_val * 2 + 1.0)
 
     async with httpx.AsyncClient(
         transport=transport,
@@ -427,7 +605,15 @@ async def safe_probe_agent_url(
         follow_redirects=False,
         timeout=timeout_val,
     ) as client:
-        return await client.get(pinned_url, headers=headers, extensions=extensions)
+        return await _bounded_materialized_request(
+            client,
+            "GET",
+            pinned_url,
+            headers=headers,
+            json_body=None,
+            extensions=extensions,
+            total_timeout=total_timeout,
+        )
 
 
 async def safe_agent_http_request(
@@ -476,8 +662,9 @@ async def safe_agent_http_request(
     pinned_url, pinned_headers, extensions = build_pinned_request(target, suffix)
 
     # Assemble headers: preserve caller headers while strictly enforcing pinned Host
-    req_headers: dict[str, str] = dict(headers) if headers else {}
+    req_headers = _egress_headers(headers)
     req_headers["Host"] = pinned_headers["Host"]
+    req_headers["Accept-Encoding"] = pinned_headers["Accept-Encoding"]
     if json_body is not None:
         has_content_type = any(k.lower() == "content-type" for k in req_headers)
         if not has_content_type:
@@ -485,16 +672,16 @@ async def safe_agent_http_request(
 
     # Enforce strict bounded timeouts
     if connect_timeout is not None:
-        conn_to = min(max(float(connect_timeout), 0.1), 5.0)
+        conn_to = _validated_timeout(connect_timeout, 5.0)
     else:
-        conn_to = min(max(float(timeout), 0.1), 5.0)
+        conn_to = _validated_timeout(timeout, 5.0)
 
     if read_timeout is not None:
-        rd_to = min(max(float(read_timeout), 0.1), 60.0)
+        rd_to = _validated_timeout(read_timeout, 60.0)
     elif method_upper == "POST":
-        rd_to = 60.0 if timeout == 5.0 else min(max(float(timeout), 0.1), 60.0)
+        rd_to = 60.0 if timeout == 5.0 else _validated_timeout(timeout, 60.0)
     else:
-        rd_to = min(max(float(timeout), 0.1), 5.0)
+        rd_to = _validated_timeout(timeout, 5.0)
 
     httpx_timeout = httpx.Timeout(
         connect=conn_to,
@@ -507,22 +694,31 @@ async def safe_agent_http_request(
         target.pinned_ip, target.port, target.original_host, target.scheme
     )
 
+    total_timeout = min(MAX_AGENT_REQUEST_TOTAL_SECONDS, conn_to + rd_to + 1.0)
+
     async with httpx.AsyncClient(
         transport=transport,
         trust_env=False,
         follow_redirects=False,
         timeout=httpx_timeout,
     ) as client:
-        return await client.request(
-            method=method_upper,
-            url=pinned_url,
+        return await _bounded_materialized_request(
+            client,
+            method_upper,
+            pinned_url,
             headers=req_headers,
-            json=json_body,
+            json_body=json_body,
             extensions=extensions,
+            total_timeout=total_timeout,
         )
 
 
 from contextlib import asynccontextmanager
+
+
+def _require_sse_media_type(headers: httpx.Headers) -> None:
+    if headers.get('content-type', '').split(';', 1)[0].strip().lower() != 'text/event-stream':
+        raise SSRFValidationError('Agent did not return an event stream')
 
 
 @asynccontextmanager
@@ -537,7 +733,7 @@ async def safe_agent_http_stream(
     """
     target = validate_agent_card_url(base_url)
     pinned_url, pinned_headers, extensions = build_pinned_request(target, suffix)
-    request_headers = {k:v for k,v in (headers or {}).items() if k.lower() != 'host'}
+    request_headers = _egress_headers(headers)
     request_headers.update(pinned_headers)
     transport = create_pinned_transport(target.pinned_ip, target.port, target.original_host, target.scheme)
     async with httpx.AsyncClient(
@@ -548,7 +744,10 @@ async def safe_agent_http_stream(
                                  extensions=extensions, json=json_body) as response:
             if response.is_redirect:
                 raise SSRFValidationError('Agent redirects are forbidden')
+            if _response_uses_compression(response.headers):
+                raise SSRFValidationError('Agent response compression is not accepted')
             response.raise_for_status()
             if 'text/event-stream' not in response.headers.get('content-type', ''):
                 raise SSRFValidationError('Agent did not return an event stream')
+            _require_sse_media_type(response.headers)
             yield response

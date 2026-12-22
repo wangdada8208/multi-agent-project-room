@@ -8,6 +8,7 @@ and can never widen a member's local authority.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -18,7 +19,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import get_current_user
-from app.core.text import normalize_visible_name
+from app.core.text import (
+    has_invisible_metadata_chars,
+    has_visually_blank_chars,
+    metadata_text_is_clean,
+    normalize_visible_name,
+)
+from app.core.timestamps import validate_client_timestamp
 from app.models.room import Room
 from app.models.room_template import RoomTemplate
 from app.models.user import User
@@ -33,6 +40,12 @@ _NON_AUTHORITATIVE_NOTICE = (
 
 # Bounds: settings_json is metadata, never a place for document bodies.
 _MAX_TEAM_CONFIG_CHARS = 4096
+# Wave 128B correction->rule entries: user-confirmed short rules (<=500 chars),
+# stored only under house_rules.corrections so the 280-char notes bound stands.
+_MAX_CORRECTION_TITLE_CHARS = 120
+_MAX_CORRECTION_TEXT_CHARS = 500
+_MAX_CORRECTIONS = 32
+_CORRECTION_KEYS = {"title", "rule_text", "author_id", "source_approval_id", "doc_id", "created_at"}
 _MAX_HOUSE_RULE_NOTES = 32
 _MAX_HOUSE_RULE_NOTE_CHARS = 280
 _MAX_HOUSE_RULE_SCOPES = 64
@@ -174,6 +187,11 @@ async def seed_system_templates(db: AsyncSession) -> None:
     await db.commit()
 
 
+def _ck_scope(scope: str) -> None:
+    if not metadata_text_is_clean(scope) or has_visually_blank_chars(scope) or has_invisible_metadata_chars(scope):
+        raise HTTPException(status_code=422, detail="house_rules.scopes keys must be non-empty strings")
+
+
 def _validate_house_rules(value) -> dict:
     """Canonical house_rules envelope: {"scopes": {scope: ask|cannot}, "notes": [str]}.
 
@@ -182,13 +200,13 @@ def _validate_house_rules(value) -> dict:
     """
     if not isinstance(value, dict):
         raise HTTPException(status_code=422, detail="house_rules must be an object")
-    extra = set(value) - {"scopes", "notes"}
+    extra = set(value) - {"scopes", "notes"} - ({"corrections"} if "corrections" in value else set())
     if extra:
-        raise HTTPException(
-            status_code=422, detail=f"house_rules has unsupported keys: {sorted(extra)}"
-        )
-    scopes = value.get("scopes") or {}
-    notes = value.get("notes") or []
+        raise HTTPException(status_code=422, detail="house_rules has unsupported keys")
+    raw_scopes = value.get("scopes")
+    raw_notes = value.get("notes")
+    scopes = {} if raw_scopes is None else raw_scopes
+    notes = [] if raw_notes is None else raw_notes
     if not isinstance(scopes, dict):
         raise HTTPException(status_code=422, detail="house_rules.scopes must be an object")
     if len(scopes) > _MAX_HOUSE_RULE_SCOPES:
@@ -198,26 +216,98 @@ def _validate_house_rules(value) -> dict:
     for note in notes:
         if not isinstance(note, str) or len(note) > _MAX_HOUSE_RULE_NOTE_CHARS:
             raise HTTPException(status_code=422, detail="house_rules note is too long")
+        if not metadata_text_is_clean(note, allow_newline=True):
+            raise HTTPException(status_code=422, detail="house_rules note is too long")
+        if not note.strip() or has_visually_blank_chars(note):
+            raise HTTPException(status_code=422, detail="house_rules note is invalid")
 
     from app.api.invites import validate_scope_list
 
     cleaned: dict[str, str] = {}
     for scope, decision in scopes.items():
         if not isinstance(scope, str) or not scope.strip():
-            raise HTTPException(
-                status_code=422, detail="house_rules.scopes keys must be non-empty strings"
-            )
+            raise HTTPException(422, "house_rules.scopes keys must be non-empty strings")
+        _ck_scope(scope)
         s = scope.strip().lower()
         if s != "*":
             validate_scope_list([s], field="house_rules.scopes")
         if decision not in _HOUSE_RULE_DECISIONS:
+            raise HTTPException(422, "house_rules suggestions may only be 'ask' or 'cannot' — template metadata can never auto-grant authority")
+        if s in cleaned:
             raise HTTPException(
-                status_code=422,
-                detail="house_rules suggestions may only be 'ask' or 'cannot' — "
-                "template metadata can never auto-grant authority",
+                status_code=422, detail="house_rules.scopes contains duplicate keys"
             )
         cleaned[s] = decision
-    return {"scopes": cleaned, "notes": [n for n in notes]}
+    result = {"scopes": cleaned, "notes": [n for n in notes]}
+    if "corrections" in value:
+        raw_corrections = value.get("corrections")
+        corrections = [] if raw_corrections is None else raw_corrections
+        if not isinstance(corrections, list) or len(corrections) > _MAX_CORRECTIONS:
+            raise HTTPException(status_code=422, detail="house_rules.corrections is too large")
+        cleaned_corrections = []
+        for entry in corrections:
+            if not isinstance(entry, dict) or set(entry) - _CORRECTION_KEYS:
+                raise HTTPException(status_code=422, detail="house_rules.corrections entry is invalid")
+            title = entry.get("title")
+            rule_text = entry.get("rule_text")
+            author_id = entry.get("author_id")
+            if (
+                not isinstance(title, str)
+                or not title.strip()
+                or len(title) > _MAX_CORRECTION_TITLE_CHARS
+                or not metadata_text_is_clean(title)
+                or has_visually_blank_chars(title)
+            ):
+                raise HTTPException(status_code=422, detail="correction title is too long")
+            if (
+                not isinstance(rule_text, str)
+                or not rule_text.strip()
+                or len(rule_text) > _MAX_CORRECTION_TEXT_CHARS
+                or not metadata_text_is_clean(rule_text, allow_newline=True)
+                or has_visually_blank_chars(rule_text)
+            ):
+                raise HTTPException(status_code=422, detail="correction rule_text is too long")
+            if not isinstance(author_id, str) or not author_id.strip() or len(author_id) > 36:
+                raise HTTPException(status_code=422, detail="correction author_id is invalid")
+            if (
+                author_id != author_id.strip()
+                or not metadata_text_is_clean(author_id)
+                or has_visually_blank_chars(author_id)
+                or has_invisible_metadata_chars(author_id)
+            ):
+                raise HTTPException(status_code=422, detail="correction author_id is invalid")
+            for optional in ("source_approval_id", "doc_id"):
+                opt = entry.get(optional)
+                if opt is not None and (not isinstance(opt, str) or len(opt) > 36):
+                    raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
+                if isinstance(opt, str) and (
+                    opt != opt.strip()
+                    or not metadata_text_is_clean(opt)
+                    or has_visually_blank_chars(opt)
+                    or has_invisible_metadata_chars(opt)
+                    or not opt
+                ):
+                    raise HTTPException(status_code=422, detail=f"correction {optional} is invalid")
+            created = entry.get("created_at")
+            if created is not None and (not isinstance(created, str) or len(created) > 40):
+                raise HTTPException(status_code=422, detail="correction created_at is invalid")
+            if isinstance(created, str) and (created != created.strip() or not metadata_text_is_clean(created)):
+                raise HTTPException(status_code=422, detail="correction created_at is invalid")
+            if isinstance(created, str):
+                if created.count("Z") > 1 or ("Z" in created and not created.endswith("Z")):
+                    raise HTTPException(status_code=422, detail="correction created_at is invalid")
+                try:
+                    validate_client_timestamp(
+                        datetime.fromisoformat(created.replace("Z", "+00:00")),
+                        field="correction created_at",
+                    )
+                except (OverflowError, ValueError):
+                    raise HTTPException(status_code=422, detail="correction created_at is invalid") from None
+            cleaned_corrections.append({k: entry[k] for k in entry if entry[k] is not None} | {
+                k: entry.get(k) for k in ("source_approval_id", "doc_id") if k in entry
+            })
+        result["corrections"] = cleaned_corrections
+    return result
 
 
 def _validate_settings_payload(settings: dict) -> dict:
@@ -235,6 +325,16 @@ def _build_settings(
     default_max_rounds,
 ) -> dict:
     """Assemble + vet the settings_json document stored on the room."""
+    if (
+        not isinstance(template_key, str)
+        or not template_key
+        or len(template_key) > 64
+        or template_key != template_key.strip()
+        or not metadata_text_is_clean(template_key)
+        or has_visually_blank_chars(template_key)
+        or has_invisible_metadata_chars(template_key)
+    ):
+        raise HTTPException(status_code=422, detail="template_key contains invalid characters")
     settings: dict = {"template_key": template_key}
     if house_rules is not None:
         settings["house_rules"] = _validate_house_rules(house_rules)
@@ -255,6 +355,8 @@ def _build_settings(
                 detail=f"default_max_rounds must be an integer between 1 and {_MAX_DEFAULT_MAX_ROUNDS}",
             )
         settings["default_max_rounds"] = default_max_rounds
+    if team_config_markdown is not None and not metadata_text_is_clean(team_config_markdown, allow_newline=True):
+        raise HTTPException(status_code=422, detail="team_config_markdown contains invalid characters")
     return _validate_settings_payload(settings)
 
 
@@ -276,13 +378,25 @@ class CreateFromTemplateRequest(BaseModel):
     # Optional owner overrides of the template's suggested defaults.
     house_rules: Optional[dict] = None
     team_config_markdown: Optional[str] = Field(default=None, max_length=_MAX_TEAM_CONFIG_CHARS)
-    default_max_rounds: Optional[int] = Field(default=None, ge=1, le=_MAX_DEFAULT_MAX_ROUNDS)
+    default_max_rounds: Optional[int] = Field(default=None, ge=1, le=_MAX_DEFAULT_MAX_ROUNDS, strict=True)
+
+    @field_validator("template_key")
+    @classmethod
+    def _clean_template_key(cls, value: str) -> str:
+        if (
+            value != value.strip()
+            or not metadata_text_is_clean(value)
+            or has_visually_blank_chars(value)
+            or has_invisible_metadata_chars(value)
+        ):
+            raise ValueError("模板标识包含非法字符")
+        return value
 
     @field_validator("name")
     @classmethod
     def _clean_name(cls, value: str) -> str:
         cleaned = normalize_visible_name(value)
-        if cleaned is None:
+        if cleaned is None or not metadata_text_is_clean(value) or has_visually_blank_chars(value):
             raise ValueError("房间名称不能为空白或不可见字符")
         return cleaned
 
@@ -294,7 +408,10 @@ async def create_room_from_template(
     current_user: User = Depends(get_current_user),
 ) -> dict:
     """Create a room from a template, persisting its suggested metadata."""
-    stmt = select(RoomTemplate).where(RoomTemplate.key == payload.template_key)
+    stmt = select(RoomTemplate).where(
+        RoomTemplate.key == payload.template_key,
+        RoomTemplate.is_system.is_(True),
+    )
     result = await db.execute(stmt)
     template = result.scalars().first()
     if template is None:
@@ -334,7 +451,6 @@ async def create_room_from_template(
     )
     db.add(perm)
     await db.commit()
-    await db.refresh(room)
 
     room_dict = room.to_dict()
     room_dict["settings_json"] = room.settings_json

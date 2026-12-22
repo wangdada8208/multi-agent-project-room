@@ -26,6 +26,7 @@ let paired = false;
 let hubOrigin = "";
 let rooms = [];
 let agentsCache = [];
+let seatsCache = [];
 let activePresetId = "grok";
 let pendingRoomId = "";
 let pendingTicket = null;
@@ -34,7 +35,7 @@ let pendingPresetId = "";
 function safeHttpOrigin(raw) {
   try {
     const u = new URL(raw);
-    return (u.protocol === "http:" || u.protocol === "https:") ? u.origin : "";
+    return (u.protocol === "http:" || u.protocol === "https:") && u.origin !== "null" ? u.origin : "";
   } catch {
     return "";
   }
@@ -74,7 +75,8 @@ function isLoopbackUrl(raw) {
   if (!raw) return false;
   try {
     const u = new URL(raw);
-    const h = (u.hostname || "").toLowerCase();
+    if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+    const h = (u.hostname || "").toLowerCase().replace(/\\.$/, "");
     return h === "127.0.0.1" || h === "localhost" || h === "::1" || h === "[::1]";
   } catch {
     return false;
@@ -113,7 +115,7 @@ function seatStatusInfo(s) {
     stopped: { dot: "dot-muted", text: "已停止" },
     revoked: { dot: "dot-err", text: "已吊销" }
   };
-  return map[s] || { dot: "dot-warn", text: String(s) };
+  return (typeof s === "string" && Object.prototype.hasOwnProperty.call(map, s) && map[s]) || { dot: "dot-warn", text: String(s) };
 }
 
 function showHandoffBanner(seat) {

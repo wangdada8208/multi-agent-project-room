@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import logging
 import time
+import unicodedata
 from typing import Optional
 
 from fastapi import HTTPException
@@ -20,6 +22,41 @@ logger = logging.getLogger(__name__)
 _GOOGLE_ISSUERS = ("https://accounts.google.com", "accounts.google.com")
 _JWKS_CACHE_TTL_SECONDS = 6 * 3600
 _JWKS_FORCE_REFRESH_COOLDOWN = 60.0
+_MAX_GOOGLE_JWKS_BYTES = 256 * 1024
+_MAX_GOOGLE_JWKS_KEYS = 64
+_FORBIDDEN_CLAIM_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+_PICTURE_FORBIDDEN_CHARS = frozenset({chr(34), chr(39), "<", ">", "\\", "`"})
+
+
+def _claim_text_is_clean(value: str) -> bool:
+    return all(
+        not ch.isspace() and unicodedata.category(ch) not in _FORBIDDEN_CLAIM_CATEGORIES
+        for ch in value
+    )
+
+
+def _machine_claim_text_is_exact(value: object, *, max_length: int = 255) -> bool:
+    """Exact machine-claim text: never strip or canonicalize a signed identity."""
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and len(value) <= max_length
+        and value == value.strip()
+    )
+
+
+def _transport_text_is_exact(value: object, *, max_length: int) -> bool:
+    """Exact transport text: padded credentials are rejected, never trimmed."""
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and len(value) <= max_length
+        and value == value.strip()
+    )
+
+
+def _picture_url_is_clean(value: str) -> bool:
+    return _claim_text_is_clean(value) and not any(ch in _PICTURE_FORBIDDEN_CHARS for ch in value)
 
 _jwks_cache: dict[str, object] = {
     "url": "",
@@ -55,19 +92,49 @@ async def _fetch_google_jwks(settings: Settings) -> dict[str, dict]:
         logger.warning("Google JWKS endpoint returned HTTP %s", resp.status_code)
         raise HTTPException(status_code=503, detail="Google 登录公钥获取失败，请稍后重试")
 
+    # Bound the trust-anchor document before JSON materialization when this is
+    # a real httpx response. Test doubles that only expose json() are still
+    # bounded by measuring their serialized payload before accepting keys.
+    if isinstance(resp, httpx.Response):
+        content_length = resp.headers.get("content-length")
+        if content_length:
+            try:
+                declared = int(content_length)
+            except ValueError:
+                declared = _MAX_GOOGLE_JWKS_BYTES + 1
+            if declared < 0:
+                raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
+            if declared > _MAX_GOOGLE_JWKS_BYTES:
+                raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
+        try:
+            body = await resp.aread()
+        except Exception:
+            raise HTTPException(status_code=503, detail="Google 登录公钥获取失败，请稍后重试") from None
+        if len(body) > _MAX_GOOGLE_JWKS_BYTES:
+            raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
+
     try:
         payload = resp.json()
     except Exception:
         raise HTTPException(status_code=503, detail="Google 登录公钥格式无效") from None
 
+    if not isinstance(resp, httpx.Response):
+        try:
+            estimated_size = len(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=503, detail="Google 登录公钥格式无效") from None
+        if estimated_size > _MAX_GOOGLE_JWKS_BYTES:
+            raise HTTPException(status_code=503, detail="Google 登录公钥响应过大")
+
     keys = payload.get("keys") if isinstance(payload, dict) else None
-    if not isinstance(keys, list):
+    if not isinstance(keys, list) or len(keys) > _MAX_GOOGLE_JWKS_KEYS:
         raise HTTPException(status_code=503, detail="Google 登录公钥格式无效")
 
     mapped: dict[str, dict] = {}
     for item in keys:
         if isinstance(item, dict) and isinstance(item.get("kid"), str) and item["kid"]:
-            mapped[item["kid"]] = item
+            if len(item["kid"]) <= 255 and _claim_text_is_clean(item["kid"]):
+                mapped[item["kid"]] = item
     if not mapped:
         raise HTTPException(status_code=503, detail="Google 登录公钥列表为空")
 
@@ -109,9 +176,11 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
     if not client_id:
         raise HTTPException(status_code=503, detail="Google 登录尚未配置")
 
-    if not isinstance(credential, str) or not credential.strip() or len(credential) > 8192:
+    if not _transport_text_is_exact(credential, max_length=8192):
         raise HTTPException(status_code=401, detail="无效的 Google 登录凭证")
-    token = credential.strip()
+    token = credential
+    if not _claim_text_is_clean(token):
+        raise HTTPException(status_code=401, detail="无效的 Google 登录凭证")
 
     try:
         header = jwt.get_unverified_header(token)
@@ -120,9 +189,13 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
 
     if header.get("alg") != "RS256":
         raise HTTPException(status_code=401, detail="不支持的 Google 令牌签名算法")
+    if "crit" in header:
+        raise HTTPException(status_code=401, detail="不支持的 Google 令牌扩展头")
     kid = header.get("kid")
     if not isinstance(kid, str) or not kid:
         raise HTTPException(status_code=401, detail="Google 登录凭证缺少密钥标识")
+    if len(kid) > 255 or not _claim_text_is_clean(kid):
+        raise HTTPException(status_code=401, detail="无效的 Google 签名密钥标识")
 
     jwk_dict = await _get_jwk_for_kid(kid, settings)
     try:
@@ -146,9 +219,13 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
         raise HTTPException(status_code=401, detail="Google 登录凭证校验失败") from None
 
     sub = claims.get("sub")
-    if not isinstance(sub, str) or not sub.strip() or len(sub.strip()) > 255:
+    if (not isinstance(sub, str) or not sub.strip() or len(sub.strip()) > 255
+            or not _machine_claim_text_is_exact(sub)):
         raise HTTPException(status_code=401, detail="Google 登录凭证缺少用户标识")
-    sub = sub.strip()
+    if not _claim_text_is_clean(sub):
+        # Control/space-bearing subjects can never be stored safely (a NUL
+        # would fail the PostgreSQL write); refuse the claim outright.
+        raise HTTPException(status_code=401, detail="Google 登录凭证缺少用户标识")
 
     if claims.get("email_verified") is not True:
         raise HTTPException(status_code=401, detail="请先在 Google 验证您的邮箱地址")
@@ -166,7 +243,7 @@ async def verify_google_id_token(credential: str, settings: Settings) -> GoogleI
     picture: Optional[str] = None
     if isinstance(raw_picture, str):
         pic = raw_picture.strip()
-        if pic.startswith("https://") and len(pic) <= 512:
+        if pic.startswith("https://") and len(pic) <= 512 and _picture_url_is_clean(pic):
             picture = pic
 
     return GoogleIdentity(

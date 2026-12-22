@@ -1,6 +1,7 @@
 """Automatic agent-to-agent dialogue loop behind the legacy RPC surface."""
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import timedelta
 
@@ -8,10 +9,22 @@ from fastapi import HTTPException
 
 from app.a2a.dialogue_common import (
     DIALOGUES,
+    MAX_DIALOGUE_AGENT_NAME_CHARS,
+    MAX_DIALOGUE_PARTICIPANTS,
+    MAX_DIALOGUE_ROOM_ID_CHARS,
+    MAX_DIALOGUE_TOPIC_CHARS,
+    MAX_RUNNING_LOOPS,
     RUNNING_LOOPS,
+    _bounded_int,
+    _bounded_participants,
+    _bounded_text,
+    _aware_datetime,
+    _dialogue_is_expired,
     _normalize_participants,
+    _require_dialogue_capacity,
     _now,
     _require_dialogue_room_role,
+    _validate_dialogue_room_id,
     _save_room_message,
     _schedule_dialogue_cleanup,
     _serialize_dialogue,
@@ -30,19 +43,21 @@ async def _send_to_agent(agent_name: str, prompt: str) -> str:
     Uses the standard client and its pinned-IP egress policy.
     """
     agents = await _server_module().AgentDiscovery.list_available()
+    agents = [a for a in agents if isinstance(a, dict) and isinstance(a.get("name"), str)]
     target = next(
         (a for a in agents if a["name"].lower() == agent_name.lower()), None
     )
+    if target is not None and isinstance(target.get("url"), str) and target["url"].strip().lower().startswith("local://"):
+        return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
+    if not target or not isinstance(target.get("url"), str) or not target["url"].strip():
+        return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
     if not target or not target.get("url") or target["url"].startswith("local://"):
         return f"[{agent_name}] 未配置可调用的标准远端，尚未取得真实回复。"
 
     try:
         from app.a2a.client import A2AClient
         client = A2AClient(target["url"])
-        try:
-            result = await client.send_task(prompt, return_immediately=False)
-        finally:
-            await client.close()
+        result = await client.send_task(prompt, return_immediately=False)
         if not result or result.get("status") == "failed":
             return f"[{agent_name}] 无法连接或任务失败，尚未取得回复。"
         if result.get("status") == "canceled":
@@ -64,14 +79,19 @@ async def _send_to_agent(agent_name: str, prompt: str) -> str:
         logger.warning("Failed to reach agent %s; unsafe or unavailable endpoint", agent_name)
         return f"[{agent_name}] 无法连接，尚未取得回复。"
 
-async def _run_dialogue_loop(dialogue_id: str):
+async def _run_dialogue_loop(dialogue_id: str, *, _reserved: bool = False):
     """Background task that drives the dialogue loop until consensus or max turns."""
 
     dialogue = DIALOGUES.get(dialogue_id)
-    if not dialogue or dialogue_id in RUNNING_LOOPS:
+    if not dialogue:
         return
-
-    RUNNING_LOOPS.add(dialogue_id)
+    if _reserved:
+        if dialogue_id not in RUNNING_LOOPS:
+            return
+    else:
+        if dialogue_id in RUNNING_LOOPS:
+            return
+        RUNNING_LOOPS.add(dialogue_id)
     participants = dialogue["participants"]
     room_id = dialogue["room_id"]
 
@@ -84,6 +104,18 @@ async def _run_dialogue_loop(dialogue_id: str):
 
             for i, agent_name in enumerate(participants):
                 if dialogue["status"] != "active":
+                    break
+                if _dialogue_is_expired(dialogue):
+                    dialogue.update(status="expired", reason="duration_expired", ended_at=_now())
+                    break
+
+                if (
+                    not isinstance(agent_name, str)
+                    or not agent_name
+                    or "\0" in agent_name
+                    or any(0xD800 <= ord(ch) <= 0xDFFF for ch in agent_name)
+                ):
+                    dialogue.update(status="ended", reason="agent_identity_missing", ended_at=_now())
                     break
 
                 from sqlalchemy import func, select
@@ -123,11 +155,30 @@ async def _run_dialogue_loop(dialogue_id: str):
                     "\n\n请回复你的观点。如果已达成共识，回复开头加 [CONSENSUS]。"
                 )
 
-                # Send to agent and get response
-                response_text = await _server_module()._send_to_agent(agent_name, context)
+                # A remote agent call must never outlive the dialogue deadline.
+                expires = _aware_datetime(dialogue.get("expires_at"))
+                if expires is None:
+                    # Legacy in-memory entries may predate the expiry field. Give
+                    # them the same outer bound as RPC-created dialogues.
+                    expires = _now() + timedelta(seconds=300)
+                    dialogue["expires_at"] = expires
+                remaining = (expires - _now()).total_seconds()
+                if remaining <= 0:
+                    dialogue.update(status="expired", reason="duration_expired", ended_at=_now())
+                    break
+                try:
+                    response_text = await asyncio.wait_for(
+                        _server_module()._send_to_agent(agent_name, context),
+                        timeout=max(0.001, remaining),
+                    )
+                except (asyncio.TimeoutError, TimeoutError):
+                    dialogue.update(status="expired", reason="duration_expired", ended_at=_now())
+                    break
 
-                # Owner may stop while the remote call is in flight.
                 if dialogue["status"] != "active":
+                    break
+                if _dialogue_is_expired(dialogue):
+                    dialogue.update(status="expired", reason="duration_expired", ended_at=_now())
                     break
 
                 async with _session() as db:
@@ -184,34 +235,42 @@ async def _run_dialogue_loop(dialogue_id: str):
     except HTTPException:
         dialogue.update(status="ended", reason="access_revoked", ended_at=_now())
     finally:
-        RUNNING_LOOPS.discard(dialogue_id)
-        _schedule_dialogue_cleanup(dialogue_id)
-        await _server_module().connection_manager.broadcast(room_id, {
-            "type": "agent_dialogue_ended",
-            "dialogue": _serialize_dialogue(dialogue),
-        })
+        try:
+            await _server_module().connection_manager.broadcast(room_id, {
+                "type": "agent_dialogue_ended",
+                "dialogue": _serialize_dialogue(dialogue),
+            })
+        finally:
+            RUNNING_LOOPS.discard(dialogue_id)
+            _schedule_dialogue_cleanup(dialogue_id)
 
 @rpc_method("dialogues/run")
 async def rpc_dialogues_run(params: dict, user: User) -> dict:
     """Start an auto-running dialogue loop between two or more agents."""
-    room_id = str(params.get("room_id", "")).strip()
-    initiator = str(params.get("initiator_agent", "")).strip() or "hub"
-    participants = [str(p).strip() for p in params.get("participants", [])]
-    topic = str(params.get("topic", "")).strip() or "请讨论以下话题并达成共识"
-    max_turns = max(2, min(int(params.get("max_turns") or 6), 20))
+    room_id = _validate_dialogue_room_id(_bounded_text(params.get("room_id", ""), MAX_DIALOGUE_ROOM_ID_CHARS, "room_id"))
+    initiator = _bounded_text(params.get("initiator_agent", ""), MAX_DIALOGUE_AGENT_NAME_CHARS, "initiator_agent") or "hub"
+    participants = [
+        _bounded_text(p, MAX_DIALOGUE_AGENT_NAME_CHARS, "participant")
+        for p in _bounded_participants(params.get("participants", []))
+    ]
+    topic = _bounded_text(params.get("topic", ""), MAX_DIALOGUE_TOPIC_CHARS, "topic", exact=False, multiline=True) or "请讨论以下话题并达成共识"
+    max_turns = _bounded_int(params.get("max_turns"), 6, 2, 20, "max_turns")
 
     if not room_id:
         raise HTTPException(status_code=400, detail="room_id is required")
     if len(participants) < 1:
         raise HTTPException(status_code=400, detail="at least 1 participant required")
-    if len(RUNNING_LOOPS) >= 5:
-        raise HTTPException(status_code=429, detail="Too many concurrent dialogue loops (max 5)")
     async with _session() as db:
         await _require_dialogue_room_role(db, room_id, user.id)
 
+    if len(RUNNING_LOOPS) >= MAX_RUNNING_LOOPS:
+        raise HTTPException(status_code=429, detail="Too many concurrent dialogue loops (max 5)")
     now = _now()
     dialogue_id = str(uuid.uuid4())
     all_participants = _normalize_participants(participants, initiator)
+
+    if len(all_participants) > MAX_DIALOGUE_PARTICIPANTS:
+        raise HTTPException(status_code=400, detail="too many dialogue participants (max 8)")
 
     dialogue = {
         "dialogue_id": dialogue_id,
@@ -230,10 +289,19 @@ async def rpc_dialogues_run(params: dict, user: User) -> dict:
         "auto_run": True,
         "created_by_user_id": user.id,
     }
+    _require_dialogue_capacity()
     DIALOGUES[dialogue_id] = dialogue
+    RUNNING_LOOPS.add(dialogue_id)
 
     # Launch background task
     import asyncio
-    asyncio.create_task(_run_dialogue_loop(dialogue_id))
+    try:
+        task = asyncio.create_task(_run_dialogue_loop(dialogue_id, _reserved=True))
+    except BaseException:
+        RUNNING_LOOPS.discard(dialogue_id)
+        DIALOGUES.pop(dialogue_id, None)
+        raise
+    if task is not None and hasattr(task, "add_done_callback"):
+        task.add_done_callback(lambda _task, did=dialogue_id: RUNNING_LOOPS.discard(did))
 
     return _serialize_dialogue(dialogue)

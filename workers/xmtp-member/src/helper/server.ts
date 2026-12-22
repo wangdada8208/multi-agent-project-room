@@ -1,10 +1,14 @@
 import http from "node:http";
+import type { Socket } from "node:net";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { hostnameFromHostHeader, isLoopbackHostname } from "../localGuard.ts";
+import { hostnameFromHostHeader, isLoopbackHostname, parseHttpOrigin } from "../localGuard.ts";
 import { sanitizeAssistantDiscoveryReport, type AssistantDiscoveryReport } from "./discoverAssistants.ts";
+import { HIDDEN_IDENTIFIER_RE } from "../textBoundary.ts";
 import { HelperHttpError } from "./helperHttpError.ts";
 import { HubError } from "./hubError.ts";
 import type { HubClient } from "./hubClient.ts";
+import type { AgentIntegrationService } from "./agentIntegrations.ts";
+import { validateDeviceLabel } from "./pairingInstall.ts";
 import type { SeatStore, SeatSupervisor } from "./seats.ts";
 import type {
   DetectedAssistant,
@@ -48,24 +52,24 @@ export interface GuardInput {
   requestClass: RequestClass;
 }
 
-export type GuardResult = { ok: true; corsOrigin: string | null } | { ok: false; status: 403 };
-
-function parseHttpOrigin(origin: string): URL | null {
-  if (!origin || /[\s\x00-\x1f\x7f]/.test(origin)) return null;
-  try {
-    const url = new URL(origin);
-    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) return null;
-    return url;
-  } catch {
-    return null;
-  }
-}
+type GuardResult = { ok: true; corsOrigin: string | null } | { ok: false; status: 403 };
 
 function isLoopbackOrigin(origin: string): boolean {
   const url = parseHttpOrigin(origin);
   if (!url) return false;
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   return isLoopbackHostname(url.hostname.replace(/^\[|\]$/g, ""));
+}
+
+function isSameLoopbackOrigin(origin: string, host: string | undefined): boolean {
+  if (!host) return false;
+  const url = parseHttpOrigin(origin);
+  if (!url || !isLoopbackHostname(url.hostname.replace(/^\[|\]$/g, ""))) return false;
+  try {
+    return url.origin === new URL(`http://${host}`).origin;
+  } catch {
+    return false;
+  }
 }
 
 function isHubOrigin(origin: string, hubOrigin: string | null): boolean {
@@ -88,7 +92,7 @@ function hostHostname(host: string): string {
  * 1. Host 必须是 127.0.0.1 / localhost / [::1]（防止域名重绑定），否则 403。
  * 2. page、public-read：任何回环 Origin 或 hubOrigin；没有 Origin 也放行。
  * 3. owner-read：Origin 必须是回环地址或 hubOrigin；没有 Origin 放行（命令行工具）。
- * 4. owner-write：Origin 必须是回环地址（或没有 Origin），并且 X-MAPR-Owner: 1。
+ * 4. owner-write：Origin 必须与当前 helper 回环地址完全同源（或没有 Origin），并且 X-MAPR-Owner: 1。
  *    网站（hubOrigin）不能直接调用 owner-write。
  * 5. ticket-write：Origin 是回环地址或 hubOrigin；请求体必须带 Hub 签发的一次性加入票据，
  *    票据由 Hub 校验（本机不信任网站传来的 room_id）。
@@ -100,6 +104,9 @@ export function guardHelperRequest(input: GuardInput): GuardResult {
   // DNS 重绑定攻击——恶意网站即使把请求发到了本机，Host 头也不是回环地址。
   const host = input.host ?? "";
   if (!host || !isLoopbackHostname(hostHostname(host))) {
+    return { ok: false, status: 403 };
+  }
+  if (/[\x00-\x1f\x7f]/.test(host)) {
     return { ok: false, status: 403 };
   }
   const origin = input.origin ?? null;
@@ -124,10 +131,11 @@ export function guardHelperRequest(input: GuardInput): GuardResult {
       if (input.ownerHeader !== "1") return { ok: false, status: 403 };
       return { ok: true, corsOrigin: origin };
     case "owner-write":
-      // 规则 4：写操作只允许回环页面或本机命令行，且必须显式带 X-MAPR-Owner: 1。
+      // 规则 4：写操作只允许完全同源的 helper 回环页面或本机命令行，且必须显式带 X-MAPR-Owner: 1。
       // 网站来源（hubOrigin）在这里永远拿不到放行——它能做的写操作只有 ticket-write。
       if (origin !== null && !loopbackOrigin) return { ok: false, status: 403 };
       if (input.ownerHeader !== "1") return { ok: false, status: 403 };
+      if (origin !== null && !isSameLoopbackOrigin(origin, input.host)) return { ok: false, status: 403 };
       return { ok: true, corsOrigin: origin };
   }
 }
@@ -143,8 +151,21 @@ export interface AgentTestResult {
 export interface HelperServerDeps {
   version: string;
   config: () => HelperConfig | null;
+  /**
+   * 配对兑换（Wave 133D P0-4）：第二参数为可选设备白话名（≤24 字，
+   * 已在路由层校验）。实现方应把它落入既有设备记录（helper.json deviceName），无新表。
+   */
   pair: (code: string) => Promise<HelperConfig>;
+  /** Wave 133D P0-4②：配对请求携带的已校验 device_label 槽位（路由在调用 pair 前写入，
+   * doPair 实现读取后落 deviceName）。保持 pair 单参签名不变（formal 锚点锁定调用形状）。 */
+  pendingDeviceLabel?: { value?: string };
   unpair?: () => Promise<void>;
+  /**
+   * 安装产物元数据（Wave 133D P0-4①）：`GET /api/helper/install` 的数据源。
+   * 缺省/返回 null → 404 结构化错误（install_artifact_unavailable），禁伪造链接；
+   * 下载不计配对状态。由 up.ts 注入解析既有打包产物目录的实现。
+   */
+  installArtifact?: () => Promise<import("./pairingInstall.ts").InstallArtifactMeta | null>;
   hub: () => HubClient | null;
   agents: () => Promise<LocalAgent[]>;
   rescan: () => Promise<LocalAgent[]>;
@@ -173,6 +194,8 @@ export interface HelperServerDeps {
    * 由 up.ts 提供（它知道 rootDir）；缺省时退化为 stop + store.remove。
    */
   removeSeat?: (seatId: string) => Promise<void>;
+  /** 个人代理 MCP 集成：探测、显式安装、显式移除；缺省时端点返回 501。 */
+  agentIntegrations?: AgentIntegrationService;
   /** helper 启动时的全局默认模式；席位一旦创建或切换会把模式写进自己的 seat.json。 */
   defaultResponseMode?: SeatResponseMode;
 }
@@ -189,15 +212,35 @@ export async function handleSetSeatResponseMode(deps: HelperServerDeps, seatId: 
   return implementation(deps, seatId, body);
 }
 
-function messageOf(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
+/** 本机页面与 Hub 都不需要主机绝对路径；binaryPath 只留在 supervisor 进程内部。 */
+function publicAgents(agents: LocalAgent[]): Omit<LocalAgent, "binaryPath">[] {
+  return agents.map(({ binaryPath: _binaryPath, ...agent }) => agent);
+}
+
+/** 非约定错误绝不能把底层文件路径、密钥或第三方错误原文反射给本机页面。 */
+function publicGatewayReason(err: unknown): string {
+  if (err instanceof HelperHttpError) return err.message;
+  if (err instanceof HubError) return "hub_request_failed";
+  return "internal_error";
 }
 
 const MAX_BODY = 16 * 1024;
+const MAX_CONNECTIONS = 64;
+const HEADERS_TIMEOUT_MS = 2_000;
+const REQUEST_TIMEOUT_MS = 10_000;
 const DISCOVER_CACHE_TTL_MS = 3_000;
 
-function readBody(req: http.IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
+function parseContentLength(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const digits = trimmed.replace(/^0+/, "") || "0";
+  return digits.length > String(MAX_BODY).length ? MAX_BODY + 1 : Number(digits);
+}
+
+const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true });
+
+function readBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise<unknown>((resolve, reject) => {
     let size = 0;
     const chunks: Buffer[] = [];
     req.on("data", (chunk: Buffer) => {
@@ -212,12 +255,26 @@ function readBody(req: http.IncomingMessage): Promise<unknown> {
     req.on("end", () => {
       if (chunks.length === 0) return resolve({});
       try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+        resolve(JSON.parse(STRICT_UTF8.decode(Buffer.concat(chunks))));
       } catch {
         reject(new HelperHttpError(400, "bad_json"));
       }
     });
     req.on("error", reject);
+  }).then((body) => {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      throw new HelperHttpError(400, "bad_json");
+    }
+    // A legal JSON literal such as 1e309 can decode to a non-finite number.
+    const pending: unknown[] = [body];
+    while (pending.length) {
+      const value = pending.pop();
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        throw new HelperHttpError(400, "bad_json");
+      }
+      if (value !== null && typeof value === "object") pending.push(...Object.values(value));
+    }
+    return body as Record<string, unknown>;
   });
 }
 
@@ -229,13 +286,20 @@ function decodeSegment(raw: string): string {
   }
 }
 
+function decodeIdentifier(raw: string): string {
+  const value = decodeSegment(raw);
+  if (HIDDEN_IDENTIFIER_RE.test(value)) throw new HelperHttpError(400, "bad_uri_segment");
+  if (value.includes("/") || value.includes("\\")) throw new HelperHttpError(400, "bad_uri_segment");
+  return value;
+}
+
 /** 路由 → 请求类别；"seat-write" 要看过 body.via 才能定 ticket-write 还是 owner-write。 */
 function classify(method: string, pathname: string): RequestClass | "seat-write" | null {
   if (method === "GET" && pathname === "/") return "page";
-  if (method === "GET" && ["/api/hello", "/api/health"].includes(pathname)) return "public-read";
+  if (method === "GET" && ["/api/hello", "/api/health", "/api/helper/install"].includes(pathname)) return "public-read";
   if (
     method === "GET" &&
-    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/seats")
+    (pathname === "/api/agents" || pathname === "/api/detected-assistants" || pathname === "/api/discover" || pathname === "/api/rooms" || pathname === "/api/agent-integrations" || /^\/api\/agent-integrations\/[^/]+\/snippet$/.test(pathname) || pathname === "/api/seats")
   ) {
     return "owner-read";
   }
@@ -246,6 +310,7 @@ function classify(method: string, pathname: string): RequestClass | "seat-write"
     return "owner-write";
   }
   if (method === "POST" && /^\/api\/agents\/[^/]+\/test$/.test(pathname)) return "owner-write";
+  if (method === "POST" && /^\/api\/agent-integrations\/[^/]+\/(install-mcp|remove-mcp|probe)$/.test(pathname)) return "owner-write";
   if (method === "DELETE" && /^\/api\/agents\/manual\/[^/]+$/.test(pathname)) return "owner-write";
   if (method === "POST" && ["/api/local-session", "/api/unpair"].includes(pathname)) return "owner-write";
   if (method === "POST" && pathname === "/api/session") return "seat-mode-write";
@@ -310,7 +375,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     }
   };
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer({ headersTimeout: HEADERS_TIMEOUT_MS, requestTimeout: REQUEST_TIMEOUT_MS }, async (req, res) => {
     const securityHeader = (name: string): string[] => {
       const values: string[] = [];
       for (let index = 0; index < req.rawHeaders.length; index += 2) {
@@ -327,8 +392,25 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     const ownerHeader = ownerHeaders.length === 1 ? ownerHeaders[0] : undefined;
     const ambiguousSecurityHeader =
       hostHeaders.length !== 1 || originHeaders.length > 1 || ownerHeaders.length > 1 || capabilityHeaders.length > 1;
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("Cache-Control", "no-store");
     const method = (req.method || "GET").toUpperCase();
-    const url = new URL(req.url || "/", "http://127.0.0.1");
+    const target = req.url || "/";
+    const badTarget = !target.startsWith("/") || target.startsWith("//") || target.includes("\\") || /[\s\x00-\x1f\x7f]/.test(target);
+    if (badTarget) {
+      res.writeHead(400, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+      res.end(JSON.stringify({ ok: false, reason: "bad_request_target" }));
+      return;
+    }
+    let url: URL;
+    try {
+      url = new URL(target, "http://127.0.0.1");
+    } catch {
+      res.writeHead(400, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+      res.end(JSON.stringify({ ok: false, reason: "bad_request_target" }));
+      return;
+    }
     const hubOrigin = deps.config()?.hubOrigin ?? null;
 
     const send = (status: number, payload: unknown): void => {
@@ -344,8 +426,37 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
               ? err.status
               : 502
             : 500;
-      send(status, { ok: false, reason: messageOf(err) });
+      send(status, { ok: false, reason: publicGatewayReason(err) });
     };
+    const rejectBodyAndClose = (status: number, reason: string): void => {
+      res.once("finish", () => req.socket.destroy());
+      res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", Connection: "close" });
+      res.end(JSON.stringify({ ok: false, reason }));
+    };
+
+    const contentLengthHeaders = securityHeader("content-length");
+    const transferEncodingHeaders = securityHeader("transfer-encoding");
+    let declaredLength = 0;
+    for (const value of contentLengthHeaders.map(parseContentLength)) {
+      if (value === null) {
+        rejectBodyAndClose(400, "bad_content_length");
+        return;
+      }
+      declaredLength = Math.max(declaredLength, value);
+    }
+    const hasTransferEncoding = transferEncodingHeaders.some((value) => value.trim() !== "");
+    if (declaredLength > MAX_BODY) {
+      rejectBodyAndClose(413, "body_too_large");
+      return;
+    }
+    if (["GET", "HEAD", "OPTIONS"].includes(method) && (declaredLength > 0 || hasTransferEncoding)) {
+      rejectBodyAndClose(400, "body_not_allowed");
+      return;
+    }
+    if (hasTransferEncoding) {
+      rejectBodyAndClose(400, "transfer_encoding_not_allowed");
+      return;
+    }
 
     let requestClass = classify(method, url.pathname);
     if (method === "OPTIONS") {
@@ -364,6 +475,10 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
     // POST /api/seats 的类别取决于 body.via，必须先读体再定。
     let body: unknown;
     if (requestClass === "seat-write") {
+      if (!guardHelperRequest({ method, host, origin, ownerHeader, hubOrigin, requestClass: "ticket-write" }).ok) {
+        rejectBodyAndClose(403, "forbidden");
+        return;
+      }
       try {
         body = await readBody(req);
       } catch (err) {
@@ -484,7 +599,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         return;
       }
       if (method === "GET" && url.pathname === "/api/agents") {
-        send(200, await deps.agents());
+        send(200, publicAgents(await deps.agents()));
         return;
       }
       if (method === "GET" && url.pathname === "/api/detected-assistants") {
@@ -506,6 +621,32 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         send(200, report);
         return;
       }
+      if (method === "GET" && url.pathname === "/api/agent-integrations") {
+        if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
+        privateResponse();
+        send(200, await deps.agentIntegrations.list());
+        return;
+      }
+      const snippetMatch = url.pathname.match(/^\/api\/agent-integrations\/([^/]+)\/snippet$/);
+      if (method === "GET" && snippetMatch) {
+        if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
+        privateResponse();
+        send(200, await deps.agentIntegrations.snippet(decodeIdentifier(snippetMatch[1])));
+        return;
+      }
+      const integrationMatch = url.pathname.match(/^\/api\/agent-integrations\/([^/]+)\/(install-mcp|remove-mcp|probe)$/);
+      if (method === "POST" && integrationMatch) {
+        if (!deps.agentIntegrations) throw new HelperHttpError(501, "not_implemented");
+        requireLocalSession();
+        const integrationKey = decodeIdentifier(integrationMatch[1]);
+        const action = integrationMatch[2];
+        const input = await readBody(req);
+        privateResponse();
+        if (action === "install-mcp") send(200, await deps.agentIntegrations.install(integrationKey, input));
+        else if (action === "remove-mcp") send(200, await deps.agentIntegrations.remove(integrationKey, input));
+        else send(200, await deps.agentIntegrations.probe(integrationKey));
+        return;
+      }
       if (method === "GET" && url.pathname === "/api/rooms") {
         const hub = deps.hub();
         if (!hub) throw new HelperHttpError(401, "not_paired");
@@ -516,18 +657,49 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         send(200, await deps.supervisor.views());
         return;
       }
+      if (method === "GET" && url.pathname === "/api/helper/install") {
+        // Wave 133D P0-4①：既有打包产物元数据。缺产物 → 404 结构化错误供前端回退命令路径，
+        // 禁伪造链接；此端点不读配对状态（下载不计配对）。
+        const meta = deps.installArtifact ? await deps.installArtifact() : null;
+        if (!meta) throw new HelperHttpError(404, "install_artifact_unavailable");
+        send(200, {
+          ok: true,
+          version: meta.version,
+          sha256: meta.sha256,
+          size: meta.size,
+          platformHint: meta.platformHint,
+        });
+        return;
+      }
       if (method === "POST" && url.pathname === "/api/pair") {
-        const b = (await readBody(req)) as Record<string, unknown>;
+        const b = await readBody(req);
         const code = typeof b?.code === "string" ? b.code.trim() : "";
         if (!code) throw new HelperHttpError(400, "code_required");
+        if (code.length > 256 || HIDDEN_IDENTIFIER_RE.test(code)) throw new HelperHttpError(400, "code_invalid");
+        // Wave 133D P0-4②：可选 device_label（≤24 字白话名）；传了但不合法 → 400，
+        // 不静默截断。未传则沿用既有 hostname 命名。
+        const hasLabel = b?.device_label !== undefined;
+        const deviceLabel = hasLabel ? validateDeviceLabel(b.device_label) : undefined;
+        if (hasLabel && deviceLabel === undefined) throw new HelperHttpError(400, "device_label_invalid");
         if (pairing) throw new HelperHttpError(409, "pairing_in_progress");
         if (deps.config()?.helperToken) requireLocalSession();
+        if (deps.pendingDeviceLabel) deps.pendingDeviceLabel.value = deviceLabel;
         pairing = true;
         try {
           const paired = await deps.pair(code);
           localBootstrap = undefined;
           privateResponse();
+          // detected_assistants 摘要：沿既有探测派生，仅名称列表，无路径正文上行；
+          // 该摘要只回本机浏览器，不经 Hub。探测失败不拖垮配对本身。
+          let detectedAssistants: { id: string; label: string; detected: boolean }[] = [];
+          try {
+            const detected = await deps.detectedAssistants();
+            detectedAssistants = detected.map((d) => ({ id: d.id, label: d.label, detected: d.detected }));
+          } catch {
+            detectedAssistants = [];
+          }
           send(200, { ok: true, owner_display_name: paired.ownerDisplayName, hub_origin: paired.hubOrigin,
+            detected_assistants: detectedAssistants,
             capability: createLocalSession(paired.helperToken) });
         } finally {
           pairing = false;
@@ -550,7 +722,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
         return;
       }
       if (method === "POST" && url.pathname === "/api/agents/rescan") {
-        send(200, await deps.rescan());
+        send(200, publicAgents(await deps.rescan()));
         return;
       }
       if (method === "POST" && url.pathname === "/api/agents/manual") {
@@ -561,14 +733,14 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const testMatch = url.pathname.match(/^\/api\/agents\/([^/]+)\/test$/);
       if (method === "POST" && testMatch) {
         if (!deps.testAgent) throw new HelperHttpError(501, "not_implemented");
-        const agentKey = decodeSegment(testMatch[1]);
+        const agentKey = decodeIdentifier(testMatch[1]);
         send(200, await deps.testAgent(agentKey));
         return;
       }
       const delManual = url.pathname.match(/^\/api\/agents\/manual\/([^/]+)$/);
       if (method === "DELETE" && delManual) {
         if (!deps.removeManualAgent) throw new HelperHttpError(501, "not_implemented");
-        const agentKey = decodeSegment(delManual[1]);
+        const agentKey = decodeIdentifier(delManual[1]);
         await deps.removeManualAgent(agentKey);
         send(200, { ok: true });
         return;
@@ -580,7 +752,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       }
       const modeMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/mode$/);
       if (method === "POST" && modeMatch) {
-        const seatId = decodeSegment(modeMatch[1]);
+        const seatId = decodeIdentifier(modeMatch[1]);
         const body = await readBody(req);
         const capability = /^(\d{10})\.([a-f0-9]{64})$/.exec(capabilityHeaders[0] ?? "");
         const hubSession = !pairing && cfg?.helperToken && deps.config()?.helperToken === cfg.helperToken &&
@@ -597,7 +769,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const pauseMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/pause$/);
       if (method === "POST" && pauseMatch) {
         requireLocalSession();
-        const seatId = decodeSegment(pauseMatch[1]);
+        const seatId = decodeIdentifier(pauseMatch[1]);
         const { pauseSeat } = await loadSeatRoutes();
         send(200, await pauseSeat(deps, seatId));
         return;
@@ -605,7 +777,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const resumeMatch = url.pathname.match(/^\/api\/seats\/([^/]+)\/resume$/);
       if (method === "POST" && resumeMatch) {
         requireLocalSession();
-        const seatId = decodeSegment(resumeMatch[1]);
+        const seatId = decodeIdentifier(resumeMatch[1]);
         const { resumeSeat } = await loadSeatRoutes();
         send(200, await resumeSeat(deps, seatId));
         return;
@@ -613,7 +785,7 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       const del = url.pathname.match(/^\/api\/seats\/([^/]+)$/);
       if (method === "DELETE" && del) {
         requireLocalSession();
-        const seatId = decodeSegment(del[1]);
+        const seatId = decodeIdentifier(del[1]);
         const { deleteSeat } = await loadSeatRoutes();
         await deleteSeat(deps, seatId);
         send(200, { ok: true });
@@ -624,4 +796,49 @@ export function createHelperServer(deps: HelperServerDeps, localBootstrap?: stri
       sendErr(err);
     }
   });
+  server.maxConnections = MAX_CONNECTIONS;
+  type SocketState = {
+    phase: "idle" | "request";
+    headerTimer?: NodeJS.Timeout;
+    requestTimer?: NodeJS.Timeout;
+  };
+  const socketStates = new Map<Socket, SocketState>();
+  const clearTimer = (state: SocketState, key: "headerTimer" | "requestTimer") => {
+    const timer = state[key];
+    if (timer) clearTimeout(timer);
+    state[key] = undefined;
+  };
+  server.on("connection", (socket) => {
+    const state: SocketState = { phase: "idle" };
+    const initialHeaderTimer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+    initialHeaderTimer.unref();
+    state.headerTimer = initialHeaderTimer;
+    socketStates.set(socket, state);
+    socket.on("data", () => {
+      if (state.phase !== "idle" || state.headerTimer) return;
+      const timer = setTimeout(() => socket.destroy(), HEADERS_TIMEOUT_MS);
+      timer.unref();
+      state.headerTimer = timer;
+    });
+    socket.once("close", () => {
+      clearTimer(state, "headerTimer");
+      clearTimer(state, "requestTimer");
+      socketStates.delete(socket);
+    });
+  });
+  server.on("request", (req) => {
+    const state = socketStates.get(req.socket);
+    if (!state) return;
+    state.phase = "request";
+    clearTimer(state, "headerTimer");
+    const requestTimer = setTimeout(() => req.socket.destroy(), REQUEST_TIMEOUT_MS);
+    requestTimer.unref();
+    state.requestTimer = requestTimer;
+    req.once("end", () => {
+      clearTimer(state, "requestTimer");
+      state.phase = "idle";
+    });
+    req.once("close", () => clearTimer(state, "requestTimer"));
+  });
+  return server;
 }

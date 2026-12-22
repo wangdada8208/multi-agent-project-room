@@ -1,14 +1,14 @@
 """Create remote MCP token table.
 
 Revision ID: q70c20261206
-Revises: o50c20261202
+Revises: p60c20261206
 Create Date: 2026-12-06
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision: str = "q70c20261206"
-down_revision: str = "o50c20261202"
+down_revision: str = "p60c20261206"
 branch_labels = None
 depends_on = None
 

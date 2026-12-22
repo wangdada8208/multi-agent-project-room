@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { canonicalStringify } from "./canonical.ts";
 import { isAddress } from "./envelope.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "./textBoundary.ts";
 import {
   HubSafeActivityEventFields,
   HubSignedCheckpointFields,
@@ -40,6 +41,44 @@ export function ledgerCheckpointMessage(payload: LedgerCheckpointPayload): strin
   return CHECKPOINT_PREFIX + canonicalStringify(payload);
 }
 
+/** PostgreSQL integer upper bound used by the Hub activity/checkpoint schema. */
+export const HUB_POSTGRES_INTEGER_MAX = 2_147_483_647;
+
+function checkpointTextValid(value: unknown, maxChars: number): value is string {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= maxChars &&
+    !hasUnicodeControlText(value)
+  );
+}
+
+function checkpointIntegerValid(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= HUB_POSTGRES_INTEGER_MAX;
+}
+
+function checkpointTimestampValid(value: unknown): value is string {
+  return checkpointTextValid(value, 64) && strictIsoTimestampMs(value) !== null;
+}
+
+function checkpointPayloadInputValid(input: {
+  room_id: string;
+  stream_id: string;
+  head_seq: number;
+  head_hash: string;
+  entry_count: number;
+  now?: Date;
+}): boolean {
+  return (
+    (input.now === undefined || (input.now instanceof Date && Number.isFinite(input.now.getTime()))) &&
+    checkpointTextValid(input.room_id, 36) &&
+    checkpointTextValid(input.stream_id, 64) &&
+    checkpointIntegerValid(input.head_seq) &&
+    /^[0-9a-f]{64}$/.test(input.head_hash) &&
+    checkpointIntegerValid(input.entry_count)
+  );
+}
+
 export async function signLedgerCheckpoint(
   input: {
     room_id: string;
@@ -51,6 +90,7 @@ export async function signLedgerCheckpoint(
   },
   privateKey: string,
 ): Promise<SignedLedgerCheckpoint> {
+  if (!checkpointPayloadInputValid(input)) throw new Error("invalid_checkpoint_payload");
   const { privateKeyToAccount } = await import("viem/accounts");
   const account = privateKeyToAccount(privateKey as `0x${string}`);
   const payload: LedgerCheckpointPayload = {
@@ -66,10 +106,18 @@ export async function signLedgerCheckpoint(
   return { ...payload, signer: account.address.toLowerCase(), signature };
 }
 
+function isPlainCheckpointObject(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
 export function isSignedLedgerCheckpoint(value: unknown): value is SignedLedgerCheckpoint {
-  if (!value || typeof value !== "object") return false;
+  if (!isPlainCheckpointObject(value)) return false;
   const v = value as Record<string, unknown>;
   return (
+    Object.keys(v).length === HubSignedCheckpointFields.length &&
+    HubSignedCheckpointFields.every((key) => Object.prototype.hasOwnProperty.call(v, key)) &&
     v.version === 1 &&
     typeof v.room_id === "string" &&
     typeof v.stream_id === "string" &&
@@ -82,7 +130,12 @@ export function isSignedLedgerCheckpoint(value: unknown): value is SignedLedgerC
     typeof v.created_at === "string" &&
     isAddress(v.signer) &&
     typeof v.signature === "string" &&
-    /^0x[0-9a-fA-F]{130}$/.test(v.signature)
+    /^0x[0-9a-fA-F]{130}$/.test(v.signature) &&
+    checkpointTextValid(v.room_id, 36) &&
+    checkpointTextValid(v.stream_id, 64) &&
+    checkpointIntegerValid(v.head_seq) &&
+    checkpointIntegerValid(v.entry_count) &&
+    checkpointTimestampValid(v.created_at)
   );
 }
 
@@ -179,6 +232,7 @@ function clampString(value: unknown, max: number, name: string): string {
     throw new Error(`activity event ${name} must be a non-empty string`);
   }
   if (value.length > max) throw new Error(`activity event ${name} exceeds ${max} chars`);
+  if (hasUnicodeControlText(value)) throw new Error(`activity event ${name} contains control characters`);
   return value;
 }
 
@@ -192,6 +246,7 @@ export function buildSafeActivityEvent(input: {
   id?: string;
   now?: Date;
 }): SafeActivityEvent {
+  assertNoExtraForbiddenKeys(input as unknown as Record<string, unknown>);
   for (const key of Object.keys(input)) {
     if (FORBIDDEN_ACTIVITY_KEYS.has(key)) {
       throw new Error(`activity event field "${key}" is forbidden by Hub metadata redlines`);
@@ -200,17 +255,42 @@ export function buildSafeActivityEvent(input: {
   if (!ACTOR_KINDS.has(input.actor_kind)) {
     throw new Error(`activity event actor_kind must be one of ${[...ACTOR_KINDS].join("/")}`);
   }
+  const now = input.now ?? new Date();
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new Error("activity event created_at is invalid");
   const event: SafeActivityEvent = {
-    id: input.id ?? randomUUID(),
+    id: clampString(input.id ?? randomUUID(), HUB_ACTIVITY_TEXT_LIMITS.id, "id"),
     room_id: clampString(input.room_id, 64, "room_id"),
     actor_kind: input.actor_kind,
     actor_id: clampString(input.actor_id, 128, "actor_id"),
     kind: clampString(input.kind, 48, "kind"),
     subject_id: input.subject_id == null ? null : clampString(input.subject_id, 64, "subject_id"),
     status: clampString(input.status, 32, "status"),
-    created_at: (input.now ?? new Date()).toISOString(),
+    created_at: now.toISOString(),
   };
+  assertHubSafeActivityBounds(event);
   return event;
+}
+
+const HUB_ACTIVITY_TEXT_LIMITS = {
+  id: 36,
+  room_id: 36,
+  actor_id: 128,
+  kind: 48,
+  subject_id: 64,
+  status: 24,
+} as const;
+
+function assertHubSafeActivityBounds(event: SafeActivityEvent): void {
+  if (
+    event.id.length > HUB_ACTIVITY_TEXT_LIMITS.id ||
+    event.room_id.length > HUB_ACTIVITY_TEXT_LIMITS.room_id ||
+    event.actor_id.length > HUB_ACTIVITY_TEXT_LIMITS.actor_id ||
+    event.kind.length > HUB_ACTIVITY_TEXT_LIMITS.kind ||
+    (event.subject_id !== null && event.subject_id.length > HUB_ACTIVITY_TEXT_LIMITS.subject_id) ||
+    event.status.length > HUB_ACTIVITY_TEXT_LIMITS.status
+  ) {
+    throw new Error("activity event exceeds Hub metadata bounds");
+  }
 }
 
 /** 本地活动条目的粗粒度状态，仅用于筛选展示；权威细节仍是 kind 本身。 */
@@ -242,10 +322,14 @@ const STATUS_BY_KIND: Record<LedgerKind, ActivityStatus> = {
   action_result_rejected: "denied",
   receipt_resent: "ok",
   recovered_uncertain: "uncertain",
+  pointer_beacon_applied: "ok",
+  pointer_beacon_rejected: "denied",
   unmatched_response: "uncertain",
 };
 
 export function ledgerEntryStatus(entry: LedgerEntry): ActivityStatus {
+  if (!entry || typeof entry !== "object" || typeof entry.kind !== "string") return "uncertain";
+  if (!Object.hasOwn(STATUS_BY_KIND, entry.kind)) return "uncertain";
   return STATUS_BY_KIND[entry.kind];
 }
 
@@ -269,11 +353,52 @@ export interface LocalActivityQueryResult {
   integrity: LedgerVerifyResult;
 }
 
+const MAX_ACTIVITY_FILTER_VALUES = 32;
+
+function activityFilterArrayOk(value: unknown): boolean {
+  return !Array.isArray(value) || value.length <= MAX_ACTIVITY_FILTER_VALUES;
+}
+
+function activityTimeMs(value: unknown, name: "since" | "until"): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") throw new Error(`invalid_${name}`);
+  if (value.length === 0 || value.length > 64 || hasUnicodeControlText(value)) throw new Error(`invalid_${name}`);
+  const parsed = strictIsoTimestampMs(value);
+  if (parsed === null) throw new Error(`invalid_${name}`);
+  return parsed;
+}
+
+const MAX_ACTIVITY_QUERY_LIMIT = 5000;
+
 export function queryLocalActivity(
   entries: LedgerEntry[],
   filter?: LocalActivityFilter,
   opts?: { anchoredCheckpoint?: LedgerAnchor; verification?: LedgerVerifyResult },
 ): LocalActivityQueryResult {
+  if (!Array.isArray(entries)) throw new Error("invalid_activity_entries");
+  const sinceMs = activityTimeMs(filter?.since, "since");
+  const untilMs = activityTimeMs(filter?.until, "until");
+  if (sinceMs !== undefined && untilMs !== undefined && sinceMs > untilMs) throw new Error("invalid_time_range");
+  if (filter?.actor !== undefined) {
+    if (
+      typeof filter.actor !== "string" ||
+      filter.actor.length === 0 ||
+      filter.actor.length > 128 ||
+      hasUnicodeControlText(filter.actor)
+    ) throw new Error("invalid_actor");
+  }
+  if (
+    !activityFilterArrayOk(filter?.kind) ||
+    !activityFilterArrayOk(filter?.status) ||
+    !activityFilterValuesOk(filter?.kind, LOCAL_ACTIVITY_KINDS) ||
+    !activityFilterValuesOk(filter?.status, LOCAL_ACTIVITY_STATUSES)
+  ) {
+    throw new Error("invalid_activity_filter");
+  }
+  if (
+    filter?.limit !== undefined &&
+    (!Number.isInteger(filter.limit) || filter.limit < 0 || filter.limit > MAX_ACTIVITY_QUERY_LIMIT)
+  ) throw new Error("invalid_limit");
   const actor = filter?.actor?.toLowerCase();
   const kinds = filter?.kind === undefined ? null : new Set(Array.isArray(filter.kind) ? filter.kind : [filter.kind]);
   const statuses =
@@ -282,14 +407,38 @@ export function queryLocalActivity(
     if (actor && entry.peer !== actor && entry.sender !== actor) return false;
     if (kinds && !kinds.has(entry.kind)) return false;
     if (statuses && !statuses.has(ledgerEntryStatus(entry))) return false;
-    if (filter?.since !== undefined && entry.at < filter.since) return false;
-    if (filter?.until !== undefined && entry.at > filter.until) return false;
+    if (sinceMs !== undefined || untilMs !== undefined) {
+      const entryMs = strictIsoTimestampMs(entry.at);
+      if (entryMs === null) return false;
+      if (sinceMs !== undefined && entryMs < sinceMs) return false;
+      if (untilMs !== undefined && entryMs > untilMs) return false;
+    }
     return true;
   });
-  if (filter?.limit !== undefined && filter.limit >= 0 && matched.length > filter.limit) {
+  if (filter?.limit !== undefined && matched.length > filter.limit) {
     matched = matched.slice(matched.length - filter.limit);
   }
   const integrity =
     opts?.verification ?? verifyLedgerEntries(entries, { anchoredCheckpoint: opts?.anchoredCheckpoint });
   return { entries: matched, total: entries.length, integrity };
+}
+
+const LOCAL_ACTIVITY_KINDS = new Set(Object.keys(STATUS_BY_KIND));
+const LOCAL_ACTIVITY_STATUSES = new Set(["pending", "ok", "denied", "failed", "expired", "uncertain"]);
+
+function activityFilterValuesOk(value: unknown, closed: Set<string>): boolean {
+  if (value === undefined) return true;
+  const values = Array.isArray(value) ? value : [value];
+  return values.every((entry) => typeof entry === "string" && closed.has(entry));
+}
+
+function assertNoExtraForbiddenKeys(input: Record<string, unknown>): void {
+  if (!isPlainCheckpointObject(input)) {
+    throw new Error("activity event input must be a plain object");
+  }
+  for (const key of Object.keys(input)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype" || FORBIDDEN_ACTIVITY_KEYS.has(key.toLowerCase())) {
+      throw new Error(`activity event field "${key}" is forbidden by Hub metadata redlines`);
+    }
+  }
 }

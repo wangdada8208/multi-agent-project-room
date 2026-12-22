@@ -14,6 +14,10 @@ html, body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+body { font-weight: var(--fw-regular); }
+
+svg.lucide { stroke-width: 1.75; }
+
 ::selection {
   background: var(--selection);
   color: var(--text-1);
@@ -23,7 +27,7 @@ input, textarea, [contenteditable] {
   caret-color: var(--jade);
 }
 
-time, kbd, .tabular-nums {
+time, kbd, .num, [data-num] {
   font-variant-numeric: tabular-nums;
 }
 
@@ -39,42 +43,7 @@ p {
   outline: none;
 }
 
-.input:focus,
-.input:focus-visible,
-.role-select:focus,
-.role-select:focus-visible {
-  outline: none;
-  border-color: var(--border-3);
-  box-shadow: var(--focus-field);
-}
-
-.btn {
-  border-radius: 10px;
-}
-
-.icon-btn {
-  border-radius: 9px;
-}
-
-.btn:focus-visible,
-.icon-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.task-progress {
-  height: 5px;
-  border-radius: var(--r-full);
-  background: var(--bg-muted);
-  box-shadow: inset 0 0 0 0.5px var(--border-1);
-}
-
-.task-progress > div {
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--jade), var(--jade-glow));
-}
-
-html, * {
+* {
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;
 }
@@ -94,11 +63,11 @@ html, * {
   border-radius: var(--r-full);
   background: var(--scroll-thumb);
   background-clip: padding-box;
+  min-block-size: 32px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--scroll-thumb-hover);
-  background-clip: padding-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

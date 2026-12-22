@@ -1,6 +1,8 @@
 """Bounded lease housekeeping. SQL state is shared; notifications are process-local."""
 import asyncio
 import logging
+import math
+from types import SimpleNamespace
 from sqlalchemy import select
 from app.a2a.models import A2ATask
 from app.a2a.task_service import ACTIVE_STATUSES
@@ -16,6 +18,12 @@ BATCH_SIZE = 50
 
 class DeliverySweeper:
     def __init__(self, session_factory, interval=10.0, pass_timeout=5.0):
+        if (
+            isinstance(interval, bool) or isinstance(pass_timeout, bool)
+            or not isinstance(interval, (int, float)) or not isinstance(pass_timeout, (int, float))
+            or not math.isfinite(interval) or not math.isfinite(pass_timeout)
+        ):
+            raise ValueError("Positive sweeper timings required")
         if interval <= 0 or pass_timeout <= 0:
             raise ValueError("Positive sweeper timings required")
         self.session_factory = session_factory
@@ -28,21 +36,39 @@ class DeliverySweeper:
             raise ValueError("Invalid sweep batch limit")
         stamp = now()
         async with self.session_factory() as db:
-            ids = (await db.execute(select(Delivery.delivery_id).join(A2ATask).where(
-                Delivery.state == "acked", Delivery.lease_until <= stamp,
-                A2ATask.status.in_(ACTIVE_STATUSES),
-            ).order_by(Delivery.lease_until, Delivery.task_id).limit(limit))).scalars().all()
+            rows = (await db.execute(
+                select(Delivery.delivery_id, User.username, User.user_type)
+                .join(A2ATask)
+                .outerjoin(User, Delivery.agent_user_id == User.id)
+                .where(
+                    Delivery.state == "acked", Delivery.lease_until <= stamp,
+                    A2ATask.status.in_(ACTIVE_STATUSES),
+                ).order_by(Delivery.lease_until, Delivery.task_id).limit(limit)
+            )).all()
         changed = 0
-        for delivery_id in ids:
-            async with self.session_factory() as db:
-                frame = await expire_delivery(db, delivery_id, stamp)
-                channel = None
-                if frame:
-                    delivery = await db.get(Delivery, delivery_id)
-                    agent = await db.get(User, delivery.agent_user_id)
-                    if agent and agent.user_type == "agent":
-                        channel = "_agent_" + slug(agent.username)
-                await db.commit()
+        first_error = None
+        for delivery_id, agent_username, agent_user_type in rows:
+            try:
+                async with self.session_factory() as db:
+                    frame = await expire_delivery(db, delivery_id, stamp)
+                    channel = None
+                    if frame:
+                        agent = (
+                            SimpleNamespace(username=agent_username, user_type=agent_user_type)
+                            if agent_username is not None else None
+                        )
+                        if agent and agent.user_type == "agent":
+                            channel = "_agent_" + slug(agent.username)
+                    await db.commit()
+            except Exception as exc:
+                # One corrupt/expired row must not block fencing the rest of the
+                # bounded batch. Direct callers still receive the first failure
+                # after isolation; the background loop already treats it as a scan failure.
+                metrics.increment("delivery_sweeper.item_failures")
+                logger.warning("Lease fencing failed for one delivery; continuing batch")
+                if first_error is None:
+                    first_error = exc
+                continue
             if frame:
                 changed += 1
                 if channel:
@@ -52,6 +78,8 @@ class DeliverySweeper:
                     except Exception:
                         logger.warning("Lease notification unavailable")
         metrics.increment("delivery_sweeper.expired", value=changed)
+        if first_error is not None:
+            raise first_error
         return changed
 
     def start(self):

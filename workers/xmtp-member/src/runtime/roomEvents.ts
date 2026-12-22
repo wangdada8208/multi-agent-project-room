@@ -7,8 +7,9 @@ import { buildLedgerEntry, type LedgerEntry } from "../ledger.ts";
 import { ingest, saveLoopState, type LocalLoopState } from "../localLoop.ts";
 import { onInboundText } from "../onInboundText.ts";
 import { appendOwnerNote } from "./config.ts";
-import { authorizeInboundSender, ingressSkipLog } from "../roomIngress.ts";
+import { admitConversation, authorizeInboundSender, ingressSkipLog } from "../roomIngress.ts";
 import { routeLiveMessage, type RoomInbox } from "../roomInbox.ts";
+import { hasInvisibleUnicodeControlText } from "../textBoundary.ts";
 import { roomTextForProcessing } from "../roomText.ts";
 import type { GroupMemberCache } from "../senderPolicy.ts";
 import type { MessageSource } from "../trustFrame.ts";
@@ -32,7 +33,7 @@ export interface RoomEventContext {
   };
 }
 
-export interface RoomEventRuntimeDeps<TContext extends RoomEventContext> {
+export interface RoomEventRuntimeDeps {
   selfAddress: string;
   ownerAddress?: string;
   access: MemberAccess;
@@ -70,6 +71,7 @@ export interface RoomEventRuntimeDeps<TContext extends RoomEventContext> {
   hubRoomSettings: () => HubRoomSettings | null;
   ownerNotesPath: string;
   emitWorkState: SeatWorkStateEmit;
+  maxPendingEvents?: number;
 }
 
 export interface RoomEventRuntime<TContext extends RoomEventContext> {
@@ -79,7 +81,7 @@ export interface RoomEventRuntime<TContext extends RoomEventContext> {
 
 /** 房间消息入口裁决、去重、信封分发与正文回应；事件仍按到达顺序串行处理。 */
 export function createRoomEventRuntime<TContext extends RoomEventContext>(
-  deps: RoomEventRuntimeDeps<TContext>
+  deps: RoomEventRuntimeDeps
 ): RoomEventRuntime<TContext> {
   const processText = async (ctx: TContext, markdown: boolean) => {
     const isGroup = ctx.isGroup();
@@ -95,7 +97,8 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
       isGroup,
       dmHandoffEnabled: deps.dmHandoffEnabled,
     };
-    const sender = ((await ctx.getSenderAddress().catch(() => undefined)) || "").toLowerCase();
+    const rawSender = await ctx.getSenderAddress().catch(() => undefined);
+    const sender = (typeof rawSender === "string" ? rawSender : "").toLowerCase();
     if (sender && sender === deps.selfAddress) return;
     const admission = await authorizeInboundSender(
       { ...admissionProbe, sender, conversationMembers: ctx.conversation.members?.bind(ctx.conversation) },
@@ -121,8 +124,17 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
       }
       return;
     }
+    const currentBinding = admitConversation({
+      ...admissionProbe,
+      seatAvailable: !deps.seatUnavailable(),
+      activeGroupId: deps.activeGroupId(),
+      conversationActive: ctx.conversation.isActive,
+    });
+    if (currentBinding.kind === "drop" || currentBinding.channel !== admission.channel) return;
+    if (admission.channel === "bound-group" && deps.activeGroupTerminal?.()) return;
     const extracted = roomTextForProcessing(ctx.message.content);
     const text = extracted.text;
+    if (hasInvisibleUnicodeControlText(text, { allowJoiners: true })) return;
     const isRoom = admission.channel === "bound-group";
     const source = deps.messageSource(sender, isRoom ? deps.config.hubRoomId || ctx.conversation.id : ctx.conversation.id,
       ctx.message.sentAt);
@@ -158,6 +170,14 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
       arrived: isRoom && plain && deps.access.caps.has("notify") ?
         () => console.info("[member] new encrypted room message available") : undefined,
       dispatch: async () => {
+        const bindingAtDispatch = admitConversation({
+          ...admissionProbe,
+          seatAvailable: !deps.seatUnavailable(),
+          activeGroupId: deps.activeGroupId(),
+          conversationActive: ctx.conversation.isActive,
+        });
+        if (bindingAtDispatch.kind === "drop" || bindingAtDispatch.channel !== admission.channel) return;
+        if (admission.channel === "bound-group" && deps.activeGroupTerminal?.()) return;
         const signal = deps.seatSignal();
         if (!signal.aborted && !markdown) await deps.operation.run(signal, () => dispatchText(ctx, text, source));
       },
@@ -190,7 +210,7 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
     if (text.startsWith(ENVELOPE_PREFIX)) return;
 
     try {
-      deps.setLoopState(await onInboundText({
+      await onInboundText({
         state: deps.loopState(),
         text,
         source,
@@ -212,19 +232,67 @@ export function createRoomEventRuntime<TContext extends RoomEventContext>(
         },
         saveState: async (nextState: LocalLoopState) => {
           await saveLoopState(deps.statePath, nextState);
+          deps.setLoopState(nextState);
         },
-      }));
+      });
     } catch {
       deps.emitWorkState("blocked", "processing_failed");
       console.error("[member] reply processing failed");
     }
   };
 
-  let inbound = Promise.resolve();
-  const enqueue = (ctx: TContext, markdown = false) => {
-    inbound = inbound.then(() => processText(ctx, markdown)).catch(() => {
-      console.error("[member] inbound message processing failed");
-    });
+  const maxPendingEvents = deps.maxPendingEvents ?? 64;
+  if (!Number.isSafeInteger(maxPendingEvents) || maxPendingEvents < 1 || maxPendingEvents > 1024) {
+    throw new Error("invalid_room_event_backlog_limit");
+  }
+  const pending: { ctx: TContext; markdown: boolean }[] = [];
+  let active: Promise<void> | null = null;
+  let overflowDrops = 0;
+  let overflowOpen = false;
+
+  const pump = (): void => {
+    if (active) return;
+    const next = pending.shift();
+    if (!next) {
+      if (overflowDrops > 0) {
+        console.error(`[member] inbound event backlog overflow dropped ${overflowDrops} events`);
+        overflowDrops = 0;
+        overflowOpen = false;
+      }
+      return;
+    }
+    active = processText(next.ctx, next.markdown)
+      .catch(() => {
+        console.error("[member] inbound message processing failed");
+      })
+      .finally(() => {
+        active = null;
+        pump();
+      });
   };
-  return { enqueue, inbound: () => inbound };
+
+  const enqueue = (ctx: TContext, markdown = false) => {
+    if (pending.length >= maxPendingEvents) {
+      overflowDrops += 1;
+      if (!overflowOpen) {
+        overflowOpen = true;
+        console.error("[member] inbound event backlog full; dropping new room events");
+      }
+      return;
+    }
+    pending.push({ ctx, markdown });
+    pump();
+  };
+
+  const inbound = async (): Promise<void> => {
+    while (active || pending.length > 0) {
+      if (!active) {
+        pump();
+        await Promise.resolve();
+      } else {
+        await active;
+      }
+    }
+  };
+  return { enqueue, inbound };
 }

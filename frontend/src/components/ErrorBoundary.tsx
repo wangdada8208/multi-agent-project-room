@@ -60,11 +60,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <h1 id="error-boundary-title">这个页面刚刚遇到了一点小问题</h1>
           <p>你的草稿和房间内容不会丢。</p>
           <div className="error-boundary__actions">
-            <button className="error-boundary__button error-boundary__button--primary" onClick={() => window.location.reload()}>
+            <button className="error-boundary__button ui-button ui-button--primary" onClick={() => window.location.reload()}>
               重新加载当前页面
             </button>
-            <a className="error-boundary__button error-boundary__button--secondary" href="/home">回到房间列表</a>
-            <button className="error-boundary__button error-boundary__button--quiet" onClick={() => void this.copyDetails(report)}>
+            <a className="error-boundary__button ui-button ui-button--secondary" href="/home">回到房间列表</a>
+            <button className="error-boundary__button ui-button ui-button--ghost" onClick={() => void this.copyDetails(report)}>
               复制脱敏排错摘要
             </button>
           </div>

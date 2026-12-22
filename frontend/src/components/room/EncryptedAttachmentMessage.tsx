@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronRight, FileImage, FileText, GitCompareArrows, Paperclip } from "lucide-react";
-import { Glass } from "glisse";
-import "../ui/glisseCompat";
+import { ChevronRight, FileImage, FileText, GitCompareArrows, LockKeyhole, Paperclip } from "lucide-react";
 import type { DisplayMessage } from "../../lib/domain/displayMessages";
-import { formatAttachmentBytes } from "../../lib/domain/attachmentReview";
+import { formatAttachmentMetaLine } from "../../lib/domain/messageStreamPresence";
 import {
   encryptedAttachmentForMessage,
   parseEncryptedAttachmentMessage,
@@ -17,7 +15,6 @@ import { focusRoomChecklistItem } from "./roomChecklistFocus";
 import { writeToRoomComposer } from "./roomComposerWrite";
 import { ROOM_ATTACHMENT_FOCUS_EVENT } from "./roomAttachmentFocus";
 import "./EncryptedAttachmentMessage.css";
-import "../../styles-workspace.css";
 
 function attachmentTypeLabel(attachment: XmtpAttachmentTransfer): string {
   const fileName = attachment.fileName.toLowerCase();
@@ -37,23 +34,24 @@ function AttachmentIcon({ attachment }: { attachment: XmtpAttachmentTransfer }) 
   return <FileText size={19} strokeWidth={1.9} aria-hidden />;
 }
 
-function resolveAttachment(message: DisplayMessage): XmtpAttachmentTransfer | null {
+export function resolveAttachment(message: DisplayMessage): XmtpAttachmentTransfer | null {
   const stored = encryptedAttachmentForMessage(message.id);
   if (stored) return stored;
   const parsed = parseEncryptedAttachmentMessage(message.content);
   return parsed.kind === "attachment" ? parsed.message.attachment : null;
 }
 
-export function EncryptedAttachmentMessage({ message, senderLabel }: {
+export function EncryptedAttachmentMessage({ message, senderLabel, inFileList = false }: {
   message: DisplayMessage;
   senderLabel: string;
+  inFileList?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const attachment = useMemo(() => resolveAttachment(message), [message]);
 
   useEffect(() => {
-    if (!attachment) return undefined;
+    if (!attachment || inFileList) return undefined;
     const onFocus = (event: Event) => {
       const detail = (event as CustomEvent<{ roomId?: string; attachmentId?: string }>).detail;
       if (detail?.roomId !== message.room_id || detail.attachmentId !== attachment.id) return;
@@ -62,10 +60,14 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
     };
     window.addEventListener(ROOM_ATTACHMENT_FOCUS_EVENT, onFocus);
     return () => window.removeEventListener(ROOM_ATTACHMENT_FOCUS_EVENT, onFocus);
-  }, [attachment, message.room_id]);
+  }, [attachment, inFileList, message.room_id]);
 
   if (!attachment) return null;
-  const typeLabel = attachmentTypeLabel(attachment);
+  const meta = formatAttachmentMetaLine({
+    fileName: attachment.fileName,
+    mimeType: attachment.mimeType,
+    byteSize: attachment.byteSize,
+  });
 
   const openPreview = () => setOpen(true);
   const addToChecklist = (draft: AttachmentChecklistDraft) => {
@@ -86,13 +88,11 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
 
   return (
     <div ref={rootRef} className="encrypted-attachment-message">
-      <Glass
-        variant="regular"
-        interactive
+      <button
+        type="button"
         className="encrypted-attachment-message__card"
-        role="button"
-        tabIndex={0}
         aria-label={`打开附件 ${attachment.fileName}`}
+        title={attachment.fileName}
         onClick={openPreview}
         onKeyDown={(event) => {
           if (event.key !== "Enter" && event.key !== " ") return;
@@ -100,14 +100,22 @@ export function EncryptedAttachmentMessage({ message, senderLabel }: {
           openPreview();
         }}
       >
-        <span className="encrypted-attachment-message__icon"><AttachmentIcon attachment={attachment} /></span>
+        <span className={`encrypted-attachment-message__icon encrypted-attachment-message__icon--${meta.kind}`}>
+          <AttachmentIcon attachment={attachment} />
+        </span>
         <span className="encrypted-attachment-message__copy">
-          <span className="encrypted-attachment-message__meta">{typeLabel} · {formatAttachmentBytes(attachment.byteSize)}</span>
+          <span className="encrypted-attachment-message__meta">{attachmentTypeLabel(attachment)} · {meta.sizeLabel}</span>
           <strong>{attachment.fileName}</strong>
-          <small>仅本房间成员可见 · 点按打开</small>
+          <small className="encrypted-attachment-message__secure">
+            <LockKeyhole size={12} strokeWidth={2.1} aria-hidden />
+            <span>{meta.cardTrustLabel}</span>
+          </small>
+          {meta.chunkHint && (
+            <small className="encrypted-attachment-message__chunk-hint">{meta.chunkHint}</small>
+          )}
         </span>
         <ChevronRight size={17} strokeWidth={2} aria-hidden />
-      </Glass>
+      </button>
       <EncryptedAttachmentPreview
         open={open}
         onOpenChange={setOpen}

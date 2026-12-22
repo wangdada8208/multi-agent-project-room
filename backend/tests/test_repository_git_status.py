@@ -3,7 +3,7 @@
 The live smoke check on 2026-11-12 found that `/api/v1/rooms/{id}/git/status`
 reported a modified file as `MOKE.md` instead of `SMOKE.md`. `_git()` used
 `stdout.strip()`, which removed the leading space of the first
-`git status --short` line (" M SMOKE.md"), and `changes()` then sliced
+`git status --short` line (" M SMOKE.md"), and the status parser then sliced
 `line[3:]` off by one character.
 """
 
@@ -41,7 +41,7 @@ def test_unstaged_change_keeps_full_filename(tmp_path: Path) -> None:
 
     raw = GitService(repo)._git("status", "--short")
     assert raw.startswith(" M SMOKE.md"), raw
-    assert GitService(repo).changes() == [{"path": "SMOKE.md", "status": "M"}]
+    assert GitService(repo).status()["changes"] == [{"path": "SMOKE.md", "status": "M"}]
 
 
 def test_status_endpoint_fields_use_full_filename(tmp_path: Path) -> None:
@@ -62,7 +62,7 @@ def test_staged_and_untracked_files_are_not_truncated(tmp_path: Path) -> None:
     _git(repo, "add", "SMOKE.md")
     (repo / "NEW.md").write_text("untracked\n", encoding="utf-8")
 
-    changes = {c["path"]: c["status"] for c in GitService(repo).changes()}
+    changes = {c["path"]: c["status"] for c in GitService(repo).status()["changes"]}
     assert changes.get("SMOKE.md") == "M"
     assert changes.get("NEW.md") == "??"
 

@@ -1,11 +1,16 @@
-import { Check, Clock3, Hand, LoaderCircle } from "lucide-react";
+import { AppQueryProvider } from "../lib/appQueryClient";
+import { Check, Clock3, LoaderCircle } from "lucide-react";
 import { SegmentedControl } from "glisse";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { formatRelativeTime } from "../components/rooms/templateMeta";
 import { Avatar } from "../components/ui/Avatar";
+import { StatusDot } from "../components/ui/StatusDot";
+import { PeekDrawer, isSpacePeekKey } from "../components/PeekDrawer";
+import { riskTierLabel, riskTierOf } from "../lib/domain/riskTier";
 import { Button } from "../components/ui/Button";
+import { Tag } from "../components/ui/Tag";
 import "../components/ui/glisseCompat";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { isEditableShortcutTarget } from "../hooks/useGlobalShortcuts";
@@ -22,8 +27,16 @@ import {
   approvalDecisionAnswers,
   type ApprovalDecisionAction,
 } from "../lib/domain/pendingRequests";
+import {
+  approvalRoomOptions,
+  approvalsClearStateCopy,
+  dedupeApprovalGroups,
+  filterApprovalGroups,
+  normalizeApprovalRoomFilter,
+  type ApprovalsEmptyCopy,
+} from "../lib/domain/approvalsInbox";
 import "./ApprovalsPage.css";
-import "../styles-workspace.css";
+
 
 type ApprovalFilter = "all" | "human" | "agent";
 
@@ -66,6 +79,15 @@ function hasOpenModalLayer(): boolean {
   return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'));
 }
 
+function isInteractiveApprovalTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return Boolean(target.closest('button, a, input, select, textarea, summary, [role="button"], [role="radio"], [role="tab"], [role="menuitem"]'));
+}
+
+function approvalBatchItemIds(entries: Record<string, ApprovalDecisionEntry>, batchId: string): string[] {
+  return Object.values(entries).filter((entry) => entry.batchId === batchId).map((entry) => entry.item.id);
+}
+
 function ApprovalTrustSteps({ compact = false }: { compact?: boolean }) {
   return (
     <ol className={compact ? "approval-trust approval-trust--compact" : "approval-trust"} aria-label="同意后的三步进度">
@@ -96,17 +118,6 @@ function LoadingSkeleton() {
         </section>
       ))}
     </div>
-  );
-}
-
-function EmptyState() {
-  return (
-    <section className="approvals-empty">
-      <span className="approvals-empty__icon" aria-hidden="true"><Hand size={22} strokeWidth={1.7} /></span>
-      <h2>当前没有待审批事项</h2>
-      <p>你不需要做任何事。新的入房或助手接入申请出现后，会显示在这里。</p>
-      <Link className="ui-button ui-button--secondary approvals-empty__button" to="/home">回到房间</Link>
-    </section>
   );
 }
 
@@ -146,8 +157,24 @@ function UndoControls({ action, batchId, compact = false, onUndo, onFlush }: {
   );
 }
 
+export type ApprovalExpiryTone = "calm" | "soon" | "expired";
+
+export function approvalExpiryLabel(expiresAt: string | null | undefined, nowMs = Date.now()): { text: string; tone: ApprovalExpiryTone } | null {
+  if (!expiresAt) return null;
+  const parsed = Date.parse(expiresAt);
+  if (!Number.isFinite(parsed)) return null;
+  const remaining = parsed - nowMs;
+  if (remaining <= 0) return { text: "邀请已过期", tone: "expired" };
+  const hours = Math.ceil(remaining / 3_600_000);
+  if (hours < 24) return { text: `${hours} 小时内到期`, tone: "soon" };
+  const days = Math.ceil(remaining / 86_400_000);
+  if (days > 7) return null;
+  return { text: `${days} 天后到期`, tone: "calm" };
+}
+
 function ApprovalRow({
   item,
+  roomName,
   encrypted,
   entry,
   error,
@@ -164,6 +191,7 @@ function ApprovalRow({
   onFlush,
 }: {
   item: ApprovalCenterItem;
+  roomName: string;
   encrypted: boolean;
   entry: ApprovalDecisionEntry | undefined;
   error: string | undefined;
@@ -187,6 +215,7 @@ function ApprovalRow({
   const inlineUndo = entry?.status === "undo" && batchSize === 1;
   const batchUndo = entry?.status === "undo" && batchSize > 1;
   const decisionLabel = entry ? approvalDecisionActionLabel(entry.action) : "";
+  const expiry = approvalExpiryLabel(item.redemption.expires_at);
   const classes = [
     "approval-item",
     batchMode ? "approval-item--selectable" : "",
@@ -199,6 +228,7 @@ function ApprovalRow({
     <article
       className={classes}
       aria-labelledby={`approval-${item.id}-name`}
+      aria-describedby={`approval-${item.id}-facts`}
       tabIndex={-1}
       data-approval-item-id={item.id}
       data-triage-active={keyboardActive ? "true" : undefined}
@@ -216,20 +246,26 @@ function ApprovalRow({
           <span className="approval-item__box" aria-hidden="true"><Check size={12} strokeWidth={2.8} /></span>
         </label>
       )}
-      <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
+      <span className="approval-item__identity">
+        <StatusDot kind="attention" />
+        <Avatar actor={item.kind === "agent" ? "cloud" : "human"} name={item.displayName} size="sm" />
+      </span>
       <div className="approval-item__copy">
-        <div className="approval-item__titleline">
+        <div className="approval-item__titleline" data-triage-level="status">
           <strong id={`approval-${item.id}-name`}>{displayName}</strong>
-          <span className="approval-item__state">等你拍板</span>
-          <span className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</span>
-          {keyboardActive && <span className="approval-item__kbd-focus">键盘选中</span>}
+          {!entry && <span className="approval-item__state">等你拍板</span>}
+          <Tag tone={item.kind === "agent" ? "cloud" : "neutral"} className="approval-item__kind">{item.kind === "agent" ? "云端助手" : "协作者"}</Tag>
         </div>
         <small>
           {item.actionLabel}
+          {' '}· 在<span className="approval-item__room-name">「{roomName}」</span>
           {item.username ? <> · <span className="approval-item__username">@{item.username}</span></> : null}
           {when ? ` · ${when}` : ""}
         </small>
-        <dl className="approval-facts">
+      </div>
+      <div className="approval-scan" data-triage-level="scan">
+        <span className="approval-scan__label" aria-hidden="true">速览</span>
+        <dl className="approval-facts" id={`approval-${item.id}-facts`}>
           <div>
             <dt>谁要来</dt>
             <dd>{answers.who}</dd>
@@ -243,19 +279,22 @@ function ApprovalRow({
             <dd>{answers.reject}</dd>
           </div>
         </dl>
-        <div className="approval-item__context">
-          <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
-          <details className="approval-item__details">
-            <summary>做决定前看一眼</summary>
-            <p>{answers.detail}</p>
-          </details>
-        </div>
       </div>
-      <div className="approval-item__actions">
+      <div className="approval-item__context" data-triage-level="focus">
+        <Link className="approval-item__room-link" to={roomPath}>进入房间查看</Link>
+        <span className="approval-item__peek-hint">空格键速览</span>
+        <details className="approval-item__details">
+          <summary>做决定前看一眼</summary>
+          <p>{answers.detail}</p>
+        </details>
+      </div>
+      <div className="approval-item__actions" data-triage-level="decision">
+        <span className="approval-item__actions-label" aria-hidden="true">专注处理</span>
+        {expiry && <span className={`approval-item__expiry approval-item__expiry--${expiry.tone}`}>{expiry.text}</span>}
         {!entry && (
           <>
-            <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} onClick={() => onDecide(item, "reject")}>拒绝</Button>
-            <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} onClick={() => onDecide(item, "approve")}>同意</Button>
+            <Button variant="ghost" className="approval-item__reject" aria-label={`拒绝${displayName}${actionWord}`} aria-keyshortcuts="r 2" onClick={() => onDecide(item, "reject")}>拒绝</Button>
+            <Button variant="primary" className="approval-item__approve" aria-label={`同意${displayName}${actionWord}`} aria-keyshortcuts="a 1" onClick={() => onDecide(item, "approve")}>同意</Button>
           </>
         )}
         {inlineUndo && entry && (
@@ -289,8 +328,9 @@ function ApprovalRow({
           data-reject-confirm-for={item.id}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
+              if (event.target !== event.currentTarget) return;
               event.preventDefault();
-              onConfirmReject(item);
+              if (!event.repeat) onConfirmReject(item);
             } else if (event.key === "Escape") {
               event.preventDefault();
               event.stopPropagation();
@@ -315,17 +355,19 @@ function ApprovalRow({
 }
 
 function ApprovalsPageContent() {
-  useDocumentTitle("待审批 · Parlor");
+  useDocumentTitle("待你拍板 · Parlor");
   const center = useApprovalCenter({ metadataOnly: false });
   const decisionQueue = useApprovalDecisionQueue();
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string } | null>(null);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [filter, setFilter] = useState<ApprovalFilter>("all");
+  const [roomFilter, setRoomFilter] = useState<string>("all");
   const [triage, setTriage] = useState<ApprovalTriageState>({ mode: "browse", itemId: null });
+  const [peekItem, setPeekItem] = useState<ApprovalCenterItem | null>(null);
 
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), 3200);
+    const timer = setTimeout(() => setNotice(null), 3500);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -373,7 +415,8 @@ function ApprovalsPageContent() {
     return [...groupsWithAdditions, ...extraGroups.values()];
   }, [center.groups, center.rooms, decisionQueue.entries]);
 
-  const visibleItems = useMemo(() => visibleGroups.flatMap((group) => group.items), [visibleGroups]);
+  const { visibleItems, roomOptions, activeRoomFilter, displayedGroups, filteredItems, emptyCopy } =
+    computeApprovalsInboxView(visibleGroups, filter, roomFilter);
   const filterCounts = useMemo(() => ({
     all: visibleItems.length,
     human: visibleItems.filter((item) => item.kind === "human").length,
@@ -385,7 +428,8 @@ function ApprovalsPageContent() {
       .map((group) => ({ ...group, items: group.items.filter((item) => item.kind === filter) }))
       .filter((group) => group.items.length > 0);
   }, [filter, visibleGroups]);
-  const filteredItems = useMemo(() => filteredGroups.flatMap((group) => group.items), [filteredGroups]);
+  void filteredGroups;
+  const activeTriageIndex = triage.itemId ? filteredItems.findIndex((item) => item.id === triage.itemId) : -1;
 
   useEffect(() => {
     setTriage((current) => {
@@ -400,6 +444,20 @@ function ApprovalsPageContent() {
   useEffect(() => {
     if (triage.mode === "confirm-reject") focusRejectConfirmation(triage.itemId);
   }, [triage]);
+  const previousItemIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    const currentIds = filteredItems.map((item) => item.id);
+    const removedItem = previousItemIdsRef.current.some((id) => !currentIds.includes(id));
+    previousItemIdsRef.current = currentIds;
+    if (!removedItem) return;
+    const active = document.activeElement;
+    const focusStillInsidePage = active instanceof HTMLElement && Boolean(active.closest(".approvals-page")) && active !== document.body;
+    if (focusStillInsidePage) return;
+    const nextId = triage.itemId && currentIds.includes(triage.itemId) ? triage.itemId : currentIds[0];
+    if (nextId) focusApprovalCard(nextId);
+    else document.querySelector<HTMLElement>(".approvals-empty")?.focus({ preventScroll: true });
+  }, [filteredItems, triage.itemId]);
+
 
   const selectableItems = useMemo(() => filteredItems.filter((item) => (
     !decisionQueue.entries[item.id]
@@ -430,7 +488,9 @@ function ApprovalsPageContent() {
   const multiUndoBatches = undoBatches.filter((batch) => batch.items.length > 1);
 
   function handleDecide(item: ApprovalCenterItem, action: ApprovalDecisionAction) {
-    decisionQueue.schedule(item, action);
+    if (!decisionQueue.schedule(item, action)) return;
+    setNotice({ text: `已选择${approvalDecisionActionLabel(action)}，5 秒内可撤销` });
+    moveToNextActionableAfter(item.id);
   }
 
   function itemById(itemId: string | null): ApprovalCenterItem | undefined {
@@ -438,14 +498,14 @@ function ApprovalsPageContent() {
   }
 
   function moveTriage(delta: -1 | 1) {
-    if (filteredItems.length === 0) return;
+    if (selectableItems.length === 0) return;
     const currentIndex = triage.itemId
-      ? filteredItems.findIndex((item) => item.id === triage.itemId)
+      ? selectableItems.findIndex((item) => item.id === triage.itemId)
       : -1;
     const nextIndex = currentIndex >= 0
-      ? (currentIndex + delta + filteredItems.length) % filteredItems.length
-      : delta === 1 ? 0 : filteredItems.length - 1;
-    const next = filteredItems[nextIndex];
+      ? (currentIndex + delta + selectableItems.length) % selectableItems.length
+      : delta === 1 ? 0 : selectableItems.length - 1;
+    const next = selectableItems[nextIndex];
     setTriage({ mode: "browse", itemId: next.id });
     focusApprovalCard(next.id);
   }
@@ -460,6 +520,7 @@ function ApprovalsPageContent() {
     const next = candidates.find((item) => !decisionQueue.entries[item.id]);
     if (!next) {
       setTriage({ mode: "browse", itemId });
+      focusApprovalCard(itemId);
       return;
     }
     setTriage({ mode: "browse", itemId: next.id });
@@ -471,7 +532,6 @@ function ApprovalsPageContent() {
     const item = itemById(triage.itemId);
     if (!item || decisionQueue.entries[item.id]) return;
     handleDecide(item, "approve");
-    moveToNextActionableAfter(item.id);
   }
 
   function confirmRejectCurrent() {
@@ -479,7 +539,6 @@ function ApprovalsPageContent() {
     const item = itemById(triage.itemId);
     if (!item || decisionQueue.entries[item.id]) return;
     handleDecide(item, "reject");
-    moveToNextActionableAfter(item.id);
   }
 
   function cancelRejectPreview(itemId?: string) {
@@ -506,9 +565,26 @@ function ApprovalsPageContent() {
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.isComposing || isEditableShortcutTarget(event.target) || hasOpenModalLayer()) return;
+      if (event.isComposing || event.keyCode === 229 || isEditableShortcutTarget(event.target) || hasOpenModalLayer()) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isInteractiveApprovalTarget(event.target)) return;
       const key = event.key.toLowerCase();
+      if (event.repeat && ["a", "r", "1", "2"].includes(key)) {
+        swallow(event);
+        return;
+      }
+      if (triage.mode === "confirm-reject" && (key === "j" || key === "k" || key === "arrowdown" || key === "arrowup" || key === "a")) {
+        swallow(event);
+        return;
+      }
+      if (event.key === " " && isSpacePeekKey(event, event.target)) {
+        const current = itemById(triage.itemId);
+        if (current) {
+          swallow(event);
+          setPeekItem(current);
+          return;
+        }
+      }
       if (key === "j" || key === "arrowdown") {
         swallow(event);
         moveTriage(1);
@@ -521,6 +597,10 @@ function ApprovalsPageContent() {
       } else if (key === "r") {
         swallow(event);
         requestRejectCurrent();
+      } else if (key === "1" || key === "2") {
+        swallow(event);
+        const current = itemById(triage.itemId);
+        if (triage.mode === "browse" && current) handleDecide(current, key === "1" ? "approve" : "reject");
       } else if (event.key === "Escape" && triage.mode === "confirm-reject") {
         swallow(event);
         cancelRejectPreview();
@@ -531,15 +611,32 @@ function ApprovalsPageContent() {
     return () => window.removeEventListener("keydown", handleKeyDown, true);
   });
 
+  function focusRestoredApproval(ids: readonly string[]) {
+    const focusId = ids.find((id) => filteredItems.some((item) => item.id === id));
+    if (focusId) {
+      setTriage({ mode: "browse", itemId: focusId });
+      focusApprovalCard(focusId);
+    }
+  }
+
   function handleUndo(batchId: string, count: number) {
+    const ids = approvalBatchItemIds(decisionQueue.entries, batchId);
     decisionQueue.undo(batchId);
-    setNotice(count === 1 ? "已撤销，未处理这条申请" : `已撤销，未处理这 ${count} 条申请`);
+    setNotice({ text: count === 1 ? "已撤销，未处理这条申请" : `已撤销，未处理这 ${count} 条申请` });
+    focusRestoredApproval(ids);
   }
 
   function handleBatchDecision(action: ApprovalDecisionAction) {
     if (selectedItems.length === 0) return;
+    const processedIds = new Set(selectedItems.map((item) => item.id));
+    const nextFocusItem = filteredItems.find((item) => !processedIds.has(item.id) && !decisionQueue.entries[item.id])
+      ?? selectedItems[0];
     const batchId = decisionQueue.scheduleMany(selectedItems, action);
     if (batchId) setSelectedIds(new Set());
+    if (batchId && nextFocusItem) {
+      setTriage({ mode: "browse", itemId: nextFocusItem.id });
+      focusApprovalCard(nextFocusItem.id);
+    }
   }
 
   function toggleSelect(item: ApprovalCenterItem) {
@@ -575,8 +672,8 @@ function ApprovalsPageContent() {
       <div className="approvals-page">
         <header className="approvals-head">
           <div>
-            <h1>待审批</h1>
-            <p>先看清楚对方是谁、同意后会发生什么，再做决定。短时间内可以撤销误点。</p>
+            <h1>待你拍板</h1>
+            <p>先看清楚谁想进哪个房间、同意后会发生什么，再做决定。短时间内可以撤销误点。</p>
           </div>
           {!center.isPending && !center.isError && center.totalCount > 0 && (
             <span className="approvals-head__count">{center.totalCount} 条待处理</span>
@@ -585,7 +682,8 @@ function ApprovalsPageContent() {
 
         {!center.isPending && !center.isError && visibleItems.length > 0 && (
           <p className="approvals-kbd-hints" aria-label="审批键盘提示">
-            <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>A</kbd> 同意 · <kbd>R</kbd> 拒绝 · <kbd>?</kbd> 快捷键
+            <kbd>J</kbd> / <kbd>K</kbd> 切换 · <kbd>1</kbd> 同意 · <kbd>2</kbd> 拒绝 · <kbd>?</kbd> 快捷键
+            {activeTriageIndex >= 0 && <span className="approvals-kbd-hints__position" aria-live="polite">第 {activeTriageIndex + 1} / {filteredItems.length} 条</span>}
           </p>
         )}
 
@@ -602,11 +700,36 @@ function ApprovalsPageContent() {
               value={filter}
               onValueChange={(value) => setFilter(value as ApprovalFilter)}
             />
+            {roomOptions.length >= 2 && (
+              <div className="approvals-room-filters" role="group" aria-label="按房间筛选审批">
+                <button
+                  type="button"
+                  className={`approvals-room-chip${activeRoomFilter === "all" ? " approvals-room-chip--selected" : ""}`}
+                  aria-pressed={activeRoomFilter === "all"}
+                  onClick={() => setRoomFilter("all")}
+                >
+                  <span>全部房间</span>
+                  <strong>{visibleItems.length}</strong>
+                </button>
+                {roomOptions.map((option) => (
+                  <button
+                    key={option.roomId}
+                    type="button"
+                    className={`approvals-room-chip${activeRoomFilter === option.roomId ? " approvals-room-chip--selected" : ""}`}
+                    aria-pressed={activeRoomFilter === option.roomId}
+                    onClick={() => setRoomFilter(option.roomId)}
+                  >
+                    <span>{option.roomName}</span>
+                    <strong>{option.count}</strong>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {trustReceipts.size > 0 && (
-          <section className="approvals-trust-panel" aria-label="同意后的进度">
+          <section className="approvals-trust-panel pd-card" aria-label="同意后的进度">
             <div className="approvals-trust-panel__copy">
               <strong>已同意，后半段正在自动接力</strong>
               <span>你已经完成拍板；这台已解锁设备会自动把对方加入加密群，对方确认入群后就能阅读允许查看的内容。</span>
@@ -622,13 +745,11 @@ function ApprovalsPageContent() {
           </section>
         )}
 
-        {notice && <p className="approvals-notice" role="status">{notice}</p>}
-
         {batchMode && (
-          <section className="approvals-batch" aria-label="批量处理">
+          <section className="approvals-batch pd-card" aria-label="批量处理">
             <div className="approvals-batch__copy">
               <strong>批量处理</strong>
-              <span>已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
+              <span aria-live="polite" aria-atomic="true">已选 {selectedItems.length} 条，共 {selectableItems.length} 条可选择</span>
             </div>
             <div className="approvals-batch__actions">
               <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
@@ -645,7 +766,7 @@ function ApprovalsPageContent() {
         )}
 
         {multiUndoBatches.map((batch) => (
-          <section className="approvals-undo-batch" key={batch.batchId} aria-label="批量处理撤销">
+          <section className="approvals-undo-batch pd-card" key={batch.batchId} aria-label="批量处理撤销">
             <div className="approvals-undo-batch__copy">
               <strong>即将{approvalDecisionActionLabel(batch.action)} {batch.items.length} 条申请</strong>
               <span>5 秒内可撤销；现在离开会立即提交。</span>
@@ -659,14 +780,22 @@ function ApprovalsPageContent() {
         ))}
 
         {center.isPending ? <LoadingSkeleton /> : center.isError ? (
-          <section className="approvals-error-state">
+          <section className="approvals-error-state pd-card">
             <h2>暂时没能读取审批列表</h2>
             <p>检查网络连接后再试。</p>
             <Button variant="secondary" onClick={() => void center.reload()}>重新加载</Button>
           </section>
-        ) : filteredGroups.length === 0 ? <EmptyState /> : (
+        ) : displayedGroups.length === 0 ? (
+          <EmptyState
+            copy={emptyCopy}
+            onResetFilter={() => {
+              setFilter("all");
+              setRoomFilter("all");
+            }}
+          />
+        ) : (
           <div className="approvals-list">
-            {filteredGroups.map((group) => {
+            {displayedGroups.map((group) => {
               const encrypted = isEncryptedRoom(group.room);
               const roomSelectable = group.items.filter((item) => selectableItems.some((selectable) => selectable.id === item.id));
               const roomAllSelected = roomSelectable.length > 0 && roomSelectable.every((item) => selectedIds.has(item.id));
@@ -689,6 +818,7 @@ function ApprovalsPageContent() {
                       <ApprovalRow
                         key={item.id}
                         item={item}
+                        roomName={group.room.name}
                         encrypted={encrypted}
                         entry={entry}
                         error={decisionQueue.errors[item.id]}
@@ -711,15 +841,89 @@ function ApprovalsPageContent() {
             })}
           </div>
         )}
+        <p className="approvals-notice" role="status">{notice?.text}</p>
       </div>
+      <PeekDrawer
+        open={Boolean(peekItem)}
+        item={peekItem ? {
+          id: peekItem.id,
+          who: peekItem.displayName === "智能助手" ? "云端助手" : peekItem.displayName,
+          what: peekItem.actionLabel,
+          when: formatRelativeTime(peekItem.createdAt) || "刚刚",
+          summary: approvalDecisionAnswers({ kind: peekItem.kind, displayName: peekItem.displayName, encrypted: true }).approve,
+          riskLabel: (() => {
+            const rawLevel = (peekItem.redemption as { risk_level?: unknown } | undefined)?.risk_level
+              ?? (peekItem as { riskLevel?: unknown }).riskLevel;
+            return rawLevel === undefined ? undefined : riskTierLabel(riskTierOf(rawLevel));
+          })(),
+        } : null}
+        onClose={() => setPeekItem(null)}
+        onApprove={(item) => { const found = filteredItems.find((i) => i.id === item.id); if (found) handleDecide(found, "approve"); setPeekItem(null); }}
+        onReject={(item) => { const found = filteredItems.find((i) => i.id === item.id); if (found) handleDecide(found, "reject"); setPeekItem(null); }}
+        onLater={() => setPeekItem(null)}
+      />
     </AppShell>
   );
 }
 
 export function ApprovalsPage() {
   return (
-    <ApprovalCenterFeedContext.Provider value="global">
-      <ApprovalsPageContent />
-    </ApprovalCenterFeedContext.Provider>
+    <AppQueryProvider>
+      <ApprovalCenterFeedContext.Provider value="global">
+        <ApprovalsPageContent />
+      </ApprovalCenterFeedContext.Provider>
+    </AppQueryProvider>
   );
 }
+
+function computeApprovalsInboxView(
+  visibleGroups: ApprovalCenterGroup[],
+  filter: ApprovalFilter,
+  roomFilter: string,
+) {
+  const dedupedVisibleGroups = dedupeApprovalGroups(visibleGroups);
+  const visibleItems = dedupedVisibleGroups.flatMap((group) => group.items);
+  const roomOptions = approvalRoomOptions(dedupedVisibleGroups);
+  const activeRoomFilter = normalizeApprovalRoomFilter(roomFilter, dedupedVisibleGroups);
+  const displayedGroups = filterApprovalGroups(dedupedVisibleGroups, {
+    actorFilter: filter,
+    roomFilter: activeRoomFilter,
+  });
+  const filteredItems = displayedGroups.flatMap((group) => group.items);
+  const emptyCopy = approvalsClearStateCopy({
+    totalVisible: visibleItems.length,
+    actorFilter: filter,
+    roomFilter: activeRoomFilter,
+  });
+  return { visibleItems, roomOptions, activeRoomFilter, displayedGroups, filteredItems, emptyCopy };
+}
+
+function EmptyState({ copy, onResetFilter }: {
+  copy?: ApprovalsEmptyCopy;
+  onResetFilter?: () => void;
+}) {
+  const resolved = copy ?? approvalsClearStateCopy({ totalVisible: 0, actorFilter: "all", roomFilter: "all" });
+  return (
+    <section className={`approvals-empty${resolved.kind === "zero-inbox" ? " approvals-empty--clear" : ""}`} tabIndex={-1}>
+      {resolved.kind === "zero-inbox" && (
+        <span className="approvals-empty__check" aria-hidden="true">
+          <Check size={22} strokeWidth={2.2} />
+        </span>
+      )}
+      <h2>{resolved.title}</h2>
+      <p className="approvals-empty__desc">{resolved.description}</p>
+      <div className="approvals-empty__actions">
+        {resolved.showResetFilter && onResetFilter ? (
+          <Button variant="primary" onClick={onResetFilter}>清空筛选</Button>
+        ) : (
+          <>
+            <Link className="ui-button ui-button--primary" to="/home">回到首页看房间</Link>
+            <Link className="ui-button ui-button--secondary" to="/agents">去接助手</Link>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default ApprovalsPage;

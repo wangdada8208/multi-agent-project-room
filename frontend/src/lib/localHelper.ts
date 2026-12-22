@@ -208,6 +208,164 @@ export async function listDetectedAssistants(fetchImpl: typeof fetch = fetch): P
   return [];
 }
 
+export type AgentIntegrationState = "not-configured" | "configured" | "configured-but-probe-failed" | "copy-only" | "unsupported";
+
+/** 只读本机集成清单。字段刻意收窄：网页不得接收 token、完整路径、配置正文、secret 或环境变量。 */
+export interface AgentIntegrationView {
+  key: string;
+  displayName: string;
+  detected: boolean;
+  loginState: "likely-ready" | "needs-login" | "unknown";
+  integrationState: AgentIntegrationState;
+  supportedActions: ("install-mcp" | "remove-mcp" | "copy-config" | "open-config" | "probe" | "detect-only")[];
+  configFormat: string;
+}
+
+export type AgentIntegrationsResult =
+  | { state: "ready"; integrations: AgentIntegrationView[] }
+  | { state: "unsupported"; reason?: string }
+  | { state: "not-running" }
+  | { state: "blocked" };
+
+function plainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function integrationString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function parseIntegrationRow(value: unknown): AgentIntegrationView | null {
+  if (!plainRecord(value)) return null;
+  const key = integrationString(value.key);
+  const displayName = integrationString(value.displayName ?? value.display_name);
+  const loginState = integrationString(value.loginState ?? value.login_state);
+  const integrationState = integrationString(value.integrationState ?? value.integration_state);
+  const configFormat = integrationString(value.configFormat ?? value.config_format);
+  const rawActions = value.supportedActions ?? value.supported_actions;
+  const actionsRaw = Array.isArray(rawActions) ? rawActions : [];
+  const supportedActions = actionsRaw.filter((action): action is AgentIntegrationView["supportedActions"][number] =>
+    action === "install-mcp" || action === "remove-mcp" || action === "copy-config" || action === "open-config" || action === "probe" || action === "detect-only");
+  if (!key || !displayName || !configFormat) return null;
+  if (!["likely-ready", "needs-login", "unknown"].includes(loginState)) return null;
+  if (!["not-configured", "configured", "configured-but-probe-failed", "copy-only", "unsupported"].includes(integrationState)) return null;
+  return {
+    key,
+    displayName,
+    detected: value.detected === true,
+    loginState: loginState as AgentIntegrationView["loginState"],
+    integrationState: integrationState as AgentIntegrationState,
+    supportedActions,
+    configFormat,
+  };
+}
+
+/** GET /api/agent-integrations：三种降级态都返回可识别结果，不抛出异常打断页面。 */
+export async function listAgentIntegrations(fetchImpl: typeof fetch = fetch): Promise<AgentIntegrationsResult> {
+  try {
+    const res = await fetchImpl(`${HELPER_ORIGIN}/api/agent-integrations`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(DETECTED_ASSISTANTS_TIMEOUT_MS),
+    });
+    if (res.status === 404 || res.status === 501) return { state: "unsupported", reason: "helper-too-old" };
+    if (!res.ok) return { state: "unsupported", reason: `status-${res.status}` };
+    const body = await readJsonIfOk(res);
+    const rows = Array.isArray(body) ? body
+      : plainRecord(body) && Array.isArray(body.integrations) ? body.integrations
+      : plainRecord(body) && Array.isArray(body.agents) ? body.agents
+      : null;
+    if (!rows) return { state: "unsupported", reason: "invalid-response" };
+    const integrations: AgentIntegrationView[] = [];
+    for (const row of rows) {
+      const parsed = parseIntegrationRow(row);
+      if (!parsed) return { state: "unsupported", reason: "invalid-response" };
+      integrations.push(parsed);
+    }
+    return { state: "ready", integrations };
+  } catch (error) {
+    return { state: error instanceof TypeError ? "blocked" : "not-running" };
+  }
+}
+
+export type AgentIntegrationSnippetFormat = "json" | "yaml" | "toml" | "cli" | "copy-only";
+export type AgentIntegrationSnippetTriggerMode = "one-shot-cli" | "persistent-mcp-client" | "manual-gui" | "unsupported";
+
+export interface AgentIntegrationSnippet {
+  key: string;
+  displayName: string;
+  format: AgentIntegrationSnippetFormat;
+  configLabel: string;
+  snippet: string;
+  instructions: string;
+  triggerMode: AgentIntegrationSnippetTriggerMode;
+}
+
+export type AgentIntegrationSnippetResult =
+  | { state: "ready"; snippet: AgentIntegrationSnippet }
+  | { state: "unsupported"; reason?: string }
+  | { state: "not-running" }
+  | { state: "blocked" };
+
+function stringEnum<T extends string>(value: string, choices: readonly T[]): T | null {
+  for (const choice of choices) {
+    if (choice === value) return choice;
+  }
+  return null;
+}
+
+function snippetLooksRedacted(snippet: AgentIntegrationSnippet): boolean {
+  const serialized = JSON.stringify(snippet);
+  if (/[a-f0-9]{64}/iu.test(serialized)) return false;
+  if (/(?:\/home\/|\/Users\/|\/root\/|[A-Za-z]:[\\\/](?:Users|home)[\\\/])/iu.test(serialized)) return false;
+  if (/Bearer\s+(?!<PARLOR_MCP_TOKEN>)[^\s"'`}]+/iu.test(serialized)) return false;
+  return true;
+}
+
+function parseAgentIntegrationSnippet(value: unknown, expectedKey: string): AgentIntegrationSnippet | null {
+  if (!plainRecord(value)) return null;
+  const key = integrationString(value.key);
+  const displayName = integrationString(value.displayName ?? value.display_name);
+  const format = stringEnum(integrationString(value.format), ["json", "yaml", "toml", "cli", "copy-only"] as const);
+  const configLabel = integrationString(value.configLabel ?? value.config_label);
+  const snippetText = typeof value.snippet === "string" ? value.snippet : "";
+  const instructions = typeof value.instructions === "string" ? value.instructions : "";
+  const triggerMode = stringEnum(integrationString(value.triggerMode ?? value.trigger_mode), [
+    "one-shot-cli", "persistent-mcp-client", "manual-gui", "unsupported",
+  ] as const);
+  if (key !== expectedKey || !displayName || !format || !configLabel || !snippetText.trim() || !instructions.trim() || !triggerMode) return null;
+  const parsed: AgentIntegrationSnippet = {
+    key,
+    displayName,
+    format,
+    configLabel,
+    snippet: snippetText,
+    instructions,
+    triggerMode,
+  };
+  return snippetLooksRedacted(parsed) ? parsed : null;
+}
+
+export async function getAgentIntegrationSnippet(
+  key: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<AgentIntegrationSnippetResult> {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/u.test(key)) return { state: "unsupported", reason: "invalid-key" };
+  try {
+    const res = await fetchImpl(`${HELPER_ORIGIN}/api/agent-integrations/${encodeURIComponent(key)}/snippet`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(LOCAL_CALL_TIMEOUT_MS),
+    });
+    if (res.status === 404 || res.status === 501) return { state: "unsupported", reason: "helper-too-old" };
+    if (!res.ok) return { state: "unsupported", reason: `status-${res.status}` };
+    const body = await readJsonIfOk(res);
+    const snippet = parseAgentIntegrationSnippet(body, key);
+    if (!snippet) return { state: "unsupported", reason: "invalid-response" };
+    return { state: "ready", snippet };
+  } catch (error) {
+    return { state: error instanceof TypeError ? "blocked" : "not-running" };
+  }
+}
+
 /** GET /api/agents */
 export async function listLocalAgents(fetchImpl: typeof fetch = fetch): Promise<LocalAgentView[]> {
   const res = await fetchImpl(`${HELPER_ORIGIN}/api/agents`, {
@@ -564,6 +722,14 @@ export async function acceptRoomInvite(
 }
 
 /** 将 acceptRoomInvite 抛出的状态码与后端错误文案转换为清晰的中文提示。 */
+const INVITE_TECHNICAL_DETAIL_RE = /\b(?:api|http|token|nonce|signature|scope|xmtp|wasm|redis|postgres|sqlalchemy|exception|traceback)\b|状态码|堆栈|签名挑战|权限域/iu;
+
+function plainChineseFallback(rawMessage: string, fallback: string): string {
+  const cleaned = rawMessage.trim();
+  if (cleaned && /[\u4e00-\u9fff]/u.test(cleaned) && !INVITE_TECHNICAL_DETAIL_RE.test(cleaned)) return cleaned;
+  return fallback;
+}
+
 export function formatInviteAcceptError(err: unknown): string {
   const status = (err as { status?: number } | null)?.status;
   const rawMessage = err instanceof Error ? err.message : "";
@@ -572,15 +738,27 @@ export function formatInviteAcceptError(err: unknown): string {
     return CONNECTION_ERROR_MESSAGE.server;
   }
   if (status === 409 || lower.includes("already redeemed")) {
-    return "该入群邀请链接已被使用，请向房主索取新的邀请链接。";
+    return "这个房间邀请链接已被使用。请向房主索要新的邀请链接。";
   }
   if (status === 410 || lower.includes("expired")) {
-    return "该入群邀请链接已过期，请向房主索取新的邀请链接。";
+    return "这个房间邀请链接已过期。请向房主索要新的邀请链接。";
   }
   if (status === 404 || lower.includes("not found")) {
-    return "入群邀请链接无效或不存在。";
+    return "这个房间邀请链接无效或不存在。请确认链接完整，或向房主索要新的链接。";
   }
-  return rawMessage.trim() || "接受房间入群邀请失败";
+  return plainChineseFallback(rawMessage, "接受房间邀请失败。请返回上一步重试；仍然失败就把链接发给房主检查。");
+}
+
+export function formatInviteRedeemError(err: unknown): string {
+  const status = (err as { status?: number } | null)?.status;
+  const rawMessage = err instanceof Error ? err.message : "";
+  if (isNativeConnectivityError(err)) {
+    return CONNECTION_ERROR_MESSAGE.server;
+  }
+  if (status === 409) return "这个邀请已经处理过。请刷新页面查看最新状态。";
+  if (status === 410) return "这个房间邀请链接已过期。请向房主索要新的邀请链接。";
+  if (status === 404) return "这个房间邀请链接无效或不存在。请向房主索要新的链接。";
+  return plainChineseFallback(rawMessage, "确认房间邀请时没有成功。请检查网络后重试。");
 }
 
 /** POST /api/v1/invites/nonce：领取一次性 EIP-191 挑战，服务端按 action+resource+address 重建待签名文本。 */

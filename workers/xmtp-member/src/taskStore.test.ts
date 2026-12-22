@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { ResultEnvelope, TaskEnvelope, VerdictEnvelope } from "./envelope.ts";
@@ -69,11 +69,33 @@ test("recordVerdict appends verdict and transitions status", async () => {
     challenge: "缺少具体推荐理由",
   };
 
+  assert.equal(
+    await store.recordResult("t-101", {
+      kind: "result",
+      request_id: "t-101",
+      to: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      round: 1,
+      summary: "第一轮结果",
+      evidence: [],
+    }),
+    true
+  );
   assert.equal(await store.recordVerdict("t-101", verdict, "retrying"), true);
   let item = store.get("t-101");
   assert.equal(item?.status, "retrying");
   assert.equal(item?.verdicts.length, 1);
 
+  assert.equal(
+    await store.recordResult("t-101", {
+      kind: "result",
+      request_id: "t-101",
+      to: "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      round: 2,
+      summary: "第二轮结果",
+      evidence: [],
+    }),
+    true
+  );
   const finalVerdict: VerdictEnvelope = {
     kind: "verdict",
     request_id: "t-101",
@@ -94,4 +116,17 @@ test("list returns immutable copies", async () => {
   const copy = store.list()[0];
   copy.status = "completed";
   assert.equal(store.get("t-101")?.status, "pending");
+});
+
+test("corrupt durable task state fails closed instead of clearing replay protection", async () => {
+  const { file, store } = await freshStore();
+  const original = "{truncated-task-state";
+  await writeFile(file, original, "utf8");
+  await assert.rejects(store.load(), /corrupt/i);
+  assert.equal(await readFile(file, "utf8"), original);
+
+  const objectStore = new TaskStore(file);
+  await writeFile(file, JSON.stringify({ not: "an-array" }), "utf8");
+  await assert.rejects(objectStore.load(), /corrupt/i);
+  assert.equal(await readFile(file, "utf8"), JSON.stringify({ not: "an-array" }));
 });

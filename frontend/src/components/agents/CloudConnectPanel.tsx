@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCloudInvite } from "../../hooks/agents/useCloudInvite";
 import type { CloudAgentPreset } from "../../lib/agentPresets";
+import { deriveCloudConnectSteps } from "../../lib/domain/quickCommandConnect";
 import { formatConnectionError } from "../../lib/localHelper";
 import type { Room } from "../../types/chat";
 import { CopyButton } from "../CopyButton";
@@ -30,7 +31,7 @@ interface CloudConnectPanelProps {
 
 export function CloudConnectPanel({ preset, roomId, roomName, rooms, roomsLoaded, onRoomChange, hubOrigin, onClose,
   compact = false, wizard = false, defaultApproval = true }: CloudConnectPanelProps) {
-  return <section className={`wb-cloud-connect${compact ? " wb-cloud-connect--compact" : ""}`} aria-label={`${preset.title} 接入面板`}>
+  return <section className={`wb-cloud-connect${compact ? " wb-cloud-connect--compact" : ""} pd-card`} aria-label={`${preset.title} 接入面板`}>
     {!wizard && <header className="wb-connect-head">
       <Avatar actor="cloud" name={preset.title} size="md" />
       <h3>接入 {preset.title}<small>{roomName ? `接入到「${roomName}」` : "生成一次性邀请"}</small></h3>
@@ -57,6 +58,13 @@ function CloudSteps({ preset, roomId, hubOrigin, defaultApproval, wizard }: Para
   const lockSettings = invite.createInvite.isPending || Boolean(invite.requests.length) || Boolean(seat);
   const factsId = useId();
   const commandId = useId();
+  const connectSteps = deriveCloudConnectSteps({
+    presetTitle: preset.title,
+    hasCommand: Boolean(command),
+    hasPendingRequest: invite.requests.length > 0,
+    seatReady: Boolean(seat),
+    flowKind: flow.kind,
+  });
 
   return <div className="wb-connect-steps">
     <section className="wb-connect-step">
@@ -87,17 +95,17 @@ function CloudSteps({ preset, roomId, hubOrigin, defaultApproval, wizard }: Para
         </div>
         <CopyButton text={command} label={invite.copied ? `已复制，发给 ${preset.title}` : wizard ? `复制给 ${preset.title}` : "复制接入指令"} onCopied={invite.onCopied} />
         <details className="wb-connect-more">
-          <summary>高级选项与说明</summary>
-          {preset.id === "grok" ? <p>让 Grok Bot 在云电脑后台持续运行。Webhook Routine 唤醒参数为 <code>{"--wake-url <你的Webhook地址> --wake-key-env GROK_WEBHOOK_KEY"}</code>。</p>
-            : <p>在 Meta Muse Secure VM 的终端执行。若开启出站权限审查，请放行 {hubOrigin} 与 XMTP 网络。</p>}
-          <p>群消息写入 <code>~/.mapr-bot/mailbox/inbound.jsonl</code>。将回复保存到 <code>{"~/.mapr-bot/mailbox/outbox/<任意名>.txt"}</code> 后会加密发送。</p>
+          <summary>更多连接说明（给技术人员看）</summary>
+          {preset.id === "grok" ? <p>让 Grok Bot 在云端后台保持运行；若配置定时唤醒，可在启动时附加 <code>{"--wake-url <唤醒地址> --wake-key-env GROK_WEBHOOK_KEY"}</code>。</p>
+            : <p>在 Meta Muse 安全环境中运行；若开启了对外访问限制，请放行 {hubOrigin} 与加密通信网络。</p>}
+          <p>收到的房间消息会写入本机 <code>~/.mapr-bot/mailbox/inbound.jsonl</code>，把回复保存到 <code>{"~/.mapr-bot/mailbox/outbox/<任意名>.txt"}</code> 后会自动加密发回。</p>
         </details>
       </> : <p className="wb-muted">生成邀请后，即可复制指令。</p>}
     </section>}
     <section className="wb-connect-step">
       <h4>{wizard ? "审批与加密加入" : <><span>3</span>入房审批</>}</h4>
       <ol className="wb-timeline" aria-live="polite">
-        <li data-state={command ? "done" : "idle"}><span>{command ? <Check size={12} /> : <Circle size={12} />}</span>{command ? "邀请已生成" : "等待生成邀请"}</li>
+        <li data-state={connectSteps[0].state === "done" ? "done" : "idle"}><span>{connectSteps[0].state === "done" ? <Check size={12} /> : <Circle size={12} />}</span>{command ? "邀请已生成" : "等待生成邀请"}</li>
         <li data-state={seat || flow.kind === "pending" ? "done" : command ? "waiting" : "idle"}>
           <span>{seat || flow.kind === "pending" ? <Check size={12} /> : <Circle size={12} />}</span>
           <div>{seat || flow.kind === "pending" ? "已连接并提交入房申请" : `等待 ${preset.title} 运行指令…`}

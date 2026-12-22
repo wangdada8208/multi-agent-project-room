@@ -13,8 +13,10 @@ import logging
 import re
 import secrets
 import smtplib
+import threading
 import time
 import unicodedata
+import weakref
 from typing import Any, Literal
 
 from fastapi import HTTPException
@@ -22,6 +24,7 @@ import httpx
 
 from app.auth import redis_settings
 from app.config import Settings
+from app.core.text import has_invisible_metadata_chars, metadata_text_is_clean
 
 logger = logging.getLogger(__name__)
 
@@ -40,14 +43,7 @@ TEST_EMAIL_OUTBOX: list[dict[str, str]] = []
 _MAX_OUTBOX_LEN = 100
 
 LUA_VERIFY_AND_CONSUME_OTP = """
--- KEYS[1]: OTP hash key (fields: digest, attempts)
--- ARGV[1]: expected_digest
--- ARGV[2]: max_attempts
--- Returns:
---   0 = matched and consumed
---   1 = missing or expired
---   2 = locked out (max attempts reached; key deleted)
---   3 = mismatch (attempt counter incremented)
+-- Return codes: 0=consumed, 1=missing/expired, 2=locked(deleted), 3=mismatch.
 if redis.call('EXISTS', KEYS[1]) == 0 then
     return 1
 end
@@ -88,8 +84,38 @@ _fallback_cooldowns: _BoundedDict = _BoundedDict()
 
 _redis_async_client: Any = None
 _redis_async_loop: Any = None
+_redis_async_client_locks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_clients: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
+_redis_async_registry_lock = threading.Lock()
 _redis_sync_client: Any = None
 _redis_open_until: float = 0.0
+
+
+def _redis_async_lock_for(loop: asyncio.AbstractEventLoop) -> asyncio.Lock:
+    with _redis_async_registry_lock:
+        lock = _redis_async_client_locks.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _redis_async_client_locks[loop] = lock
+        return lock
+
+
+def _redis_async_client_for(loop: asyncio.AbstractEventLoop) -> Any:
+    with _redis_async_registry_lock:
+        return _redis_async_clients.get(loop)
+
+
+def _remember_redis_async_client(loop: asyncio.AbstractEventLoop, client: Any) -> None:
+    global _redis_async_client, _redis_async_loop
+    with _redis_async_registry_lock:
+        _redis_async_clients[loop] = client
+    _redis_async_client = client
+    _redis_async_loop = loop
+
+
+def _clear_redis_async_clients() -> None:
+    with _redis_async_registry_lock:
+        _redis_async_clients.clear()
 
 
 def _raise_shared_otp_unavailable() -> None:
@@ -107,35 +133,43 @@ def _trip_redis_breaker() -> None:
     global _redis_async_client, _redis_async_loop, _redis_sync_client, _redis_open_until
     _redis_async_client = None
     _redis_async_loop = None
+    _clear_redis_async_clients()
     _redis_sync_client = None
     _redis_open_until = time.monotonic() + _REDIS_COOLOFF_SECONDS
 
 
 async def _get_redis_async(settings: Settings) -> Any:
-    global _redis_async_client, _redis_async_loop
     if time.monotonic() < _redis_open_until:
         return None
     loop = asyncio.get_running_loop()
-    if _redis_async_client is not None and _redis_async_loop is not loop:
-        _redis_async_client = None
-        _redis_async_loop = None
     if _redis_async_client is None:
-        try:
-            import redis.asyncio as redis_asyncio
+        _clear_redis_async_clients()
+    client = _redis_async_client_for(loop)
+    if client is not None:
+        return client
 
-            client = redis_asyncio.Redis.from_url(
-                redis_settings.effective_redis_url(settings),
-                socket_timeout=_REDIS_TIMEOUT_SECONDS,
-                socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
-                decode_responses=True,
-            )
-            await client.ping()
-        except Exception:
-            _trip_redis_breaker()
+    async with _redis_async_lock_for(loop):
+        if time.monotonic() < _redis_open_until:
             return None
-        _redis_async_client = client
-        _redis_async_loop = loop
-    return _redis_async_client
+        if _redis_async_client is None:
+            _clear_redis_async_clients()
+        client = _redis_async_client_for(loop)
+        if client is None:
+            try:
+                import redis.asyncio as redis_asyncio
+
+                client = redis_asyncio.Redis.from_url(
+                    redis_settings.effective_redis_url(settings),
+                    socket_timeout=_REDIS_TIMEOUT_SECONDS,
+                    socket_connect_timeout=_REDIS_TIMEOUT_SECONDS,
+                    decode_responses=True,
+                )
+                await client.ping()
+            except Exception:
+                _trip_redis_breaker()
+                return None
+            _remember_redis_async_client(loop, client)
+        return client
 
 
 
@@ -143,7 +177,7 @@ def normalize_and_validate_email(raw: str) -> tuple[str, str]:
     """Validate an email address and return ``(cleaned_email, normalized_email)``."""
     if not isinstance(raw, str):
         raise HTTPException(status_code=422, detail="请输入有效的邮箱地址")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
+    if not metadata_text_is_clean(raw) or has_invisible_metadata_chars(raw):
         raise HTTPException(status_code=422, detail="邮箱包含非法控制字符")
 
     cleaned = unicodedata.normalize("NFKC", raw).strip()
@@ -191,10 +225,12 @@ def _otp_digest(settings: Settings, purpose: str, normalized_email: str, code: s
 
 
 def _code_key(purpose: str, normalized_email: str) -> str:
+    _validate_otp_scope(normalized_email, purpose)
     return f"{_KEY_PREFIX}code:{purpose}:{normalized_email}"
 
 
 def _cooldown_key(purpose: str, normalized_email: str) -> str:
+    _validate_otp_scope(normalized_email, purpose)
     return f"{_KEY_PREFIX}cd:{purpose}:{normalized_email}"
 
 
@@ -303,6 +339,10 @@ async def revoke_email_otp(
     _fallback_cooldowns.pop(cd_key, None)
 
 
+def _otp_code_is_canonical(code: object) -> bool:
+    return isinstance(code, str) and len(code) == 6 and all("0" <= char <= "9" for char in code)
+
+
 async def verify_and_consume_email_otp(
     normalized_email: str,
     code: str,
@@ -310,6 +350,8 @@ async def verify_and_consume_email_otp(
     settings: Settings,
 ) -> None:
     """Verify and atomically consume a 6-digit OTP, enforcing max attempt limits."""
+    if not _otp_code_is_canonical(code):
+        raise HTTPException(status_code=400, detail="请输入 6 位数字验证码")
     code_clean = (code or "").strip()
     if not _OTP_CODE_RE.fullmatch(code_clean):
         raise HTTPException(status_code=400, detail="请输入 6 位数字验证码")
@@ -440,6 +482,7 @@ async def send_verification_email(
     subject, text_body, html_body = _build_otp_email_content(
         code, purpose, settings.email_otp_ttl_seconds
     )
+    _validate_delivery_headers(settings.email_from_address, settings.email_from_name, to_email)
     from_address = settings.email_from_address.strip()
     from_name = settings.email_from_name.strip() or "Parlor"
 
@@ -537,3 +580,23 @@ async def send_verification_email(
         return
 
     raise HTTPException(status_code=503, detail="邮件服务尚未配置")
+
+
+def _validate_otp_scope(normalized_email: str, purpose: str) -> None:
+    if purpose not in ("register", "login"):
+        raise HTTPException(status_code=400, detail="不支持的验证用途")
+    if (
+        not isinstance(normalized_email, str)
+        or not normalized_email
+        or len(normalized_email) > 254
+        or any(ch in normalized_email for ch in (":", "\0", "\r", "\n", " ", "\t"))
+    ):
+        raise HTTPException(status_code=422, detail="请输入有效的邮箱地址")
+
+
+def _validate_delivery_headers(from_address: str, from_name: str, to_email: str) -> None:
+    """Reject CR/LF/NUL/control chars before constructing email headers."""
+    if (from_address and not metadata_text_is_clean(from_address)) or not metadata_text_is_clean(from_name):
+        raise HTTPException(status_code=503, detail="邮件服务配置无效")
+    if not metadata_text_is_clean(to_email):
+        raise HTTPException(status_code=422, detail="邮箱包含非法控制字符")

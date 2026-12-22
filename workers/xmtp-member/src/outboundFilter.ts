@@ -1,3 +1,5 @@
+import { hasInvisibleUnicodeControlText } from "./textBoundary.ts";
+
 export interface OutboundFilterInput {
   content: string;
   approvedDays?: string[];
@@ -26,6 +28,11 @@ const WEEKDAYS: Record<string, string> = {
 };
 
 export function filterOutbound(input: OutboundFilterInput): OutboundFilterResult {
+  if (hasInvisibleUnicodeControlText(input.content, { allowJoiners: true })) {
+    return { blocked: true, text: null };
+  }
+  const c=preclean(input);if(!c)return{blocked:true,text:null};input=c;
+
   if (input.approvedDays !== undefined) {
     const approvedSet = new Set(
       input.approvedDays.map((d) => d.trim().toLowerCase().slice(0, 3))
@@ -53,4 +60,34 @@ export function filterOutbound(input: OutboundFilterInput): OutboundFilterResult
   }
 
   return { blocked: false, text: filtered };
+}
+
+function preclean(input: OutboundFilterInput): OutboundFilterInput | null {
+  const out: OutboundFilterInput = { ...input };
+  if (input.approvedDays !== undefined) {
+    const cleanApprovedDays = (Array.isArray(input.approvedDays) ? input.approvedDays : [])
+      .filter((d): d is string => typeof d === "string")
+      .map((d) => d.replace(/[\u200c\u200d]/g, ""));
+    const strippedContentLower = input.content.replace(/[\u200c\u200d]/g, "").toLowerCase();
+    const cleanApprovedSet = new Set(cleanApprovedDays.map((d) => d.trim().toLowerCase().slice(0, 3)));
+    for (const [word, code] of Object.entries(WEEKDAYS)) {
+      if (strippedContentLower.includes(word) && !cleanApprovedSet.has(code)) return null;
+    }
+    out.approvedDays = cleanApprovedDays;
+  }
+  if (input.sensitiveKeywords !== undefined) {
+    const cleanKeywords = (Array.isArray(input.sensitiveKeywords) ? input.sensitiveKeywords : [])
+      .filter((k): k is string => typeof k === "string")
+      .map((k) => k.replace(/[\u200c\u200d]/g, ""));
+    let content = input.content;
+    for (const kw of cleanKeywords) {
+      if (kw.length > 1) {
+        const pat = [...kw].map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\u200c\u200d]*");
+        content = content.replace(new RegExp(pat, "gi"), "[REDACTED]");
+      }
+    }
+    out.content = content;
+    out.sensitiveKeywords = cleanKeywords;
+  }
+  return out;
 }
