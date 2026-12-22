@@ -14,7 +14,6 @@ import { readDoneRoomIds, writeRoomDone } from "../lib/roomArchivePrefs";
 import { HomeStartCard } from "../components/home/HomeStartCard";
 import { HomeSnoozeUndoBar, type HomeTriageSelectionState, type SnoozeUndoState } from "../components/home/HomeSnoozeUndoBar";
 import { roomMatchesSearch } from "../components/home/roomSearch";
-import { WorkspaceMotion } from "../components/motion";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Button } from "../components/ui/Button";
 import { Segmented } from "../components/ui/Segmented";
@@ -1153,7 +1152,6 @@ function HomePageContent() {
 
   return (
     <AppShell>
-      <WorkspaceMotion>
       <div className="wb-rooms-page">
         <header className="wb-rooms-head">
           <div className="wb-rooms-head__copy">
@@ -1405,7 +1403,6 @@ function HomePageContent() {
         onBatchAction={executeTriageBatchAction}
         onExitSelection={() => changeAttentionSelectionMode(false)}
       />
-      </WorkspaceMotion>
     </AppShell>
   );
 }

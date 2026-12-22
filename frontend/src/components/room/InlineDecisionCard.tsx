@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { CheckCircle2, Clock, LoaderCircle, XCircle } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
+import { DURATION_FAST_S, EASE_PANEL } from "../motion/curves";
 import "../ui/DockCard.css";
 import "../ui/glisseCompat";
 import {
@@ -124,9 +125,9 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
             <strong>{summary.actionTitle}</strong>
             <p>{summary.impactLine}</p>
             <small>{summary.applicantKind} · 通过邀请链接</small>
-            <motion.div layoutId={reducedMotion || !detailsOpen ? undefined : `wb-decision-detail-${redemptionRequestKey(request)}`}
+            <m.div layoutId={reducedMotion || !detailsOpen ? undefined : `wb-decision-detail-${redemptionRequestKey(request)}`}
               layout={reducedMotion ? undefined : "size"}
-              transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.32, 0.72, 0, 1] }}>
+              transition={{ duration: reducedMotion ? 0 : DURATION_FAST_S, ease: EASE_PANEL }}>
               <button
                 type="button"
                 className="wb-decision-card__details-toggle"
@@ -144,7 +145,7 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
                     </span>
                   ))}
                 </p> : null}
-            </motion.div>
+            </m.div>
           </>
         )}
       </div>
