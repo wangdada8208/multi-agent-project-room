@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CheckCircle2, ListChecks } from "lucide-react";
 import { distillConclusionCard, type ConclusionStatus } from "../../lib/domain/messageReadingFlow";
 import type { MentionCandidate } from "../../lib/domain/mentions";
@@ -16,6 +16,7 @@ export function ConclusionCard({ content, author, status, candidates, onPrefill 
   onPrefill?: (text: string) => void;
 }) {
   const [previewOpen, setPreviewOpen] = useState(false);
+  const previewId = useId();
   const distilled = distillConclusionCard(content, status);
   const statusTagLabel = distilled.status === "needs_review" ? distilled.shortConfirmLabel : distilled.statusLabel;
 
@@ -42,16 +43,24 @@ export function ConclusionCard({ content, author, status, candidates, onPrefill 
       <div className="wb-conclusion__body">
         <MarkdownLite text={distilled.body} candidates={candidates} checklist />
       </div>
-      {previewOpen && (
-        <div className="wb-conclusion__preview" role="region" aria-label="成果物预览">
-          <MarkdownLite text={distilled.rawText} candidates={candidates} checklist />
+      <div
+        id={previewId}
+        className={`wb-conclusion__preview-wrap${previewOpen ? " wb-conclusion__preview-wrap--open" : ""}`}
+        data-open={previewOpen ? "true" : "false"}
+        aria-hidden={!previewOpen}
+        inert={!previewOpen}
+      >
+        <div className="wb-conclusion__preview-inner">
+          <div className="wb-conclusion__preview" role="region" aria-label="成果物预览">
+            <MarkdownLite text={distilled.rawText} candidates={candidates} checklist />
+          </div>
         </div>
-      )}
+      </div>
       {onPrefill && <FollowUpBar kind="consensus" author={author} onPrefill={onPrefill} />}
       <footer className="wb-conclusion__foot">
         <small>{author} 提出 · 这次任务的结论</small>
         <div className="wb-conclusion__actions">
-          <Button variant="ghost" size="sm" aria-expanded={previewOpen} onClick={() => setPreviewOpen((open) => !open)}>
+          <Button variant="ghost" size="sm" aria-expanded={previewOpen} aria-controls={previewId} onClick={() => setPreviewOpen((open) => !open)}>
             {previewOpen ? "收起预览" : "在房内预览"}
           </Button>
           {onPrefill && <>

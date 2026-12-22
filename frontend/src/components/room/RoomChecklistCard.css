@@ -115,16 +115,9 @@
   text-align: start;
   cursor: pointer;
 }
-<<<<<<< HEAD
-.wb-checklist-group summary::-webkit-details-marker { display: none; }
 @media (hover: hover) {
-  .wb-checklist-group summary:hover { background: var(--bg-hover); }
+  .wb-checklist-group__trigger:hover { background: var(--bg-hover); }
 }
-.wb-checklist-group summary span, .wb-checklist-group summary svg { color: var(--text-3); }
-.wb-checklist-group summary svg { margin-inline-start: auto; transition: transform var(--dur-3) var(--ease-paper); }
-.wb-checklist-group[open] summary svg { transform: rotate(90deg); }
-=======
-.wb-checklist-group__trigger:hover { background: var(--bg-hover); }
 .wb-checklist-group__trigger span, .wb-checklist-group__trigger svg { color: var(--text-3); }
 .wb-checklist-group__chev {
   margin-inline-start: auto;
@@ -149,7 +142,6 @@
   overflow: hidden;
   min-height: 0;
 }
->>>>>>> pr/661
 
 .wb-checklist-item {
   position: relative;

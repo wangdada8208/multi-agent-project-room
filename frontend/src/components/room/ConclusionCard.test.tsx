@@ -37,21 +37,29 @@ describe("ConclusionCard artifacts", () => {
     expect(container.textContent).toContain("成果物 · 带代码的总结");
   });
 
-  it("opens an in-room preview panel with the full text, then closes it", () => {
+  it("opens an in-room preview panel with smooth accordion state and aria-expanded, then closes it", () => {
     act(() => root.render(
       <ConclusionCard content={"# 结论标题\n\n正文一段。"} author="小蓝" />,
     ));
-    expect(container.querySelector(".wb-conclusion__preview")).toBeNull();
+    const wrap = container.querySelector<HTMLElement>(".wb-conclusion__preview-wrap");
+    expect(wrap?.getAttribute("data-open")).toBe("false");
+    expect(wrap?.getAttribute("aria-hidden")).toBe("true");
     const toggle = [...container.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.textContent?.trim() === "在房内预览");
     expect(toggle).toBeTruthy();
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle?.getAttribute("aria-controls")).toBe(wrap?.id);
     act(() => toggle?.click());
-    expect(container.querySelector(".wb-conclusion__preview")).not.toBeNull();
+    expect(wrap?.getAttribute("data-open")).toBe("true");
+    expect(wrap?.getAttribute("aria-hidden")).toBe("false");
     expect(container.querySelector(".wb-conclusion__preview")?.textContent).toContain("结论标题");
     const close = [...container.querySelectorAll<HTMLButtonElement>("button")]
       .find((button) => button.textContent?.trim() === "收起预览");
+    expect(close?.getAttribute("aria-expanded")).toBe("true");
     act(() => close?.click());
-    expect(container.querySelector(".wb-conclusion__preview")).toBeNull();
+    expect(wrap?.getAttribute("data-open")).toBe("false");
+    expect(wrap?.getAttribute("aria-hidden")).toBe("true");
+    expect(toggle?.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("shows 已做好，等你验收 alongside 待你确认 for default review conclusions", () => {
