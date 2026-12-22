@@ -1,6 +1,12 @@
 import type { HubSeatView } from "./localHelper";
 import type { TrustTier } from "./seatIdentity";
 import { isEthAddress } from "./xmtpGroup";
+import {
+  isPrototypePollutionKey,
+  normalizeEthAddress,
+  normalizeInboxId,
+  safeOwnValue,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 export interface XmtpMemberLike {
   inboxId?: string;
@@ -22,6 +28,7 @@ export function buildInboxAddressMap(members: XmtpMemberLike[]): Record<string, 
   for (const member of members) {
     const inboxId = member.inboxId?.trim();
     if (!inboxId) continue;
+    if (!normalizeInboxId(inboxId) || isPrototypePollutionKey(inboxId)) continue;
     for (const id of member.accountIdentifiers ?? []) {
       const candidate = id?.identifier?.trim();
       if (candidate && isEthAddress(candidate)) {
@@ -53,7 +60,7 @@ export function resolveXmtpSender(input: {
     };
   }
 
-  const address = inboxAddresses[senderInboxId]?.toLowerCase();
+  const address = normalizeEthAddress(safeOwnValue(inboxAddresses, senderInboxId));
   if (address) {
     const matchedSeat =
       seats.find((s) => s.group_status !== "removed" && s.xmtp_address.toLowerCase() === address) ??

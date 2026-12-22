@@ -75,6 +75,8 @@ export function useThemePreference(): ThemePreference {
 }
 
 export function setThemePreference(value: ThemePreference) {
+  // Keep entry chunk free of lazy guard module imports while enforcing the closed whitelist.
+  value = value === "light" || value === "dark" || value === "system" ? value : "system";
   fallbackPreference = value;
   try {
     localStorage.setItem(STORAGE_KEY, value);
