@@ -1207,23 +1207,26 @@ function HomePageContent() {
           </div>
         )}
 
-        {roomsLoading && <RoomsLoadingSkeleton />}
+        <div className="wb-rooms-reveal" data-loading={roomsLoading ? "true" : "false"}>
+          {roomsLoading && <RoomsLoadingSkeleton />}
 
-        {roomsError && (
-          <div className="wb-rooms-state" role="alert">
-            <p>加载房间列表失败，请重试。</p>
-            <Button variant="secondary" size="sm" onClick={() => void refetchHome()}>
-              重试
-            </Button>
-          </div>
-        )}
+          {roomsError && (
+            <div className="wb-rooms-state wb-rooms-reveal__content" role="alert">
+              <p>加载房间列表失败，请重试。</p>
+              <Button variant="secondary" size="sm" onClick={() => void refetchHome()}>
+                重试
+              </Button>
+            </div>
+          )}
 
-        {!roomsLoading && !roomsError && rooms.length === 0 && (
-          <HomeStartCard roomStepDone={false} onCreateRoom={openCreateRoom} onDismiss={showFirstTimeOnboarding ? dismissOnboarding : undefined} />
-        )}
+          {!roomsLoading && !roomsError && rooms.length === 0 && (
+            <div className="wb-rooms-reveal__content">
+              <HomeStartCard roomStepDone={false} onCreateRoom={openCreateRoom} onDismiss={showFirstTimeOnboarding ? dismissOnboarding : undefined} />
+            </div>
+          )}
 
-        {!roomsLoading && !roomsError && rooms.length > 0 && (
-          <>
+          {!roomsLoading && !roomsError && rooms.length > 0 && (
+            <div className="wb-rooms-reveal__content">
             {showOnboarding && (shouldCollapseOnboarding ? (
               <details className="wb-onb-collapsible">
                 <summary>
@@ -1394,8 +1397,9 @@ function HomePageContent() {
                 </details>
               </section>
             )}
-          </>
-        )}
+            </div>
+          )}
+        </div>
 
       </div>
       <HomeSnoozeUndoBar

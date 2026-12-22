@@ -112,10 +112,41 @@
   color: var(--text-2);
 }
 
+.wb-action-card__chevron-icon {
+  transition: transform var(--motion-panel-duration) var(--motion-ease-out);
+}
+
+.wb-action-card__chevron-icon * {
+  vector-effect: non-scaling-stroke;
+}
+
+.wb-action-card--open .wb-action-card__chevron-icon {
+  transform: scaleY(-1);
+}
+
 .wb-action-card__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--motion-panel-duration) var(--motion-ease-out),
+    opacity var(--duration-quick) var(--ease-out);
+}
+
+.wb-action-card__panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.wb-action-card__panel-inner {
+  overflow: hidden;
+  min-height: 0;
+  background: var(--bg-surface);
+}
+
+.wb-action-card__panel-content {
   border-top: 1px solid var(--border-1);
   padding: 10px 12px 12px;
-  background: var(--bg-surface);
 }
 
 .wb-action-card__steps {
@@ -283,7 +314,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wb-action-card,
-  .wb-action-card__summary {
+  .wb-action-card__summary,
+  .wb-action-card__chevron-icon,
+  .wb-action-card__panel {
     transition: none;
   }
 }

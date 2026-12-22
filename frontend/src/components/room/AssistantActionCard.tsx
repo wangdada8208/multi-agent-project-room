@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {
   ACTION_CARD_DEFAULT_DETAIL_LINES,
   clipActionDetail,
@@ -9,6 +9,7 @@ import {
   type ActionStepStatus,
 } from "../../lib/domain/actionCards";
 import { StatusDot, type StatusKind } from "../ui/StatusDot";
+import { TextShimmer } from "../ui/TextShimmer";
 import "./AssistantActionCard.css";
 
 const STEP_DOT_KIND: Record<ActionStepStatus, StatusKind> = {
@@ -76,58 +77,70 @@ export function AssistantActionCard({
       >
         <StatusDot kind={STEP_DOT_KIND[card.status]} />
         <strong className="wb-action-card__title">{card.title}</strong>
-        <span className="wb-action-card__brief">{meta.compactSummary}</span>
+        <span className="wb-action-card__brief">
+          {card.status === "running" ? <TextShimmer text={meta.compactSummary} active /> : meta.compactSummary}
+        </span>
         <span className={`wb-action-card__badge wb-action-card__badge--${card.status}`}>
           {meta.statusLabel} · {meta.countLabel}
         </span>
         <span className="wb-action-card__chevron" aria-hidden="true">
-          {open ? <ChevronUp size={15} strokeWidth={2} /> : <ChevronDown size={15} strokeWidth={2} />}
+          <ChevronDown size={15} strokeWidth={2} className="wb-action-card__chevron-icon" />
         </span>
       </button>
 
-      {open && (
-        <div id={panelId} className="wb-action-card__panel">
-          <ol className="wb-action-card__steps" aria-label="步骤详情">
-            {card.steps.map((step) => (
-              <li
-                key={step.id}
-                className={`wb-action-card__step wb-action-card__step--${step.status}`}
-                data-step-status={step.status}
-              >
-                <span className="wb-action-card__step-dot" aria-hidden="true">
-                  <StatusDot kind={STEP_DOT_KIND[step.status]} />
-                </span>
-                <div className="wb-action-card__step-body">
-                  <div className="wb-action-card__step-row">
-                    <span className="wb-action-card__step-label">{step.label}</span>
-                    <span className="wb-action-card__step-state">{STEP_STATUS_LABEL[step.status]}</span>
-                  </div>
-                  {step.detail && <p className="wb-action-card__step-detail">{step.detail}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          {clippedDetail && (
-            <div className="wb-action-card__detail-wrap">
-              <pre id={detailId} className="wb-action-card__detail" tabIndex={0}>
-                <code>{visibleDetail}</code>
-              </pre>
-              {clippedDetail.clipped && (
-                <button
-                  type="button"
-                  className="wb-action-card__detail-toggle"
-                  aria-expanded={showFullDetail}
-                  aria-controls={detailId}
-                  onClick={() => setShowFullDetail((current) => !current)}
+      <div
+        id={panelId}
+        className="wb-action-card__panel"
+        data-open={open ? "true" : "false"}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="wb-action-card__panel-inner">
+          <div className="wb-action-card__panel-content">
+            <ol className="wb-action-card__steps" aria-label="步骤详情">
+              {card.steps.map((step) => (
+                <li
+                  key={step.id}
+                  className={`wb-action-card__step wb-action-card__step--${step.status}`}
+                  data-step-status={step.status}
                 >
-                  {showFullDetail ? "收起多余记录" : `展开其余 ${clippedDetail.hiddenLineCount} 行`}
-                </button>
-              )}
-            </div>
-          )}
+                  <span className="wb-action-card__step-dot" aria-hidden="true">
+                    <StatusDot kind={STEP_DOT_KIND[step.status]} />
+                  </span>
+                  <div className="wb-action-card__step-body">
+                    <div className="wb-action-card__step-row">
+                      <span className="wb-action-card__step-label">
+                        {step.status === "running" ? <TextShimmer text={step.label} active /> : step.label}
+                      </span>
+                      <span className="wb-action-card__step-state">{STEP_STATUS_LABEL[step.status]}</span>
+                    </div>
+                    {step.detail && <p className="wb-action-card__step-detail">{step.detail}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            {clippedDetail && (
+              <div className="wb-action-card__detail-wrap">
+                <pre id={detailId} className="wb-action-card__detail" tabIndex={0}>
+                  <code>{visibleDetail}</code>
+                </pre>
+                {clippedDetail.clipped && (
+                  <button
+                    type="button"
+                    className="wb-action-card__detail-toggle"
+                    aria-expanded={showFullDetail}
+                    aria-controls={detailId}
+                    onClick={() => setShowFullDetail((current) => !current)}
+                  >
+                    {showFullDetail ? "收起多余记录" : `展开其余 ${clippedDetail.hiddenLineCount} 行`}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </section>
   );
 }

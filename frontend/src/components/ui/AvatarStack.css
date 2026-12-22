@@ -1,0 +1,28 @@
+.ui-avatar-stack__item {
+  position: relative;
+  display: inline-flex;
+  z-index: 1;
+}
+
+.ui-avatar-stack__item + .ui-avatar-stack__item {
+  margin-inline-start: -3px;
+}
+
+.ui-avatar-stack__item > .ui-avatar {
+  box-shadow: 0 0 0 1.5px var(--bg-canvas), var(--avatar-rim);
+}
+
+@media (hover: hover) {
+  .ui-avatar-stack__item {
+    transform: translateY(var(--avatar-shift, 0px)) scale(var(--avatar-scale, 1));
+    transition-property: transform;
+    transition-duration: var(--duration-fast);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-avatar-stack__item {
+    transform: none;
+    transition: none;
+  }
+}
