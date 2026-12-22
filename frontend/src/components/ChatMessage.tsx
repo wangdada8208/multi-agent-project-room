@@ -1,3 +1,5 @@
+export { summarizeConflictMarkers } from "../lib/domain/commandPaletteAndPermissions";
+
 /**
  * 仅匹配显式冲突标记行（[CONFLICT] 或 【冲突】），绝不误判日常连词（但是/不过/然而/问题在于）。
  */

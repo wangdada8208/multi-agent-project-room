@@ -43,6 +43,7 @@ import {
 import { openEncryptedDraft } from "../lib/encryptedDrafts";
 import { FirstUnlockProgress } from "./room/FirstUnlockProgress";
 import { Button } from "./ui/Button";
+import { describeUnlockSecurityState } from "../lib/domain/commandPaletteAndPermissions";
 import { assessPassphraseStrength } from "../lib/domain/privacySettings";
 
 const AtmosphereWallpaper = lazy(() => import("./ui/AtmosphereWallpaper").then(
@@ -771,7 +772,7 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
             {pending ? "正在进入…" : creating ? "保存并进入" : "解锁"}
           </button>
         </form>
-        <ul className="unlock-trust-strip" aria-label="隐私保障">
+        <ul className="unlock-trust-strip" aria-label="隐私保障" title={describeUnlockSecurityState(creating, draftPreserved)}>
           <li><ShieldCheck size={13} strokeWidth={2} aria-hidden="true" /><span>本地加密解锁</span></li>
           <li><Lock size={13} strokeWidth={2} aria-hidden="true" /><span>服务器不保存口令</span></li>
         </ul>

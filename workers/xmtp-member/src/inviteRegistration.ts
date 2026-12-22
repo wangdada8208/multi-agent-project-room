@@ -23,6 +23,16 @@ export async function joinHubCall(
   request: { method: "GET"; headers: HeadersInit } | { method: "POST"; body: unknown },
   signal?: AbortSignal
 ): Promise<HubCallResult> {
+  if (typeof base !== "string" || typeof apiPath !== "string") return { status: 0, body: null };
+  let serializedBody: string | undefined;
+  if (request.method === "POST") {
+    try {
+      serializedBody = JSON.stringify(request.body);
+    } catch {
+      return { status: 0, body: null };
+    }
+    if (serializedBody === undefined) return { status: 0, body: null };
+  }
   if (!isHttpOrigin(base)) return { status: 0, body: null };
   if (!apiPath.startsWith("/") || apiPath.startsWith("//") || /[\s\x00-\x1f\x7f]/.test(apiPath) || HIDDEN_IDENTIFIER_RE.test(apiPath)) {
     return { status: 0, body: null };
@@ -33,7 +43,7 @@ export async function joinHubCall(
     res = await fetchImpl(`${base}${apiPath}`, hubRequestInit({
       method: request.method,
       headers: request.method === "POST" ? { "Content-Type": "application/json" } : request.headers,
-      body: request.method === "POST" ? JSON.stringify(request.body) : undefined,
+      body: request.method === "POST" ? serializedBody : undefined,
     }, JOIN_REQUEST_TIMEOUT_MS, signal));
   } catch {
     return { status: 0, body: null };
@@ -50,6 +60,7 @@ export async function joinHubCall(
 
 /** 邀请输入：完整 URL（/rooms/<id>?invite=<token> 或 /invite(s)/<token> 风格路径）或裸 token；URL 顺带给出 Hub 源站。 */
 export function parseInviteInput(raw: string): { token: string; origin: string | null } {
+  if (typeof raw !== "string") throw new Error("invalid_invite_url");
   if (raw.length > 2048 || HIDDEN_IDENTIFIER_RE.test(raw)) throw new Error("invalid_invite_url");
   const s = raw.trim();
   if (/^https?:\/\//i.test(s)) {
@@ -83,6 +94,9 @@ export function parseInviteInput(raw: string): { token: string; origin: string |
 
 /** Read the room hint after parseInviteInput has accepted a full invitation URL. */
 export function inviteRoomId(inviteUrl: string): string | undefined {
+  if (typeof inviteUrl !== "string" || inviteUrl.length > 2048 || HIDDEN_IDENTIFIER_RE.test(inviteUrl)) {
+    throw new Error("invalid_invite_url");
+  }
   const segment = matchInviteRoomPath(inviteUrl)?.[1];
   if (segment === undefined) return undefined;
   try {
@@ -109,6 +123,8 @@ export function isValidAgentRegisterChallengeMessage(
   message: string,
   expected: { token: string; address: string; nonce: string },
 ): boolean {
+  if (typeof message !== "string" || !expected || typeof expected !== "object") return false;
+  if (typeof expected.address !== "string" || typeof expected.token !== "string" || typeof expected.nonce !== "string") return false;
   if (!expected.address || expected.address.length > 128 || /[\s]/.test(expected.address) || HIDDEN_IDENTIFIER_RE.test(expected.address)) return false;
   if (!expected.token || expected.token.length > 128 || /[\r\n]/.test(expected.token)) return false;
   if (!expected.nonce || expected.nonce.length > 128 || /[\r\n]/.test(expected.nonce)) return false;

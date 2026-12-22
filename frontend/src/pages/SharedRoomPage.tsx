@@ -9,6 +9,7 @@ import {
   formatSharedSenderInitial,
   formatSharedTimestamp,
 } from "../lib/domain/onboardingFlow";
+import { buildSharedRoomSummaryCopy } from "../lib/domain/approvalsAndWorkspaceHooks";
 import type { ChatMessage } from "../types/chat";
 import "./SharedRoomPage.css";
 
@@ -138,9 +139,7 @@ export function SharedRoomPage() {
             </span>
             <h1 id="shared-room-title">{displayRoomName}</h1>
             <p className="shared-hero__lead">
-              {messages.length > 0 && !loading && !error
-                ? `当前展示 ${messages.length} 条公开工作记录；登录后即可参与协作。`
-                : "端到端加密分享预览 · 登录后可开启或加入自己的房间。"}
+              {buildSharedRoomSummaryCopy(loading, error, messages.length)}
             </p>
           </div>
           {!error && (

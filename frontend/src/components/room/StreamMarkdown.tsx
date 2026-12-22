@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentProps } from "react";
+import { shouldUseStreamRenderer } from "../../domain/streamingMarkdownAndComposerUx";
 import { MarkdownLite } from "./MarkdownLite";
 
 const Impl = lazy(() => import("./StreamMarkdownImpl").then(
@@ -7,7 +8,7 @@ const Impl = lazy(() => import("./StreamMarkdownImpl").then(
 ));
 
 export function shouldUseStreamMarkdown(text: string): boolean {
-  return text.length > 1200 || text.includes("```");
+  return shouldUseStreamRenderer(text);
 }
 
 export function StreamMarkdown(props: ComponentProps<typeof MarkdownLite>) {

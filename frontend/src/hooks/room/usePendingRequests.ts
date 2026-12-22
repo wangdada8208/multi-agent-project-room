@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { dedupeByIdStable } from "../../domain/roomHooksAndApiResilience";
 import { cloudInviteName } from "../../lib/domain/cloudInvite";
 import { pendingRequestsFrom } from "../../lib/domain/pendingRequests";
 import { approveRedemption, denyRedemption, listRoomRedemptions } from "../../lib/localHelper";
@@ -33,5 +34,5 @@ export function usePendingRequests(roomId: string, isOwner: boolean, refetchInte
     },
   });
   const requests = pendingRequestsFrom(query.data ?? [], (token) => cloudInviteName(token));
-  return { query, requests, decide };
+  return { query, requests: dedupeByIdStable(requests, (row) => row.id, { prefer: "last" }), decide };
 }

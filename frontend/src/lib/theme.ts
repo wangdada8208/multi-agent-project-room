@@ -45,10 +45,6 @@ function resolveTheme(value: ThemePreference, dark = window.matchMedia?.(DARK_QU
   return value === "system" ? (dark ? "dark" : "light") : value;
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && (window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false);
-}
-
 function applyTheme(value: ThemePreference, dark = window.matchMedia?.(DARK_QUERY).matches ?? false) {
   const root = document.documentElement;
   if (clearGuardFrame !== null && typeof cancelAnimationFrame === "function") {
@@ -57,9 +53,7 @@ function applyTheme(value: ThemePreference, dark = window.matchMedia?.(DARK_QUER
   }
   root.setAttribute(THEME_SWITCHING_ATTR, "");
   root.dataset.theme = resolveTheme(value, dark);
-  if (typeof window !== "undefined") {
-    void window.getComputedStyle?.(root).color;
-  }
+  void window.getComputedStyle?.(root).color;
   if (typeof requestAnimationFrame === "function") {
     clearGuardFrame = requestAnimationFrame(() => {
       clearGuardFrame = null;
@@ -108,6 +102,8 @@ export function useThemePreference(): ThemePreference {
 }
 
 export function setThemePreference(value: ThemePreference) {
+  // Keep entry chunk free of lazy guard module imports while enforcing the closed whitelist.
+  value = value === "light" || value === "dark" || value === "system" ? value : "system";
   fallbackPreference = value;
   try {
     localStorage.setItem(STORAGE_KEY, value);
@@ -120,7 +116,7 @@ export function setThemePreference(value: ThemePreference) {
   const startViewTransition = (document as ViewTransitionDocument).startViewTransition;
   if (
     typeof startViewTransition === "function"
-    && !prefersReducedMotion()
+    && !window.matchMedia?.(REDUCED_MOTION_QUERY).matches
     && document.documentElement.dataset.theme !== nextTheme
   ) {
     try {

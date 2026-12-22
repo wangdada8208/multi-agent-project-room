@@ -76,6 +76,9 @@ export function nextStep(
   verdict: { accepted: boolean; challenge?: string },
   maxRounds: number = 3
 ): "done" | "retry" | "escalate" {
+  if (!task || !verdict || typeof verdict.accepted !== "boolean") {
+    return "escalate";
+  }
   if (verdict.accepted) {
     return "done";
   }

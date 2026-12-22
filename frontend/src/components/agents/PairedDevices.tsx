@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Laptop } from "lucide-react";
 import { formatConnectionError, listMyHelpers, revokeHelper, type HelperDevice } from "../../lib/localHelper";
+import { formatPlainElapsedLabel } from "../../lib/domain/homeAttentionTriage";
 
 export type { HelperDevice };
 import { Button } from "../ui/Button";
@@ -13,15 +14,7 @@ export const DEVICE_STOP_UNDO_WINDOW_MS = 5_000;
 
 /** 把上次使用时间说成人话（Signal 式安心列表）。 */
 export function deviceLastUsedLabel(lastSeenAt: string | null | undefined, nowMs: number = Date.now()): string {
-  if (!lastSeenAt) return "从未用过";
-  const at = Date.parse(lastSeenAt);
-  if (!Number.isFinite(at)) return "从未用过";
-  const diffMs = nowMs - at;
-  if (diffMs < 60_000) return "刚刚用过";
-  if (diffMs < 3_600_000) return `${Math.max(1, Math.floor(diffMs / 60_000))} 分钟前用过`;
-  if (diffMs < 86_400_000) return `${Math.max(1, Math.floor(diffMs / 3_600_000))} 小时前用过`;
-  const date = new Date(at);
-  return `${date.getMonth() + 1} 月 ${date.getDate()} 日用过`;
+  return formatPlainElapsedLabel(lastSeenAt, nowMs);
 }
 
 export function pairedDeviceTitle(device: Pick<HelperDevice, "device_name" | "last_seen_at">, nowMs: number = Date.now()): string {
@@ -87,7 +80,11 @@ export function PairedDevices() {
     {devices.isPending && <p className="wb-muted">正在读取设备…</p>}
     {devices.isSuccess && !devices.data.length && <p className="wb-muted">暂无已配对设备。</p>}
     {(devices.error || revoke.error) && <p className="wb-error" role="alert">{formatConnectionError(devices.error || revoke.error, "server", "设备操作失败，请重试。")}</p>}
-    {devices.data?.map((device) => <article key={device.id} className="wb-seat pd-row">
+    {devices.data?.map((device) => <article
+      key={device.id}
+      className="wb-seat pd-row"
+      data-device-state={device.revoked ? "revoked" : pendingStop?.id === device.id ? "stopping" : "active"}
+    >
       <div className="wb-seat__info"><strong>{pairedDeviceTitle(device)}</strong>
         <small>{device.platform} · {device.revoked ? "已停用" : deviceLastUsedLabel(device.last_seen_at)}</small>
       </div>

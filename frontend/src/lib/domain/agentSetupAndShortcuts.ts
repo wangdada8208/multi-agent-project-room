@@ -511,9 +511,23 @@ export function validateRecoveryDrill(input: RecoveryDrillInput): RecoveryDrillV
   };
 }
 
+import {
+  formatCopyStatusLabel,
+  hasForbiddenTechnicalJargon,
+  type CopyFeedbackState,
+} from "../../domain/streamingMarkdownAndComposerUx";
+
 export function nextAllowedDrillStep(current: Pick<RecoveryDrillInput, "saved" | "tried" | "family">): DrillStepKey | "done" {
   if (!current.saved) return "saved";
   if (!current.tried) return "tried";
   if (!current.family) return "family";
   return "done";
+}
+
+export function isSafePlainRecoveryCopy(text: string): boolean {
+  return !hasPlainCopyJargon(text) && !hasForbiddenTechnicalJargon(text);
+}
+
+export function describeSetupCopyState(state: CopyFeedbackState, defaultLabel = "复制接入说明"): string {
+  return formatCopyStatusLabel(state, defaultLabel);
 }

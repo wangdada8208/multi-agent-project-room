@@ -1,6 +1,12 @@
 // 成果物卡与文件预览（Wave 144C §1.1）：类型徽标与一行白话出处。
 // 只做纯分类与文案，不触网、不碰正文；预览是否允许同时看扩展名与体积。
 
+import {
+  normalizeSafeTimestampMs,
+  safeStringField,
+  stripControlAndZeroWidthChars,
+} from "../../domain/coreDomainAndClientGuards";
+
 export const ARTIFACT_PREVIEW_MAX_BYTES = 256 * 1024;
 export const ARTIFACT_PREVIEW_MAX_CHARS = 20_000;
 
@@ -15,7 +21,9 @@ const CODE_EXTENSIONS = new Set([
 ]);
 
 export function fileExtension(filename: string): string {
-  const name = filename.trim().toLowerCase();
+  const cleaned = stripControlAndZeroWidthChars(filename).trim().toLowerCase();
+  const slash = Math.max(cleaned.lastIndexOf("/"), cleaned.lastIndexOf("\\"));
+  const name = slash >= 0 ? cleaned.slice(slash + 1) : cleaned;
   const dot = name.lastIndexOf(".");
   if (dot <= 0 || dot === name.length - 1) return "";
   return name.slice(dot + 1);
@@ -55,9 +63,8 @@ export function conclusionKindLabel(content: string): string {
 }
 
 function plainDateLabel(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const parsed = Date.parse(iso);
-  if (!Number.isFinite(parsed)) return "";
+  const parsed = normalizeSafeTimestampMs(iso);
+  if (parsed === null) return "";
   const date = new Date(parsed);
   return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
 }
@@ -68,6 +75,8 @@ export function artifactSourceLabel(input: {
   uploadedAt?: string | null;
   fromTask?: boolean;
 }): string {
+  const cleanedActor = safeStringField(input.actorName) ?? "";
+  input = { ...input, actorName: cleanedActor };
   const who = (input.actorName ?? "").trim() || "一位成员";
   const when = plainDateLabel(input.uploadedAt);
   const origin = input.fromTask ? "这次任务的产出" : "放入本房";

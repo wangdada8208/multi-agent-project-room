@@ -73,7 +73,7 @@ p {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--motion-duration-fast, var(--dur-2, 180ms));
-  animation-timing-function: var(--motion-control-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)));
+  animation-timing-function: var(--motion-control-ease);
 }
 
 [data-theme-switching] *:not(.ui-icon-swap__item),

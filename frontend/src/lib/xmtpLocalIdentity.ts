@@ -2,6 +2,12 @@ import { bytesToHex, hexToBytes } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import type { Client, IdentifierKind, Signer } from "@xmtp/browser-sdk";
 import { xmtpEnvFromVite } from "./xmtpEnv";
+import {
+  isPlainRecord,
+  isValidHexPrefixed,
+  isValidPbkdf2Iterations,
+  isValidPrivateKeyHex,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 import { currentUnlockedXmtpKey, finishLegacyXmtpMigration, hasLegacyXmtpMigration, legacyXmtpKeyForMigration, LEGACY_STORAGE_KEY, lockXmtpIdentity } from "./xmtpUnlockSession";
 
 export {
@@ -59,6 +65,7 @@ export async function unlockOrCreateInboxKey(
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = localStorage,
   iterations = DEFAULT_PBKDF2_ITERATIONS,
 ): Promise<string> {
+  if (!isValidPbkdf2Iterations(iterations)) throw new XmtpIdentityError("identity-save-failed");
   const legacy = legacyXmtpKeyForMigration(storage);
   if (loadEncryptedVault(storage)) {
     finishLegacyXmtpMigration(storage);
@@ -142,6 +149,13 @@ export async function encryptPrivateKey(
   };
 }
 
+function assertValidVaultCrypto(vault: EncryptedKeyVault): void {
+  if (!isValidHexPrefixed(vault.salt) || !isValidHexPrefixed(vault.iv)
+    || !isValidHexPrefixed(vault.ciphertext) || !isValidPbkdf2Iterations(vault.iterations)) {
+    throw new XmtpIdentityError("unsupported-vault");
+  }
+}
+
 export async function decryptPrivateKey(
   vault: EncryptedKeyVault,
   password: string,
@@ -149,6 +163,7 @@ export async function decryptPrivateKey(
   if (vault.version !== 1) {
     throw new XmtpIdentityError("unsupported-vault");
   }
+  assertValidVaultCrypto(vault);
   const salt = hexToBytes(vault.salt as `0x${string}`);
   const iv = hexToBytes(vault.iv as `0x${string}`);
   const ciphertext = hexToBytes(vault.ciphertext as `0x${string}`);
@@ -175,6 +190,15 @@ export function saveEncryptedVault(
   s?.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
 }
 
+function isValidVaultRecord(parsed: unknown): parsed is EncryptedKeyVault {
+  return isPlainRecord(parsed)
+    && parsed.version === 1
+    && typeof parsed.salt === "string" && parsed.salt.length > 0
+    && typeof parsed.iv === "string" && parsed.iv.length > 0
+    && typeof parsed.ciphertext === "string" && parsed.ciphertext.length > 0
+    && (parsed.iterations === undefined || isValidPbkdf2Iterations(parsed.iterations));
+}
+
 export function loadEncryptedVault(
   storage?: Pick<Storage, "getItem">,
 ): EncryptedKeyVault | null {
@@ -184,7 +208,7 @@ export function loadEncryptedVault(
   try {
     const parsed = JSON.parse(raw);
     if (parsed && parsed.version === 1 && parsed.ciphertext && parsed.salt && parsed.iv) {
-      return parsed as EncryptedKeyVault;
+      return isValidVaultRecord(parsed) ? parsed : null;
     }
     return null;
   } catch {
@@ -233,6 +257,9 @@ export function createBrowserSigner(privateKey: string): Signer {
 }
 
 export function inboxAddress(privateKey: string): string {
+  if (!isValidPrivateKeyHex(privateKey)) {
+    throw new XmtpIdentityError("invalid-legacy-identity");
+  }
   return privateKeyToAccount(privateKey as `0x${string}`).address.toLowerCase();
 }
 

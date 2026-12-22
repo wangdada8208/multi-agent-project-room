@@ -21,6 +21,7 @@ export function resolveGroupPlan(input: {
   peerAddresses: string[];
 }): GroupPlan {
   if (!Array.isArray(input.peerAddresses)) throw new Error("invalid_xmtp_peer_address");
+  assertDensePeerAddresses(input.peerAddresses);
   for (const peer of input.peerAddresses) {
     if (!isXmtpPeerAddress(peer)) throw new Error("invalid_xmtp_peer_address");
   }
@@ -104,10 +105,12 @@ export async function fetchHubSeatPeers(input: {
         p && typeof p.xmtp_address === "string" && typeof p.agent_display_name === "string"
           && isXmtpPeerAddress(p.xmtp_address) && validHubSeatPeerName(p.agent_display_name)
     )) return null;
+    if (!validOptionalSeatPeerFields(data)) return null;
     const peers = new Map<string, SeatPeer>();
     for (const peer of data) {
       const previous = peers.get(peer.xmtp_address);
       if (previous && previous.agent_display_name !== peer.agent_display_name) return null;
+      if (previous && (previous.kind !== peer.kind || previous.trust_tier !== peer.trust_tier)) return null;
       if (!previous) peers.set(peer.xmtp_address, peer);
     }
     return [...peers.values()];
@@ -151,4 +154,17 @@ export async function fetchHubGroupId(input: {
 
 function ownHubRoom(d: unknown, r: unknown): boolean {
   return Boolean(d && typeof d === "object" && Object.hasOwn(d, "room") && r && typeof r === "object" && Object.hasOwn(r, "xmtp_group_id"));
+}
+
+function assertDensePeerAddresses(peers: string[]): void {
+  for (let i = 0; i < peers.length; i += 1) {
+    if (!Object.hasOwn(peers, i)) throw new Error("invalid_xmtp_peer_address");
+  }
+}
+
+function validOptionalSeatPeerFields(data: SeatPeer[]): boolean {
+  return data.every(
+    (p) => (p.kind === undefined || typeof p.kind === "string")
+      && (p.trust_tier === undefined || typeof p.trust_tier === "string")
+  );
 }

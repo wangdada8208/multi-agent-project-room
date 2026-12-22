@@ -17,5 +17,5 @@ export function openHelperLink(action: Action): Window | null {
 
 export function HelperLink({ action, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href"> & { action: Action }) {
   if (isMobileBrowser()) return null;
-  return <a target="_blank" rel="noopener noreferrer" {...props} href={urlFor(action)} />;
+  return <a target="_blank" rel="noopener noreferrer" {...props} href={urlFor(action)} data-helper-link="desktop" />;
 }

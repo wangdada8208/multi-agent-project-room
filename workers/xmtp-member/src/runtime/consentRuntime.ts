@@ -38,6 +38,7 @@ export interface ConsentRuntime {
 /** 同意队列执行、工作状态投影与审批收尾；执行取消仍统一受席位租约约束。 */
 export function createConsentRuntime(deps: ConsentRuntimeDeps): ConsentRuntime {
   let reviewPending = false;
+  const inFlightIds = new Set<string>();
   const emitWorkState: SeatWorkStateEmit = (state, event) => {
     if (state === "needs_review") reviewPending = true;
     if (state === "working" || state === "idle") reviewPending = false;
@@ -83,6 +84,12 @@ export function createConsentRuntime(deps: ConsentRuntimeDeps): ConsentRuntime {
   };
 
   const approveWithWorkState = async (id: string): Promise<ActionResult> => {
+    if (typeof id !== "string" || !id || id.length > 128) {
+      return { ok: false, reason: "not_pending" };
+    }
+    if (inFlightIds.has(id)) {
+      return { ok: false, reason: "approval_busy" };
+    }
     const signal = deps.lease.operationSignal();
     signal.throwIfAborted();
     if (deps.lease.approvals.size >= MAX_CONCURRENT_APPROVALS) {
@@ -94,6 +101,7 @@ export function createConsentRuntime(deps: ConsentRuntimeDeps): ConsentRuntime {
       const item = deps.queue.get(id);
       return item?.status === "uncertain" || item?.result_status === "failed" || item?.result_summary === "auth_required";
     };
+    inFlightIds.add(id);
     try {
       const approval = deps.lease.operation.run(signal, () => approveConsent(id, actionDeps));
       deps.lease.approvals.add(approval);
@@ -115,6 +123,8 @@ export function createConsentRuntime(deps: ConsentRuntimeDeps): ConsentRuntime {
         else emitWorkState("blocked", "approval_execution_blocked");
       }
       throw err;
+    } finally {
+      inFlightIds.delete(id);
     }
   };
 
@@ -130,7 +140,8 @@ export function createConsentRuntime(deps: ConsentRuntimeDeps): ConsentRuntime {
     consentWorkState,
     emitConsentSettledWorkState,
     emitInitialConsentState: (recoveredCount) => {
-      emitConsentWorkState(consentWorkState() ?? (recoveredCount > 0 ? "blocked" : "idle"));
+      const safeCount = Number.isFinite(recoveredCount) ? recoveredCount : 0;
+      emitConsentWorkState(consentWorkState() ?? (safeCount > 0 ? "blocked" : "idle"));
     },
     approveWithWorkState,
     denyWithWorkState,

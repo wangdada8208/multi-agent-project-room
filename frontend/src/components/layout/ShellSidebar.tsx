@@ -8,7 +8,7 @@ import type { HomePlainStatusKind } from "../home/plainStatus";
 import { ParlorBadge } from "../BrandMark";
 import { PaperIcon } from "../ui/PaperIcon";
 import { StatusDot } from "../ui/StatusDot";
-import { railBadgeFor } from "./railBadges";
+import { railBadgeAriaLabel, railBadgeFor } from "./railBadges";
 import { railHue, railInitial } from "./railHue";
 
 export interface ShellRoom {
@@ -77,7 +77,13 @@ export function ShellSidebar({
             </span>
             {pinned && <Pin size={12} aria-hidden="true" />}
             <strong>{room.name}</strong>
-            <span key={`${badge.tone}-${badge.pillLabel}-${unread}`} className={`app-rail__status-pill app-rail__status-pill--${status}`} data-tone={badge.tone} title={pinned ? "已置顶" : undefined}>
+            <span
+              key={`${badge.tone}-${badge.pillLabel}-${unread}`}
+              className={`app-rail__status-pill app-rail__status-pill--${status}`}
+              data-tone={badge.tone}
+              aria-label={railBadgeAriaLabel(status, pinned, unread)}
+              title={pinned ? "已置顶" : undefined}
+            >
               <span>{badge.pillLabel}</span>
               {unread > 0 && <span aria-label={`${unread} 条未读`}> {unread > 99 ? "99+" : unread}</span>}
             </span>
