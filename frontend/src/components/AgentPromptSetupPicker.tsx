@@ -1,4 +1,4 @@
-import { Check, Copy } from "lucide-react";
+import { Check, ChevronRight, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { usePairingCode } from "../hooks/agents/useLocalAgents";
 import { helperPackageUrl, PAIRING_EXPIRED, pairingCountdown, powershellInstallCommand, shellInstallCommand } from "../lib/localHelper";
@@ -30,7 +30,7 @@ export const AGENT_PROMPT_CLIENTS = [
   },
   {
     id: "mcp-local",
-    label: "Claude 桌面版 / 其他桌面助手",
+    label: "Claude 桌面版",
     access: "在你的电脑上运行",
     promptFile: "mcp-local.md",
   },
@@ -190,8 +190,13 @@ function PromptCopyControl({ text }: { text: string }) {
           }
         }}
       >
-        {copied ? <Check size={13} strokeWidth={2.2} /> : <Copy size={13} strokeWidth={1.9} />}
-        <span>{copied ? "已复制，发给助手即可" : "复制专属提示词"}</span>
+        <span className="copy-btn__icon" aria-hidden="true">
+          <Copy size={13} strokeWidth={1.9} className="copy-btn__icon-copy" />
+          <Check size={13} strokeWidth={2.2} className="copy-btn__icon-check" />
+        </span>
+        <span className="copy-btn__text" data-sizer="已复制，发给助手即可">
+          <span>{copied ? "已复制，发给助手即可" : "复制专属提示词"}</span>
+        </span>
       </button>
       {copied && <p className="agent-prompt-setup__next-step" role="status">打开你的助手窗口，直接粘贴发送</p>}
     </div>
@@ -274,7 +279,10 @@ export function AgentPromptSetupPicker({
         </div>}
         {managedPairing && !issued && !managedPairing.pairingError && <p className="agent-prompt-setup__status" role="status">正在准备配对码…</p>}
         <details className="agent-prompt-setup__prompt-details">
-          <summary>查看要复制的完整说明（写给助手的技术内容）</summary>
+          <summary>
+            <ChevronRight size={15} strokeWidth={2} className="agent-prompt-setup__chevron" aria-hidden="true" />
+            <span>查看要复制的完整说明（写给助手的技术内容）</span>
+          </summary>
           <pre className="agent-prompt-setup__prompt" data-testid="agent-prompt-preview">{prompt}</pre>
           <div className="agent-prompt-setup__doclinks" aria-label="静态接入文档">
             <a href={promptUrl} target="_blank" rel="noreferrer">客户端说明</a>
@@ -282,7 +290,10 @@ export function AgentPromptSetupPicker({
           </div>
         </details>
         {(cloud || (!localPaired && !mobile)) && <details className="agent-prompt-setup__fallback" >
-          <summary>{cloud ? "备用方式：云端桥接命令" : "备用方式：终端安装 / 配对命令"}</summary>
+          <summary>
+            <ChevronRight size={15} strokeWidth={2} className="agent-prompt-setup__chevron" aria-hidden="true" />
+            <span>{cloud ? "备用方式：云端桥接命令" : "备用方式：终端安装 / 配对命令"}</span>
+          </summary>
           {!copyDisabled && <pre>{fallbackCommand}</pre>}
           {copyDisabled ? <Button size="sm" variant="secondary" disabled>复制备用命令</Button>
             : <CopyButton text={fallbackCommand} label="复制备用命令" />}

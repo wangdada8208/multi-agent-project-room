@@ -253,4 +253,19 @@ describe("AgentPromptSetupPicker", () => {
     expect(css).toContain("@media (max-width: 1023px)");
     expect(css).toContain("min-height: 44px;");
   });
+
+  it("renders single-line client labels, custom ChevronRight disclosures, and width-locked prompt copy control", () => {
+    mountPicker();
+    try {
+      expect(AGENT_PROMPT_CLIENTS[3]?.label).toBe("Claude 桌面版");
+      const chevrons = container.querySelectorAll("details > summary .agent-prompt-setup__chevron");
+      expect(chevrons).toHaveLength(2);
+      const copyBtn = container.querySelector<HTMLButtonElement>(".agent-prompt-setup__prompt-copy")!;
+      expect(copyBtn.querySelector(".copy-btn__icon-copy")).not.toBeNull();
+      expect(copyBtn.querySelector(".copy-btn__icon-check")).not.toBeNull();
+      expect(copyBtn.querySelector<HTMLElement>(".copy-btn__text")?.dataset.sizer).toBe("已复制，发给助手即可");
+    } finally {
+      unmountPicker();
+    }
+  });
 });

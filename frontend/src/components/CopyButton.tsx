@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { copyTextWithFallback, type ClipboardCopyState } from "../lib/domain/workstreamOnboardingFlow";
+import "./CopyButton.css";
 
 function execCommandCopy(text: string): boolean {
   if (typeof document === "undefined" || typeof document.execCommand !== "function") {
@@ -35,6 +36,11 @@ export function CopyButton({ text, label = "复制", onCopied, onError, disabled
 
   const copied = copyState === "copied" || copyState === "fallback_copied";
   const failed = copyState === "failed";
+  const activeLabel = copied ? "已复制" : failed ? "重试复制" : label;
+  const sizerLabel = [label, "已复制", "重试复制"].reduce(
+    (longest, candidate) => (candidate.length > longest.length ? candidate : longest),
+    label,
+  );
 
   return (
     <button
@@ -66,17 +72,13 @@ export function CopyButton({ text, label = "复制", onCopied, onError, disabled
         }
       }}
     >
-      {copied ? (
-        <>
-          <Check size={13} strokeWidth={2.2} aria-hidden="true" />
-          <span>已复制</span>
-        </>
-      ) : (
-        <>
-          <Copy size={13} strokeWidth={1.9} aria-hidden="true" />
-          <span>{failed ? "重试复制" : label}</span>
-        </>
-      )}
+      <span className="copy-btn__icon" aria-hidden="true">
+        <Copy size={13} strokeWidth={1.9} className="copy-btn__icon-copy" />
+        <Check size={13} strokeWidth={2.2} className="copy-btn__icon-check" />
+      </span>
+      <span className="copy-btn__text" data-sizer={sizerLabel}>
+        <span>{activeLabel}</span>
+      </span>
     </button>
   );
 }

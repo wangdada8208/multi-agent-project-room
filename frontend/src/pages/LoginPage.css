@@ -437,7 +437,7 @@
 .wb-auth-password__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .wb-auth-field-error { margin: 4px 0 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--danger); }
 .wb-auth-submit { width: 100%; margin-top: 4px; min-height: 46px; border-radius: 11px; font-size: var(--fs-body); font-weight: var(--fw-medium); }
-.wb-auth-links { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: var(--fs-sm); }
+.wb-auth-links { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: var(--fs-sm); }
 .wb-auth-link-btn {
   min-height: 40px; padding: 4px 6px; border: 0; border-radius: var(--r-sm); background: transparent;
   color: var(--text-2); cursor: pointer; font-size: var(--fs-sm);
@@ -501,14 +501,6 @@
   font-weight: var(--fw-medium);
   color: var(--jade);
   line-height: 18px;
-}
-
-.wb-auth-trust__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--r-full);
-  background: var(--jade);
-  flex: none;
 }
 
 .wb-auth-trust svg {

@@ -9,6 +9,7 @@
 }
 
 .lp > :not(.pd-atmo) { position: relative; z-index: 1; }
+.lp > .lp-nav { position: sticky; z-index: var(--z-header); }
 
 .lp-wrap {
   width: min(1180px, 100% - 64px);
@@ -89,6 +90,54 @@
 
 .lp .lp-nav__primary { color: var(--accent-fg); }
 .lp-nav__primary:hover { background: var(--key-bg-hover); }
+
+.lp-nav__menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.lp-nav__menu-btn:hover { background: var(--bg-hover); color: var(--text-1); }
+
+.lp-nav__drawer {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  background: var(--bg-canvas);
+  border-top: 1px solid var(--border-1);
+  border-bottom: 1px solid var(--border-1);
+  box-shadow: var(--sh-lift);
+}
+
+.lp-nav__drawer-links {
+  display: grid;
+  padding: 8px 0;
+}
+
+.lp-nav__drawer-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+
+.lp-nav__drawer-links a:hover { background: var(--bg-hover); color: var(--text-1); }
 
 /* ---- 首屏 ---- */
 .lp-hero { padding: 72px 0 64px; }
@@ -207,8 +256,10 @@
   flex: none;
   width: 24px;
   height: 24px;
+  overflow: hidden;
   border-radius: var(--r-full);
   background: var(--bg-surface);
+  color: var(--text-1);
   box-shadow: 0 0 0 2px var(--bg-surface), inset 0 0 0 1px var(--border-2);
 }
 
@@ -420,6 +471,8 @@
   place-items: center;
   width: 26px;
   height: 26px;
+  overflow: hidden;
+  border-radius: var(--r-full);
   color: var(--text-1);
 }
 
@@ -542,6 +595,7 @@
 
 @media (max-width: 760px) {
   .lp-nav__links { display: none; }
+  .lp-nav__menu-btn { display: inline-flex; }
   .lp-steps,
   .lp-safety { grid-template-columns: minmax(0, 1fr); }
   .lp-final__inner { flex-direction: column; align-items: flex-start; padding: 28px 24px; }
@@ -554,7 +608,12 @@
   .lp-nav__login,
   .lp-nav__primary,
   .lp-brand { min-height: 44px; }
-  .lp-nav__primary { padding: 0 16px; }
+  .lp-nav__primary {
+    padding: 0 14px;
+    border-block: 5px solid transparent;
+    background-clip: padding-box;
+    font-size: var(--fs-caption);
+  }
   .lp-hero { padding: 40px 0 40px; }
   .lp-hero h1 { font-size: 34px; }
   .lp-hero__lead { font-size: var(--fs-body); }

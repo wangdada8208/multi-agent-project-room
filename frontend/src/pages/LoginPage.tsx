@@ -936,20 +936,9 @@ export function LoginPage() {
                     {registerMethod === "email" ? "改用用户名注册" : "改用邮箱验证码注册"}
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  className="wb-auth-link-btn"
-                  onClick={() => {
-                    switchMode(mode === "login" ? "register" : "login", true);
-                  }}
-                >
-                  {mode === "login" ? "注册账号" : "已有账号？去登录"}
-                </button>
               </div>
 
               <div className="wb-auth-trust" role="note" aria-label="隐私与加密说明">
-                <span className="wb-auth-trust__dot" aria-hidden="true" />
                 <Lock size={12} strokeWidth={2} aria-hidden="true" />
                 <span>端到端加密 · 密钥仅存于你的设备</span>
               </div>
