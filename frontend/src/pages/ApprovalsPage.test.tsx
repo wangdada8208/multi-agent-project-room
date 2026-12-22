@@ -732,7 +732,9 @@ describe("ApprovalsPage", () => {
     approve.focus();
     await pressKey("a", approve);
     await pressKey("j", approve);
+    await pressKey("k", approve);
 
+    expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/approvals");
     expect(document.activeElement).toBe(approve);
     expect(card.textContent).not.toContain("即将同意");
     expect(approveRedemption).not.toHaveBeenCalled();

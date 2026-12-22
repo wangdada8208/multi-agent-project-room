@@ -33,7 +33,7 @@ function isRailTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && Boolean(target.closest(".app-rail"));
 }
 
-export function useGlobalShortcuts(actions: GlobalShortcutActions, page: "room" | "agents" | "workspace" = "workspace") {
+export function useGlobalShortcuts(actions: GlobalShortcutActions, page: "room" | "agents" | "approvals" | "workspace" = "workspace") {
   const actionsRef = useRef(actions);
   const waitingForGRef = useRef(false);
   const gTimerRef = useRef<number | null>(null);
@@ -141,17 +141,18 @@ export function useGlobalShortcuts(actions: GlobalShortcutActions, page: "room" 
         return;
       }
 
-      if (key === "[" || (key === "k" && page !== "agents")) {
+      const pageOwnsJK = page === "agents" || page === "approvals";
+      if (key === "[" || (key === "k" && !pageOwnsJK)) {
         event.preventDefault();
         actionsRef.current.goPreviousRoom();
-      } else if (key === "]" || (key === "j" && page !== "agents")) {
+      } else if (key === "]" || (key === "j" && !pageOwnsJK)) {
         event.preventDefault();
         actionsRef.current.goNextRoom();
       } else if ((key === "arrowdown" || key === "arrowup") && isRailTarget(event.target)) {
         event.preventDefault();
         if (key === "arrowdown") actionsRef.current.goNextRoom();
         else actionsRef.current.goPreviousRoom();
-      } else if (event.key === "/" && page === "workspace") {
+      } else if (event.key === "/" && (page === "workspace" || page === "approvals")) {
         event.preventDefault();
         actionsRef.current.focusRoomSearch();
       } else if (key === "n") {

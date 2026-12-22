@@ -199,7 +199,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
     goFirstAttention: () => navigate(workspaceAttention.items[0]?.href ?? "/home"),
     goPreviousRoom: () => goRoom(-1),
     goNextRoom: () => goRoom(1),
-  }, roomId ? "room" : location.pathname === "/agents" ? "agents" : "workspace");
+  }, roomId ? "room" : location.pathname === "/agents" ? "agents" : location.pathname === "/approvals" ? "approvals" : "workspace");
 
   const account = (mobile: boolean) => (
     <div className={mobile ? "app-account app-account--mobile" : "app-account"}>

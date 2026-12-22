@@ -4,8 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isEditableShortcutTarget, useGlobalShortcuts, type GlobalShortcutActions } from "./useGlobalShortcuts";
 
-function Harness({ actions }: { actions: GlobalShortcutActions }) {
-  useGlobalShortcuts(actions);
+function Harness({ actions, page }: { actions: GlobalShortcutActions; page?: "room" | "agents" | "approvals" | "workspace" }) {
+  useGlobalShortcuts(actions, page);
   return null;
 }
 
@@ -251,6 +251,22 @@ describe("useGlobalShortcuts", () => {
     const disabled = press("f", { ctrlKey: true }, document.body);
     expect(actions.focusRoomSearch).toHaveBeenCalledTimes(1);
     expect(disabled.defaultPrevented).toBe(false);
+  });
+
+  it("yields J and K on the approvals page while keeping bracket room navigation", () => {
+    act(() => root.render(<Harness actions={actions} page="approvals" />));
+
+    const jEvent = press("j", {}, document.body);
+    const kEvent = press("k", {}, document.body);
+    expect(actions.goNextRoom).not.toHaveBeenCalled();
+    expect(actions.goPreviousRoom).not.toHaveBeenCalled();
+    expect(jEvent.defaultPrevented).toBe(false);
+    expect(kEvent.defaultPrevented).toBe(false);
+
+    press("]", {}, document.body);
+    press("[", {}, document.body);
+    expect(actions.goNextRoom).toHaveBeenCalledTimes(1);
+    expect(actions.goPreviousRoom).toHaveBeenCalledTimes(1);
   });
 
 });
