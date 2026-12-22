@@ -4,6 +4,14 @@ export type ThemePreference = "system" | "light" | "dark";
 
 const STORAGE_KEY = "mapr-theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const THEME_SWITCHING_ATTR = "data-theme-switching";
+
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (updateCallback: () => void) => { finished?: Promise<void> };
+};
+
+let clearGuardFrame: number | null = null;
 
 type StoredThemePreference =
   | { available: true; value: ThemePreference }
@@ -33,8 +41,33 @@ export function getThemePreference(): ThemePreference {
 
 const listeners = new Set<() => void>();
 
+function resolveTheme(value: ThemePreference, dark = window.matchMedia?.(DARK_QUERY).matches ?? false): "light" | "dark" {
+  return value === "system" ? (dark ? "dark" : "light") : value;
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && (window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false);
+}
+
 function applyTheme(value: ThemePreference, dark = window.matchMedia?.(DARK_QUERY).matches ?? false) {
-  document.documentElement.dataset.theme = value === "system" ? (dark ? "dark" : "light") : value;
+  const root = document.documentElement;
+  if (clearGuardFrame !== null && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(clearGuardFrame);
+    clearGuardFrame = null;
+  }
+  root.setAttribute(THEME_SWITCHING_ATTR, "");
+  root.dataset.theme = resolveTheme(value, dark);
+  if (typeof window !== "undefined") {
+    void window.getComputedStyle?.(root).color;
+  }
+  if (typeof requestAnimationFrame === "function") {
+    clearGuardFrame = requestAnimationFrame(() => {
+      clearGuardFrame = null;
+      root.removeAttribute(THEME_SWITCHING_ATTR);
+    });
+  } else {
+    root.removeAttribute(THEME_SWITCHING_ATTR);
+  }
 }
 
 function notifyThemePreferenceListeners() {
@@ -84,6 +117,24 @@ export function setThemePreference(value: ThemePreference) {
   } catch {
     // Apply the preference for the current page even without storage.
     preferFallbackPreference = true;
+  }
+  const nextTheme = resolveTheme(value);
+  const startViewTransition = (document as ViewTransitionDocument).startViewTransition;
+  if (
+    typeof startViewTransition === "function"
+    && !prefersReducedMotion()
+    && document.documentElement.dataset.theme !== nextTheme
+  ) {
+    try {
+      const transition = startViewTransition.call(document, () => {
+        applyTheme(value);
+        notifyThemePreferenceListeners();
+      });
+      transition?.finished?.catch(() => {});
+      return;
+    } catch {
+      // Fall back to an immediate atomic theme switch when View Transitions fail.
+    }
   }
   applyTheme(value);
   notifyThemePreferenceListeners();

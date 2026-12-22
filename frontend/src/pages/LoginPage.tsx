@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ClipboardEvent, type 
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff, Link2, Lock } from "lucide-react";
 import { ParlorBadge } from "../components/BrandMark";
+import { IconSwap } from "../components/ui/IconSwap";
 import {
   fetchAuthProviders,
   login,
@@ -323,7 +324,11 @@ function PasswordInput({
           aria-pressed={visible}
           onClick={() => setVisible((current) => !current)}
         >
-          {visible ? <EyeOff size={17} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={17} strokeWidth={1.8} aria-hidden="true" />}
+          <IconSwap
+            swapped={visible}
+            first={<Eye size={17} strokeWidth={1.8} aria-hidden="true" />}
+            second={<EyeOff size={17} strokeWidth={1.8} aria-hidden="true" />}
+          />
         </button>
       </div>
       <AuthFieldError inputId={id} message={error} />

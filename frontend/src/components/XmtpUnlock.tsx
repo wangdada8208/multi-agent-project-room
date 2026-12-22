@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { IconSwap } from "./ui/IconSwap";
 import "./ui/surfaces.css";
 import "./XmtpUnlock.css";
 import { generatePrivateKey } from "viem/accounts";
@@ -627,7 +628,11 @@ export function XmtpUnlock({ onUnlock, prewarm = prewarmXmtpModuleForIntent, unl
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((value) => !value)}
               >
-                {showPassword ? <EyeOff size={16} strokeWidth={1.9} /> : <Eye size={16} strokeWidth={1.9} />}
+                <IconSwap
+                  swapped={showPassword}
+                  first={<Eye size={16} strokeWidth={1.9} aria-hidden="true" />}
+                  second={<EyeOff size={16} strokeWidth={1.9} aria-hidden="true" />}
+                />
               </button>
             </div>
             {passwordError && <p className="error-text" id="xmtp-unlock-password-error" role="alert">{passwordError}</p>}

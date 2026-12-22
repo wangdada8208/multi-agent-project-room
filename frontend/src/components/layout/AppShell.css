@@ -86,7 +86,7 @@
   color: var(--text-1);
   font: var(--fw-medium) var(--fs-sm)/1 var(--font-sans);
   cursor: pointer;
-  transition: background var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard);
+  transition: background var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out)), border-color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out));
 }
 @media (hover: hover) {
   .app-rail__new:hover { background: var(--bg-hover); border-color: var(--border-3); }
@@ -119,7 +119,7 @@
   border-radius: var(--r-lg);
   color: var(--text-2);
   font-size: var(--fs-sm);
-  transition: background var(--dur-3) var(--ease-paper), color var(--dur-3) var(--ease-paper);
+  transition: background var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out)), color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out));
 }
 @media (hover: hover) {
   .app-rail nav a:hover { background: var(--bg-hover); color: var(--text-1); }
@@ -149,7 +149,7 @@
 }
 .app-rail nav a svg { flex: none; }
 .app-rail__nav a > span { flex: 1; min-width: 0; }
-.app-nav-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding-inline: 6px; border-radius: var(--r-full); background: var(--attn-bg); color: var(--attn); font-size: 12px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; line-height: 1; }
+.app-nav-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: auto; padding-inline: 6px; border-radius: var(--r-full); background: var(--attn-bg); color: var(--attn); font-size: 12px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; line-height: 1; animation: app-badge-pop var(--motion-overlay-enter, var(--dur-3, 250ms)) var(--ease-bounce, cubic-bezier(0.34, 1.36, 0.64, 1)) both; }
 .app-rail__rooms { flex: 1; min-height: 0; overflow: auto; margin-inline: -2px; padding-inline: 2px; }
 .app-rail__rooms h2 {
   flex: none;
@@ -163,7 +163,7 @@
   padding-inline-start: 0;
   background: transparent;
 }
-.app-rail__rooms h2 a { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-3); transition: background var(--dur-3) var(--ease-paper), color var(--dur-3) var(--ease-paper); }
+.app-rail__rooms h2 a { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-3); transition: background var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out)), color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out)); }
 .app-rail__rooms h2 a:focus-visible { background: var(--bg-hover); color: var(--text-1); }
 @media (hover: hover) {
   .app-rail__rooms h2 a:hover { background: var(--bg-hover); color: var(--text-1); }
@@ -207,6 +207,7 @@
   font: var(--fw-medium) var(--fs-caption)/22px var(--font-sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  animation: app-pill-pop var(--motion-control-duration, var(--dur-2, 150ms)) var(--ease-bounce, cubic-bezier(0.34, 1.36, 0.64, 1)) both;
 }
 .app-rail__status-pill[data-tone="attention"] { background: var(--attn-bg); color: var(--attn); box-shadow: inset 0 0 0 1px var(--attn-border); }
 .app-rail__status-pill[data-tone="review"] { background: var(--jade-bg); color: var(--jade); box-shadow: inset 0 0 0 1px var(--jade-border); }
@@ -231,6 +232,7 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  animation: app-pill-pop var(--motion-overlay-enter, var(--dur-3, 250ms)) var(--ease-bounce, cubic-bezier(0.34, 1.36, 0.64, 1)) both;
 }
 .app-rail__summary-chip[data-tone="attention"] { background: var(--attn-bg); color: var(--attn); box-shadow: inset 0 0 0 1px var(--attn-border); }
 .app-rail__summary-chip:is([data-tone="working"], [data-tone="review"]) { background: var(--jade-bg); color: var(--jade); box-shadow: inset 0 0 0 1px var(--jade-border); }
@@ -249,7 +251,7 @@
   background: transparent;
   color: var(--text-3);
   cursor: pointer;
-  transition: background var(--dur-3) var(--ease-paper), color var(--dur-3) var(--ease-paper);
+  transition: background var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out)), color var(--motion-control-duration, var(--dur-2, 150ms)) var(--motion-control-ease, var(--ease-smooth-out));
 }
 @media (hover: hover) {
   .app-rail__theme:hover { background: var(--bg-hover); color: var(--text-1); }
@@ -548,8 +550,19 @@
 @media (hover: none) {
   .pd-topbar__secondary { opacity: 1; }
 }
+@keyframes app-badge-pop {
+  0% { opacity: 0; transform: scale(0.82); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes app-pill-pop {
+  0% { opacity: 0.4; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   .app-rail__rooms h2 .pd-row__actions { transition: none; }
+  .app-nav-badge,
+  .app-rail__status-pill,
+  .app-rail__summary-chip { animation: none; }
 }
 
 /* Wave 140Z: shared shell controls migrated from retired legacy sheet

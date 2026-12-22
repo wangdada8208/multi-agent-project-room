@@ -18,6 +18,7 @@ import { SignOutOtherBrowsersDialog } from "./SignOutOtherBrowsersDialog";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
 import "../ui/glisseCompat";
 import { Avatar } from "../ui/Avatar";
+import { IconSwap } from "../ui/IconSwap";
 import { PaperIcon } from "../ui/PaperIcon";
 import "./AppShell.css";
 import { ShellSidebar, useRailRoomMarkers } from "./ShellSidebar";
@@ -306,7 +307,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
       navigation={<>
           <Link className="pd-row" to="/home" title="首页" aria-current={navCurrent(location.pathname, "/home")}><PaperIcon name="home" /><span>首页</span></Link>
           <Link className="pd-row" to="/approvals" title="等你处理" aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
-            <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b className="app-nav-badge" data-badge-capped={countBadge || undefined} aria-label={`${count} 件等你处理`}>{count}</b>}
+            <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b key={count} className="app-nav-badge" data-badge-capped={countBadge || undefined} aria-label={`${count} 件等你处理`}>{count}</b>}
           </Link>
           <Link className="pd-row" to="/agents" title="助手" aria-current={navCurrent(location.pathname, "/agents")} onPointerEnter={prefetchRoute("agents")} onFocus={prefetchRoute("agents")}><PaperIcon name="assistant" /><span>助手</span></Link>
       </>}
@@ -324,7 +325,11 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
             title={resolvedDark ? "切换到浅色" : "切换到深色"}
             onClick={() => setThemePreference(resolvedDark ? "light" : "dark")}
           >
-            <PaperIcon name={resolvedDark ? "sun" : "moon"} size={15} />
+            <IconSwap
+              swapped={resolvedDark}
+              first={<PaperIcon name="moon" size={15} />}
+              second={<PaperIcon name="sun" size={15} />}
+            />
           </button>
       </>}
     />
@@ -382,7 +387,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
         <Link to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined} aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
           <span className="app-mobile-tabs__icon" aria-hidden="true">
             <PaperIcon name="inbox" size={20} />
-            {count > 0 && <span className="app-nav-badge" data-badge-capped={countBadge || undefined}>{count > 99 ? "99+" : count}</span>}
+            {count > 0 && <span key={count} className="app-nav-badge" data-badge-capped={countBadge || undefined}>{count > 99 ? "99+" : count}</span>}
           </span>
           <span>等你处理</span>
         </Link>
