@@ -183,7 +183,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
   };
 
   async function post(target: SeatWorkStateTarget, record: PendingReport, abort: AbortSignal): Promise<void> {
-    const credentials = options.credentials();
+    const credentials = safeCreds(options.credentials());
     if (!credentials) throw new WorkStatePostError(false);
     const origin = credentials.hubOrigin.replace(/\/+$/, "");
     const path =
@@ -355,6 +355,7 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
 
   function report(target: SeatWorkStateTarget, state: SeatWorkState): Promise<void> {
     if (reporterStopped) return Promise.resolve();
+    if (!isValidTarget(target)) return Promise.resolve();
     const entry = entryFor(target);
     if (!entry) return Promise.resolve();
     return enqueue(target, entry, state, false);
@@ -387,4 +388,36 @@ export function createWorkStateReporter(options: WorkStateReporterOptions): Work
       for (const entry of entries.values()) stopEntry(entry);
     },
   };
+}
+
+function isValidTarget(target: SeatWorkStateTarget): boolean {
+  return Boolean(
+    target &&
+    typeof target === "object" &&
+    typeof target.roomId === "string" &&
+    target.roomId.length > 0 &&
+    target.roomId.length <= 256 &&
+    !/[\0\r\n]/.test(target.roomId) &&
+    typeof target.seatId === "string" &&
+    target.seatId.length > 0 &&
+    target.seatId.length <= 256 &&
+    !/[\0\r\n]/.test(target.seatId)
+  );
+}
+
+function safeCreds(credentials: WorkStateHubCredentials | null): WorkStateHubCredentials | null {
+  return isSafeCredentials(credentials) ? credentials : null;
+}
+
+function isSafeCredentials(credentials: WorkStateHubCredentials | null): credentials is WorkStateHubCredentials {
+  if (!credentials || typeof credentials !== "object") return false;
+  if (typeof credentials.hubOrigin !== "string" || typeof credentials.helperToken !== "string") return false;
+  if (!credentials.hubOrigin || !credentials.helperToken) return false;
+  if (/[\0\r\n]/.test(credentials.hubOrigin) || /[\0\r\n]/.test(credentials.helperToken)) return false;
+  try {
+    const parsed = new URL(credentials.hubOrigin);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
 }

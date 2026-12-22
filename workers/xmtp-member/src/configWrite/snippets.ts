@@ -70,6 +70,7 @@ function cliSnippet(spec: PersonalAgentCliRegistration, connection: McpConnectio
   const argv = spec.argv({ serverName: connection.serverName, url: connection.url });
   if (argv.length === 0 || argv.some((arg) => !arg || /[\x00-\x1f\x7f]/.test(arg))) throw new Error("unsafe_cli_snippet");
   if (argv.some(hasConfigControlChars)) throw new Error("unsafe_cli_snippet");
+  if (argv[0].startsWith("-") || !argv[0].trim()) throw new Error("unsafe_cli_snippet");
   return argv.map(shellQuote).join(" ") + "\n";
 }
 
@@ -121,6 +122,7 @@ function instructionsFor(spec: PersonalAgentSpec, target: ConfigTarget | undefin
 }
 
 function assertRedacted(result: AgentIntegrationSnippet): AgentIntegrationSnippet {
+  if (hasConfigControlChars(result.snippet) || hasConfigControlChars(result.instructions)) throw new Error("snippet_redaction_failed");
   const serialized = JSON.stringify(result);
   if (/[a-f0-9]{64}/i.test(serialized)) throw new Error("snippet_redaction_failed");
   if (/(?:\/home\/|\/Users\/|\/root\/|[A-Za-z]:[\\/](?:Users|home)[\\/])/i.test(serialized)) throw new Error("snippet_home_path_failed");
@@ -140,7 +142,8 @@ export function renderPersonalAgentSnippet(spec: PersonalAgentSpec, platform: No
   } else if (spec.registration.mode === "file-first" && target) {
     if (target.format === "json") snippet = jsonSnippet(target, connection);
     else if (target.format === "yaml") snippet = upsertYamlServer(null, target.rootKey, connection.serverName, yamlFields(target, connection));
-    else snippet = upsertTomlServer(null, target.style, connection.serverName, tomlFields(target, connection));
+    else if (target.format === "toml") snippet = upsertTomlServer(null, target.style, connection.serverName, tomlFields(target, connection));
+    else throw new Error("invalid_mcp_target");
     configLabel = target.label;
   } else {
     snippet = manualJsonSnippet(connection);

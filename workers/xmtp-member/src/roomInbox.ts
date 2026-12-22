@@ -203,7 +203,7 @@ function asSyncCursor(value: unknown): RoomInboxSyncCursor | undefined {
 function asInboxEvent(value: unknown): InboxEvent {
   if (!isRecord(value) || typeof value.kind !== "string") throw new Error("corrupt_room_inbox");
   if (value.kind === "claim") {
-    if (typeof value.id !== "string") throw new Error("corrupt_room_inbox");
+    if (!okId(value.id)) throw new Error("corrupt_room_inbox");
     return {
       kind: "claim",
       id: boundedMessageId(value.id),
@@ -682,6 +682,7 @@ export class RoomInbox {
 
   private async appendEvents(events: InboxEvent[]): Promise<void> {
     if (!events.length) return;
+    assertEventsValid(events);
     const name = `${String(this.nextSegment).padStart(16, "0")}.json`;
     this.nextSegment += 1;
     const encryptedEvents = events.map((event, index) => encryptJson(
@@ -849,6 +850,32 @@ function assertPlainRoomMessages(messages: unknown): asserts messages is RoomMes
   if (!Array.isArray(messages)) throw new Error("invalid_room_inbox_restore_batch");
   if (messages.length > MAX_RESTORE_BATCH) throw new Error("invalid_room_inbox_restore_batch");
   for (const message of messages) {
-    if (!isRecord(message) || !isRecord(message.source)) throw new Error("invalid_room_message");
+    assertValidRoomMessage(message as RoomMessage);
+  }
+}
+
+function assertEventsValid(events: InboxEvent[]): void {
+  for (const event of events) {
+    if (event.kind === "claim") {
+      assertNonEmptyMessageId(event.id);
+      if (event.message !== undefined) assertValidRoomMessage(event.message);
+    } else if (event.kind === "restore") {
+      for (const message of event.messages) assertValidRoomMessage(message);
+    }
+  }
+}
+
+function okId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
+}
+
+function assertNonEmptyMessageId(value: unknown): asserts value is string {
+  if (typeof value !== "string" || value.length === 0) throw new Error("invalid_room_message_id");
+}
+
+function assertValidRoomMessage(message: RoomMessage): void {
+  if (!isRecord(message) || !isRecord(message.source)) throw new Error("invalid_room_message");
+  if (message.source.role !== "agent" && message.source.role !== "human" && message.source.role !== "unknown") {
+    throw new Error("invalid_room_message_role");
   }
 }

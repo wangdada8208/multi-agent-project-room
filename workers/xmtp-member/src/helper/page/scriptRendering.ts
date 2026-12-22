@@ -89,7 +89,8 @@ async function refreshPairingGuide() {
     for (const result of results) {
       if (result.status !== "fulfilled" || !Array.isArray(result.value)) continue;
       for (const row of result.value) {
-        const name = typeof row.displayName === "string" ? row.displayName.trim() : "";
+        if (!row || typeof row !== "object") continue;
+        const name = cleanUiText(row.displayName, 64);
         if (!name || names.includes(name)) continue;
         const detected = row.detected !== false;
         if (detected) names.push(name);
@@ -105,18 +106,20 @@ async function refreshPairingGuide() {
 }
 
 async function refreshStatus() {
-  const hello = await j("GET", "/api/hello");
+  const rawHello = await j("GET", "/api/hello");
+  const hello = rawHello && typeof rawHello === "object" ? rawHello : {};
   paired = !!hello.paired;
   $("unpair-btn").style.display = paired && localCapability ? "inline-flex" : "none";
   hubOrigin = safeHttpOrigin(hello.hub_origin || "");
-  $("version").textContent = hello.version ? ("v" + hello.version) : "";
+  const safeVersion = cleanUiText(hello.version, 32);
+  $("version").textContent = safeVersion ? ("v" + safeVersion) : "";
   const dot = $("status-dot");
   const txt = $("status-text");
   const hubLink = $("hub-link");
   const safeOrigin = safeHttpOrigin(hubOrigin);
   if (paired) {
     dot.className = "dot dot-ok";
-    txt.textContent = "已配对 · " + (hello.owner_display_name || "当前账号");
+    txt.textContent = "已配对 · " + (cleanUiText(hello.owner_display_name, 64) || "当前账号");
     if (safeOrigin) {
       hubLink.href = safeOrigin + "/agents";
       hubLink.style.display = "inline-flex";
@@ -137,7 +140,8 @@ async function refreshStatus() {
 async function refreshRooms() {
   if (!paired) return;
   try {
-    rooms = await j("GET", "/api/rooms");
+    const data = await j("GET", "/api/rooms");
+    rooms = Array.isArray(data) ? data.filter((r) => r && typeof r === "object" && typeof r.id === "string" && r.id.length > 0 && !UNSAFE_UI_CHARS_RE.test(r.id)) : [];
   } catch (e) {
     rooms = [];
   }
@@ -157,6 +161,7 @@ async function refreshAgents() {
   el.className = "";
   const joinableRooms = rooms.filter((r) => r.role !== "viewer");
   for (const a of agentsCache) {
+    if (!a || typeof a !== "object" || typeof a.key !== "string" || !a.key) continue;
     const item = document.createElement("div");
     item.className = "agent-item";
 
@@ -209,7 +214,8 @@ async function refreshAgents() {
       try {
         const res = await j("POST", "/api/agents/" + encodeURIComponent(a.key) + "/test", {});
         probeBox.className = "probe-result " + (res.ok ? "probe-ok" : "probe-err");
-        probeBox.textContent = (res.ok ? "连接就绪" : "检测未通过") + " · " + res.latencyMs + " ms · " + (res.detail || "");
+        const latency = Number.isFinite(res.latencyMs) ? Math.max(0, Math.round(res.latencyMs)) : 0;
+        probeBox.textContent = (res.ok ? "连接就绪" : "检测未通过") + " · " + latency + " ms · " + cleanUiText(res.detail, 160);
       } catch (e) {
         probeBox.className = "probe-result probe-err";
         probeBox.textContent = "检测失败：" + e.message;
@@ -314,6 +320,7 @@ async function refreshAgentIntegrations() {
   el.className = "";
   const runningSeats = seatsCache.filter((s) => s.status === "running" || s.status === "starting");
   for (const row of rows) {
+    if (!row || typeof row !== "object" || typeof row.key !== "string" || !row.key) continue;
     const item = document.createElement("div");
     item.className = "agent-item";
     const main = document.createElement("div");
@@ -449,6 +456,9 @@ async function refreshAgentIntegrations() {
         copyBtn.disabled = true;
         try {
           const data = await loadSnippet();
+          if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+            throw new Error("当前浏览器不支持自动复制，请先查看片段后手动复制");
+          }
           await navigator.clipboard.writeText(data.snippet);
           copyBtn.textContent = "已复制片段";
           setTimeout(() => { copyBtn.textContent = "复制配置片段"; }, 1800);
@@ -483,6 +493,7 @@ async function refreshSeats() {
   el.className = "";
   const safeOrigin = safeHttpOrigin(hubOrigin);
   for (const s of seatsCache) {
+    if (!s || typeof s !== "object" || typeof s.seatId !== "string" || !s.seatId) continue;
     const row = document.createElement("div");
     row.className = "seat-row";
 
@@ -509,7 +520,7 @@ async function refreshSeats() {
 
     const addr = document.createElement("span");
     addr.className = "seat-addr";
-    addr.textContent = s.xmtpAddress ? (s.xmtpAddress.slice(0, 10) + "…" + s.xmtpAddress.slice(-4)) : "";
+    addr.textContent = typeof s.xmtpAddress === "string" && s.xmtpAddress.length >= 14 ? (s.xmtpAddress.slice(0, 10) + "…" + s.xmtpAddress.slice(-4)) : "";
     primary.append(addr);
 
     info.append(primary);
@@ -517,14 +528,14 @@ async function refreshSeats() {
     if (s.lastError) {
       const errDiv = document.createElement("div");
       errDiv.className = "seat-err";
-      errDiv.textContent = s.lastError;
+      errDiv.textContent = cleanUiText(s.lastError, 240);
       info.append(errDiv);
     }
 
     const actions = document.createElement("div");
     actions.className = "agent-actions";
 
-    if (safeOrigin && s.roomId) {
+    if (safeOrigin && typeof s.roomId === "string" && s.roomId.length > 0 && !UNSAFE_UI_CHARS_RE.test(s.roomId)) {
       const openLink = document.createElement("a");
       openLink.className = "btn";
       openLink.href = safeOrigin + "/rooms/" + encodeURIComponent(s.roomId);

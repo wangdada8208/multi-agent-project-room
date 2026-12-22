@@ -1,11 +1,16 @@
 export const HELPER_PAGE_SCRIPT_ACTIONS = `async function doPair(code) {
-  if (!code) return;
+  const trimmedCode = typeof code === "string" ? code.trim() : "";
+  if (!trimmedCode) return;
+  const pairBtn = $("pair-btn");
+  if (pairBtn) pairBtn.disabled = true;
   $("pair-msg").textContent = "正在配对…";
   try {
     const labelEl = document.getElementById("pair-device-label");
-    const deviceLabel = labelEl && labelEl.value.trim() ? labelEl.value.trim() : undefined;
-    const result = await j("POST", "/api/pair", deviceLabel ? { code, device_label: deviceLabel } : { code });
+    const deviceLabel = labelEl && labelEl.value.trim() ? cleanUiText(labelEl.value, 24) : undefined;
+    const result = await j("POST", "/api/pair", deviceLabel ? { code: trimmedCode, device_label: deviceLabel } : { code: trimmedCode });
     setLocalCapability(result.capability);
+    const codeEl = $("pair-code");
+    if (codeEl) codeEl.value = "";
     $("pair-msg").textContent = "";
     hideNoticeBanner();
     await refreshStatus();
@@ -24,7 +29,9 @@ export const HELPER_PAGE_SCRIPT_ACTIONS = `async function doPair(code) {
       applyPresetFromHash(presetToApply);
     }
   } catch (e) {
-    $("pair-msg").textContent = "配对失败：" + e.message;
+    $("pair-msg").textContent = "配对失败：" + cleanUiText(e && e.message, 160);
+  } finally {
+    if (pairBtn) pairBtn.disabled = false;
   }
 }
 
@@ -38,18 +45,24 @@ async function joinTicket(ticket, agentKey) {
   }
 }
 
+function cleanHashParam(raw, maxLen) {
+  return cleanUiText(raw, maxLen);
+}
+
 function readAndScrubHash() {
   const h = location.hash || "";
   if (h.length <= 1) return null;
   const params = new URLSearchParams(h.slice(1));
-  history.replaceState({}, "", location.pathname + location.search);
+  try {
+    history.replaceState({}, "", location.pathname + location.search);
+  } catch {}
   return {
-    pairCode: params.get("pair") || "",
-    bootstrap: params.get("local") || "",
-    ticket: params.get("ticket") || "",
-    agent: params.get("agent") || "",
-    preset: params.get("preset") || "",
-    room: params.get("room") || ""
+    pairCode: cleanHashParam(params.get("pair") || "", 128),
+    bootstrap: cleanHashParam(params.get("local") || "", 512),
+    ticket: cleanHashParam(params.get("ticket") || "", 512),
+    agent: cleanHashParam(params.get("agent") || "", 128),
+    preset: cleanHashParam(params.get("preset") || "", 64),
+    room: cleanHashParam(params.get("room") || "", 128)
   };
 }
 
@@ -90,15 +103,27 @@ $("m-room").onchange = () => {
 };
 $("copy-snippet-btn").onclick = async () => {
   try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      throw new Error("clipboard_unavailable");
+    }
     await navigator.clipboard.writeText($("webhook-code").textContent || "");
     $("copy-snippet-btn").textContent = "已复制代码";
     setTimeout(() => { $("copy-snippet-btn").textContent = "复制桥接代码"; }, 1800);
-  } catch (e) {}
+  } catch (e) {
+    $("copy-snippet-btn").textContent = "请手动选择复制";
+    setTimeout(() => { $("copy-snippet-btn").textContent = "复制桥接代码"; }, 2200);
+  }
 };
 $("m-add").onclick = async () => {
   const kind = $("m-kind").value;
   const targetRoomId = $("m-room").value;
-  const body = { kind, displayName: $("m-name").value.trim() };
+  const displayName = $("m-name").value.trim();
+  if (!displayName) {
+    $("m-msg").textContent = "请先填写席位显示名称";
+    if ($("m-name").focus) $("m-name").focus();
+    return;
+  }
+  const body = { kind, displayName };
   if (kind === "openai-compatible") {
     body.baseUrl = $("m-base").value.trim();
     body.model = $("m-model").value.trim();
@@ -182,10 +207,17 @@ $("m-add").onclick = async () => {
     $("status-dot").className = "dot dot-err";
     $("status-text").textContent = "本机助手异常：" + e.message;
   }
+  let polling = false;
   setInterval(async () => {
+    if (polling || !paired) return;
+    polling = true;
     try {
-      if (paired) { await refreshSeats(); await refreshAgentIntegrations(); }
-    } catch (e) {}
+      await refreshSeats();
+      await refreshAgentIntegrations();
+    } catch (e) {
+    } finally {
+      polling = false;
+    }
   }, 5000);
 })();
 </script>

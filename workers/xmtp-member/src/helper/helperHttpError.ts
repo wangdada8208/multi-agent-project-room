@@ -8,3 +8,4 @@ export class HelperHttpError extends Error {
     this.status = boundedHttpErrorStatus(status);
   }
 }
+HelperHttpError.prototype.name = "HelperHttpError";

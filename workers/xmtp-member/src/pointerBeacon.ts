@@ -118,9 +118,11 @@ export function decodePointerBeacon(text: string): PointerBeacon | null {
 
 /** 已解码的广播信标携带完整信封（分发层需要 request_id 记账）。 */
 export function beaconFromEnvelope(env: EnvelopePointerBeacon): PointerBeacon {
-  return env.beacon_kind === "reaction" && isPointerGlyph(env.glyph)
-    ? { kind: "reaction", message_id: env.message_id, glyph: env.glyph, conv_seq: env.conv_seq }
-    : { kind: env.beacon_kind, message_id: env.message_id, conv_seq: env.conv_seq };
+  if (env.beacon_kind === "reaction") {
+    if (!isPointerGlyph(env.glyph)) throw new Error("pointer_beacon_bad_glyph");
+    return { kind: "reaction", message_id: env.message_id, glyph: env.glyph, conv_seq: env.conv_seq };
+  }
+  return { kind: env.beacon_kind, message_id: env.message_id, conv_seq: env.conv_seq };
 }
 
 export type PointerApplyOutcome = "applied" | "duplicate" | "conflict" | "stale" | "not_member" | "invalid";
@@ -181,7 +183,8 @@ export class PointerBeaconReducer {
       ownKeys.some((key) => !allowedKeys.includes(key)) ||
       !Object.hasOwn(beaconInput, "kind") ||
       !Object.hasOwn(beaconInput, "message_id") ||
-      !Object.hasOwn(beaconInput, "conv_seq")
+      !Object.hasOwn(beaconInput, "conv_seq") ||
+      (beacon.kind === "reaction" && !Object.hasOwn(beaconInput, "glyph"))
     ) {
       return "invalid";
     }

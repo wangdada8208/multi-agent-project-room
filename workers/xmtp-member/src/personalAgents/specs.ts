@@ -86,4 +86,24 @@ export const PERSONAL_AGENT_SPECS: readonly PersonalAgentSpec[] = [
     configTargets: [], mcpClientMode: "unknown", trigger: { mode: "one-shot-cli", cliAgentKey: "devin" }, registration: { mode: "copy-only" }, verificationProbe: versionProbe }),
 ];
 
-export const PERSONAL_AGENT_SPEC_BY_KEY: ReadonlyMap<string, PersonalAgentSpec> = new Map(PERSONAL_AGENT_SPECS.map((s) => [s.key, s]));
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object") {
+    Object.freeze(value);
+    for (const child of Object.values(value as Record<string, unknown>)) {
+      deepFreeze(child);
+    }
+  }
+  return value;
+}
+
+export const PERSONAL_AGENT_SPEC_BY_KEY: ReadonlyMap<string, PersonalAgentSpec> = new Map(
+  PERSONAL_AGENT_SPECS.map((s) => {
+    deepFreeze(s);
+    return [s.key, s] as const;
+  }),
+);
+Object.freeze(PERSONAL_AGENT_SPECS);
+
+export function getPersonalAgentSpec(key: unknown): PersonalAgentSpec | undefined {
+  return typeof key === "string" ? PERSONAL_AGENT_SPEC_BY_KEY.get(key) : undefined;
+}

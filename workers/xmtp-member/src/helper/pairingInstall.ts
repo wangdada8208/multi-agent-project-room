@@ -139,5 +139,6 @@ export async function resolveInstallArtifact(installDir: string, options: Instal
 }
 
 function safeInstallDir(raw: string | undefined, rootDir: string): string {
+  if (typeof raw === "string" && /[\x00-\x1f\x7f]/.test(raw)) return path.join(rootDir, "install");
   return (typeof raw === "string" && !raw.includes("\0") && raw.trim()) || path.join(rootDir, "install");
 }
