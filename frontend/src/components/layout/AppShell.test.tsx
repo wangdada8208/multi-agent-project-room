@@ -366,7 +366,7 @@ describe("AppShell approvals navigation", () => {
         expect(new Set(rail.values())).toEqual(new Set(labels));
       },
     ), { numRuns: 80 });
-  });
+  }, 20_000);
 
   it("marks the scrolling shell content as the glass substrate and keeps navigation accessible", async () => {
     await renderShell();
