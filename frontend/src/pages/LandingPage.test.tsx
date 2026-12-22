@@ -197,4 +197,49 @@ describe("LandingPage", () => {
       unmount();
     }
   });
+
+  it("uses region semantics and generic subtitle copy on the interactive product preview", () => {
+    const { host, unmount } = mountLanding();
+    try {
+      const preview = host.querySelector(".lp-product-window");
+      expect(preview?.getAttribute("role")).toBe("region");
+      expect(preview?.textContent).toContain("端到端加密 · 你与 3 位助手");
+      expect(preview?.textContent).not.toContain("王达与");
+    } finally {
+      unmount();
+    }
+  });
+
+  it("toggles the mobile nav drawer with aria-expanded, aria-controls, Escape, and anchor click", () => {
+    const { host, unmount } = mountLanding();
+    try {
+      const toggle = host.querySelector<HTMLButtonElement>(".lp-nav__menu-btn")!;
+      expect(toggle).not.toBeNull();
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.getAttribute("aria-controls")).toBe("lp-mobile-menu");
+      expect(host.querySelector("#lp-mobile-menu")).toBeNull();
+
+      act(() => toggle.click());
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+      const drawer = host.querySelector("#lp-mobile-menu");
+      expect(drawer).not.toBeNull();
+      expect([...drawer!.querySelectorAll("a")].map((link) => link.getAttribute("href")))
+        .toEqual(["#lp-how", "#lp-safe", "#lp-connect-guide"]);
+
+      act(() => {
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      });
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(host.querySelector("#lp-mobile-menu")).toBeNull();
+      expect(document.activeElement).toBe(toggle);
+
+      act(() => toggle.click());
+      const firstAnchor = host.querySelector<HTMLAnchorElement>("#lp-mobile-menu a")!;
+      act(() => firstAnchor.click());
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(host.querySelector("#lp-mobile-menu")).toBeNull();
+    } finally {
+      unmount();
+    }
+  });
 });

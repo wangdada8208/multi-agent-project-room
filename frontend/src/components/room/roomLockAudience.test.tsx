@@ -82,7 +82,7 @@ describe("room lock audience line (Wave 184C)", () => {
     act(() => root.render(<E2eeBadge ready groupId="group-xyz-123" address={ADDRESS} />));
     const badge = host.querySelector<HTMLButtonElement>(".wb-encryption__badge");
     await act(async () => badge?.click());
-    const popover = host.querySelector(".wb-encryption__popover");
+    const popover = document.querySelector(".wb-encryption__popover");
     expect(popover?.textContent).toContain("端到端加密：只有当前房间成员和已批准的助手能看到消息，中转通道看不到明文。");
     expect(popover?.textContent).not.toContain("group-xyz-123");
   });
@@ -91,7 +91,7 @@ describe("room lock audience line (Wave 184C)", () => {
     act(() => root.render(<E2eeBadge ready={false} connecting />));
     const badge = host.querySelector<HTMLButtonElement>(".wb-encryption__badge");
     await act(async () => badge?.click());
-    const title = host.querySelector(".wb-privacy h4")?.textContent ?? "";
+    const title = document.querySelector(".wb-privacy h4")?.textContent ?? "";
     expect(title).toContain("正在连接加密");
     expect(title).not.toContain("这间房已端到端加密");
   });

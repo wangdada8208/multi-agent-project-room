@@ -63,19 +63,19 @@ describe("E2EE trust card plain-language properties", () => {
           const badge = host.querySelector<HTMLButtonElement>(".wb-encryption__badge");
           expect(badge).not.toBeNull();
           act(() => badge?.click());
-          const scope = host.querySelector<HTMLElement>(".wb-encryption");
-          expect(scope).not.toBeNull();
-          const text = scope?.textContent ?? "";
+          const popover = document.querySelector<HTMLElement>(".wb-encryption__popover");
+          expect(popover).not.toBeNull();
+          const text = `${badge?.textContent ?? ""}\n${popover?.textContent ?? ""}`;
           expectNoJargonOrSecrets(text);
           expect(text).not.toContain(roomName);
           for (const value of [groupId, address]) {
             const compactValue = compact(value);
             if (compactValue.length >= 6) expect(text).not.toContain(compactValue);
           }
-          const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
+          const toggle = [...document.querySelectorAll<HTMLButtonElement>("button")]
             .find((button) => button.textContent === "高级：完整标识");
           expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-          expect(host.querySelector(".wb-encryption dl")).toBeNull();
+          expect(document.querySelector(".wb-encryption__popover dl")).toBeNull();
         } finally {
           act(() => root.unmount());
           host.remove();
@@ -100,17 +100,17 @@ describe("E2EE trust card plain-language properties", () => {
             : { ready: false as const, connecting, groupId, address, onLock: () => {} };
           act(() => root.render(<MemoryRouter><RoomHeader name="普通房间" encryption={encryption} {...headerProps} /></MemoryRouter>));
           act(() => host.querySelector<HTMLButtonElement>(".wb-encryption__badge")?.click());
-          const toggle = [...host.querySelectorAll<HTMLButtonElement>("button")]
+          const toggle = [...document.querySelectorAll<HTMLButtonElement>("button")]
             .find((button) => button.textContent === "高级：完整标识");
           expect(toggle).toBeDefined();
           act(() => toggle?.click());
-          const text = host.querySelector(".wb-encryption")?.textContent ?? "";
+          const text = document.querySelector(".wb-encryption__popover")?.textContent ?? "";
           expect(text).toContain("房间完整标识");
           expect(text).toContain("这台设备完整标识");
-          const values = [...host.querySelectorAll<HTMLElement>(".wb-privacy__technical dd")].map((item) => item.textContent);
+          const values = [...document.querySelectorAll<HTMLElement>(".wb-privacy__technical dd")].map((item) => item.textContent);
           expect(values[0]).toBe(groupId.trim() || "尚未生成");
           expect(values[1]).toBe(address.trim() || "尚未解锁");
-          const clone = host.querySelector(".wb-encryption")?.cloneNode(true) as HTMLElement | undefined;
+          const clone = document.querySelector(".wb-encryption__popover")?.cloneNode(true) as HTMLElement | undefined;
           clone?.querySelector(".wb-privacy__technical")?.remove();
           expectNoJargonOrSecrets(clone?.textContent ?? "");
         } finally {

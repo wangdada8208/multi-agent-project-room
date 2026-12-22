@@ -1,0 +1,76 @@
+/* Lazy-loaded monochrome scan overlay (transitions-ui-generation scan variant). */
+
+[data-e2ee-scanning="true"] {
+  position: relative;
+  overflow: hidden;
+}
+
+.t-e2ee-scan {
+  --e2ee-scan-dot: rgb(31 30 28 / 0.14);
+  --e2ee-scan-strong: rgb(31 30 28 / 0.34);
+  --e2ee-scan-sheen: rgb(255 255 255 / 0.56);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  background-image: radial-gradient(var(--e2ee-scan-dot) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+[data-theme="dark"] .t-e2ee-scan {
+  --e2ee-scan-dot: rgb(236 233 227 / 0.14);
+  --e2ee-scan-strong: rgb(236 233 227 / 0.32);
+  --e2ee-scan-sheen: rgb(255 255 255 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .t-e2ee-scan {
+    --e2ee-scan-dot: rgb(236 233 227 / 0.14);
+    --e2ee-scan-strong: rgb(236 233 227 / 0.32);
+    --e2ee-scan-sheen: rgb(255 255 255 / 0.08);
+  }
+}
+
+.t-e2ee-scan__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.t-e2ee-scan__band {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    102deg,
+    transparent 24%,
+    var(--e2ee-scan-sheen) 50%,
+    transparent 76%
+  );
+  transform: translateX(-100%);
+  will-change: transform;
+  animation: t-e2ee-scan-sweep 2.4s var(--ease-in-out, ease-in-out) infinite;
+}
+
+@keyframes t-e2ee-scan-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  65%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-e2ee-scan {
+    display: none;
+  }
+
+  .t-e2ee-scan__band {
+    animation: none;
+  }
+}

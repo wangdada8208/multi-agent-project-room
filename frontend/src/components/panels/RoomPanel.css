@@ -50,8 +50,10 @@
   transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
-.room-panel__card:hover {
-  border-color: var(--border-2);
+@media (hover: hover) {
+  .room-panel__card:hover {
+    border-color: var(--border-2);
+  }
 }
 
 .room-panel__empty {
@@ -198,10 +200,14 @@
   overflow-wrap: anywhere;
 }
 
-.room-panel__doc-title[aria-expanded="true"],
-.room-panel button:not(.room-panel__primary):hover { background: var(--bg-hover); }
+.room-panel__doc-title[aria-expanded="true"] { background: var(--bg-hover); }
+@media (hover: hover) {
+  .room-panel button:not(.room-panel__primary):hover { background: var(--bg-hover); }
+}
 .room-panel button:not(.room-panel__primary):active { background: var(--bg-muted); }
-.room-panel__primary:hover { background: var(--accent-hover); }
+@media (hover: hover) {
+  .room-panel__primary:hover { background: var(--accent-hover); }
+}
 .room-panel__primary:active { background: var(--accent); }
 .room-panel button:is(:disabled, [aria-disabled="true"]) { cursor: wait; }
 

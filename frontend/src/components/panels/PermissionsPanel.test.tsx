@@ -546,4 +546,23 @@ describe("PermissionsPanel invite link card", () => {
     expect(buttonWithText("批准")).toBeDefined();
     expect(buttonWithText("拒绝")).toBeDefined();
   });
+
+  it("exposes programmatic accessible labels for the custom scope and direct-add inputs", async () => {
+    await act(async () => {
+      root.render(<PermissionsPanel roomId="room-1" section="invite" isEncrypted={true} isOwner={true} />);
+    });
+    await flush();
+
+    const customScope = host.querySelector<HTMLInputElement>(".permissions-invite__custom-scope");
+    expect(customScope).not.toBeNull();
+    expect(customScope?.getAttribute("aria-label")?.trim()).toBeTruthy();
+
+    const directLabel = host.querySelector<HTMLLabelElement>(".permissions-invite__direct-label");
+    const directInput = host.querySelector<HTMLInputElement>(".permissions-invite__direct-input");
+    expect(directLabel).not.toBeNull();
+    expect(directInput).not.toBeNull();
+    expect(directLabel?.htmlFor).toBeTruthy();
+    expect(directInput?.id).toBe(directLabel?.htmlFor);
+    expect(directLabel?.control).toBe(directInput);
+  });
 });

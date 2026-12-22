@@ -106,6 +106,7 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
       <Button variant="secondary" size="sm" className={`wb-stream-jump${jump.leaving ? " wb-stream-jump--leaving" : ""}`}
         onClick={scrollToBottom}
         aria-label={`${jumpText}，点按滚动到最新消息`} tabIndex={jump.leaving ? -1 : 0}>
+        {jump.unread > 0 && <span className="wb-stream-jump__dot" aria-hidden="true" />}
         <span className="wb-stream-jump__text">{jumpText}</span>
       </Button>
     )}
@@ -386,6 +387,7 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
         <Button variant="secondary" size="sm" className={`wb-stream-jump${jump.leaving ? " wb-stream-jump--leaving" : ""}`}
           onClick={scrollToBottom}
           aria-label={`${jumpText}，点按滚动到最新消息`} tabIndex={jump.leaving ? -1 : 0}>
+          {jump.unread > 0 && <span className="wb-stream-jump__dot" aria-hidden="true" />}
           <span className="wb-stream-jump__text">{jumpText}</span>
         </Button>
       )}

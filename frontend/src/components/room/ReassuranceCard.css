@@ -112,8 +112,10 @@
   align-items: center;
 }
 
-.wb-reassurance__advanced summary:hover {
-  color: var(--text-1);
+@media (hover: hover) {
+  .wb-reassurance__advanced summary:hover {
+    color: var(--text-1);
+  }
 }
 
 .wb-reassurance__advanced summary:focus-visible {

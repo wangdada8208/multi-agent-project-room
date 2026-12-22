@@ -78,6 +78,7 @@ export function ShellSidebar({
             {pinned && <Pin size={12} aria-hidden="true" />}
             <strong>{room.name}</strong>
             <span
+              key={`${badge.tone}-${badge.pillLabel}-${unread}`}
               className={`app-rail__status-pill app-rail__status-pill--${status}`}
               data-tone={badge.tone}
               aria-label={railBadgeAriaLabel(status, pinned, unread)}
@@ -99,17 +100,17 @@ function RailSummaryStrip({ summary }: { summary: HomeSidebarSummary }) {
   return (
     <span className="app-rail__summary" aria-label={`待处理 ${summary.attentionTotal} 个，正在处理 ${summary.workingCount} 个`}>
       {summary.decideCount > 0 && (
-        <span className="app-rail__summary-chip" data-tone="attention">
+        <span key={`decide-${summary.decideCount}`} className="app-rail__summary-chip" data-tone="attention">
           待拍板 {formatCompactCount(summary.decideCount)}
         </span>
       )}
       {summary.workingCount > 0 && (
-        <span className="app-rail__summary-chip" data-tone="working">
+        <span key={`working-${summary.workingCount}`} className="app-rail__summary-chip" data-tone="working">
           处理中 {formatCompactCount(summary.workingCount)}
         </span>
       )}
       {summary.decideCount === 0 && summary.workingCount === 0 && summary.reviewCount > 0 && (
-        <span className="app-rail__summary-chip" data-tone="review">
+        <span key={`review-${summary.reviewCount}`} className="app-rail__summary-chip" data-tone="review">
           待验收 {formatCompactCount(summary.reviewCount)}
         </span>
       )}

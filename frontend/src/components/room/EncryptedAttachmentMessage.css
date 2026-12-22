@@ -98,9 +98,11 @@
   transition: border-color var(--dur-1), background-color var(--dur-1);
 }
 
-.encrypted-attachment-message__card:hover {
-  border-color: var(--border-3);
-  background: var(--bg-raised);
+@media (hover: hover) {
+  .encrypted-attachment-message__card:hover {
+    border-color: var(--border-3);
+    background: var(--bg-raised);
+  }
 }
 
 .encrypted-attachment-message__card:focus-visible {

@@ -121,11 +121,13 @@
   border-radius: var(--r-md);
   background: var(--bg-surface);
   color: var(--text-1);
-  transition: box-shadow var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard);
 }
 
-.wb-setup-page .wb-setup-form .wb-create-drawer__input:hover:not(:disabled):not(:focus) {
-  background: var(--bg-raised);
+@media (hover: hover) {
+  .wb-setup-page .wb-setup-form .wb-create-drawer__input:hover:not(:disabled):not(:focus) {
+    background: var(--bg-raised);
+  }
 }
 
 .wb-setup-page .wb-setup-form .wb-create-drawer__input::placeholder {
@@ -236,9 +238,11 @@
   color: var(--accent-fg);
 }
 
-.wb-setup-page .wb-setup-form .ui-button--primary:hover:not(:disabled) {
-  background: var(--key-bg-hover);
-  color: var(--accent-fg);
+@media (hover: hover) {
+  .wb-setup-page .wb-setup-form .ui-button--primary:hover:not(:disabled) {
+    background: var(--key-bg-hover);
+    color: var(--accent-fg);
+  }
 }
 
 .wb-setup-page .wb-setup-form .ui-button--primary:disabled {

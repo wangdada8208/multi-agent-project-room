@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, LayoutGrid, Link2 } from "lucide-react";
 import { ParlorBadge } from "../components/BrandMark";
 import { Button } from "../components/ui/Button";
+import { useErrorShake } from "../components/ui/formErrors";
 import type { RoomPermissionMember } from "../hubContracts.generated";
 import { fetchRooms } from "../lib/api";
 import { apiJson } from "../lib/apiError";
@@ -224,8 +225,10 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
   const userName = user?.display_name || user?.username || "你";
   const [inviteInput, setInviteInput] = useState("");
   const [inviteError, setInviteError] = useState("");
+  const [inviteShakeKey, setInviteShakeKey] = useState(0);
   const [scenario, setScenario] = useState<OnboardingScenario>("solo");
   const inviteInputRef = useRef<HTMLInputElement | null>(null);
+  const inviteFormRef = useErrorShake<HTMLFormElement>(Boolean(inviteError), inviteShakeKey);
   const steps = onboardingSteps(progress);
   const nextAction = resolveNextOnboardingAction(progress);
 
@@ -242,6 +245,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
     const target = parseInviteLinkTarget(inviteInput);
     if (!target) {
       setInviteError("请粘贴有效的房间邀请链接（直接粘贴同事发给你的完整链接）");
+      setInviteShakeKey((count) => count + 1);
       inviteInputRef.current?.focus();
       inviteInputRef.current?.select();
       return;
@@ -338,7 +342,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
         </Button>
       </div>
 
-      <form className="wb-onb-invite" onSubmit={handleInviteSubmit}>
+      <form ref={inviteFormRef} className="wb-onb-invite t-error-shake" onSubmit={handleInviteSubmit}>
         <Link2 size={16} strokeWidth={1.8} aria-hidden="true" />
         <span className="wb-onb-invite__label">收到了邀请链接？</span>
         <input
@@ -359,7 +363,7 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
         </Button>
       </form>
       {inviteError && (
-        <p className="wb-onb-invite__error" id="onboarding-invite-error" role="alert">
+        <p className="wb-onb-invite__error t-alert-reveal" id="onboarding-invite-error" role="alert">
           {inviteError}
         </p>
       )}

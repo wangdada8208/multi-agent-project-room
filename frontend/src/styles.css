@@ -45,8 +45,10 @@ a {
   transition: color var(--dur-1) var(--ease-standard);
 }
 
-a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  a:hover {
+    text-decoration: underline;
+  }
 }
 
 .sr-only {
@@ -86,4 +88,27 @@ a:hover {
 
 .loading-center--full {
   min-height: 100dvh;
+}
+
+.loading-center--full .spinner {
+  opacity: 0;
+  animation:
+    ui-spin var(--motion-spinner-duration) var(--ease-linear) infinite,
+    loading-spinner-reveal var(--dur-3) var(--ease-out) 180ms forwards;
+}
+
+@keyframes loading-spinner-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-center--full .spinner {
+    opacity: 1;
+    animation: none;
+  }
 }

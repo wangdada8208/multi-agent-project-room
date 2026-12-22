@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { Menu } from "@base-ui/react/menu";
+import { useEffect, useState, type ComponentProps } from "react";
 import {
   isRoomQuietActive,
   ROOM_QUIET_ONE_HOUR_MS,
@@ -13,7 +14,15 @@ import "../ui/glisseCompat";
 import { AvatarStack } from "../ui/AvatarStack";
 import { Button } from "../ui/Button";
 import { IconButton } from "../ui/IconButton";
+import { isImeComposingEvent } from "../ui/base/Popover";
 import { E2eeBadge } from "./E2eeBadge";
+
+type QuietMenuValue = "" | "one-hour" | "until-open";
+
+function quietMenuValue(quietActive: boolean, quietUntil: number | null): QuietMenuValue {
+  if (!quietActive) return "";
+  return quietUntil === ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "until-open" : "one-hour";
+}
 
 export function RoomHeader({ name, encryption, checklist, avatars, pending, inspector, notifications, searchOpen, searchEnabled = true, quietUntil = null, membersOpen, onQuietUntilChange, onSearch, onNotify, onInvite, onMembers, onInspector }: {
   name: string;
@@ -38,9 +47,9 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
 }) {
   const [quietMenuOpen, setQuietMenuOpen] = useState(false);
   const [compactHeader, setCompactHeader] = useState(false);
-  const quietMenuRef = useRef<HTMLDivElement | null>(null);
   const quietActive = isRoomQuietActive(quietUntil, Date.now());
   const quietMode = quietActive ? roomQuietModeLabel(quietUntil) : "";
+  const quietValue = quietMenuValue(quietActive, quietUntil);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
@@ -50,25 +59,6 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
   }, []);
-
-  useEffect(() => {
-    if (!quietMenuOpen) return undefined;
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && quietMenuRef.current && !quietMenuRef.current.contains(event.target)) {
-        setQuietMenuOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing || event.keyCode === 229) return;
-      if (event.key === "Escape") setQuietMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [quietMenuOpen]);
 
   function chooseQuiet(until: number | null) {
     setQuietMenuOpen(false);
@@ -101,28 +91,56 @@ export function RoomHeader({ name, encryption, checklist, avatars, pending, insp
               {checklist.total !== undefined && checklist.total > 0 && <span>{checklist.done}/{checklist.total}</span>}
             </button>}
             {onQuietUntilChange && (
-              <div className="wb-room-quiet" ref={quietMenuRef}>
-                <IconButton
-                  label={quietActive ? `房间安静设置（${quietMode}）` : "房间安静设置"}
-                  pressed={quietActive}
-                  aria-haspopup="menu"
-                  aria-expanded={quietMenuOpen}
-                  onClick={() => setQuietMenuOpen((open) => !open)}
+              <div className="wb-room-quiet">
+                <Menu.Root
+                  open={quietMenuOpen}
+                  onOpenChange={(nextOpen, details) => {
+                    if (!nextOpen && details.reason === "escape-key" && isImeComposingEvent(details.event)) {
+                      details.cancel();
+                      return;
+                    }
+                    setQuietMenuOpen(nextOpen);
+                  }}
                 >
-                  <PaperIcon name="moon" />
-                </IconButton>
-                {quietMenuOpen && (
-                  <div className="wb-room-quiet__menu" role="menu" aria-label="房间安静">
-                    {quietActive && <p className="wb-room-quiet__state">正在{quietMode}，普通提醒先不打扰；等你拍板的高风险事项仍会提醒。</p>}
-                    <button type="button" role="menuitem" className="wb-room-quiet__item" aria-current={quietActive && quietUntil !== ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined} onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}>安静 1 小时</button>
-                    <button type="button" role="menuitem" className="wb-room-quiet__item" aria-current={quietActive && quietUntil === ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined} onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}>安静到我打开它</button>
-                    {quietActive && (
-                      <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(null)}>
-                        恢复提醒
-                      </button>
-                    )}
-                  </div>
-                )}
+                  <Menu.Trigger
+                    render={
+                      <IconButton
+                        label={quietActive ? `房间安静设置（${quietMode}）` : "房间安静设置"}
+                        pressed={quietActive}
+                      >
+                        <PaperIcon name="moon" />
+                      </IconButton>
+                    }
+                  />
+                  <Menu.Portal>
+                    <Menu.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={12} className="wb-room-quiet__positioner">
+                      <Menu.Popup className="wb-room-quiet__menu" aria-label="房间安静">
+                        {quietActive && <p className="wb-room-quiet__state">正在{quietMode}，普通提醒先不打扰；等你拍板的高风险事项仍会提醒。</p>}
+                        <Menu.RadioGroup value={quietValue}>
+                          <Menu.RadioItem
+                            value="one-hour"
+                            className="wb-room-quiet__item"
+                            onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}
+                          >
+                            安静 1 小时
+                          </Menu.RadioItem>
+                          <Menu.RadioItem
+                            value="until-open"
+                            className="wb-room-quiet__item"
+                            onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}
+                          >
+                            安静到我打开它
+                          </Menu.RadioItem>
+                        </Menu.RadioGroup>
+                        {quietActive && (
+                          <Menu.Item className="wb-room-quiet__item" onClick={() => chooseQuiet(null)}>
+                            恢复提醒
+                          </Menu.Item>
+                        )}
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.Root>
               </div>
             )}
           </>}
@@ -168,26 +186,7 @@ function CompactHeaderOverflow({
   onQuietUntilChange?: (until: number | null) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && menuRef.current && !menuRef.current.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing || event.keyCode === 229) return;
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  const quietValue = quietMenuValue(quietActive, quietUntil);
 
   function chooseQuiet(until: number | null) {
     setOpen(false);
@@ -195,54 +194,68 @@ function CompactHeaderOverflow({
   }
 
   return (
-    <div className="wb-room-quiet" ref={menuRef}>
-      <IconButton
-        label="更多房间功能"
-        pressed={open}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((current) => !current)}
+    <div className="wb-room-quiet">
+      <Menu.Root
+        open={open}
+        onOpenChange={(nextOpen, details) => {
+          if (!nextOpen && details.reason === "escape-key" && isImeComposingEvent(details.event)) {
+            details.cancel();
+            return;
+          }
+          setOpen(nextOpen);
+        }}
       >
-        <MoreHorizontal size={18} aria-hidden="true" />
-      </IconButton>
-      {open && (
-        <div className="wb-room-quiet__menu" role="menu" aria-label="更多房间功能">
-          <button type="button" role="menuitem" className="wb-room-quiet__item"
-            onClick={() => { setOpen(false); onMembers(); }}>
-            打开成员{avatarCount > 0 ? `（${avatarCount}）` : ""}
-          </button>
-          <button type="button" role="menuitem" className="wb-room-quiet__item"
-            onClick={() => { setOpen(false); onInvite(); }}>
-            邀请成员或助手
-          </button>
-          {checklist && (
-            <button type="button" role="menuitem" className="wb-room-quiet__item"
-              onClick={() => { setOpen(false); checklist.onToggle(); }}>
-              清单{checklist.total !== undefined && checklist.total > 0 ? `（${checklist.done}/${checklist.total}）` : ""}
-            </button>
-          )}
-          {onQuietUntilChange && (
-            <>
-              {quietActive && <p className="wb-room-quiet__state">正在{quietMode}，普通提醒先不打扰；等你拍板的高风险事项仍会提醒。</p>}
-              <button type="button" role="menuitem" className="wb-room-quiet__item"
-                aria-current={quietActive && quietUntil !== ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined}
-                onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}>
-                安静 1 小时
-              </button>
-              <button type="button" role="menuitem" className="wb-room-quiet__item"
-                aria-current={quietActive && quietUntil === ROOM_QUIET_UNTIL_OPEN_SENTINEL ? "true" : undefined}
-                onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}>
-                安静到我打开它
-              </button>
-              {quietActive && (
-                <button type="button" role="menuitem" className="wb-room-quiet__item" onClick={() => chooseQuiet(null)}>
-                  恢复提醒
-                </button>
+        <Menu.Trigger
+          render={
+            <IconButton label="更多房间功能" pressed={open}>
+              <MoreHorizontal size={18} aria-hidden="true" />
+            </IconButton>
+          }
+        />
+        <Menu.Portal>
+          <Menu.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={12} className="wb-room-quiet__positioner">
+            <Menu.Popup className="wb-room-quiet__menu" aria-label="更多房间功能">
+              <Menu.Item className="wb-room-quiet__item" onClick={() => { setOpen(false); onMembers(); }}>
+                打开成员{avatarCount > 0 ? `（${avatarCount}）` : ""}
+              </Menu.Item>
+              <Menu.Item className="wb-room-quiet__item" onClick={() => { setOpen(false); onInvite(); }}>
+                邀请成员或助手
+              </Menu.Item>
+              {checklist && (
+                <Menu.Item className="wb-room-quiet__item" onClick={() => { setOpen(false); checklist.onToggle(); }}>
+                  清单{checklist.total !== undefined && checklist.total > 0 ? `（${checklist.done}/${checklist.total}）` : ""}
+                </Menu.Item>
               )}
-            </>
-          )}
-        </div>
-      )}
+              {onQuietUntilChange && (
+                <>
+                  {quietActive && <p className="wb-room-quiet__state">正在{quietMode}，普通提醒先不打扰；等你拍板的高风险事项仍会提醒。</p>}
+                  <Menu.RadioGroup value={quietValue}>
+                    <Menu.RadioItem
+                      value="one-hour"
+                      className="wb-room-quiet__item"
+                      onClick={() => chooseQuiet(Date.now() + ROOM_QUIET_ONE_HOUR_MS)}
+                    >
+                      安静 1 小时
+                    </Menu.RadioItem>
+                    <Menu.RadioItem
+                      value="until-open"
+                      className="wb-room-quiet__item"
+                      onClick={() => chooseQuiet(ROOM_QUIET_UNTIL_OPEN_SENTINEL)}
+                    >
+                      安静到我打开它
+                    </Menu.RadioItem>
+                  </Menu.RadioGroup>
+                  {quietActive && (
+                    <Menu.Item className="wb-room-quiet__item" onClick={() => chooseQuiet(null)}>
+                      恢复提醒
+                    </Menu.Item>
+                  )}
+                </>
+              )}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
     </div>
   );
 }

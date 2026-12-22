@@ -43,7 +43,9 @@ describe("AssistantActionCard", () => {
     expect(toggle?.textContent).toContain("整理发布前核对");
     expect(toggle?.textContent).toContain("正在复核深浅色对比度");
     expect(toggle?.textContent).toContain("进行中 · 第 2/3 步");
-    expect(host.querySelector(".wb-action-card__panel")).toBeNull();
+    const panel = host.querySelector<HTMLElement>(".wb-action-card__panel");
+    expect(panel?.dataset.open).toBe("false");
+    expect(panel?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("expands and collapses step details cleanly with synced aria-controls", () => {
@@ -54,6 +56,7 @@ describe("AssistantActionCard", () => {
     act(() => toggle.click());
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     const panel = host.querySelector<HTMLElement>(`#${toggle.getAttribute("aria-controls")}`);
+    expect(panel?.dataset.open).toBe("true");
     expect(panel?.querySelectorAll(".wb-action-card__step")).toHaveLength(3);
     expect(panel?.textContent).toContain("全部使用白话中文");
     expect(panel?.textContent).toContain("已完成");
@@ -62,7 +65,8 @@ describe("AssistantActionCard", () => {
 
     act(() => toggle.click());
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(host.querySelector(".wb-action-card__panel")).toBeNull();
+    expect(panel?.dataset.open).toBe("false");
+    expect(panel?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("respects defaultOpen and shows done status badge", () => {

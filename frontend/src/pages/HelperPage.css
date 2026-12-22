@@ -343,9 +343,11 @@
   cursor: pointer;
 }
 
-.helper-page__card .wb-pairing__advanced summary:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .helper-page__card .wb-pairing__advanced summary:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 .helper-page__card .wb-pairing__advanced summary:focus-visible {
@@ -405,9 +407,11 @@
   font-size: var(--fs-sm);
 }
 
-.helper-page__card .wb-pairing__actions > .copy-btn:hover {
-  background: var(--key-bg-hover);
-  color: var(--accent-fg);
+@media (hover: hover) {
+  .helper-page__card .wb-pairing__actions > .copy-btn:hover {
+    background: var(--key-bg-hover);
+    color: var(--accent-fg);
+  }
 }
 
 .helper-page__card .wb-pairing__actions > .copy-btn.copied {

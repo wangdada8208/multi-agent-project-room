@@ -273,10 +273,14 @@ describe("MessageItem", () => {
       expect(toggle?.getAttribute("aria-expanded")).toBe("false");
       expect(host.textContent).toContain("核对房间文案");
       expect(host.textContent).toContain("完成后会直接发在房内。");
-      expect(host.querySelector(".wb-action-card__panel")).toBeNull();
+      const panel = host.querySelector<HTMLElement>(".wb-action-card__panel");
+      expect(panel?.dataset.open).toBe("false");
+      expect(panel?.getAttribute("aria-hidden")).toBe("true");
 
       act(() => toggle?.click());
       expect(toggle?.getAttribute("aria-expanded")).toBe("true");
+      expect(panel?.dataset.open).toBe("true");
+      expect(panel?.getAttribute("aria-hidden")).toBe("false");
       expect(host.querySelectorAll(".wb-action-card__step")).toHaveLength(3);
     } finally {
       act(() => root.unmount());

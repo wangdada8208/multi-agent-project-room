@@ -24,7 +24,9 @@
 .wb-paper-room .wb-room-head__glass { border-radius: 0; }
 .wb-paper-room .wb-room-head__title h1 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
 .wb-paper-room .wb-checklist-toggle { background: transparent; box-shadow: none; }
-.wb-paper-room .wb-checklist-toggle:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  .wb-paper-room .wb-checklist-toggle:hover { background: var(--bg-hover); }
+}
 .wb-paper-room .wb-checklist-toggle:focus-visible,
 .wb-paper-room .wb-room-head__actions .wb-room-info:focus-visible,
 .wb-paper-room .wb-room-head__title .wb-encryption__badge:focus-visible {
@@ -58,7 +60,9 @@
   white-space: nowrap;
   font-size: 13px;
 }
-.wb-checklist-toggle:hover { background: var(--chip-on-bg); }
+@media (hover: hover) {
+  .wb-checklist-toggle:hover { background: var(--chip-on-bg); }
+}
 .wb-checklist-toggle span { color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 .wb-checklist-pane {
@@ -66,10 +70,13 @@
   flex: none;
   min-height: 0;
   overflow: clip;
-  transition: width var(--motion-panel-enter) var(--ease-paper);
+  opacity: 0;
+  transform: translateX(16px);
+  transition: transform var(--motion-panel-enter) var(--ease-paper), opacity var(--motion-panel-enter) var(--ease-paper);
 }
 .wb-checklist-pane[data-open="true"] { width: 352px; }
 .wb-checklist-pane[data-open="true"] { max-width: 42vw; }
+.wb-checklist-pane[data-open="true"] { opacity: 1; transform: translateX(0); }
 .wb-checklist-pane > .wb-checklist-card { width: min(342px, calc(100% - 10px)); height: calc(100% - 20px); margin: 9px 10px 11px 0; }
 .wb-checklist-drawer {
   position: fixed;
@@ -311,7 +318,9 @@
 }
 .wb-paper-room .wb-room-head__title .wb-encryption__badge,
 .wb-paper-room .wb-room-head__title .wb-encryption__badge.ui-glisse-button { border: 0; background: transparent; box-shadow: none; }
-.wb-paper-room .wb-room-head__title .wb-encryption__badge:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .wb-paper-room .wb-room-head__title .wb-encryption__badge:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 .wb-paper-room .wb-room-head__title .wb-encryption__badge svg { width: 13px; height: 13px; }
 .wb-paper-room .wb-room-head__title .wb-encryption__badge :is(.lg-drawn, [class*="__glass"]),
 .wb-paper-room .wb-room-head__title .wb-encryption__badge::before,

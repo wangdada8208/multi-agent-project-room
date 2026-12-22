@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { KeyRound, Link2, Shield } from "lucide-react";
 import {
   classifyInviteHealth,
@@ -10,6 +10,7 @@ import {
 } from "../../lib/domain/roomPermissionsMembers";
 import type { RoomInviteView } from "../../lib/localHelper";
 import { CopyButton } from "../CopyButton";
+import { Button, type ButtonStatus } from "../ui/Button";
 import { inviteLinkSummary, KNOWN_SCOPE_OPTIONS } from "./permissionsPanelShared";
 import type { PermissionsPanelController } from "./usePermissionsPanelController";
 
@@ -45,7 +46,27 @@ export function PermissionsInviteSection({
   handleRevokeInvite,
   handleDirectAdd,
 }: PermissionsInviteSectionProps) {
+  const directAddressId = useId();
   const inviteCounts = useMemo(() => countActiveInvites(invites), [invites]);
+  const [generateSucceeded, setGenerateSucceeded] = useState(false);
+  const wasCreatingRef = useRef(false);
+  useEffect(() => {
+    if (wasCreatingRef.current && !creatingLink && generatedInvite && !linkError) {
+      setGenerateSucceeded(true);
+    } else if (creatingLink) {
+      setGenerateSucceeded(false);
+    }
+    wasCreatingRef.current = creatingLink;
+  }, [creatingLink, generatedInvite, linkError]);
+
+  const generateStatus: ButtonStatus = creatingLink ? "loading" : generateSucceeded ? "success" : linkError ? "error" : "idle";
+  const directStatus: ButtonStatus = addingDirect
+    ? "loading"
+    : directFeedback?.kind === "ok"
+      ? "success"
+      : directFeedback?.kind === "err"
+        ? "error"
+        : "idle";
 
   function inviteStatusLabel(inv: RoomInviteView): string {
     if (inv.revoked_at) return "已吊销";
@@ -106,17 +127,20 @@ export function PermissionsInviteSection({
         需要房主批准后才能加入
       </label>
 
-      <button
+      <Button
         type="button"
-        className="btn btn-primary btn-sm permissions-invite__generate"
+        variant="primary"
+        size="sm"
+        className="permissions-invite__generate"
         onClick={() => void handleGenerateInviteLink()}
-        disabled={creatingLink}
+        status={generateStatus}
+        loadingLabel="正在生成…"
       >
         <Link2 size={14} strokeWidth={2} aria-hidden="true" />
-        <span>{creatingLink ? "正在生成…" : "生成并复制邀请链接"}</span>
-      </button>
+        <span>生成并复制邀请链接</span>
+      </Button>
 
-      {linkError && <p className="panel-error permissions-feedback-text">{linkError}</p>}
+      {linkError && <p className="panel-error permissions-feedback-text t-alert-reveal" role="alert">{linkError}</p>}
 
       {generatedInvite && (
         <div className={`permissions-generated permissions-invite__generated${generatedInvite.copyState === "copied" ? " permissions-invite__generated--copied" : ""}`}>
@@ -180,14 +204,17 @@ export function PermissionsInviteSection({
                     <span className="permissions-invite__existing-detail" title={health.detail}>{summary.detailText}</span>
                   </div>
                   {summary.canRevoke && (
-                    <button
+                    <Button
                       type="button"
-                      className="btn btn-ghost btn-sm permissions-invite__revoke"
-                      disabled={revokingToken === inv.token}
+                      variant="ghost"
+                      size="sm"
+                      className="permissions-invite__revoke"
+                      status={revokingToken === inv.token ? "loading" : "idle"}
+                      loadingLabel="撤销中…"
                       onClick={() => void handleRevokeInvite(inv.token)}
                     >
-                      {revokingToken === inv.token ? "撤销中…" : "撤销"}
-                    </button>
+                      撤销
+                    </Button>
                   )}
                 </div>
               );
@@ -234,6 +261,7 @@ export function PermissionsInviteSection({
             </div>
             <input
               className="input permissions-invite__custom-scope"
+              aria-label="自定义建议事项"
               value={invCustomScope}
               onChange={(e) => setInvCustomScope(e.target.value)}
               placeholder="自定义事项（空格或逗号分隔；支付/凭据类会被自动忽略）"
@@ -241,26 +269,31 @@ export function PermissionsInviteSection({
           </div>
 
           <div className="permissions-invite__direct">
-            <label className="permissions-invite__label permissions-invite__direct-label">
+            <label htmlFor={directAddressId} className="permissions-invite__label permissions-invite__direct-label">
               <KeyRound size={13} strokeWidth={1.8} aria-hidden="true" />
               <span>按加密地址直接拉人入群</span>
             </label>
             <div className="permissions-direct-add">
               <input
+                id={directAddressId}
                 className="input permissions-invite__direct-input"
                 value={directAddress}
                 onChange={(e) => setDirectAddress(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && directAddress.trim() && void handleDirectAdd()}
                 placeholder="0x 开头的 42 位加密地址"
               />
-              <button
+              <Button
                 type="button"
-                className="btn btn-ghost btn-sm permissions-direct-add__button"
-                disabled={addingDirect || !directAddress.trim() || !xmtpClient || !xmtpGroupId}
+                variant="ghost"
+                size="sm"
+                className="permissions-direct-add__button"
+                status={directStatus}
+                loadingLabel="加入中…"
+                disabled={!directAddress.trim() || !xmtpClient || !xmtpGroupId}
                 onClick={() => void handleDirectAdd()}
               >
-                {addingDirect ? "加入中…" : "直接加入"}
-              </button>
+                直接加入
+              </Button>
             </div>
             {!xmtpClient && (
               <span className="permissions-invite__fine-print">

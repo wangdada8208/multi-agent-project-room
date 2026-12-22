@@ -1,0 +1,34 @@
+.ui-icon-swap {
+  display: inline-grid;
+  place-items: center;
+  line-height: 0;
+}
+.ui-icon-swap__item {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity var(--motion-swap-duration, var(--dur-2, 150ms)) var(--motion-swap-ease, var(--ease-in-out, ease-in-out)),
+    transform var(--motion-swap-duration, var(--dur-2, 150ms)) var(--motion-swap-ease, var(--ease-in-out, ease-in-out)),
+    filter var(--motion-swap-duration, var(--dur-2, 150ms)) var(--motion-swap-ease, var(--ease-in-out, ease-in-out));
+}
+.ui-icon-swap[data-swapped="false"] > .ui-icon-swap__item--first,
+.ui-icon-swap[data-swapped="true"] > .ui-icon-swap__item--second {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0);
+}
+.ui-icon-swap[data-swapped="false"] > .ui-icon-swap__item--second,
+.ui-icon-swap[data-swapped="true"] > .ui-icon-swap__item--first {
+  opacity: 0;
+  transform: scale(var(--scale-large, 0.96));
+  filter: blur(var(--blur-small, 2px));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-icon-swap__item { transition: none; filter: none; }
+  .ui-icon-swap[data-swapped="false"] > .ui-icon-swap__item--second,
+  .ui-icon-swap[data-swapped="true"] > .ui-icon-swap__item--first { transform: none; filter: none; }
+}

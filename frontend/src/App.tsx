@@ -4,7 +4,24 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useVisualViewport } from "./hooks/useVisualViewport";
 import { useAuthStore } from "./stores/authStore";
 
-const WorkspaceMotion = lazy(() => import("./components/motion/WorkspaceMotion"));
+const AppProviders = lazy(() =>
+  Promise.all([
+    import("./components/motion/WorkspaceMotion"),
+    import("./components/ui/base/TooltipProvider"),
+  ]).then(([motionMod, tooltipMod]) => {
+    const WorkspaceMotion = motionMod.default;
+    const TooltipProvider = tooltipMod.default;
+    return {
+      default: function AppProviders({ children }: { children: ReactNode }) {
+        return (
+          <WorkspaceMotion>
+            <TooltipProvider>{children}</TooltipProvider>
+          </WorkspaceMotion>
+        );
+      },
+    };
+  }),
+);
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const SharedRoomPage = lazy(() => import("./pages/SharedRoomPage"));
@@ -42,7 +59,7 @@ export function App() {
           </div>
         }
       >
-        <WorkspaceMotion>
+        <AppProviders>
           <Routes>
             <Route path="/login" element={<LoginRoute />} />
             <Route path="/register" element={<LoginRoute />} />
@@ -51,7 +68,7 @@ export function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="*" element={<RequireAuth><AuthenticatedRoutes /></RequireAuth>} />
           </Routes>
-        </WorkspaceMotion>
+        </AppProviders>
       </Suspense>
     </ErrorBoundary>
   );

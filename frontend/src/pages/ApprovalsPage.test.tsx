@@ -245,7 +245,13 @@ describe("ApprovalsPage", () => {
 
   async function renderApp(initialPath = "/approvals") {
     await act(async () => {
-      await import("./ApprovalsPage");
+      await Promise.all([
+        import("../components/motion/WorkspaceMotion"),
+        import("../components/ui/base/TooltipProvider"),
+        import("../AuthenticatedRoutes"),
+        import("../components/layout/AppShell"),
+        import("./ApprovalsPage"),
+      ]);
     });
     await act(async () => {
       root.render(

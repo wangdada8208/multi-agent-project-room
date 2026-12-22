@@ -130,13 +130,15 @@
   font: var(--fw-medium) var(--fs-caption)/1 var(--font-sans);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.approvals-room-chip:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
-  box-shadow: inset 0 0 0 1px var(--inbox-hairline-hover);
+@media (hover: hover) {
+  .approvals-room-chip:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+    box-shadow: inset 0 0 0 1px var(--inbox-hairline-hover);
+  }
 }
 
 .approvals-room-chip:focus-visible {
@@ -191,9 +193,13 @@
   box-shadow: var(--chip-on-shadow);
 }
 
-.approvals-filter-row .lg-tab:not([data-selected]),
-.approvals-filter-row .lg-tab:not([data-selected]):hover {
+.approvals-filter-row .lg-tab:not([data-selected]) {
   color: var(--text-2);
+}
+@media (hover: hover) {
+  .approvals-filter-row .lg-tab:not([data-selected]):hover {
+    color: var(--text-2);
+  }
 }
 
 .approvals-filter-row .lg-tab-labels {
@@ -425,7 +431,7 @@
   background: var(--bg-surface);
   box-shadow: inset 0 0 0 1px var(--inbox-hairline), var(--sh-card);
   overflow: clip;
-  transition: background-color var(--dur-2) var(--ease-standard), box-shadow var(--dur-2) var(--ease-standard), opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
+  transition: background-color var(--dur-2) var(--ease-standard), opacity var(--dur-2) var(--ease-standard), transform var(--dur-2) var(--ease-standard);
 }
 
 .approval-item--selectable {
@@ -451,10 +457,30 @@
   box-shadow: inset 3px 0 0 var(--attn-dot), var(--focus-ring);
 }
 
+.approval-item-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--duration-medium) var(--motion-ease-out) var(--duration-micro);
+}
+
+.approval-item-slot--leaving {
+  grid-template-rows: 0fr;
+  pointer-events: none;
+}
+
+.approval-item-slot__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .approval-item--leaving {
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translateY(calc(var(--distance-micro) * -1));
+  margin-bottom: 0;
   pointer-events: none;
+  transition:
+    opacity var(--duration-quick) var(--motion-ease-out),
+    transform var(--duration-quick) var(--motion-ease-out);
 }
 
 .approval-item__select {
@@ -489,11 +515,13 @@
   color: transparent;
   background: var(--bg-surface);
   box-shadow: var(--ring-hair-strong);
-  transition: background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.approval-item__select:hover .approval-item__box {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .approval-item__select:hover .approval-item__box {
+    background: var(--bg-hover);
+  }
 }
 
 .approval-item__select:focus-within {
@@ -651,10 +679,12 @@
   cursor: pointer;
 }
 
-.approval-item__details summary:hover,
-.approval-item__room-link:hover {
-  color: var(--text-1);
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .approval-item__details summary:hover,
+  .approval-item__room-link:hover {
+    color: var(--text-1);
+    background: var(--bg-hover);
+  }
 }
 
 .approval-item__details summary:focus-visible,
@@ -681,7 +711,7 @@
   border-radius: var(--r-md);
   color: var(--text-link);
   font-size: var(--fs-caption);
-  transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
 .approval-item__actions {
@@ -904,8 +934,10 @@
   box-shadow: var(--key-shadow);
 }
 
-.approvals-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
-  background: var(--key-bg-hover);
+@media (hover: hover) {
+  .approvals-page .ui-glisse-button.ui-button--primary:hover:not(:disabled) {
+    background: var(--key-bg-hover);
+  }
 }
 
 .approvals-page .ui-glisse-button.ui-button--ghost {
@@ -914,9 +946,11 @@
   box-shadow: none;
 }
 
-.approvals-page .ui-glisse-button.ui-button--ghost:hover:not(:disabled) {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .approvals-page .ui-glisse-button.ui-button--ghost:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .approvals-page .ui-button:focus-visible {
@@ -1018,6 +1052,21 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+.approvals-reveal__content {
+  animation: approvals-skeleton-reveal var(--motion-reveal-duration) var(--motion-ease-in-out) both;
+}
+
+@keyframes approvals-skeleton-reveal {
+  from {
+    opacity: 0;
+    filter: blur(var(--motion-blur));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
 .approvals-loading {
   display: grid;
   gap: 12px;
@@ -1078,16 +1127,23 @@
 
 @media (prefers-reduced-motion: reduce) {
   .approvals-skeleton,
+  .approvals-reveal__content,
   .approvals-notice:not(:empty),
   .approval-undo__timer,
   .approval-spin {
     animation: none;
+    filter: none;
   }
 
   .approval-item__details summary,
   .approval-item__room-link,
-  .approval-item {
+  .approval-item,
+  .approval-item-slot {
     transition: none;
+  }
+
+  .approval-item--leaving {
+    transform: none;
   }
 }
 
@@ -1432,8 +1488,10 @@
   text-decoration: none;
 }
 
-.approval-item__open-room:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .approval-item__open-room:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (max-width: 767px) {
@@ -1458,7 +1516,9 @@
   box-shadow: inset 0 0 0 1px var(--border-2);
   color: var(--text-1);
 }
-.approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject:hover:not(:disabled) { background: var(--bg-subtle); }
+@media (hover: hover) {
+  .approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject:hover:not(:disabled) { background: var(--bg-subtle); }
+}
 .approvals-page .approval-item .ui-glisse-button.ui-button--ghost.approval-item__reject:focus-visible { box-shadow: var(--focus-ring); }
 
 /* Wave 209C — Direction C warm-paper triage polish (Superhuman/Linear clarity) */

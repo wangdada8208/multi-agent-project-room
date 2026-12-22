@@ -47,8 +47,10 @@
   cursor: pointer;
 }
 
-.wb-decision-card .wb-decision-card__details-toggle:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-decision-card .wb-decision-card__details-toggle:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .wb-decision-card .wb-decision-card__details-toggle:focus-visible {
@@ -122,7 +124,7 @@
   background: var(--bg-surface);
   box-shadow: inset 3px 0 0 var(--attn-dot), var(--sh-card);
   overflow: hidden;
-  transition: border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard);
 }
 
 .wb-paper-room .strip .wb-decision-card__main { align-items: center; gap: 12px; }
@@ -143,7 +145,9 @@
   text-underline-offset: 3px;
   transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
-.wb-paper-room .strip .wb-decision-card__details-toggle:hover { background: var(--bg-hover); color: var(--text-1); }
+@media (hover: hover) {
+  .wb-paper-room .strip .wb-decision-card__details-toggle:hover { background: var(--bg-hover); color: var(--text-1); }
+}
 .wb-paper-room .strip .wb-decision-card__details { border-left: 2px solid var(--border-2); border-radius: var(--r-md); background: var(--bg-subtle); box-shadow: none; }
 .wb-paper-room .strip .wb-decision-card__actions .ui-button { min-width: 72px; border-radius: var(--r-full); }
 .wb-paper-room .strip.wb-decision-card--syncing {
@@ -254,21 +258,83 @@
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button::after { display: none; }
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button { background-image: none; }
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button.ui-button--primary { background-color: var(--key-bg); box-shadow: none; color: var(--accent-fg); }
-.wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button.ui-button--primary:hover:not(:disabled) { background-color: var(--key-bg-hover); }
+@media (hover: hover) {
+  .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button.ui-button--primary:hover:not(:disabled) { background-color: var(--key-bg-hover); }
+}
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button:is(.ui-button--secondary, .ui-button--ghost) {
   background-color: var(--bg-surface);
   box-shadow: inset 0 0 0 1px var(--border-2);
   color: var(--text-1);
 }
-.wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button:is(.ui-button--secondary, .ui-button--ghost):hover:not(:disabled) {
-  background-color: var(--bg-hover);
+@media (hover: hover) {
+  .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button:is(.ui-button--secondary, .ui-button--ghost):hover:not(:disabled) {
+    background-color: var(--bg-hover);
+  }
 }
 .wb-paper-room .strip .wb-decision-card__actions .ui-glisse-button:focus-visible { box-shadow: var(--focus-ring); }
 .wb-paper-room .strip .wb-decision-card__main > .ui-avatar { align-self: start; }
+
+/* 10-success-check: fade + rotate + Y-bob + stroke-draw */
+.wb-decision-card__receipt-icon.t-check {
+  animation: t-check-pop var(--motion-emphasis-duration) var(--motion-ease-bounce) both;
+}
+
+.wb-decision-card__receipt-icon.t-check .t-check__path {
+  animation: t-check-draw var(--duration-medium) var(--motion-ease-out) var(--duration-micro) forwards;
+}
+
+@keyframes t-check-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--distance-micro)) scale(var(--scale-large)) rotate(-12deg);
+    filter: blur(var(--blur-small));
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04) rotate(2deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 12-error-state-shake */
+.wb-decision-card__error.is-shaking {
+  animation: t-decision-error-shake 380ms var(--motion-ease-out);
+}
+
+@keyframes t-decision-error-shake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(calc(var(--distance-base) * -1)); }
+  38% { transform: translateX(var(--distance-base)); }
+  58% { transform: translateX(calc(var(--distance-small) * -1)); }
+  78% { transform: translateX(var(--distance-small)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .wb-paper-room .wb-decision-card--timeline.strip,
   .wb-paper-room .strip .wb-decision-card__details-toggle {
     transition: none;
+  }
+
+  .wb-decision-card__receipt-icon.t-check,
+  .wb-decision-card__receipt-icon.t-check .t-check__path,
+  .wb-decision-card__error.is-shaking {
+    animation: none;
+    filter: none;
+    transform: none;
+  }
+
+  .wb-decision-card__receipt-icon.t-check .t-check__path {
+    stroke-dashoffset: 0;
   }
 }

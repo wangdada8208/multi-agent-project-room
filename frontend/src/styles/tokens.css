@@ -254,6 +254,14 @@
   --ease-morph: var(--ease-in-out);
   --ease-lock-out: var(--ease-out);
 
+  /* ---- transitions-dev semantic aliases ---- */
+  --motion-panel-duration: var(--duration-fast);
+  --motion-ease-out: var(--ease-smooth-out);
+  --motion-ease-in-out: var(--ease-in-out);
+  --motion-ease-bounce: var(--ease-bounce);
+  --motion-ease-linear: var(--ease-linear);
+  --motion-blur: var(--blur-small);
+
   /* ---- 布局（侧栏 272、阅读列 740、输入胶囊 700、手机顶栏 44） ---- */
   --rail-w: 272px; --inspector-w: 340px; --header-h: 60px; --composer-max: 700px;
   --sheet-gap: 0px;
@@ -263,7 +271,7 @@
   --fade-edge: 1.5rem;
 
   /* ---- 层级 ---- */
-  --z-sticky: 10; --z-header: 20; --z-popover: 70; --z-toast: 80;
+  --z-sticky: 10; --z-header: 20; --z-popover: 70; --z-drawer: 75; --z-toast: 80;
 
   /* ---- 安全区 ---- */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -297,7 +305,7 @@
   --lg-segment-track: rgb(255 255 255 / 0.06); --lg-segment-thumb: rgb(255 255 255 / 0.12); --lg-segment-label: #ece9e3;
   --lg-sidebar-glass: #131210; --lg-sidebar-selection: rgb(255 255 255 / 0.07);
   --lg-surface-edge: rgb(255 255 255 / 0.08); --lg-shadow: rgb(0 0 0 / 0.5); --lg-separator: rgb(255 255 255 / 0.07); --lg-track: rgb(255 255 255 / 0.14);
-  --text-1: #ece9e3; --text-2: #c4c0b8; --text-3: #a39e95; --text-inverse: #171614; --text-link: #ece9e3;
+  --text-1: #ece9e3; --text-2: #c4c0b8; --text-3: #b3aea5; --text-inverse: #171614; --text-link: #ece9e3;
   --border-1: rgb(255 255 255 / 0.07); --border-2: rgb(255 255 255 / 0.11); --border-3: rgb(255 255 255 / 0.18);
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgb(236 233 227 / 0.6);
   --focus-field: 0 0 0 1px rgb(236 233 227 / 0.6), 0 0 0 4px rgb(236 233 227 / 0.07);
@@ -354,7 +362,7 @@
   --lg-segment-track: rgb(255 255 255 / 0.06); --lg-segment-thumb: rgb(255 255 255 / 0.12); --lg-segment-label: #ece9e3;
   --lg-sidebar-glass: #131210; --lg-sidebar-selection: rgb(255 255 255 / 0.07);
   --lg-surface-edge: rgb(255 255 255 / 0.08); --lg-shadow: rgb(0 0 0 / 0.5); --lg-separator: rgb(255 255 255 / 0.07); --lg-track: rgb(255 255 255 / 0.14);
-  --text-1: #ece9e3; --text-2: #c4c0b8; --text-3: #a39e95; --text-inverse: #171614; --text-link: #ece9e3;
+  --text-1: #ece9e3; --text-2: #c4c0b8; --text-3: #b3aea5; --text-inverse: #171614; --text-link: #ece9e3;
   --border-1: rgb(255 255 255 / 0.07); --border-2: rgb(255 255 255 / 0.11); --border-3: rgb(255 255 255 / 0.18);
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px rgb(236 233 227 / 0.6);
   --focus-field: 0 0 0 1px rgb(236 233 227 / 0.6), 0 0 0 4px rgb(236 233 227 / 0.07);

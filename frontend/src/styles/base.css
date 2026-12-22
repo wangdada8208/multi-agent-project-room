@@ -66,8 +66,22 @@ p {
   min-block-size: 32px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--scroll-thumb-hover);
+@media (hover: hover) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scroll-thumb-hover);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-duration-fast, var(--dur-2, 180ms));
+  animation-timing-function: var(--motion-control-ease, var(--ease-smooth-out, cubic-bezier(0.22, 1, 0.36, 1)));
+}
+
+[data-theme-switching] *:not(.ui-icon-swap__item),
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -76,5 +90,10 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }

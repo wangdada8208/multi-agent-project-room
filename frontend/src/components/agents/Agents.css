@@ -32,8 +32,10 @@
   cursor: pointer;
 }
 
-.wb-cloud-card.agents-preset-card:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .wb-cloud-card.agents-preset-card:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .wb-cloud-card.agents-preset-card[aria-expanded="true"] {
@@ -73,7 +75,9 @@
 .wb-connect-step > h4 span { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border: 1px solid var(--border-2); font-variant-numeric: tabular-nums; border-radius: var(--r-full); font-size: 12px; color: var(--text-2); }
 .wb-connect-step > button { align-self: start; }
 .wb-connect-step > .copy-btn { align-self: start; min-height: 40px; padding: 0 14px; border-radius: var(--r-md); border: 0; background: var(--key-bg); color: var(--accent-fg); box-shadow: var(--key-shadow); font-size: 13px; font-weight: var(--fw-medium); }
-.wb-connect-step > .copy-btn:hover { background: var(--key-bg-hover); }
+@media (hover: hover) {
+  .wb-connect-step > .copy-btn:hover { background: var(--key-bg-hover); }
+}
 .wb-connect-step > .copy-btn.copied { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
 .wb-invite-options { display: grid; gap: 10px; }
 .wb-invite-options .ui-switch { padding: 10px 12px; border-bottom: 1px solid var(--border-1); }

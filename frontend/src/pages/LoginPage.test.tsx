@@ -717,6 +717,28 @@ describe("LoginPage", () => {
       const [, register] = [...host.querySelectorAll<HTMLInputElement>('input[name="auth-mode"]')];
       await act(async () => register!.click());
       expect(host.querySelector(".wb-auth-trust")?.textContent).toContain("端到端加密");
+      expect(host.querySelector(".wb-auth-trust__dot")).toBeNull();
+      expect(host.querySelectorAll(".wb-auth-trust svg")).toHaveLength(1);
+    } finally {
+      unmount();
+    }
+  });
+
+  it("keeps a single registration control via the mode switcher without a duplicate footer registration link", async () => {
+    mockProviders(fetcher);
+    const { host, unmount } = mountLogin("/login");
+    try {
+      await flush();
+      const linkButtons = [...host.querySelectorAll<HTMLButtonElement>(".wb-auth-links .wb-auth-link-btn")];
+      expect(linkButtons).toHaveLength(1);
+      expect(linkButtons[0]?.textContent).not.toContain("注册账号");
+      expect(linkButtons[0]?.textContent).not.toContain("已有账号");
+
+      const [, register] = [...host.querySelectorAll<HTMLInputElement>('input[name="auth-mode"]')];
+      await act(async () => register!.click());
+      const registerLinkButtons = [...host.querySelectorAll<HTMLButtonElement>(".wb-auth-links .wb-auth-link-btn")];
+      expect(registerLinkButtons).toHaveLength(1);
+      expect(registerLinkButtons[0]?.textContent).not.toContain("已有账号");
     } finally {
       unmount();
     }

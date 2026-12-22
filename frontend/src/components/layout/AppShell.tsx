@@ -1,5 +1,5 @@
+import { Menu } from "@base-ui/react/menu";
 import { Check, LogOut, Monitor, MonitorSmartphone, Moon, Settings as SettingsIcon, Sun, User, X } from "lucide-react";
-import { Menu } from "glisse";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -18,7 +18,9 @@ import { SignOutOtherBrowsersDialog } from "./SignOutOtherBrowsersDialog";
 import { CreateRoomDrawer } from "../rooms/CreateRoomDrawer";
 import "../ui/glisseCompat";
 import { Avatar } from "../ui/Avatar";
+import { IconSwap } from "../ui/IconSwap";
 import { PaperIcon } from "../ui/PaperIcon";
+import { isImeComposingEvent } from "../ui/base/Popover";
 import "./AppShell.css";
 import { ShellSidebar, useRailRoomMarkers } from "./ShellSidebar";
 import { ShellNavButton, ShellTopbarSlot, type ShellTopbarProps } from "./ShellTopbar";
@@ -200,71 +202,83 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
     goNextRoom: () => goRoom(1),
   }, roomId ? "room" : location.pathname === "/agents" ? "agents" : "workspace");
 
-  const account = (mobile: boolean) => {
-    if (import.meta.env.MODE === "test") {
-      return (
-        <details className={mobile ? "app-account app-account--mobile" : "app-account"}>
-          <summary title={name}>
-            {mobile ? <User size={20} /> : <Avatar actor="me" name={name} size="sm" />}
-            <span>{mobile ? "我的" : <>{name}{user?.email && <small>{user.email}</small>}</>}</span>
-          </summary>
-          <div className="app-account__menu" role="menu" aria-label="账号和外观">
-            <span>外观</span>
-            {themes.map(({ label, value, icon: ThemeIcon }) => (
-              <button key={value} type="button" role="menuitemradio" className="app-account__theme-choice" aria-checked={theme === value} onClick={() => {
-                setThemePreference(value);
-              }}>
-                <ThemeIcon size={14} strokeWidth={1.9} aria-hidden="true" />
-                <span className="app-account__theme-label">{label}</span>
-                {theme === value && <Check size={14} strokeWidth={2.1} className="app-account__theme-check" aria-hidden="true" />}
-              </button>
-            ))}
-            <button type="button" role="menuitem" onClick={() => navigate("/settings")}><SettingsIcon size={14} />设置</button>
-            <button type="button" role="menuitem" onClick={() => setSignoutOtherBrowsersOpen(true)}><MonitorSmartphone size={14} />退出其他浏览器</button>
-            <button type="button" role="menuitem" onClick={logout}><LogOut size={14} />退出登录</button>
-          </div>
-        </details>
-      );
-    }
-    const themeItems = themes.map(({ label, value, icon: ThemeIcon }) => ({
-      label: (
-        <span className="app-account__theme-choice" role="menuitemradio" aria-checked={theme === value}>
-          <ThemeIcon size={14} strokeWidth={1.9} aria-hidden="true" />
-          <span className="app-account__theme-label">{label}</span>
-          {theme === value && <Check size={14} strokeWidth={2.1} className="app-account__theme-check" aria-hidden="true" />}
-        </span>
-      ),
-      onSelect: () => setThemePreference(value),
-    }));
-    return (
-      <Menu
-        className={mobile ? "app-account app-account--mobile" : "app-account"}
-        aria-label={mobile ? "我的账号和外观" : `账号和外观：${name}`}
-        align={mobile ? "end" : "start"}
-        icon={mobile ? (
-          <span className="app-account__mobile-trigger">
-            <User size={20} />
-            <span>我的</span>
-          </span>
-        ) : (
-          <span className="app-account__trigger">
-            <Avatar actor="me" name={name} size="sm" />
-            <span className="app-account__identity">
-              <span>{name}</span>
-              {user?.email && <small>{user.email}</small>}
+  const account = (mobile: boolean) => (
+    <div className={mobile ? "app-account app-account--mobile" : "app-account"}>
+      <Menu.Root
+        onOpenChange={(nextOpen, details) => {
+          if (!nextOpen && details.reason === "escape-key" && isImeComposingEvent(details.event)) {
+            details.cancel();
+          }
+        }}
+      >
+        <Menu.Trigger
+          className={mobile ? "app-account__button app-account__button--mobile" : "app-account__button"}
+          aria-label={mobile ? "我的账号和外观" : `账号和外观：${name}`}
+          title={name}
+        >
+          {mobile ? (
+            <span className="app-account__mobile-trigger">
+              <User size={20} aria-hidden="true" />
+              <span>我的</span>
             </span>
-          </span>
-        )}
-        items={[
-          ...themeItems,
-          "separator" as const,
-          { label: "设置", icon: <SettingsIcon size={14} aria-hidden="true" />, onSelect: () => { setNavOpen(false); navigate("/settings"); } },
-          { label: "退出其他浏览器", icon: <MonitorSmartphone size={14} aria-hidden="true" />, onSelect: () => { setNavOpen(false); setSignoutOtherBrowsersOpen(true); } },
-          { label: <span className="app-account__logout"><LogOut size={14} />退出登录</span>, onSelect: logout },
-        ]}
-      />
-    );
-  };
+          ) : (
+            <span className="app-account__trigger">
+              <Avatar actor="me" name={name} size="sm" />
+              <span className="app-account__identity">
+                <span>{name}</span>
+                {user?.email && <small>{user.email}</small>}
+              </span>
+            </span>
+          )}
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner
+            side="top"
+            align={mobile ? "end" : "start"}
+            sideOffset={8}
+            collisionPadding={12}
+            className="app-account__positioner"
+          >
+            <Menu.Popup className="app-account__menu" aria-label="账号和外观">
+              <Menu.Group>
+                <Menu.GroupLabel className="app-account__menu-label">外观</Menu.GroupLabel>
+                <Menu.RadioGroup
+                  value={theme}
+                  onValueChange={(nextTheme) => setThemePreference(nextTheme as ThemePreference)}
+                >
+                  {themes.map(({ label, value, icon: ThemeIcon }) => (
+                    <Menu.RadioItem
+                      key={value}
+                      value={value}
+                      closeOnClick
+                      className="app-account__item app-account__theme-choice"
+                    >
+                      <ThemeIcon size={14} strokeWidth={1.9} aria-hidden="true" />
+                      <span className="app-account__theme-label">{label}</span>
+                      {theme === value && <Check size={14} strokeWidth={2.1} className="app-account__theme-check" aria-hidden="true" />}
+                    </Menu.RadioItem>
+                  ))}
+                </Menu.RadioGroup>
+              </Menu.Group>
+              <Menu.Separator className="app-account__separator" />
+              <Menu.Item className="app-account__item" onClick={() => { setNavOpen(false); navigate("/settings"); }}>
+                <SettingsIcon size={14} aria-hidden="true" />
+                <span>设置</span>
+              </Menu.Item>
+              <Menu.Item className="app-account__item" onClick={() => { setNavOpen(false); setSignoutOtherBrowsersOpen(true); }}>
+                <MonitorSmartphone size={14} aria-hidden="true" />
+                <span>退出其他浏览器</span>
+              </Menu.Item>
+              <Menu.Item className="app-account__item app-account__logout" onClick={logout}>
+                <LogOut size={14} aria-hidden="true" />
+                <span>退出登录</span>
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    </div>
+  );
 
   const resolvedDark = theme === "dark" || (theme === "system" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
@@ -306,7 +320,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
       navigation={<>
           <Link className="pd-row" to="/home" title="首页" aria-current={navCurrent(location.pathname, "/home")}><PaperIcon name="home" /><span>首页</span></Link>
           <Link className="pd-row" to="/approvals" title="等你处理" aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
-            <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b className="app-nav-badge" data-badge-capped={countBadge || undefined} aria-label={`${count} 件等你处理`}>{count}</b>}
+            <PaperIcon name="inbox" /><span>等你处理</span>{count > 0 && <b key={count} className="app-nav-badge" data-badge-capped={countBadge || undefined} aria-label={`${count} 件等你处理`}>{count}</b>}
           </Link>
           <Link className="pd-row" to="/agents" title="助手" aria-current={navCurrent(location.pathname, "/agents")} onPointerEnter={prefetchRoute("agents")} onFocus={prefetchRoute("agents")}><PaperIcon name="assistant" /><span>助手</span></Link>
       </>}
@@ -324,7 +338,11 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
             title={resolvedDark ? "切换到浅色" : "切换到深色"}
             onClick={() => setThemePreference(resolvedDark ? "light" : "dark")}
           >
-            <PaperIcon name={resolvedDark ? "sun" : "moon"} size={15} />
+            <IconSwap
+              swapped={resolvedDark}
+              first={<PaperIcon name="moon" size={15} />}
+              second={<PaperIcon name="sun" size={15} />}
+            />
           </button>
       </>}
     />
@@ -382,7 +400,7 @@ export function AppShell({ children, roomId, pending, topbar, mobileTopbarTitle,
         <Link to="/approvals" aria-label={count > 0 ? `等你处理，${count} 件` : undefined} aria-current={navCurrent(location.pathname, "/approvals")} onPointerEnter={prefetchRoute("approvals")} onFocus={prefetchRoute("approvals")}>
           <span className="app-mobile-tabs__icon" aria-hidden="true">
             <PaperIcon name="inbox" size={20} />
-            {count > 0 && <span className="app-nav-badge" data-badge-capped={countBadge || undefined}>{count > 99 ? "99+" : count}</span>}
+            {count > 0 && <span key={count} className="app-nav-badge" data-badge-capped={countBadge || undefined}>{count > 99 ? "99+" : count}</span>}
           </span>
           <span>等你处理</span>
         </Link>

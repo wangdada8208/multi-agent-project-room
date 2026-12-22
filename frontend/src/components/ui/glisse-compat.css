@@ -35,7 +35,6 @@
     background-color var(--dur-1) var(--ease-standard),
     border-color var(--dur-1) var(--ease-standard),
     color var(--dur-1) var(--ease-standard),
-    box-shadow var(--dur-1) var(--ease-standard),
     transform var(--dur-1) var(--ease-standard);
 }
 
@@ -45,9 +44,13 @@
   background-color: var(--key-bg);
 }
 
-.ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled),
 .ui-glisse-button.ui-button--primary[data-variant="filled"]:active:not(:disabled) {
   background-color: var(--key-bg-hover);
+}
+@media (hover: hover) {
+  .ui-glisse-button.ui-button--primary[data-variant="filled"]:hover:not(:disabled) {
+    background-color: var(--key-bg-hover);
+  }
 }
 
 .ui-glisse-button.ui-button--ghost {
@@ -56,9 +59,11 @@
   box-shadow: none;
 }
 
-.ui-glisse-button.ui-button--ghost:hover:not(:disabled) {
-  color: var(--text-1);
-  background-color: var(--bg-hover);
+@media (hover: hover) {
+  .ui-glisse-button.ui-button--ghost:hover:not(:disabled) {
+    color: var(--text-1);
+    background-color: var(--bg-hover);
+  }
 }
 
 .ui-glisse-button.ui-button--danger:not([data-destructive]) {
@@ -72,9 +77,11 @@
   background-color: var(--danger);
 }
 
-.ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
-  color: var(--lg-destructive-fg);
-  background-color: color-mix(in srgb, var(--danger) 88%, var(--lg-destructive-shade));
+@media (hover: hover) {
+  .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
+    color: var(--lg-destructive-fg);
+    background-color: color-mix(in srgb, var(--danger) 88%, var(--lg-destructive-shade));
+  }
 }
 
 .ui-glisse-button.ui-button:active:not(:disabled) {
@@ -84,6 +91,21 @@
 .ui-glisse-button.ui-button:disabled {
   opacity: 0.45;
   box-shadow: none;
+}
+
+.ui-glisse-button.ui-button[data-loading]:disabled {
+  opacity: 0.92;
+  cursor: wait;
+}
+
+.ui-glisse-button.ui-button--primary[data-variant="filled"][data-loading]:disabled {
+  color: var(--accent-fg);
+  background-color: var(--key-bg);
+}
+
+.ui-glisse-button.ui-button--danger[data-destructive][data-loading]:disabled {
+  color: var(--lg-destructive-fg);
+  background-color: var(--danger);
 }
 
 .ui-icon-button.ui-glisse-button,
@@ -136,11 +158,6 @@
   box-shadow: none;
 }
 
-.ui-glisse-drawer.ui-drawer--right[open],
-.ui-glisse-drawer.ui-drawer--bottom[open] {
-  animation: none;
-}
-
 .ui-glisse-drawer .ui-drawer__body {
   color: var(--text-1);
 }
@@ -168,10 +185,12 @@
   box-shadow: none;
 }
 
-.lg-modal-bar .lg-sheet-close:hover:not(:disabled),
-.lg-sheet-close:hover:not(:disabled) {
-  background-color: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .lg-modal-bar .lg-sheet-close:hover:not(:disabled),
+  .lg-sheet-close:hover:not(:disabled) {
+    background-color: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .lg-modal-bar .lg-sheet-close > svg,
@@ -216,17 +235,27 @@
   }
 }
 
-[data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive],
-[data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
+[data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive] {
   color: var(--lg-destructive-fg);
   background-color: color-mix(in srgb, var(--lg-button-fill) 68%, var(--lg-destructive-shade));
 }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .ui-glisse-button.ui-button--danger[data-destructive],
-  :root:not([data-theme]) .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
+@media (hover: hover) {
+  [data-theme="dark"] .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
     color: var(--lg-destructive-fg);
     background-color: color-mix(in srgb, var(--lg-button-fill) 68%, var(--lg-destructive-shade));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .ui-glisse-button.ui-button--danger[data-destructive] {
+    color: var(--lg-destructive-fg);
+    background-color: color-mix(in srgb, var(--lg-button-fill) 68%, var(--lg-destructive-shade));
+  }
+  @media (hover: hover) {
+    :root:not([data-theme]) .ui-glisse-button.ui-button--danger[data-destructive]:hover:not(:disabled) {
+      color: var(--lg-destructive-fg);
+      background-color: color-mix(in srgb, var(--lg-button-fill) 68%, var(--lg-destructive-shade));
+    }
   }
 }
 
@@ -240,6 +269,12 @@
 }
 
 /* Glisse control floor: menu rows and segmented tabs follow the product-wide 40/44px touch ratchet. */
+.ui-segmented .lg-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .lg-menu-item {
   min-height: 40px;
 }

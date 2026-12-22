@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Check, ChevronDown, Pencil, Trash2, X } from "lucide-react";
 import { Avatar, type AvatarProps } from "../ui/Avatar";
 import { PaperIcon } from "../ui/PaperIcon";
 import type { RoomChecklistController } from "../../hooks/room/useRoomChecklist";
@@ -65,6 +65,8 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, editor,
     setEditingTitle,
   } = editor;
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [closedGroups, setClosedGroups] = useState<ReadonlySet<RoomChecklistStatus>>(() => new Set());
+  const groupIdPrefix = useId();
   const imeEnterRef = useRef(false);
 
   const noteImeEnter = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -107,8 +109,15 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, editor,
         const element = sectionRef.current;
         const item = Array.from(element?.querySelectorAll<HTMLElement>("[data-checklist-item-id]") ?? [])
           .find((row) => row.dataset.checklistItemId === itemId);
-        const group = item?.closest("details");
-        if (group) group.open = true;
+        const groupStatus = item?.closest<HTMLElement>("[data-checklist-group]")?.dataset.checklistGroup as RoomChecklistStatus | undefined;
+        if (groupStatus) {
+          setClosedGroups((current) => {
+            if (!current.has(groupStatus)) return current;
+            const next = new Set(current);
+            next.delete(groupStatus);
+            return next;
+          });
+        }
         (item ?? element)?.scrollIntoView?.({ block: "nearest" });
         element?.focus({ preventScroll: true });
       });
@@ -196,45 +205,66 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, editor,
         {statuses.map((status) => {
           const group = items.filter((item) => item.status === status);
           if (group.length === 0) return null;
-          return <details open key={status} className="wb-checklist-group">
-            <summary>
+          const isOpen = !closedGroups.has(status);
+          const panelId = `${groupIdPrefix}-${status}`;
+          return <div key={status} className="wb-checklist-group" data-checklist-group={status} data-open={isOpen ? "true" : "false"}>
+            <button
+              type="button"
+              className="wb-checklist-group__trigger"
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              onClick={() => setClosedGroups((current) => {
+                const next = new Set(current);
+                if (next.has(status)) next.delete(status);
+                else next.add(status);
+                return next;
+              })}
+            >
               {roomChecklistStatusLabel[status]} <span>{group.length}</span>
-              <PaperIcon name="chev" size={13} />
-            </summary>
-            <ul className="wb-checklist-card__list">{group.map((item) => {
-              const editing = editingId === item.id;
-              const action = roomChecklistActionLabel(item.status);
-              const assignee = assignees.find((avatar) => avatar.name === item.assigneeLabel);
-              return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`}
-                  data-checklist-item-id={item.id} data-checklist-assignee={item.assigneeLabel}>
-                {editing ? (
-                  <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); if (!ignoreImeEnterSubmit()) saveEdit(item.id); }}>
-                    <input ref={editInputRef} value={editingTitle} maxLength={96} aria-label="编辑待办内容"
-                      onChange={(event) => setEditingTitle(event.currentTarget.value)} onKeyDown={noteImeEnter} />
-                    <button type="submit" className="wb-checklist-card__primary" disabled={!editingTitle.trim()}><Check size={14} />保存</button>
-                    <button type="button" className="wb-checklist-card__secondary" onClick={() => setEditingId(null)}><X size={14} />取消</button>
-                  </form>
-                ) : (
-                  <>
-                    <button type="button" className="wb-checklist-item__action" data-checklist-action="advance" aria-label={`${action}：${item.title}`}
-                      onClick={() => checklist.advanceItem(item.id)}>
-                      {item.status === "done" && <PaperIcon name="tick" size={13} />}
-                      {item.status === "needs_review" && <PaperIcon name="chev" size={12} />}
-                    </button>
-                    <div className="wb-checklist-item__main">
-                      <strong>{item.title}</strong>
-                      <small>交给 {item.assigneeLabel}{item.origin === "local" ? " · 仅本机" : ""}</small>
-                    </div>
-                    <Avatar name={item.assigneeLabel} actor={assignee?.actor ?? "human"} size="sm" />
-                    <div className="wb-checklist-item__actions">
-                      <IconButton label={`编辑这条待办：${item.title}`} size="sm" onClick={() => startEdit(item)}><Pencil size={14} /></IconButton>
-                      <IconButton label={`删除这条待办：${item.title}`} size="sm" onClick={() => checklist.removeItem(item.id)}><Trash2 size={14} /></IconButton>
-                    </div>
-                  </>
-                )}
-              </li>;
-            })}</ul>
-          </details>;
+              <ChevronDown size={14} className="wb-checklist-group__chev" aria-hidden="true" />
+            </button>
+            <div id={panelId} className="wb-checklist-group__panel" data-open={isOpen ? "true" : "false"} aria-hidden={!isOpen} inert={!isOpen}>
+              <div className="wb-checklist-group__panel-inner">
+                <ul className="wb-checklist-card__list">{group.map((item) => {
+                  const editing = editingId === item.id;
+                  const action = roomChecklistActionLabel(item.status);
+                  const assignee = assignees.find((avatar) => avatar.name === item.assigneeLabel);
+                  return <li key={item.id} className={`wb-checklist-item wb-checklist-item--${item.status}${highlightedId === item.id ? " wb-checklist-item--highlighted" : ""}`}
+                      data-checklist-item-id={item.id} data-checklist-assignee={item.assigneeLabel}>
+                    {editing ? (
+                      <form className="wb-checklist-card__editor wb-checklist-card__editor--row" onSubmit={(event) => { event.preventDefault(); if (!ignoreImeEnterSubmit()) saveEdit(item.id); }}>
+                        <input ref={editInputRef} value={editingTitle} maxLength={96} aria-label="编辑待办内容"
+                          onChange={(event) => setEditingTitle(event.currentTarget.value)} onKeyDown={noteImeEnter} />
+                        <button type="submit" className="wb-checklist-card__primary" disabled={!editingTitle.trim()}><Check size={14} />保存</button>
+                        <button type="button" className="wb-checklist-card__secondary" onClick={() => setEditingId(null)}><X size={14} />取消</button>
+                      </form>
+                    ) : (
+                      <>
+                        <button type="button" className="wb-checklist-item__action" data-checklist-action="advance" aria-label={`${action}：${item.title}`}
+                          onClick={() => checklist.advanceItem(item.id)}>
+                          {item.status === "done" && (
+                            <svg className="wb-checklist-item__tick t-checkbox-check" width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                              <path className="t-checkbox-check__path" d="M4.5 10.5l3.5 3.5 7.5-8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                          {item.status === "needs_review" && <PaperIcon name="chev" size={12} />}
+                        </button>
+                        <div className="wb-checklist-item__main">
+                          <strong>{item.title}</strong>
+                          <small>交给 {item.assigneeLabel}{item.origin === "local" ? " · 仅本机" : ""}</small>
+                        </div>
+                        <Avatar name={item.assigneeLabel} actor={assignee?.actor ?? "human"} size="sm" />
+                        <div className="wb-checklist-item__actions">
+                          <IconButton label={`编辑这条待办：${item.title}`} size="sm" onClick={() => startEdit(item)}><Pencil size={14} /></IconButton>
+                          <IconButton label={`删除这条待办：${item.title}`} size="sm" onClick={() => checklist.removeItem(item.id)}><Trash2 size={14} /></IconButton>
+                        </div>
+                      </>
+                    )}
+                  </li>;
+                })}</ul>
+              </div>
+            </div>
+          </div>;
         })}
 
         {checklist.persistenceFailed && <p className="wb-checklist-card__save-error" role="alert">

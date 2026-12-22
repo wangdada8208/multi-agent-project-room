@@ -157,8 +157,10 @@
   display: none;
 }
 
-.code-change-review summary:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .code-change-review summary:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .code-change-review summary:focus-visible,
@@ -434,9 +436,11 @@
   touch-action: manipulation;
 }
 
-.code-change-review__open-checklist:hover,
-.encrypted-attachment-preview__open-checklist:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .code-change-review__open-checklist:hover,
+  .encrypted-attachment-preview__open-checklist:hover {
+    background: var(--bg-hover);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

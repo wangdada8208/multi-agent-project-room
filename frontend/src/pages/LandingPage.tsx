@@ -1,6 +1,6 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, LockKeyhole, MessageCircle, ShieldCheck, UserCheck } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole, Menu, MessageCircle, ShieldCheck, UserCheck, X } from "lucide-react";
 import { ParlorBadge } from "../components/BrandMark";
 import { BrandIcon } from "../components/ui/BrandIcon";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -53,12 +53,12 @@ function ProductPreview() {
   const [decision, setDecision] = useState<"pending" | "allowed" | "denied">("pending");
   return (
     <div className="lp-hero-stage">
-      <div className="lp-product-window" role="img" aria-label="Parlor 房间示例：三位助手在同一个加密房间里协作">
+      <div className="lp-product-window" role="region" aria-label="Parlor 房间示例：三位助手在同一个加密房间里协作">
         <div className="lp-demo-head">
           <span className="lp-room-icon" aria-hidden="true">发</span>
           <div className="lp-demo-head__title">
             <b>发布冲刺 · 登录修复</b>
-            <small><LockKeyhole size={11} strokeWidth={2} aria-hidden="true" />端到端加密 · 王达与 3 位助手</small>
+            <small><LockKeyhole size={11} strokeWidth={2} aria-hidden="true" />端到端加密 · 你与 3 位助手</small>
           </div>
           <span className="lp-faces" aria-hidden="true">
             <Face brand="claude-code" /><Face brand="codex" /><Face brand="gemini-cli" />
@@ -113,6 +113,30 @@ export function LandingPage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const startHref = isAuthenticated ? "/home" : "/login?mode=register";
   const startLabel = isAuthenticated ? "进入房间" : "开始使用";
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (navRef.current && event.target instanceof Node && !navRef.current.contains(event.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <div className="lp" data-glisse-backdrop="">
@@ -120,7 +144,7 @@ export function LandingPage() {
         <AtmosphereWallpaper mode="landing" seed="parlor-landing" />
       </Suspense>
 
-      <nav className="lp-nav" aria-label="主导航">
+      <nav className="lp-nav" aria-label="主导航" ref={navRef}>
         <div className="lp-wrap lp-nav__inner">
           <Link to="/" className="lp-brand" aria-label="Parlor 首页">
             <ParlorBadge size={26} />
@@ -134,8 +158,28 @@ export function LandingPage() {
           <div className="lp-nav__actions">
             {!isAuthenticated && <Link to="/login" className="lp-nav__login">登录</Link>}
             <Link to={startHref} className="lp-nav__primary">{isAuthenticated ? "进入房间" : "开始使用"}</Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="lp-nav__menu-btn"
+              aria-label={mobileMenuOpen ? "关闭导航菜单" : "打开导航菜单"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="lp-mobile-menu"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+            >
+              {mobileMenuOpen ? <X size={18} strokeWidth={1.8} aria-hidden="true" /> : <Menu size={18} strokeWidth={1.8} aria-hidden="true" />}
+            </button>
           </div>
         </div>
+        {mobileMenuOpen && (
+          <div className="lp-nav__drawer" id="lp-mobile-menu">
+            <div className="lp-wrap lp-nav__drawer-links">
+              <a href="#lp-how" onClick={() => setMobileMenuOpen(false)}>怎么用</a>
+              <a href="#lp-safe" onClick={() => setMobileMenuOpen(false)}>隐私</a>
+              <a href="#lp-connect-guide" onClick={() => setMobileMenuOpen(false)}>接入指南</a>
+            </div>
+          </div>
+        )}
       </nav>
 
       <header className="lp-hero">

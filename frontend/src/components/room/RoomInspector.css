@@ -320,8 +320,10 @@
   background: transparent;
 }
 
-:is(.wb-inspector, .wb-inspector-dialog) :is(.wb-seat, .wb-quick-agent, .permission-row, .panel-card).pd-row:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  :is(.wb-inspector, .wb-inspector-dialog) :is(.wb-seat, .wb-quick-agent, .permission-row, .panel-card).pd-row:hover {
+    background: var(--bg-hover);
+  }
 }
 
 /* Wave 140Z: inspector panel primitives migrated from retired legacy sheet. */
@@ -485,10 +487,12 @@
   padding: 0;
 }
 
-.file-row__preview:hover,
-.file-row__download:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .file-row__preview:hover,
+  .file-row__download:hover {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .file-preview {
@@ -656,7 +660,9 @@
   cursor: pointer;
 }
 
-:is(.wb-inspector__tabs, .wb-inspector__shortcuts) button:hover { background: var(--bg-hover); }
+@media (hover: hover) {
+  :is(.wb-inspector__tabs, .wb-inspector__shortcuts) button:hover { background: var(--bg-hover); }
+}
 :is(.wb-inspector__tabs, .wb-inspector__shortcuts) button:active { background: var(--bg-muted); }
 
 .wb-inspector__tabs button[aria-selected="true"] {

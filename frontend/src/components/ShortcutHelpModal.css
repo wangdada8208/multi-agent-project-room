@@ -108,7 +108,7 @@
   color: var(--text-1);
   font: var(--fs-sm)/var(--lh-sm) var(--font-sans);
   outline: none;
-  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard);
+  transition: border-color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
 }
 
 .shortcut-help__search::placeholder {
@@ -136,9 +136,11 @@
   cursor: pointer;
 }
 
-.shortcut-help__clear:hover {
-  background: var(--bg-hover);
-  color: var(--text-1);
+@media (hover: hover) {
+  .shortcut-help__clear:hover {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
 }
 
 .shortcut-help__clear:focus-visible {
@@ -171,8 +173,10 @@
   transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
 }
 
-.shortcut-help__platform-btn:hover {
-  color: var(--text-1);
+@media (hover: hover) {
+  .shortcut-help__platform-btn:hover {
+    color: var(--text-1);
+  }
 }
 
 .shortcut-help__platform-btn--active {
@@ -305,8 +309,10 @@
   cursor: pointer;
 }
 
-.shortcut-help__reset:hover {
-  background: var(--bg-hover);
+@media (hover: hover) {
+  .shortcut-help__reset:hover {
+    background: var(--bg-hover);
+  }
 }
 
 .shortcut-help__note {

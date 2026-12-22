@@ -337,13 +337,15 @@ export function HomeAttention({
                     {decisionState?.status === "failed" && (
                       <div className="wb-attention__error" role="alert">{decisionState.message}</div>
                     )}
-                    {expanded && (
+                    <SpringPresence>
+                      {expanded && (
                         <MorphingSurface
                           key="details"
                           className="wb-attention__details"
                           id={detailId}
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
                           transition={SPRING_SNAPPY}
                         >
                           <div className="wb-attention__details-inner">
@@ -391,7 +393,8 @@ export function HomeAttention({
                             </div>
                           </div>
                         </MorphingSurface>
-                    )}
+                      )}
+                    </SpringPresence>
                   </m.li>
                 );
               })}
