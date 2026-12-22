@@ -56,6 +56,7 @@ function ownComposeInput(raw: ComposeReplyInput): ComposeReplyInput {
 
 export async function composeReply(originalInput: ComposeReplyInput): Promise<string | null> {
   if (!originalInput || typeof originalInput !== "object") return null;
+  if (Array.isArray(originalInput)) return null;
   originalInput = ownComposeInput(originalInput);
   const complete = originalInput.complete;
   const input: ComposeReplyInput = {

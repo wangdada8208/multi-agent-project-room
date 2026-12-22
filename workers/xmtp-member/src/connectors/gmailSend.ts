@@ -1,4 +1,5 @@
 import { closeResponseBody, readJsonResponseBounded } from "../hubHttp.ts";
+import { hasUnicodeControlText, strictIsoTimestampMs } from "../textBoundary.ts";
 import { validateGmailSendParams } from "./actionSchemas.ts";
 import { readGoogleCredentials, usableToken } from "./googleCredential.ts";
 import { connectorFetchInit, normalizeConnectorTimeoutMs } from "./http.ts";
@@ -54,7 +55,7 @@ function encodeBodyBase64(body: string): string {
 }
 
 function assertSafeHeaderAddress(address: string): string {
-  if (typeof address !== "string" || /[;<>:"\s]/.test(address) || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(address)) {
+  if (typeof address !== "string" || /[;<>:"\\()\s]/.test(address) || /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(address)) {
     throw new Error("unsafe_email_header");
   }
   if (/[\x00-\x1f\x7f,]/.test(address) || address.length === 0) {
@@ -110,7 +111,7 @@ export class GmailSendConnector implements Connector {
   private readonly timeoutMs: number;
 
   constructor(options: GmailSendConnectorOptions) {
-    if (typeof options.credentialPath !== "string" || options.credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(options.credentialPath)) {
+    if (!options || typeof options !== "object" || typeof options.credentialPath !== "string" || options.credentialPath.trim().length === 0 || /[\x00-\x1f\x7f]/.test(options.credentialPath) || hasUnicodeControlText(options.credentialPath)) {
       throw new Error("invalid_credential_path");
     }
     if (options.accountId !== undefined && options.accountId.trim().length === 0) {
@@ -189,13 +190,19 @@ export class GmailSendConnector implements Connector {
   private async accessToken(creds: GmailCredentials): Promise<{ token: string; refreshed: boolean } | null> {
     const directToken = usableToken(creds.access_token) ? creds.access_token : null;
     if (directToken && !this.tokenExpired(creds, Date.now())) {
+      if (hasInvalidExpiryString(creds)) return this.refreshOrNull(creds);
       return { token: directToken, refreshed: false };
     }
     const refreshed = await this.refreshAccessToken(creds);
     if (refreshed) return { token: refreshed, refreshed: true };
-    return directToken && !this.canRefresh(creds)
+    return directToken && !this.canRefresh(creds) && !hasInvalidExpiryString(creds)
       ? { token: directToken, refreshed: false } // 无刷新条件时拿现有 token 试一次——可能服务端仍有效
       : null;
+  }
+
+  private async refreshOrNull(creds: GmailCredentials): Promise<{ token: string; refreshed: boolean } | null> {
+    const refreshed = await this.refreshAccessToken(creds);
+    return refreshed ? { token: refreshed, refreshed: true } : null;
   }
 
   private async postSend(raw: string, token: string): Promise<Response> {
@@ -265,24 +272,23 @@ export class GmailSendConnector implements Connector {
     }
 
     if (res.status >= 200 && res.status < 300) {
-      let data: any;
-      try {
-        data = await readJsonResponseBounded(res, SEND_RESPONSE_MAX_BYTES);
-      } catch {
-        return uncertain("unreadable_response");
-      }
+      if (res.redirected) { await closeResponseBody(res); return uncertain("redirect_blocked"); }
+      let data: any; try { data = await readJsonResponseBounded(res, SEND_RESPONSE_MAX_BYTES); } catch { return uncertain("unreadable_response"); }
       if (!data || typeof data !== "object" || !Object.hasOwn(data, "id")) return uncertain("missing_message_id");
       const messageId = typeof data?.id === "string" && /^[\x21-\x7E]{1,256}$/.test(data.id) ? data.id : null;
       if (!messageId) return uncertain("missing_message_id");
       return { status: "executed", external_id: messageId, summary: "sent" };
     }
-    // 400/401/403 是发送前的确定性拒绝；其余一律按「结果不明」收口，绝不自动重试。
     await closeResponseBody(res);
     if (res.status === 400 || res.status === 401 || res.status === 403) {
       return failed(res.status === 401 ? "auth_required" : `gmail_rejected_${res.status}`);
     }
     return uncertain(`gmail_status_${res.status}`);
   }
+}
+
+function hasInvalidExpiryString(creds: GmailCredentials): boolean {
+  return typeof creds.expires_at === "string" && strictIsoTimestampMs(creds.expires_at) === null;
 }
 
 function assertValidGmailAccountId(accountId: string | undefined): void {
