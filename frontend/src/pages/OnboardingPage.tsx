@@ -12,6 +12,10 @@ import { apiJson } from "../lib/apiError";
 import { listRoomSeats } from "../lib/localHelper";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
+  buildEncryptionReassurance,
+  summarizeAutonomyMatrix,
+} from "../lib/domain/agentSteeringAutonomyTrust";
+import {
   ONBOARDING_SCENARIOS,
   countCompletedSteps,
   resolveNextOnboardingAction,
@@ -317,6 +321,11 @@ export function OnboardingView({ embedded = false, onStartTemplate, onDismiss, p
         ))}
       </div>
       <p className="wb-onb-scenario-hint" aria-live="polite">{scenarioCopy[scenario].hint}</p>
+      <p className="wb-onb-scenario-hint">
+        {buildEncryptionReassurance({ encrypted: true, ready: true }).headline}
+        {" · "}
+        {summarizeAutonomyMatrix().find((row) => row.tier === "ask_first")?.title ?? "重要动作先问你"}
+      </p>
 
       <Suspense fallback={null}><PracticeRoom /></Suspense>
 
