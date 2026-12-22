@@ -1,4 +1,11 @@
 import type { HomePendingRedemption, HomeSummaryResponse } from "../api";
+import {
+  compareTextStable,
+  isDangerousPrototypeKey,
+  normalizeSafeTimestampMs,
+  safeRecordLookup,
+  safeStringField,
+} from "../../domain/coreDomainAndClientGuards";
 
 export type RoomAttentionKind = "decide" | "review" | "blocked" | "working" | "idle";
 
@@ -69,9 +76,7 @@ function reviewHref(roomId: string): string {
 }
 
 function cleanName(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const cleaned = value.trim();
-  return cleaned || null;
+  return safeStringField(value);
 }
 
 function applicantNameFrom(redemption: HomePendingRedemption): string {
@@ -81,9 +86,7 @@ function applicantNameFrom(redemption: HomePendingRedemption): string {
 }
 
 function timeMs(value: string | null | undefined): number | null {
-  if (!value) return null;
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) ? parsed : null;
+  return normalizeSafeTimestampMs(value);
 }
 
 function compareOldestFirst(left: string | null | undefined, right: string | null | undefined): number {
@@ -166,7 +169,7 @@ function sortAttentionItems(items: readonly AttentionItemVm[]): AttentionItemVm[
   return [...items].sort((left, right) =>
     left.priority - right.priority
     || compareOldestFirst(left.createdAt, right.createdAt)
-    || left.id.localeCompare(right.id),
+    || compareTextStable(left.id, right.id, "en"),
   );
 }
 
@@ -184,6 +187,7 @@ function cleanSnoozeRecord(value: unknown, nowMs: number): AttentionSnoozeRecord
   if (typeof value !== "object" || value === null) return null;
   const candidate = value as Record<string, unknown>;
   if (typeof candidate.itemId !== "string" || !candidate.itemId || candidate.itemId.length > 256) return null;
+  if (isDangerousPrototypeKey(candidate.itemId)) return null;
   if (typeof candidate.roomId !== "string" || !candidate.roomId || candidate.roomId.length > 256) return null;
   if (typeof candidate.snoozedAtMs !== "number" || !Number.isFinite(candidate.snoozedAtMs)) return null;
   if (typeof candidate.restoreAtMs !== "number" || !Number.isFinite(candidate.restoreAtMs)) return null;
@@ -224,7 +228,7 @@ export function pruneAttentionSnoozes(records: AttentionSnoozeMap, nowMs: number
   const next: Record<string, AttentionSnoozeRecord> = {};
   let changed = false;
   for (const [itemId, record] of Object.entries(records)) {
-    if (record.itemId === itemId && record.restoreAtMs > nowMs) {
+    if (!isDangerousPrototypeKey(itemId) && record.itemId === itemId && record.restoreAtMs > nowMs) {
       next[itemId] = record;
     } else {
       changed = true;
@@ -242,7 +246,7 @@ export function splitAttentionItems(
   const activeItems: AttentionItemVm[] = [];
   const snoozedItems: AttentionItemVm[] = [];
   for (const item of items) {
-    if (activeSnoozes[item.id]) snoozedItems.push(item);
+    if (safeRecordLookup(activeSnoozes, item.id)) snoozedItems.push(item);
     else activeItems.push(item);
   }
   return { activeItems, snoozedItems };
@@ -253,7 +257,7 @@ export function removeApprovalFromHomeSummary(
   roomId: string,
   redemptionId: string,
 ): HomeSummaryResponse {
-  const roomSummary = summary.room_summaries[roomId];
+  const roomSummary = safeRecordLookup(summary.room_summaries, roomId);
   if (!roomSummary) return summary;
   const before = roomSummary.pending_redemptions.length;
   const pendingRedemptions = roomSummary.pending_redemptions.filter(
@@ -279,7 +283,7 @@ export function restoreApprovalToHomeSummary(
   roomId: string,
   redemption: HomePendingRedemption,
 ): HomeSummaryResponse {
-  const roomSummary = summary.room_summaries[roomId];
+  const roomSummary = safeRecordLookup(summary.room_summaries, roomId);
   if (!roomSummary || roomSummary.pending_redemptions.some((row) => row.id === redemption.id)) {
     return summary;
   }
@@ -301,7 +305,7 @@ export function buildWorkspaceAttention(summary: HomeSummaryResponse): Workspace
   const byRoomId = new Map<string, RoomAttentionVm>();
 
   for (const room of summary.rooms) {
-    const roomSummary = summary.room_summaries[room.id];
+    const roomSummary = safeRecordLookup(summary.room_summaries, room.id);
     if (!roomSummary) {
       byRoomId.set(room.id, roomAttentionFromCounts(room.id, { decide: 0, blocked: 0, review: 0, working: 0 }));
       continue;

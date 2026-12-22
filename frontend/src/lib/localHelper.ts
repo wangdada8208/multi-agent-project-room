@@ -16,6 +16,12 @@ import { readLocalError } from "./apiError";
 import type { RoomInviteView as CurrentRoomInviteView, SeatView } from "../hubContracts.generated";
 import { hasDetectedAssistantsPayload, parseDetectedAssistants, type DetectedAssistant } from "./detectedAssistants";
 import type { AgentKind } from "./seatIdentity";
+import {
+  clampNonNegativeInt,
+  collapseSafeText,
+  isSafePlainRecord,
+  stripControlCharacters,
+} from "../domain/e2eeStorageAndTriageInvariants";
 export { trustTierOf, TRUST_TIER_LABEL, type AgentKind, type TrustTier } from "./seatIdentity";
 
 export const HELPER_ORIGIN = "http://127.0.0.1:8790";
@@ -228,11 +234,11 @@ export type AgentIntegrationsResult =
   | { state: "blocked" };
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return isSafePlainRecord(value);
 }
 
 function integrationString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
+  return collapseSafeText(value);
 }
 
 function parseIntegrationRow(value: unknown): AgentIntegrationView | null {
@@ -510,7 +516,8 @@ export function powershellInstallCommand(code: string, { webOrigin, hubOrigin }:
 export type PairingCode = { code: string; expires_at: string };
 
 export function pairingCountdown(seconds: number): string {
-  return `有效期剩余 ${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  const safeSeconds = clampNonNegativeInt(seconds);
+  return `有效期剩余 ${String(Math.floor(safeSeconds / 60)).padStart(2, "0")}:${String(safeSeconds % 60).padStart(2, "0")}`;
 }
 
 export const PAIRING_EXPIRED = "当前配对码已过期，请重新生成";
@@ -560,7 +567,7 @@ async function readHubJson(res: Response, fallback: string): Promise<unknown> {
       const body = (await res.json()) as { detail?: unknown; reason?: unknown };
       detail = body?.detail ?? body?.reason;
     } catch { /* 忽略非 JSON 回包 */ }
-    throw new HubHttpError(typeof detail === "string" ? detail.slice(0, 200) : fallback, res.status);
+    throw new HubHttpError(typeof detail === "string" ? stripControlCharacters(detail, false).slice(0, 200) : fallback, res.status);
   }
   return res.json();
 }
@@ -725,7 +732,7 @@ export async function acceptRoomInvite(
 const INVITE_TECHNICAL_DETAIL_RE = /\b(?:api|http|token|nonce|signature|scope|xmtp|wasm|redis|postgres|sqlalchemy|exception|traceback)\b|状态码|堆栈|签名挑战|权限域/iu;
 
 function plainChineseFallback(rawMessage: string, fallback: string): string {
-  const cleaned = rawMessage.trim();
+  const cleaned = stripControlCharacters(rawMessage, false).trim();
   if (cleaned && /[\u4e00-\u9fff]/u.test(cleaned) && !INVITE_TECHNICAL_DETAIL_RE.test(cleaned)) return cleaned;
   return fallback;
 }

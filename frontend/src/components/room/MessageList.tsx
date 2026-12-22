@@ -5,6 +5,7 @@ import { Button } from "../ui/Button";
 import { groupMessagesForReading, MESSAGE_GROUP_WINDOW_MS } from "../../lib/domain/messageReadingFlow";
 import { MessageItem, StreamItemView, type MessageSearchHighlight, type StreamItemDecisionActions } from "./MessageItem";
 import { XMTP_LOAD_OLDER_MESSAGES_EVENT } from "../../hooks/room/useXmtpMessages";
+import { formatStreamJumpLabel } from "../../domain/roomStreamAndCreationUx";
 import "./MessageStream.css";
 
 const BOTTOM_DISTANCE_PX = 240;
@@ -92,7 +93,7 @@ function StaticMessageList({ streamItems, notice, renderItem, decisionCount, jum
   updateScrollState: (element: HTMLDivElement) => void;
   refObject: React.RefObject<HTMLDivElement | null>;
 }) {
-  const jumpText = `${jump.unread > 0 ? `${jump.unread} 条新消息 ↓` : "回到最新消息 ↓"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
+  const jumpText = formatStreamJumpLabel(jump.unread, decisionCount);
   return <div className="wb-stream-shell">
     <div className="wb-stream pd-fade-y" ref={refObject} role="log" aria-label="房间消息" data-glisse-backdrop=""
       onScroll={({ currentTarget: el }) => updateScrollState(el)}>
@@ -363,7 +364,7 @@ export function MessageList({ roomId, messages, byId, notice, items, decisionAct
   let end = lowerBound(geometry.starts, visibleBottom);
   if (end <= start) end = Math.min(streamItems.length, start + 1);
   const rendered = streamItems.slice(start, end);
-  const jumpText = `${jump.unread > 0 ? `${jump.unread} 条新消息 ↓` : "回到最新消息 ↓"}${decisionCount > 0 ? ` · ${decisionCount} 件等你拍板` : ""}`;
+  const jumpText = formatStreamJumpLabel(jump.unread, decisionCount);
 
   return (
     <div className="wb-stream-shell">

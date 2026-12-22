@@ -3,6 +3,7 @@ import { XCircle } from "lucide-react";
 import type { AssistantWorkstream as WorkstreamLane } from "../../lib/domain/assistantWorkstream";
 import { assistantWorkstreamLaneView } from "../../lib/domain/assistantWorkstream";
 import { classifyStallRecovery } from "../../lib/domain/messageStreamPresence";
+import { buildStalledRecoverySummary } from "../../domain/roomStreamAndCreationUx";
 import { Button } from "../ui/Button";
 import "./StalledRecoveryCard.css";
 
@@ -27,6 +28,7 @@ export function StalledRecoveryCard({ lane, error, elapsedMs, onContinue, onRetr
   const lastAction = view.currentActionText || "刚有了进展";
   const stuckAt = lane.blockerHint ?? view.nextStepText ?? "等你给个说法";
   const advice = classifyStallRecovery(elapsedMs ?? 0, lane.blockerHint);
+  const recovery = buildStalledRecoverySummary(elapsedMs ?? 0, lane.blockerHint, Boolean(error));
 
   useEffect(() => {
     const el = errorRef.current;
@@ -39,10 +41,9 @@ export function StalledRecoveryCard({ lane, error, elapsedMs, onContinue, onRetr
     }, 420);
     return () => window.clearTimeout(timer);
   }, [error]);
-
   return (
-    <section className={`wb-stalled wb-stalled--${advice.severity}`} aria-label={`${view.seatName}停滞恢复`}>
-      <p className="wb-stalled__headline" data-tone={advice.tone}>
+    <section className={`wb-stalled wb-stalled--${advice.severity}`} aria-label={`${view.seatName}停滞恢复`} data-wait-label={recovery.waitLabel}>
+      <p className="wb-stalled__headline" data-tone={advice.tone} title={recovery.reassurance}>
         <strong>{advice.headline}</strong>
         <span>{advice.suggestion}</span>
       </p>
@@ -59,7 +60,7 @@ export function StalledRecoveryCard({ lane, error, elapsedMs, onContinue, onRetr
       {error ? (
         <p ref={errorRef} className="wb-stalled__error is-error" role="alert">
           <XCircle size={15} aria-hidden="true" />
-          <span>{error} 下一步：先点「重试这一步」，还是不行就点「在这回答」直接告诉它。</span>
+          <span>{error} 下一步：{recovery.nextHint}</span>
         </p>
       ) : null}
       <div className="wb-stalled__actions">

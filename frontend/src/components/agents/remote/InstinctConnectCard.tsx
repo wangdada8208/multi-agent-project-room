@@ -1,4 +1,5 @@
 import { KeyRound } from "lucide-react";
+import { deriveRemoteConnectChecklist } from "../../../lib/domain/panelShellAndCloudConnect";
 import { deriveInstinctConnectSteps, formatLatestConnectionLabel } from "../../../lib/domain/quickCommandConnect";
 import { Button } from "../../ui/Button";
 import { CopyButton } from "../../CopyButton";
@@ -40,6 +41,12 @@ export function InstinctConnectCard({ roomSelected, roomName, encrypted, mcpUrl,
     hasLastUsed: tokens.some((token) => Boolean(token.last_used_at)),
     encrypted,
   });
+  const checklistSummary = deriveRemoteConnectChecklist({
+    roomSelected,
+    hasIssuedToken: Boolean(issued),
+    hasLastUsed: tokens.some((token) => Boolean(token.last_used_at)),
+    encrypted,
+  });
   const step2 = {
     title: steps[1].title,
     description: steps[1].description,
@@ -52,7 +59,7 @@ export function InstinctConnectCard({ roomSelected, roomName, encrypted, mcpUrl,
   return <article className="remote-mcp-card remote-mcp-card--instinct" aria-labelledby="instinct-connect-title">
     <header className="remote-mcp-card__head">
       <span className="remote-mcp-card__icon" aria-hidden="true"><KeyRound size={18} /></span>
-      <div><h3 id="instinct-connect-title">Instinct 专属接入</h3><p>三步完成。网址和访问密钥永远分开复制。</p></div>
+      <div><h3 id="instinct-connect-title">Instinct 专属接入</h3><p>{checklistSummary.headline}</p></div>
     </header>
     <RemoteMcpChecklist items={[
       {

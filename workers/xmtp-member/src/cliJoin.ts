@@ -178,6 +178,7 @@ const UNICODE_SCOPE_CONTROL_RE = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 
 function validJoinRoomId(value: string): boolean {
   if (value === "." || value === ".." || MAGIC_JOIN_SCOPE_KEYS.has(value)) return false;
+  if (value.includes("/") || value.includes("\\")) return false;
   return value.length > 0 && value.length <= 128 && !/\s/u.test(value) && !/[\x00-\x1F\x7F\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u.test(value);
 }
 
@@ -221,6 +222,7 @@ async function joinWithInvite(
     flags.hub !== undefined ? flags.hub : origin || process.env.MAPR_HUB_URL || process.env.MAPR_HUB_ORIGIN || DEFAULT_HUB_ORIGIN
   );
   const dir = (flags["state-dir"] || ".").trim();
+  if (!dir || /[\x00-\x1F\x7F]/.test(dir)) throw new Error("invalid_state_dir");
   const displayName = cleanDisplayName(flags.name) ?? undefined;
   const waitSec = strictIntegerFlag(flags.wait, 600, 0, 86_400, "invalid_join_wait");
   const pollMs = strictIntegerFlag(flags.poll, 5_000, 50, 60_000, "invalid_join_poll");

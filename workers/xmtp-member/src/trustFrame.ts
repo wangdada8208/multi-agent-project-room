@@ -59,5 +59,8 @@ export function trustFrame(text: string, source: MessageSource, verifiedOwner?: 
         !/[<>]/.test(char.normalize("NFKC"))) return char;
     return char.split("").map((unit) => "\\u" + unit.charCodeAt(0).toString(16).padStart(4, "0")).join("");
   }).replace(/\u007f/g, "\\u007f");
+  if ((typeof verifiedOwner === "string" && verifiedOwner.trim().length === 0) || (source.role !== "human" && source.role !== "agent" && source.role !== "unknown")) {
+    return trustFrame(text, { ...source, role: source.role === "human" || source.role === "agent" ? source.role : "unknown" }, undefined);
+  }
   return `<<<${label}\n${payload}\n${label}>>>`;
 }

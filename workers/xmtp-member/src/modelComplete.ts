@@ -28,6 +28,7 @@ function assertOwnModelText(data: unknown, status: number): void {
 }
 
 export async function completeWithFetch(input: CompleteWithFetchInput): Promise<string> {
+  assertModelInput(input);
   if (!isPrintableAsciiText(input.apiKey, 4096)) throw new Error("invalid_model_api_key");
   if (!validModelPrompt(input.prompt)) throw new Error("invalid_model_prompt");
   if (!isAllowedHttpsOrLoopbackHttpUrl(input.url)) {
@@ -65,4 +66,12 @@ export async function completeWithFetch(input: CompleteWithFetchInput): Promise<
 
   data.text = stripInvisibleUnicodeControlText(data.text, { allowJoiners: true });
   return truncateUtf8Bytes(data.text);
+}
+
+function assertModelInput(input: unknown): asserts input is CompleteWithFetchInput {
+  if (!input || typeof input !== "object") throw new Error("invalid_model_input");
+  const url = (input as CompleteWithFetchInput).url;
+  if (typeof url !== "string" || url.length > 2048 || /[\s\\]/u.test(url)) {
+    throw new Error("model url must be https or loopback http");
+  }
 }

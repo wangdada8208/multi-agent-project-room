@@ -38,6 +38,13 @@ class RoomInviteRedemption(Base):
             sqlite_where=text("status = 'pending' AND redeemer_user_id IS NOT NULL"),
         ),
         Index("ix_redemptions_token_status", "token", "status"),
+        Index(
+            "ix_redemptions_pending_created",
+            "created_at",
+            "id",
+            postgresql_where=text("status = 'pending'"),
+            sqlite_where=text("status = 'pending'"),
+        ),
     )
 
     id: Mapped[str] = mapped_column(

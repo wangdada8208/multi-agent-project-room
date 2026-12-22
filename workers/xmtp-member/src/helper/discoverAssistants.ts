@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import os from "node:os";
+import { stripVTControlCharacters as svt } from "node:util";
 import { assistantSearchDirs, dedupeSearchDirs, executableNames, isExecutableFile, joinForPlatform } from "./detectedAssistants.ts";
 import { probeChildEnv } from "./probeChildEnv.ts";
 import { strictIsoTimestampMs } from "../textBoundary.ts";
@@ -91,7 +92,6 @@ const BUILD = `(?:\\+${BUILD_IDENTIFIER}(?:\\.${BUILD_IDENTIFIER})*)?`;
 const SEMVER_BODY = `${NUMERIC_IDENTIFIER}\\.${NUMERIC_IDENTIFIER}\\.${NUMERIC_IDENTIFIER}${PRERELEASE}${BUILD}`;
 const STRICT_SEMVER_RE = new RegExp(`^${SEMVER_BODY}$`);
 const VERSION_CANDIDATE_RE = /(?<![0-9A-Za-z+._-])[vV]?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?(?![0-9A-Za-z+._-])/g;
-const CHECKED_AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 function specById(id: unknown): AssistantDiscoverySpec | null {
   return ASSISTANT_DISCOVERY_SPECS.find((spec) => spec.id === id) ?? null;
@@ -120,6 +120,8 @@ function notInstalledAssistant(spec: AssistantDiscoverySpec): DiscoveredAssistan
 
 export function extractSemanticVersion(rawOutput: unknown): string | undefined {
   if (typeof rawOutput !== "string" || rawOutput.length === 0) return undefined;
+  rawOutput = svt(rawOutput);
+  if (typeof rawOutput !== "string") return undefined;
   const bounded = rawOutput.slice(0, VERSION_OUTPUT_LIMIT_BYTES);
   for (const match of bounded.matchAll(VERSION_CANDIDATE_RE)) {
     const candidate = match[0].replace(/^[vV]/, "");
@@ -130,6 +132,7 @@ export function extractSemanticVersion(rawOutput: unknown): string | undefined {
   return undefined;
 }
 
+const CHECKED_AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 function validCheckedAt(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 32 || !CHECKED_AT_RE.test(value)) return null;
   return strictIsoTimestampMs(value) === null ? null : value;
@@ -151,6 +154,7 @@ export function sanitizeAssistantDiscoveryReport(input: unknown, fallbackChecked
   const rawAssistants = Array.isArray(raw.assistants) ? raw.assistants : [];
   const firstById = new Map<AssistantDiscoveryId, unknown>();
   for (const item of rawAssistants) {
+    if (firstById.size === ASSISTANT_DISCOVERY_SPECS.length) break;
     const owned = asOwnDiscoveryRecord(item);
     if (!owned) continue;
     const spec = specById(owned.id);
@@ -413,7 +417,7 @@ export function formatAssistantDiscoveryReport(report: AssistantDiscoveryReport)
     lines.push(`${item.displayName}：${item.statusLabel}${version}`);
   }
   lines.push("已经安装的助手可以直接接入；未安装的助手可以先安装，再重新运行 mapr discover。");
-  return lines.join("\n");
+  return lines.map((line) => svt(line).replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/gu, " ").trim()).join("\n");
 }
 
 function asOwnDiscoveryRecord(value: unknown): Record<string, unknown> | null {

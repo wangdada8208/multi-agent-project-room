@@ -9,6 +9,7 @@ import type { AvatarProps } from "../ui/Avatar";
 import { ConfirmInline } from "../ui/ConfirmInline";
 import { StatusDot } from "../ui/StatusDot";
 import { formatRoomStatusBadge } from "../../lib/domain/homeWorkspace";
+import { sanitizeCardSummaryText } from "../../lib/domain/homeAttentionTriage";
 import { formatRelativeTime } from "../rooms/templateMeta";
 import type { HomeRoomStatusVm } from "./plainStatus";
 
@@ -36,12 +37,12 @@ function safeActivitySummary(room: Room, seats: readonly HubSeatView[], activity
   if (latest) {
     const actor = seats.find((seat) => seat.agent_user_id === latest.actor_id)?.agent_display_name
       ?? (latest.actor_kind === "agent" ? "助手" : "成员");
-    if (latest.title) return { text: `${actor} · ${latest.title}`, at: latest.created_at ?? room.created_at };
+    if (latest.title) return { text: sanitizeCardSummaryText(`${actor} · ${latest.title}`, `${actor} 刚刚更新了动态。`), at: latest.created_at ?? room.created_at };
     if (latest.source === "approval") return { text: `${actor} 发起了一项审批，等你确认。`, at: latest.created_at ?? room.created_at };
     if (latest.source === "task_event") return { text: `${actor} 更新了任务状态。`, at: latest.created_at ?? room.created_at };
     if (latest.kind) return { text: "刚刚有新消息", at: latest.created_at ?? room.created_at };
   }
-  if (room.description?.trim()) return { text: room.description.trim(), at: room.created_at };
+  if (room.description?.trim()) return { text: sanitizeCardSummaryText(room.description, "加密对话已就绪，点击进入。"), at: room.created_at };
   if (room.transport === "xmtp" && !room.xmtp_group_id) {
     return { text: "还没有消息。进入房间后就能接入助手。", at: room.created_at };
   }

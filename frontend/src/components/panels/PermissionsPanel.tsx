@@ -1,5 +1,6 @@
 import { LockKeyhole } from "lucide-react";
 import type { RoomPermissionMember as RoomMember } from "../../hooks/room/useRoomData";
+import { summarizeAutonomyMatrix } from "../../lib/domain/agentSteeringAutonomyTrust";
 import { ENCRYPTION_TRUST_COPY } from "../../lib/domain/roomPermissionsMembers";
 import type { RoomRevocationView } from "../../lib/seatGroupSync";
 import {
@@ -131,6 +132,26 @@ export function PermissionsPanel(props: PermissionsPanelProps) {
       {(!section || section === "members") && <PermissionsMembersSection {...controller} />}
 
       {/* ── 房间规则建议（house_rules：只是建议，本机规则才是权威） ── */}
+      {(!section || section === "rules") && (
+        <section className="permissions-section-card" aria-label="助手自主权分层说明">
+          <div className="permissions-section-card__header">
+            <strong className="permissions-section-card__heading">助手做事的分寸</strong>
+            <span className="permissions-section-card__meta">按影响面 × 能否撤回</span>
+          </div>
+          {summarizeAutonomyMatrix().map((row) => {
+            const pillTone = row.tier === "auto_quiet" ? "ok" : row.tier === "ask_first" ? "warn" : row.tier === "strict_confirm" ? "danger" : "neutral";
+            return (
+              <div key={row.id} className="permission-row">
+                <div className="permission-row__info">
+                  <strong>{row.title}</strong>
+                  <small>{row.summary}</small>
+                </div>
+                <span className={`permissions-pill permissions-pill--${pillTone}`}>{row.badgeLabel}</span>
+              </div>
+            );
+          })}
+        </section>
+      )}
       {(!section || section === "rules") && effectiveIsOwner && <PermissionsRulesSection {...controller} />}
     </div>
   );

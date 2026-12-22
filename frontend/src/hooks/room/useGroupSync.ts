@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { formatPlainErrorMessage } from "../../domain/roomHooksAndApiResilience";
 import { listRoomInvites, listRoomRedemptions, listRoomSeats, markSeatGroupAdded } from "../../lib/localHelper";
 import { collectGroupSyncAddresses, syncPendingSeatsToGroup, syncRedeemedInvitesToGroup } from "../../lib/seatGroupSync";
 import type { XmtpMemberLike } from "../../lib/roomIdentity";
@@ -101,9 +102,7 @@ export function useGroupSync({ client, groupId, roomId, userId, role, phase, per
           if (!cancelled) updateInboxMap(updated);
         }
       } catch (error) {
-        failedMessage = error instanceof Error && error.message
-          ? error.message
-          : "加密群同步失败，稍后会自动重试";
+        failedMessage = formatPlainErrorMessage(error, "加密消息同步暂时中断，稍后会自动重试。");
         if (!cancelled) {
           setSyncHealth((previous) => ({ ...previous, lastError: failedMessage }));
         }

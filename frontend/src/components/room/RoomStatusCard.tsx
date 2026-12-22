@@ -4,6 +4,7 @@ import type { RoomStatusView } from "../../lib/domain/roomStatusView";
 import { CopyButton } from "../CopyButton";
 import { XmtpUnlock } from "../XmtpUnlock";
 import { Button } from "../ui/Button";
+import { buildRoomStatusHeadline } from "../../domain/roomStreamAndCreationUx";
 import "./MessageStream.css";
 
 const labels = {
@@ -73,14 +74,14 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
         <XmtpUnlock onUnlock={onUnlock} />
       </div>;
     case "connecting":
-      return <section className="wb-status wb-skeleton" role="status">
+      return <section className="wb-status wb-skeleton" role="status" data-status-headline={buildRoomStatusHeadline("connecting")}>
         <strong>正在连接加密对话…</strong>
         <p>通常只需要几秒。如果 15 秒内没有成功，页面会给出原因和“重试连接”。你的口令只留在这台浏览器。</p>
         <i /><i /><i />
       </section>;
     case "enableGroup":
     case "waitForGroup":
-      return <section className="wb-status" role={binding ? "status" : undefined}>
+      return <section className="wb-status" role={binding ? "status" : undefined} data-status-headline={view.kind === "enableGroup" ? buildRoomStatusHeadline("enableGroup", { binding }) : buildRoomStatusHeadline("waitForGroup")}>
         <LockKeyhole size={24} />
         <strong>{view.kind === "enableGroup"
           ? binding ? "正在开启端到端加密…" : "这个房间还没开启加密对话"
@@ -97,7 +98,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
       </section>;
     case "awaitingApproval":
     case "awaitingAdd":
-      return <section className="wb-status">
+      return <section className="wb-status" data-status-headline={buildRoomStatusHeadline(view.kind)}>
         <LockKeyhole size={24} />
         <strong>{labels[view.kind][0]}</strong>
         <p>{labels[view.kind][1]}</p>
@@ -106,7 +107,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
       </section>;
     case "notInGroup":
       if (isOwner) {
-        return <section className="wb-status">
+        return <section className="wb-status" data-status-headline={buildRoomStatusHeadline("notInGroup", { isOwner: true })}>
           <LockKeyhole size={24} />
           <strong>这台设备的钥匙已更换，暂时无法解密原来的对话</strong>
           <p>如果你还有另一台已解锁的电脑或手机，先在这台设备的成员页绑定新入场地址；绑定后，用那台设备打开本房间即可自动把这台设备加回群。</p>
@@ -119,7 +120,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
           {addressDetails}
         </section>;
       }
-      return <section className="wb-status">
+      return <section className="wb-status" data-status-headline={buildRoomStatusHeadline("notInGroup", { isOwner: false })}>
         <LockKeyhole size={24} />
         <strong>{labels.notInGroup[0]}</strong>
         <p>{labels.notInGroup[1]}</p>
@@ -129,7 +130,7 @@ export function RoomStatusCard({ view, address, roomId, accepted, binding, canBi
     case "inviteError":
     case "error": {
       const bindFailed = view.kind === "error" && view.reason === "bind";
-      return <section className="wb-status" role="alert">
+      return <section className="wb-status" role="alert" data-status-headline={view.kind === "error" ? buildRoomStatusHeadline("error", { bindFailed }) : buildRoomStatusHeadline("inviteError")}>
         <strong>{view.kind === "error" ? bindFailed ? "端到端加密开启失败" : "加密连接中断" : "邀请链接核销失败"}</strong>
         <p>{view.message}</p>
         {view.kind === "error" && <p>你的口令和本机数据还在。平台服务器看不到聊天正文；如果需要退出，点页面顶部的“立即锁定”，这台浏览器会立刻清除已解密内容。</p>}

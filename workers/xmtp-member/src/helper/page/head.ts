@@ -176,6 +176,7 @@ body {
   gap: 12px;
   font-size: 13.5px;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .banner-notice-info {
   background: #eef5ff;
@@ -222,6 +223,10 @@ body {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.btn:focus-visible, .preset-pill:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .btn-primary {
   background: var(--accent);
@@ -343,6 +348,7 @@ input:focus, select:focus {
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 .probe-ok {
   background: var(--ok-bg);
@@ -468,6 +474,7 @@ input:focus, select:focus {
   font-size: 12px;
   color: var(--err-text);
   margin-top: 3px;
+  overflow-wrap: anywhere;
 }
 .empty-state {
   padding: 18px 0 6px;
@@ -477,6 +484,7 @@ input:focus, select:focus {
 .inline-msg {
   font-size: 13px;
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 </style>
 </head>

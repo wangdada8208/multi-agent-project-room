@@ -66,6 +66,7 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
   }, [error]);
 
   const decide = (allow: boolean) => {
+    if (busy || syncing) return;
     if (allow) rememberApprovedDecisionKey(request);
     else clearApprovedDecisionKey(request);
     onDecide(request, allow);
@@ -82,6 +83,7 @@ export function InlineDecisionCard({ request, canDecide, busy, encrypted, syncin
       role={!isResolved && dock ? "region" : undefined}
       data-beam={isResolved ? undefined : dock && canDecide && !syncing}
       data-glass-scope={!isResolved && dock ? "chrome" : undefined}
+      aria-busy={!isResolved && (busy || syncing) ? true : undefined}
       data-stream-kind={isResolved ? "decision-receipt" : "decision"}
       data-decision-outcome={receipt?.outcome}
       data-redemption-key={redemptionRequestKey(request)}

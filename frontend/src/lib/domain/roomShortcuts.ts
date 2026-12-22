@@ -1,3 +1,5 @@
+import { isPrototypeKey } from "../../domain/onboardingOverlaysAndHooksGuards";
+
 type ShortcutKey = Pick<KeyboardEvent,
   "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "isComposing" | "keyCode" | "defaultPrevented" | "repeat"
 >;
@@ -7,6 +9,7 @@ export function roomShortcut(event: ShortcutKey, context: {
   overlayOpen: boolean;
   canCompose: boolean;
 }) {
+  if (!event || !context || typeof event.key !== "string" || isPrototypeKey(event.key)) return null;
   if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat
     || event.altKey || context.editing || context.overlayOpen) return null;
 

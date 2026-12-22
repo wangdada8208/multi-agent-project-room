@@ -1,4 +1,11 @@
 import type { DisplayMessage } from "./displayMessages";
+import {
+  isSafeNonNegativeInteger,
+  isSafePlainRecord,
+  parseFiniteTimestampMs,
+  stableCompareStrings,
+  stripControlCharacters,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 export type RoomChecklistStatus = "doing" | "needs_review" | "done";
 export type SharedRoomChecklistStatus = "open" | "review" | "done";
@@ -73,6 +80,9 @@ export function sortRoomChecklistItems(items: readonly RoomChecklistItem[]): Roo
   return [...items].sort((left, right) => {
     const statusDelta = STATUS_ORDER[left.status] - STATUS_ORDER[right.status];
     if (statusDelta !== 0) return statusDelta;
+    const rightMs = parseFiniteTimestampMs(right.updatedAt);
+    const leftMs = parseFiniteTimestampMs(left.updatedAt);
+    if (rightMs !== leftMs) return rightMs - leftMs;
     return Date.parse(right.updatedAt) - Date.parse(left.updatedAt) || left.id.localeCompare(right.id);
   });
 }
@@ -106,15 +116,15 @@ export function checklistDraftFromMessage(message: Pick<DisplayMessage, "content
 }
 
 export function normalizeChecklistTitle(title: string): string {
-  return title.replace(/\s+/gu, " ").trim().slice(0, 96);
+  return stripControlCharacters(title, false).replace(/\s+/gu, " ").trim().slice(0, 96);
 }
 
 function checklistActor(actor: string): string {
-  return actor.replace(/\s+/gu, " ").trim().slice(0, 80) || "房间成员";
+  return stripControlCharacters(actor, false).replace(/\s+/gu, " ").trim().slice(0, 80) || "房间成员";
 }
 
 function checklistAssignee(assignee: string): string {
-  return assignee.replace(/\s+/gu, " ").trim().slice(0, 40) || "我";
+  return stripControlCharacters(assignee, false).replace(/\s+/gu, " ").trim().slice(0, 40) || "我";
 }
 
 export function sharedStatusForChecklistStatus(status: RoomChecklistStatus): SharedRoomChecklistStatus {
@@ -142,7 +152,7 @@ function boundedText(value: unknown, maxLength: number, allowEmpty = false): val
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+  return isSafePlainRecord(value) ? value : null;
 }
 
 export function parseRoomChecklistEvent(value: unknown): RoomChecklistEvent | null {
@@ -157,6 +167,7 @@ export function parseRoomChecklistEvent(value: unknown): RoomChecklistEvent | nu
   if (!boundedText(record.assignee, 40)) return null;
   if (record.status !== "open" && record.status !== "review" && record.status !== "done") return null;
   if (!boundedText(record.actor, 80)) return null;
+  if (!isSafeNonNegativeInteger(record.version)) return null;
   if (typeof record.version !== "number" || !Number.isSafeInteger(record.version) || record.version < 1 || record.version > 1_000_000) return null;
   if (!validIso(record.createdAt) || !validIso(record.updatedAt)) return null;
   if (typeof record.deleted !== "boolean") return null;
@@ -214,10 +225,9 @@ export function bindRoomChecklistEvent(
 
 export function compareRoomChecklistEvents(left: RoomChecklistEvent, right: RoomChecklistEvent): number {
   if (left.version !== right.version) return left.version - right.version;
-  const timeDelta = Date.parse(left.updatedAt) - Date.parse(right.updatedAt);
+  const timeDelta = parseFiniteTimestampMs(left.updatedAt) - parseFiniteTimestampMs(right.updatedAt);
   if (timeDelta !== 0) return timeDelta;
-  if (left.eventId === right.eventId) return 0;
-  return left.eventId < right.eventId ? -1 : 1;
+  return stableCompareStrings(left.eventId, right.eventId);
 }
 
 export function upsertRoomChecklistEvent(winners: ReadonlyMap<string, RoomChecklistEvent>, event: RoomChecklistEvent): {

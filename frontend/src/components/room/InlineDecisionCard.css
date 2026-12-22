@@ -82,6 +82,7 @@
 }
 
 .wb-decision-card .wb-decision-card__fact-copy {
+  min-width: 0;
   color: var(--text-1);
   font-size: 12.5px;
   line-height: 19px;
@@ -133,7 +134,15 @@
 .wb-paper-room .strip .wb-decision-card__copy > :not(strong, .wb-decision-card__eyebrow) { order: 3; }
 .wb-paper-room .strip .wb-decision-card__copy p,
 .wb-paper-room .strip .wb-decision-card__copy small { font-size: var(--fs-caption); line-height: 18px; }
-.wb-paper-room .strip .wb-decision-card__details-toggle { padding: 0 8px; margin-inline-start: -8px; min-height: 40px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.wb-paper-room .strip .wb-decision-card__details-toggle {
+  padding: 0 8px;
+  margin-inline-start: -8px;
+  min-height: 40px;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: background-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
 .wb-paper-room .strip .wb-decision-card__details-toggle:hover { background: var(--bg-hover); color: var(--text-1); }
 .wb-paper-room .strip .wb-decision-card__details { border-left: 2px solid var(--border-2); border-radius: var(--r-md); background: var(--bg-subtle); box-shadow: none; }
 .wb-paper-room .strip .wb-decision-card__actions .ui-button { min-width: 72px; border-radius: var(--r-full); }
@@ -304,7 +313,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wb-paper-room .wb-decision-card--timeline.strip {
+  .wb-paper-room .wb-decision-card--timeline.strip,
+  .wb-paper-room .strip .wb-decision-card__details-toggle {
     transition: none;
   }
 

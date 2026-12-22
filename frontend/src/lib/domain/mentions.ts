@@ -1,5 +1,9 @@
 import type { HubSeatView } from "../localHelper";
 import type { PresenceParticipant } from "../../types/chat";
+import {
+  normalizeLookupKey,
+  parseTrailingMentionToken,
+} from "../../domain/e2eeStorageAndTriageInvariants";
 
 export interface MentionCandidate {
   id: string;
@@ -10,13 +14,16 @@ export interface MentionCandidate {
 }
 
 export function parseMentionQuery(text: string, cursor = text.length) {
+  const parsed = parseTrailingMentionToken(text, cursor);
+  if (!parsed || text.length > 256) return parsed;
+  cursor = parsed.end;
   const match = /(?:^|\s)@([^\s@]*)$/u.exec(text.slice(0, cursor));
   if (!match) return null;
-  return { query: match[1], start: cursor - match[1].length - 1, end: cursor };
+  return { query: match[1], start: parsed.end - match[1].length - 1, end: parsed.end };
 }
 
 export function filterMentionCandidates(candidates: readonly MentionCandidate[], query: string) {
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = normalizeLookupKey(query);
   return candidates.filter(({ name }) => name.toLocaleLowerCase().includes(needle));
 }
 

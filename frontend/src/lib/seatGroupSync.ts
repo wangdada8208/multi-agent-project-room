@@ -10,6 +10,13 @@ import type { Identifier } from "@xmtp/browser-sdk";
 import type { HubSeatView } from "./localHelper";
 import { apiJson } from "./apiError";
 import { isEthAddress, memberIdentifier } from "./xmtpGroup";
+import {
+  dedupeNormalizedAddresses,
+  isAllowedRevocationStatus,
+  isValidGroupId,
+  normalizeEthAddress,
+  normalizeInboxId,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
 
 
 export type RoomRevocationStatus = "revoking" | "revoked";
@@ -33,6 +40,9 @@ export interface RoomRevocationView {
 }
 
 export function unclosedRevocations(revocations: readonly RoomRevocationView[] | undefined | null): RoomRevocationView[] {
+  if (revocations && revocations.some((item) => item.status && !isAllowedRevocationStatus(item.status))) {
+    revocations = revocations.filter((item) => isAllowedRevocationStatus(item.status));
+  }
   return (revocations ?? []).filter((item) => item.status === "revoking");
 }
 
@@ -210,7 +220,9 @@ function memberAddressSet(members: { accountIdentifiers?: { identifier?: string 
   const set = new Set<string>();
   for (const m of members) {
     for (const id of m.accountIdentifiers ?? []) {
-      if (id.identifier) set.add(String(id.identifier).toLowerCase());
+      const normalized = normalizeEthAddress(id.identifier);
+      if (normalized) set.add(normalized);
+      else if (id.identifier) set.add(String(id.identifier).toLowerCase());
     }
   }
   return set;
@@ -237,7 +249,7 @@ export async function syncPendingSeatsToGroup(input: {
 }): Promise<SeatSyncOutcome> {
   const outcome: SeatSyncOutcome = { added: [], reported: [] };
   const { client, roomId, groupId, currentUserId, deps } = input;
-  if (!groupId || !currentUserId) return outcome;
+  if (!groupId || !currentUserId || !isValidGroupId(groupId)) return outcome;
 
   const group = await resolveGroup(client, groupId);
   if (!group || typeof group.addMembersByIdentifiers !== "function") return outcome;
@@ -342,16 +354,7 @@ export async function syncRedeemedInvitesToGroup(input: {
   }
 
   const rawAddresses = await listAddresses(roomId);
-  const candidates: string[] = [];
-  const seen = new Set<string>();
-  for (const raw of rawAddresses) {
-    const trimmed = raw?.trim();
-    if (!trimmed || !isEthAddress(trimmed)) continue;
-    const lower = trimmed.toLowerCase();
-    if (seen.has(lower)) continue;
-    seen.add(lower);
-    candidates.push(lower);
-  }
+  const candidates = dedupeNormalizedAddresses(rawAddresses);
   if (candidates.length === 0) return { addedAddresses };
 
   await group.sync?.();
@@ -364,7 +367,7 @@ export async function syncRedeemedInvitesToGroup(input: {
       const identifier = memberIdentifier(addr);
       if (client.fetchInboxIdByIdentifier) {
         const inboxId = await client.fetchInboxIdByIdentifier(identifier);
-        if (!inboxId) continue;
+        if (!normalizeInboxId(inboxId)) continue;
       }
       if (input.isActive?.() === false) break;
       await group.addMembersByIdentifiers([identifier]);

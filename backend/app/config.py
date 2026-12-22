@@ -158,6 +158,41 @@ class Settings(BaseSettings):
                 )
         return self
 
+    remote_mcp_enabled: bool = True
+    remote_mcp_token_default_ttl_days: int = 7
+    remote_mcp_token_max_ttl_days: int = 30
+    remote_mcp_body_max_bytes: int = 64 * 1024
+    remote_mcp_usage_write_throttle_seconds: int = 60
+
+    @field_validator("remote_mcp_token_default_ttl_days", "remote_mcp_token_max_ttl_days")
+    @classmethod
+    def validate_remote_mcp_ttl_days(cls, value: int) -> int:
+        if not 1 <= value <= 30:
+            raise ValueError("remote MCP token TTL settings must be between 1 and 30 days")
+        return value
+
+    @field_validator("remote_mcp_body_max_bytes")
+    @classmethod
+    def validate_remote_mcp_body_max_bytes(cls, value: int) -> int:
+        if not 1024 <= value <= 256 * 1024:
+            raise ValueError("MAPR_REMOTE_MCP_BODY_MAX_BYTES must be between 1 KiB and 256 KiB")
+        return value
+
+    @field_validator("remote_mcp_usage_write_throttle_seconds")
+    @classmethod
+    def validate_remote_mcp_usage_write_throttle_seconds(cls, value: int) -> int:
+        if not 0 <= value <= 3600:
+            raise ValueError("MAPR_REMOTE_MCP_USAGE_WRITE_THROTTLE_SECONDS must be between 0 and 3600")
+        return value
+
+    @model_validator(mode="after")
+    def validate_remote_mcp_token_ttl_relation(self) -> "Settings":
+        if self.remote_mcp_token_default_ttl_days > self.remote_mcp_token_max_ttl_days:
+            raise ValueError(
+                "MAPR_REMOTE_MCP_TOKEN_DEFAULT_TTL_DAYS cannot exceed MAPR_REMOTE_MCP_TOKEN_MAX_TTL_DAYS"
+            )
+        return self
+
 
 @lru_cache
 def get_settings() -> Settings:

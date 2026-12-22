@@ -4,6 +4,7 @@ import type { ChatMessage, RoomSocketEvent } from "../types/chat";
 
 import { useAuthStore } from "../stores/authStore";
 import { websocketUrl, apiFetch } from "../lib/api";
+import { computeExponentialBackoffMs, shouldReconnectAfterCloseCode } from "../lib/domain/approvalsAndWorkspaceHooks";
 import { deliverOutgoing } from "../lib/xmtpSend";
 
 interface SendMessageInput {
@@ -32,6 +33,11 @@ const RECONNECT_BASE_DELAY_MS = 1000;
 const RECONNECT_MAX_DELAY_MS = 10000;
 
 function getReconnectDelay(attempt: number): number {
+  const safe = computeExponentialBackoffMs(attempt, {
+    baseMs: RECONNECT_BASE_DELAY_MS,
+    maxMs: RECONNECT_MAX_DELAY_MS,
+  });
+  if (Number.isFinite(safe)) return safe;
   return Math.min(RECONNECT_BASE_DELAY_MS * 2 ** Math.max(attempt - 1, 0), RECONNECT_MAX_DELAY_MS);
 }
 
@@ -171,6 +177,9 @@ export function useWebSocket(roomId: string, transport: string = "xmtp", enabled
         setConnectionStatus("closed");
         if (event.code === 4001) {
           // Authentication required; do not endlessly hammer the server
+          return;
+        }
+        if (!shouldReconnectAfterCloseCode(event.code)) {
           return;
         }
         scheduleReconnect(socket);

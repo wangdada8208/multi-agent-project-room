@@ -1,5 +1,9 @@
 import type { ComposerIntent, RecipientRef } from "./composerCommands";
 import { formatAttachmentBytes } from "./attachmentReview";
+import {
+  clampSafeInt,
+  sanitizeSingleLineText,
+} from "../../domain/coreDomainAndClientGuards";
 
 export type ComposerAttachmentKind = "image" | "code" | "document" | "file";
 
@@ -45,6 +49,7 @@ const ATTACHMENT_KIND_LABELS: Record<ComposerAttachmentKind, string> = {
 };
 
 export function sanitizeComposerDisplayName(raw: string, fallback = COMPOSER_ATTACHMENT_EMPTY_NAME): string {
+  raw = sanitizeSingleLineText(raw);
   const cleaned = raw.replace(/[\t\n\r]+/gu, " ").replace(CONTROL_OR_BIDI_RE, "").replace(/\s+/gu, " ").trim();
   return cleaned || fallback;
 }
@@ -181,7 +186,12 @@ export function describeComposerDraft(input: {
   hasAttachment: boolean;
   longThreshold?: number;
 }): ComposerDraftSummary {
-  const threshold = input.longThreshold ?? COMPOSER_LONG_DRAFT_THRESHOLD;
+  const threshold = clampSafeInt(
+    input.longThreshold ?? COMPOSER_LONG_DRAFT_THRESHOLD,
+    1,
+    100_000,
+    COMPOSER_LONG_DRAFT_THRESHOLD,
+  );
   const normalized = input.text.replace(/\r\n/gu, "\n");
   const trimmed = normalized.trim();
   const charCount = [...trimmed].length;
@@ -232,6 +242,7 @@ export interface SlashTriggerPlan {
  * 已有草稿时换行追加 `/` 以避免吞掉或覆盖用户已写的文字。
  */
 export function planSlashQuickTrigger(text: string, cursor: number): SlashTriggerPlan {
+  if (!Number.isFinite(cursor)) cursor = text.length;
   const bounded = Math.max(0, Math.min(cursor, text.length));
   const before = text.slice(0, bounded);
   if (/(?:^|\n)\/[^\s/]*$/u.test(before)) {

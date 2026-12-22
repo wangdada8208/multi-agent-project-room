@@ -1,3 +1,8 @@
+import {
+  normalizeAgentCatalogKey,
+  stripControlChars,
+} from "../domain/xmtpE2eeAndSeatSyncGuards";
+
 export type PersonalAgentSupportKind = "auto-configure" | "copy-config" | "unsupported";
 export type PersonalAgentAvailability = "detected" | "not-detected" | "unknown";
 
@@ -54,7 +59,7 @@ export const PERSONAL_AGENT_CATALOG: readonly PersonalAgentCatalogEntry[] = [
 ];
 
 export function normalizeAgentKey(value: string): string {
-  return value.trim().toLowerCase().replace(/[\s_]+/gu, "-");
+  return normalizeAgentCatalogKey(value);
 }
 
 export interface PersonalAgentIntegrationLike {
@@ -82,6 +87,8 @@ export function personalAgentSupport(entryValue: PersonalAgentCatalogEntry, inte
 }
 
 export function buildPersonalAgentCopyText(entryValue: PersonalAgentCatalogEntry): string {
+  const safeName = stripControlChars(entryValue.displayName, false);
   const guiLine = entryValue.guiNote ? `\n5. ${entryValue.guiNote}。` : "";
-  return `${entryValue.displayName} 接入 Parlor\n\n1. 在电脑打开本机管理入口 http://127.0.0.1:8790。\n2. 进入 Integrations，选择 ${entryValue.displayName}。\n3. 按页面提示写入或复制连接配置。\n4. 重启 ${entryValue.displayName} 后检查 Parlor 工具是否出现。${guiLine}\n\nParlor 网页只读取本机状态，不会替你写入配置。`;
+  const safeGuiLine = stripControlChars(guiLine, true);
+  return `${safeName} 接入 Parlor\n\n1. 在电脑打开本机管理入口 http://127.0.0.1:8790。\n2. 进入 Integrations，选择 ${safeName}。\n3. 按页面提示写入或复制连接配置。\n4. 重启 ${safeName} 后检查 Parlor 工具是否出现。${safeGuiLine}\n\nParlor 网页只读取本机状态，不会替你写入配置。`;
 }

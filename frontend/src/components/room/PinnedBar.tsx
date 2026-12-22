@@ -5,6 +5,7 @@ import {
   PINNED_BAR_LABEL,
   PINNED_BAR_TAG,
 } from "../../lib/domain/roomHeaderTrust";
+import { truncatePinnedSummaryText } from "../../domain/roomStreamAndCreationUx";
 import "./PinnedBar.css";
 
 /**
@@ -18,6 +19,8 @@ export function PinnedBar({ sender, excerpt, onJump, onUnpin }: {
   onUnpin: () => void;
 }) {
   const summary = formatPinnedSummary(sender, excerpt);
+  const safeSender = truncatePinnedSummaryText(summary.sender, 24) || "房间成员";
+  const safeExcerpt = truncatePinnedSummaryText(summary.excerpt, 84) || "已钉住的消息";
   return (
     <div className="wb-pinned-bar" role="region" aria-label={`${PINNED_BAR_LABEL}，${PINNED_BAR_HINT}`}>
       <button type="button" className="wb-pinned-bar__jump" onClick={onJump}>
@@ -25,8 +28,8 @@ export function PinnedBar({ sender, excerpt, onJump, onUnpin }: {
           <Pin size={14} strokeWidth={2} />
         </span>
         <span className="wb-pinned-bar__copy">
-          <strong>{summary.sender}</strong>
-          <span className="wb-pinned-bar__excerpt">：{summary.excerpt}</span>
+          <strong>{safeSender}</strong>
+          <span className="wb-pinned-bar__excerpt">：{safeExcerpt}</span>
         </span>
         <span className="wb-pinned-bar__tag" aria-hidden="true">{PINNED_BAR_TAG}</span>
       </button>

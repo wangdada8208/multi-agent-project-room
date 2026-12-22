@@ -12,6 +12,7 @@ import {
 } from "../../lib/domain/roomChecklist";
 import { IconButton } from "../ui/IconButton";
 import { ROOM_CHECKLIST_FOCUS_EVENT } from "./roomChecklistFocus";
+import { computeChecklistProgress } from "../../domain/roomStreamAndCreationUx";
 import "./RoomChecklistCard.css";
 
 const statuses = ["doing", "needs_review", "done"] satisfies RoomChecklistStatus[];
@@ -135,6 +136,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, editor,
   const items = checklist.state === "ready" ? sortRoomChecklistItems(checklist.items) : [];
   const done = items.filter((item) => item.status === "done").length;
   const completionPercent = items.length === 0 ? 0 : Math.round((done / items.length) * 100);
+  const progress = computeChecklistProgress(items);
   const locked = checklist.state === "locked";
 
   const startManual = () => {
@@ -160,7 +162,7 @@ export function RoomChecklistCard({ roomId, checklist, currentUserLabel, editor,
   };
 
   return <section ref={sectionRef} tabIndex={-1} className="wb-checklist-card" aria-label="核对清单">
-    <header className="wb-checklist-card__head" data-complete={completionPercent === 100 && items.length > 0 ? "true" : undefined}>
+    <header className="wb-checklist-card__head" data-complete={progress.isComplete ? "true" : undefined} data-progress-summary={progress.label}>
       <h2>核对清单</h2>
       {!locked && <span className="wb-checklist-card__count">{items.length === 0 ? "0 项" : `${done}/${items.length} · ${completionPercent}%`}</span>}
       {onClose && <IconButton label="关闭清单" onClick={onClose}><PaperIcon name="close" size={15} /></IconButton>}

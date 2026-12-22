@@ -7,3 +7,4 @@ table after ``import app.models``.
 """
 
 import app.activity.models  # noqa: F401
+import app.remote_mcp.models  # noqa: F401
